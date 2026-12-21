@@ -181,8 +181,8 @@ def layout_findings(d: dict):
     return out, " \n".join(e.get("text", "") for e in els)
 
 
-def cream_field(im) -> bool:
-    """Is the most common colour of the picture a warm off-white?"""
+def field(im) -> tuple[str, str]:
+    """The colour the ad sits on: (family, hex) of its most common colour, or ("mixed", "") when nothing dominates."""
     import colorsys
 
     import numpy as np
@@ -190,9 +190,15 @@ def cream_field(im) -> bool:
     q = a // 24
     k, n = np.unique(q, axis=0, return_counts=True)
     if n.max() < .2 * len(a):
-        return False
-    h, light, s = colorsys.rgb_to_hls(*(a[(q == k[n.argmax()]).all(1)].mean(0) / 255))
-    return light > .8 and 20 <= h * 360 <= 75 and s > .12
+        return "mixed", ""
+    rgb = a[(q == k[n.argmax()]).all(1)].mean(0)
+    h, light, s = colorsys.rgb_to_hls(*(rgb / 255))
+    hexed = "#" + "".join(f"{round(c):02x}" for c in rgb)
+    if light > .8 and 20 <= h * 360 <= 75 and s > .12:
+        return "cream", hexed
+    if light > .9 or light < .18 or s < .12:
+        return ("white" if light > .9 else "black" if light < .18 else "grey"), hexed
+    return ("red", "orange", "yellow", "green", "teal", "blue", "purple", "pink")[int((h * 360 + 22) % 360 // 45)], hexed
 
 
 def image_findings(path: Path):
@@ -210,7 +216,7 @@ def image_findings(path: Path):
     sat = s > .35
     if sat.mean() > .15 and ((h > 245) & (h < 300) & sat).sum() / sat.sum() > .35:
         out.append({"area": "colour", "weight": 2, "found": "violet/indigo dominates", "why": "the default AI-ad palette"})
-    if cream_field(im):
+    if field(im)[0] == "cream":
         out.append({"area": "colour", "weight": 2, "found": "cream field", "why": "the model's default background: half of our benchmark ads, 13% of strong real ads. Keep it only if the product or brand is that colour"})
     g = np.asarray(im.convert("L").filter(ImageFilter.FIND_EDGES)).astype(float) / 255
     flat = g < .02

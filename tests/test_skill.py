@@ -201,6 +201,16 @@ class Intelligence(unittest.TestCase):
         wrong = [(b, t) for b, t, invented in d["built"] + d["held_out"] if bool(compare([t], b)["unbacked"]) != bool(invented)]
         self.assertLessEqual(len(wrong), 2, wrong)
 
+    def test_real_results_are_kept_only_when_they_are_not_luck(self):
+        run("brand_memory.py", "init", "Shop")
+        for what, a, b, says in (("price vs question", "412/19800", "268/20100", "A won"), ("red vs blue", "41/1980", "27/2010", "no clear winner"),
+                                 ("dog vs cat", "10/50", "0/50", "too few")):
+            self.assertIn(says, run("brand_memory.py", "result", "Shop", "--what", what, "--a", a, "--b", b).stdout)
+        self.assertEqual(run("brand_memory.py", "result", "Shop", "--what", "x", "--a", "9/5", "--b", "1/2").returncode, 2)
+        brief = run("brand_memory.py", "brief", "Shop").stdout
+        self.assertIn("price vs question", brief)
+        self.assertNotIn("red vs blue", brief)
+
     def test_banned_words_in_hindi(self):
         run("brand_memory.py", "init", "Tel", "--avoid", "सस्ता,cheap")
         f = T / "tel.layout.json"
@@ -221,7 +231,7 @@ class Intelligence(unittest.TestCase):
         import slop_check
         from PIL import Image
         for colour, expected in (("#f2e6d0", True), ("#ffffff", False), ("#1b4434", False), ("#f2c230", False)):
-            self.assertEqual(slop_check.cream_field(Image.new("RGB", (400, 500), colour)), expected, colour)
+            self.assertEqual(slop_check.field(Image.new("RGB", (400, 500), colour))[0] == "cream", expected, colour)
 
     def test_other_scripts_are_not_called_fresh(self):
         r = run("concept_check.py", "रात की आखिरी चाय और एक खाली कप", "--category", "tea")
@@ -452,6 +462,36 @@ class Gate(unittest.TestCase):
         code, out = self.gate(job)
         self.assertEqual(code, 1)
         self.assertIn("changed after its check", out)
+
+    def test_redesign_needs_a_reviewer_who_saw_it(self):
+        job, f = self.job("rereview")
+        self.ready(job, f, depth="professional")
+        run("check.py", "review", job, "--by", "cd=8,ad=8,audience=9")
+        self.assertEqual(self.gate(job)[0], 0, self.gate(job)[1])
+        self.job("rereview", head="We bake once. Then we go home.", colour="#7a1f10")
+        run("check.py", "design", job, f)
+        run("check.py", "read", job, "they bake one batch a day", "--understood", "yes", "--by", "subagent")
+        code, out = self.gate(job)
+        self.assertEqual(code, 1)
+        self.assertIn("no reviewer has seen", out)
+        run("check.py", "review", job, "--by", "ad=8")  # only the area that changed
+        self.assertEqual(self.gate(job)[0], 0, self.gate(job)[1])
+
+    def test_ads_that_start_to_look_alike_are_noted(self):
+        looks = T / "home" / "looks.jsonl"
+        keep = looks.read_text(encoding="utf-8") if looks.exists() else ""
+        looks.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            looks.write_text("".join(json.dumps({"job": j, "field": "cream", "hex": "#f2e6d0", "font": "Anton"}) + "\n" for j in ("one", "two")), encoding="utf-8")
+            job, f = self.job("samey")
+            out = self.ready(job, f).stdout
+            self.assertIn("cream background again, like one, two", out)
+            self.assertNotIn("typeface again", out)
+            self.assertEqual(self.gate(job)[0], 0)
+            self.gate(job)
+            self.assertEqual([json.loads(x)["job"] for x in looks.read_text(encoding="utf-8").splitlines()], ["one", "two", "samey"])
+        finally:
+            looks.write_text(keep, encoding="utf-8")
 
     def test_new_look_needs_a_new_reader(self):
         job, f = self.job("restyled")

@@ -31,7 +31,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, expand  # noqa: E402
+from _common import USER_DIR, cli, expand, read_jsonl  # noqa: E402
 
 DEPTH_BUDGET = {"fast": {"tools": 15}, "professional": {"tools": 35}, "advanced": {"tools": 80}}
 
@@ -124,6 +124,32 @@ def claims(png: Path, brief: str) -> dict:
     return compare([e["text"] for e in json.loads(lay.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text" and not e.get("art")], brief)
 
 
+LOOKS = USER_DIR / "looks.jsonl"  # one line per delivered job, so the next one can look different
+
+
+def look(png: Path) -> dict:
+    """What people would remember: the colour the ad sits on and the typeface of its largest line."""
+    from PIL import Image
+    from slop_check import field
+    with Image.open(png) as im:
+        name, hexed = field(im)
+    lay = png.with_suffix(".layout.json")
+    text = [e for e in json.loads(lay.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text"] if lay.exists() else []
+    top = max(text, key=lambda e: e.get("font_size") or 0, default={})
+    return {"field": name, "hex": hexed, "font": top.get("font_family") or ""}
+
+
+def repeats(job: Path, png: Path) -> list[str]:
+    """Notes when this ad looks like two or more of the last five jobs."""
+    past = {r["job"]: r for r in read_jsonl(LOOKS) if r["job"] != job.resolve().name} if LOOKS.exists() else {}
+    last, now, out = list(past.values())[-5:], look(png), []
+    for k, what in (("field", "background"), ("font", "headline typeface")):
+        same = [r["job"] for r in last if r[k] == now[k] and now[k] not in ("", "mixed")]
+        if len(same) >= 2:
+            out.append(f"{now[k]} {what} again, like {', '.join(same)}. Right for the same brand; otherwise take it from this product")
+    return out
+
+
 def find_brief(job: Path) -> Path | None:
     return next((f for f in (job / "research" / "brief.md", job / "brief.md") if f.is_file()), None)
 
@@ -204,6 +230,8 @@ def cmd_design(a):
         if c["numbers"]:
             print(f"   number not in the brief, make sure it's true: {', '.join(c['numbers'])}")
     save(job, "design", {"files": {**old, **results}})
+    for n in dict.fromkeys(n for r in results.values() for n in repeats(job, job / r["png"])):
+        print(f"look: {n}")
     print("Look at each PNG once, then run the two-second test on the -200 thumbnails.")
     sys.exit(1 if bad else 0)
 
@@ -232,8 +260,9 @@ def cmd_review(a):
             raise ValueError(f"write --by as reviewer=score from 1 to 10, e.g. cd=8,ad=7,audience=9. Reviewers: {', '.join(REVIEWERS)}")
         scores[k.strip()] = float(v)
     job = Path(a.job)
-    old = receipts(job).get("review", {}).get("scores", {})
-    save(job, "review", {"scores": {**old, **scores}, "blocker": a.blocker or ""})  # after a fix, only the areas that changed run again
+    was = receipts(job).get("review", {})
+    sigs = {k: signature(job / r["png"]) for k, r in live(job, receipts(job).get("design", {}).get("files", {})).items() if (job / r["png"]).is_file()}
+    save(job, "review", {"scores": {**was.get("scores", {}), **scores}, "blocker": a.blocker or "", "saw": sigs})  # after a fix, only the areas that changed run again
     print("recorded " + ", ".join(f"{REVIEWERS[k]} {v:g}" for k, v in scores.items()))
 
 
@@ -319,6 +348,10 @@ def cmd_gate(a):
     low = [f"{REVIEWERS[x]} {v:g}" for x, v in rv.get("scores", {}).items() if v < 7]
     if low:
         problems.append(f"reviewed below 7: {', '.join(low)}")
+    unseen = [k for k, d in now.items() if NEEDS.get(depth) and rv and (job / d["png"]).is_file()
+              and not (rv.get("saw", {}).get(k) and looks_same(rv["saw"][k], signature(job / d["png"])))]
+    if unseen:
+        problems.append(f"no reviewer has seen the current {', '.join(unseen)}: rerun the reviewers whose area changed (check.py review)")
     if rv.get("blocker"):
         problems.append(f"reviewer blocker: {rv['blocker']}")
     b = r.get("budget")
@@ -335,6 +368,11 @@ def cmd_gate(a):
                     notes.append(f"{k} UNMEASURED")
                 elif b.get(k) and u[k] > b[k]:
                     problems.append(f"over budget: {k} {u[k]} > {b[k]}")
+    if not problems:
+        LOOKS.parent.mkdir(parents=True, exist_ok=True)
+        rows = [x for x in (read_jsonl(LOOKS) if LOOKS.exists() else []) if x["job"] != job.resolve().name]
+        rows.append({"job": job.resolve().name, **look(job / next(iter(now.values()))["png"])})
+        LOOKS.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows[-50:]), encoding="utf-8")
     print(("PASS" if not problems else "FAIL") + f"  {job}")
     for p in problems:
         print(f"   missing/failed: {p}")

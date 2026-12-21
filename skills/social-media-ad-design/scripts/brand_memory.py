@@ -8,6 +8,8 @@ Stored per brand in ~/.social-media-ad-design/brands/<brand>.json (SMAD_HOME mov
   py brand_memory.py feedback "Mitti Nursery" "Too cute. They want the gardener's honesty, not jokes." --verdict reject --campaign diwali-25 --tags tone
   py brand_memory.py rule "Mitti Nursery" "Never show a pot without soil on it"
   py brand_memory.py approve "Mitti Nursery" --campaign graveyard --what "plant labels as gravestones; Young Serif headline top left"
+  py brand_memory.py result "Mitti Nursery" --campaign graveyard --what "price in the headline vs a question" --a 412/19800 --b 268/20100
+        a real test: clicks (or sales) / people shown, for A and B. Says whether the difference is real or could be luck
   py brand_memory.py brief "Mitti Nursery"         short summary to read before any new job (costs few tokens)
   py brand_memory.py check "Mitti Nursery" exports/x.layout.json [more…]   fonts, colours and banned words against memory
   py brand_memory.py list
@@ -18,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 import unicodedata
@@ -121,6 +124,37 @@ def cmd_approve(a):
     print(f"{len(d['approved'])} approved pieces for {d['name']}")
 
 
+def verdict(a: str, b: str) -> tuple[str, bool]:
+    """Two-sided test of two rates given as hits/shown. A small sample can't teach anything, so say so."""
+    def rate(s):
+        m = re.fullmatch(r"\s*(\d[\d,]*)\s*/\s*(\d[\d,]*)\s*", s)
+        x, n = (int(g.replace(",", "")) for g in m.groups()) if m else (0, 0)
+        if not n or x > n:
+            raise ValueError(f"write {s!r} as clicks/people shown, e.g. 412/19800")
+        return x, n
+    (xa, na), (xb, nb) = rate(a), rate(b)
+    pa, pb, pool = xa / na, xb / nb, (xa + xb) / (na + nb)
+    se = math.sqrt(pool * (1 - pool) * (1 / na + 1 / nb))
+    p = math.erfc(abs(pa - pb) / se / math.sqrt(2)) if se else 1.0
+    line = f"A {pa:.2%}, B {pb:.2%}"
+    if xa + xb < 20:
+        return f"{line}: too few responses to tell ({xa + xb}; wait for at least 20)", False
+    if p < .05:
+        hi, lo, w = (pa, pb, "A") if pa > pb else (pb, pa, "B")
+        return f"{line}: {w} won" + (f", {hi / lo - 1:.0%} better" if lo else "") + f" (chance of luck {'under 0.1%' if p < .001 else f'{p:.1%}'})", True
+    need = 7.85 * (pa * (1 - pa) + pb * (1 - pb)) / (pa - pb) ** 2 if pa != pb else 0
+    more = f"; a gap this size needs about {float(f'{need:.2g}'):,.0f} people per ad" if need > max(na, nb) else ""
+    return f"{line}: no clear winner, could be luck{more}", False
+
+
+def cmd_result(a):
+    d = load(a.brand)
+    text, clear = verdict(a.a, a.b)
+    d.setdefault("results", []).append({"date": str(date.today()), "campaign": a.campaign or "", "what": a.what, "result": text, "clear": clear})
+    save(d)
+    print(text)
+
+
 def cmd_brief(a):
     d = load(a.brand)
     f = d["fixed"]
@@ -143,6 +177,9 @@ def cmd_brief(a):
         out += ["Rejected before (don't repeat):"] + [f"- {x['date']} {x['campaign']}: {x['note']}" for x in rej]
     if ok:
         out += ["Liked or asked for:"] + [f"- {x['date']} {x['campaign']}: {x['note']}" for x in ok]
+    won = [x for x in d.get("results", []) if x["clear"]][-a.last:]
+    if won:
+        out += ["Proved with real people (outranks opinions, also ours):"] + [f"- {x['what']}: {x['result']}" for x in won]
     if d["approved"]:
         out += ["Approved work (keep the system, don't copy the execution):"] + [f"- {x['campaign']}: {x['what']}" for x in d["approved"][-a.last:]]
     tags = {}
@@ -215,6 +252,12 @@ def main():
     ap2.add_argument("brand")
     ap2.add_argument("--campaign")
     ap2.add_argument("--what", required=True)
+    rs = s.add_parser("result")
+    rs.add_argument("brand")
+    rs.add_argument("--what", required=True, help="what A was vs what B was, in one line")
+    rs.add_argument("--a", required=True, help="clicks/people shown, e.g. 412/19800")
+    rs.add_argument("--b", required=True)
+    rs.add_argument("--campaign")
     b = s.add_parser("brief")
     b.add_argument("brand")
     b.add_argument("--last", type=int, default=5)
