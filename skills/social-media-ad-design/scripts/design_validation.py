@@ -15,6 +15,7 @@ pass --layout), text-level checks run too. Checks:
   profile grid   headline and logo still whole after Instagram's 3:4 profile-grid crop
   margins        text kept off the edges (unless marked data-bleed)
   copy load      total word count for a single ad
+  copy errors    template variables, "undefined", garbled characters, placeholders, doubled words
   families       ≤2 font families; hierarchy ratio between the two largest sizes
   template look  centred image + headline above + logo below (all centred)
   image edge     a picture's own rectangle showing faintly against a smooth background
@@ -38,7 +39,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, expand, load_image, parse_format  # noqa: E402
+from _common import cli, expand, is_thumb, load_image, parse_format  # noqa: E402
 from visual_analysis import analyze, contrast  # noqa: E402
 
 # Unsafe bands as fractions of height/width. Checked 2026-12-15:
@@ -59,6 +60,12 @@ IMPORTANT_ROLES = {"logo", "cta", "headline", "product", "legal"}
 
 INDIC = re.compile(r"[\u0900-\u0DFF]")  # Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam, Sinhala
 PLACEHOLDER = re.compile(r"lorem ipsum|dolor sit|your (text|headline|logo|copy|brand) here|headline (goes )?here|^replace me$|\bTBC\b|\bXX+%?", re.I)
+
+# Copy that broke on its way into the design. (pattern, what it is)
+BROKEN = [(re.compile(r"\{\{.*?\}\}|\$\{.*?\}|\{[a-z_]{2,}\}|%[sd]\b|<%"), "an unfilled template variable"),
+          (re.compile(r"\b(undefined|NaN|null)\b|\[object Object\]"), "a value the page failed to fill in"),
+          (re.compile("[\u00c2\u00c3\u00e0][\u0080-\u00bf\u20ac\u201a-\u2026]|\u00e2\u20ac|\ufffd"), "garbled characters (wrong text encoding: save as UTF-8 and add <meta charset=utf-8>)")]
+DOUBLED = re.compile(r"\b(the|a|an|and|or|of|to|in|on|for|from|with|is|are|your|our)\s+\1\b", re.I)
 
 
 def parse_css_color(s: str):
@@ -229,6 +236,8 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
             add("WARN", "hierarchy", f"largest type {sizes[0]}px vs next {sizes[1]}px — ratio {sizes[0]/sizes[1]:.1f}, aim ≥2")
         if len(sizes) > 5:
             add("WARN", "hierarchy", f"{len(sizes)} distinct type sizes — consolidate to ~3 levels")
+        if sizes and sizes[0] * s < 0.045 * W:
+            add("WARN", "headline size", f"the largest type is {sizes[0]}px: at 200 px wide, where people first see the ad, it is under 9 px and can't be read")
         mx = P["margin"] * W
         if any("measured" not in e for e in texts):
             add("WARN", "old layout map", "the layout map has no letter measurements, so overlap and hidden text were not checked; re-render with render.py")
@@ -280,7 +289,12 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
             if INDIC.search(e["text"]) and abs(e.get("tracking") or 0) > .01:
                 add("ERROR", "tracking", f"{label} has letter-spacing {e['tracking']:+.2f}em; in Indic scripts it breaks the joined headline bar into pieces (use 0)")
             if PLACEHOLDER.search(e["text"]):
-                add("WARN", "placeholder", f"{label} looks like leftover placeholder copy")
+                add("ERROR", "placeholder", f"{label} looks like leftover placeholder copy")
+            for pat, what in BROKEN:
+                if pat.search(e["text"]):
+                    add("ERROR", "broken copy", f"{label} contains {what}")
+            if DOUBLED.search(e["text"]):
+                add("WARN", "typo", f"{label} repeats a word: \"{DOUBLED.search(e['text']).group(0)}\"")
             if e.get("clipped") and not e.get("bleed"):
                 add("ERROR", "clip", f"{label} is cut off by its own container")
             off = max(-b["x"], b["x"] + b["w"] - W)
@@ -352,7 +366,7 @@ def main():
     if a.format:
         parse_format(a.format)
     for p in expand(a.png):
-        if p.endswith("-thumb.png"):
+        if is_thumb(p):
             continue
         png = Path(p)
         lp = Path(a.layout) if a.layout else None

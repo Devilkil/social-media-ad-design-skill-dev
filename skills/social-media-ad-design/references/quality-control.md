@@ -4,15 +4,15 @@ Review every design as a senior creative director who has seen ten thousand ads 
 
 ## 1. Process
 1. **Render, then look.** Read the PNG. Never score from code or descriptions.
-2. **Thumbnail test.** View at ~30% (render.py `--thumb` writes a 360px copy). Does the idea survive?
-3. **Run `design_validation.py`** for the measurable checks, and **`originality_check.py --refs research/shortlist.jsonl`** — REPLICATION RISK or "close — check the transfer test" is reworked before scoring; "tone and texture only" means put both side by side and keep it if idea and layout differ. Then the premium detail pass (`premium-minimal.md` §11).
-4. **Score** with the rubric below; write one line of evidence per score.
-5. **Fix** anything <7 and anything flagged by validation; re-render; re-score. Max 3 loops — then replace the idea.
-6. Present the score as a self-review heuristic, not proof.
+2. **Thumbnail test.** `check.py design` writes a 200 px copy, about the size of a grid tile. Does the idea survive?
+3. **Run the checks** with `check.py design`; at Advanced depth also the originality check and the detail pass (`workflow-detail.md` §9).
+4. **Find the weakest row** of the rubric below and fix it, with one line of evidence. Fix whatever the checks flag. Re-render. Max 3 loops, then replace the idea.
+5. **Let someone else score it** (`creative-review.md`). Your own score proves nothing: six earlier posts were self-scored 83–89 out of 100 with small type nobody could read on a phone. A critique (task E) is the exception: you didn't make the work, so score it yourself.
 
 **What the scripts can't see, so check by eye** (each of these passed validation in test work): artwork lines crossing letters; the product looking like a different object (a cooker read as a frying pan, a wall purifier as a water heater, until handles or pipes were drawn); a story whose key fact isn't in the picture; bright specks (city lights, sparkle) behind small type, which pass contrast but break the letters (blur that strip: `backdrop-filter`); two equal overlapping circles (a Venn diagram or a card logo); a white object on white (put it on a contrasting surface); an empty lower half in 9:16 (set the message high and run the largest shape down under the bar); **words drawn inside an image** the checker can't read (put an empty `<div data-role="headline">` over them so at least their position is checked). Ask: *what is the object, who is speaking, what just happened?* A stranger should answer all three from the picture.
 
-## 2. Rubric (10 × 10 = 100). Target ≥85, no criterion <7.
+## 2. Rubric: what 10 and 6 mean
+Reviewers score 1–10 by it. Below 7 in any area means fix it before delivery; the full stop rule is in `creative-review.md` §5.
 
 | Criterion | 10 looks like | ≤6 looks like |
 |---|---|---|
@@ -44,4 +44,4 @@ Reject the design if it contains any of these without a stated conceptual reason
 Ask in order: Is there an idea (if not, no layout fixes it)? Is one element ≥3:1 dominant? Is anything unexpected? Is the typeface a decision or a default? Does the palette come from the product or brand? Delete each decoration: is anything lost?
 
 ## 5. Review output
-Use `templates/design-review.md`. Include: the rendered image path, validation report summary, the score table with evidence, top 3 fixes, and the verdict (ship / refine / replace).
+For a critique, or when the user asks for a written review, fill `templates/design-review.md`: the image, what the checks found, the scores with evidence, the top three fixes and a verdict (ship, refine or replace the idea).

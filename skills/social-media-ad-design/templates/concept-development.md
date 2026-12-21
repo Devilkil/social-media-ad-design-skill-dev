@@ -14,7 +14,7 @@
 | Engine | Idea |
 |---|---|
 
-## Directions (6–10 for mode A; one card each, see references/creative-techniques.md §4)
+## Directions (as many as the depth asks for: 2–3, 3–4 or 6–10; one card each, see references/creative-techniques.md §4)
 
 ### D1 — <Name>
 Lane:
@@ -28,8 +28,7 @@ Scroll-stop:
 Brand resolution:
 Formats:
 Risk:
-Originality check:
-Quick score: originality /10 · concept /10 · brand fit /10 · execution potential /10
+Concept check verdict (FRESH / FAMILIAR / WORN) and nearest ad:
 
 <!-- repeat D2…D10 -->
 

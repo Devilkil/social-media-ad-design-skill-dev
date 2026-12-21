@@ -22,7 +22,7 @@ Industries covered: _client + donor industries_
 | Pattern everyone uses | Seen in | Opportunity |
 |---|---|---|
 
-## 4. Curated shortlist (15–25 for mode A)
+## 4. Curated shortlist (15–25 at Advanced depth)
 | # | Reference (link) | Brand · agency · year | Industry | Approach / layout | What to learn (principle) | KB id |
 |---|---|---|---|---|---|---|
 

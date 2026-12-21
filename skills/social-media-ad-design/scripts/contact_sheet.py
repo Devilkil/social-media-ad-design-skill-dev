@@ -18,7 +18,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, expand  # noqa: E402
+from _common import cli, expand, is_thumb  # noqa: E402
 
 
 def font(size):
@@ -40,7 +40,7 @@ def main():
     ap.add_argument("--labels", action="store_true", help="file name under each tile")
     ap.add_argument("--bg", default="#e9e7e2")
     a = ap.parse_args()
-    files = [f for f in expand(a.images) if not f.endswith("-thumb.png")]
+    files = [f for f in expand(a.images) if not is_thumb(f)]
     if not files:
         sys.exit("no images")
     tiles = []

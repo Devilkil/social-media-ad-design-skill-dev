@@ -130,9 +130,9 @@ Per category use `industry-playbooks.md` and `knowledge-base/saturation-map.md`.
 
 ---
 
-## 6. Quality gate
+## 6. Before you show it: eight questions
 
-**Pass needs at least five of eight:**
+Ask yourself these before the review panel sees the work. Fewer than five yeses: go back to the idea.
 1. Understood in two seconds without copy, or the copy is the idea.
 2. One nameable engine.
 3. Not in §2, or it has a real twist.
@@ -142,6 +142,6 @@ Per category use `industry-playbooks.md` and `knowledge-base/saturation-map.md`.
 7. One nameable light setup.
 8. Extends to three executions.
 
-**Two or more faults from `quality-control.md` §3 mean restart from §1.**
+Two or more faults from `quality-control.md` §3: also go back to the idea.
 
 Limits of this evidence: `knowledge-base/study-limits.md`.

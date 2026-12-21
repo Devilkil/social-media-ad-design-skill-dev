@@ -22,7 +22,7 @@ If something important is missing, it asks.
 | Quick creative | One post | Light research and 2–4 concepts |
 | Revision | Feedback or a new format | Recomposes the approved design |
 | Research | References and competitor ads | A report with links and real counts |
-| Critique | An ad that isn't working | A score, reasons and fixes |
+| Critique | An ad that isn't working | Scores with reasons, and fixes |
 
 It picks the task from your request. Name one if you want to be sure.
 
@@ -39,7 +39,7 @@ It picks the task from your request. Name one if you want to be sure.
 ```text
 <brand>-<campaign>/
 ├── research/    brief, references, report
-├── concepts/    directions with scores
+├── concepts/    directions and the concept check
 ├── designs/     editable HTML (or a link to the Figma or PSD file)
 └── exports/     final PNGs
 ```
@@ -78,13 +78,13 @@ Say "fast", "professional" or "advanced" in your request, or let the skill choos
 
 ## Checks before delivery
 
-At every depth the skill checks that the idea isn't worn out, validates the design, and asks someone who hasn't seen the reasoning what the ad says. You can see the result yourself:
+At every depth the skill checks that the idea isn't worn out, validates the design, compares its prices and offers with your brief, and asks someone who hasn't seen the reasoning what the ad says. Professional and Advanced add independent reviewers. You can see the result yourself:
 
 ```bash
 python3 scripts/check.py gate my-job
 ```
 
-It says FAIL and lists what is missing if a check was skipped, or if the job went over its budget.
+It says FAIL and lists what is missing if a check was skipped, a design changed after its check, or the job went over its budget. If you drop a design, delete its HTML file.
 
 ## Search the reference library
 

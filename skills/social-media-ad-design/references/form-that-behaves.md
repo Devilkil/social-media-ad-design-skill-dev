@@ -1,6 +1,6 @@
 # Form that behaves
 
-Load in steps 6 and 7 when the brief asks for distinctive, experimental or studio-level work. Learned from 24 boards (1,151 images viewed on contact sheets) and six finished pieces, December 2026.
+Load in steps 5 to 7 when the brief asks for distinctive, experimental or studio-level work. Learned from 24 boards (1,151 images viewed on contact sheets) and six finished pieces, December 2026.
 
 ## The rule
 The design performs its subject. If a caption is needed to connect the picture to the idea, the picture is wrong.

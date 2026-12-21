@@ -19,7 +19,7 @@ Designers, copywriters and developers are all welcome. You don't need to code.
 
    ```bash
    python3 -m pip install -r skills/social-media-ad-design/requirements.txt
-   python3 -m unittest discover -s tests -v
+   python3 tests/run.py
    ```
 
 4. Open a pull request that says what changed and why. For design changes, add a before and after image.

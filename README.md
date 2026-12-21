@@ -83,7 +83,8 @@ Practice ads made with this skill. The brands are invented. Under each is the id
 - **Designs properly.** Layout, typography (including Hindi and other Indian scripts), light, colour and art direction guides.
 - **Recomposes each format.** 1080×1350, 1080×1080, 1080×1920 and 1920×1080, with Story and Reel safe zones.
 - **Checks its work.** Scripts measure contrast, text size, overlaps, cut-off text, missing fonts and similarity to the references.
-- **Can't quietly skip a check.** A gate refuses delivery until the idea, design and two-second checks have passed and the job is within budget.
+- **Can't quietly skip a check.** A gate refuses delivery until the idea, design, two-second and review checks have passed for the exact files being delivered, and the job is within budget.
+- **Doesn't invent offers.** Prices, discounts and offers in the ad are compared with your brief; anything you didn't say is stopped.
 - **Remembers each client.** Rules, feedback, rejected ideas and approved work carry over to the next job.
 - **Keeps campaigns consistent.** It checks type, logo, colour and margins across every piece and format.
 - **Works inside Photoshop.** Through [photoshop-mcp](https://github.com/alisaitteke/photoshop-mcp) it builds native PSDs with live text, smart objects and named layers, compares them with the approved design, and edits only what changed. Figma works through a Figma connector.
@@ -95,7 +96,7 @@ Practice ads made with this skill. The brands are invented. Under each is the id
 2. **Research:** the brand, its category and ads from other industries.
 3. **Ideas:** different concepts, checked against overused ones.
 4. **Design:** layouts, then the best direction built in HTML, Figma or Photoshop.
-5. **Review:** automatic checks, an originality check, a score out of 100 and fixes.
+5. **Review:** automatic checks, a two-second test, independent reviewers for bigger jobs, and fixes.
 6. **Delivery:** PNGs per format, editable sources and a short rationale.
 
 A quick post skips most of the research. A critique or a resize runs only the steps it needs.
@@ -141,7 +142,7 @@ The design guides are useful on their own, even without an AI agent:
 
 **Does it copy other ads?** It's built not to. It studies principles, then compares each design with its references. That check can miss redrawn or heavily changed copies, so look too.
 
-**Is the score proof that an ad is good?** No. The agent scores its own work. Test important ads with real people.
+**Are the scores proof that an ad is good?** No. The reviewers are AI agents too. Test important ads with real people.
 
 **Which languages?** The guides are in English and include rules for Indian scripts. Ask a native speaker to check the copy.
 

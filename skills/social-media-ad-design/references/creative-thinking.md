@@ -1,6 +1,6 @@
 # Creative Thinking
 
-How an experienced art director gets from a brief to an idea only this brand could run. Load in steps 3, 5 and 6. From 50 Behance case studies, 7,450 pins from 110 searches and about 26 Instagram accounts, December 2026; one reviewer's judgement. Links: `knowledge-base/research-shortlist.jsonl` via `pin_search.py`.
+How an experienced art director gets from a brief to an idea only this brand could run. Load in steps 3 to 5. From 50 Behance case studies, 7,450 pins from 110 searches and about 26 Instagram accounts, December 2026; one reviewer's judgement. Links: `knowledge-base/research-shortlist.jsonl` via `pin_search.py`.
 
 ## 1. Look and idea are different things
 

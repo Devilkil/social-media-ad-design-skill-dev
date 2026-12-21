@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import KB_DIR, USER_DIR, cli, dhash, eprint, hamming, load_image, normalize_url, phash, read_jsonl, write_jsonl  # noqa: E402
+from _common import KB_DIR, USER_DIR, cli, dhash, eprint, expand, hamming, load_image, normalize_url, phash, read_jsonl, write_jsonl  # noqa: E402
 
 
 GENERIC = set("social media post posts poster design designs creative creatives template banner instagram facebook story stories graphic "
@@ -51,7 +51,7 @@ def main():
     ap.add_argument("--against-kb", action="store_true", help="also drop items already in the knowledge base (starter set and yours)")
     a = ap.parse_args()
 
-    rows = [r for f in a.inputs for r in read_jsonl(f, must_exist=True)]
+    rows = [r for f in expand(a.inputs) for r in read_jsonl(f, must_exist=True)]
     eprint(f"loaded {len(rows)} rows")
     kb = read_jsonl(KB_DIR / "reference-index.jsonl") + read_jsonl(USER_DIR / "reference-index.jsonl") if a.against_kb else []
     kb_urls = {normalize_url(r.get("url", "")) for r in kb}

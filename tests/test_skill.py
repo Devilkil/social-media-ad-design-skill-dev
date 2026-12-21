@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -115,10 +116,32 @@ class Scripts(unittest.TestCase):
         self.assertEqual(shipped.read_bytes(), before)
         self.assertTrue((T / "home" / "reference-index.jsonl").exists())
 
+    def test_patterns_work_whether_or_not_the_shell_expands_them(self):
+        """PowerShell passes exports/*.png through as text; bash turns it into many arguments. Both must work."""
+        d = T / "patterns"
+        d.mkdir(exist_ok=True)
+        for i, name in enumerate(("kanosa", "mitti", "aadha")):
+            shutil.copy(ROOT / "assets" / "examples" / f"{name}.jpg", d / f"r{i}.jpg")
+        mine = ROOT / "assets" / "examples" / "seedhi.jpg"
+        for refs in ([d / "*.jpg"], sorted(d.glob("*.jpg"))):
+            r = run("originality_check.py", mine, "--refs", *refs)
+            self.assertIn("compared against 3 references", r.stdout, r.stderr)
+        self.assertEqual(run("originality_check.py", d / "r1.jpg", "--refs", *sorted(d.glob("*.jpg"))).returncode, 1)
+        from PIL import Image, ImageOps
+        ad = Image.open(d / "r1.jpg").convert("RGB")
+        ImageOps.fit(ad, (900, 900)).save(T / "square.png")  # a 4:5 ad reused as a square is still a copy
+        self.assertIn("REPLICATION", run("originality_check.py", T / "square.png", "--refs", d / "*.jpg").stdout)
+        self.assertEqual(run("slop_check.py", d / "*.jpg").stdout.count("score"), 3)
+
     def test_render_and_validate_every_format(self):
+        unfilled = SKILL / "templates" / "ad-canvas.html"
+        run("render.py", unfilled, "--format", "1080x1350", "--outdir", T / "raw")
+        self.assertIn("placeholder", run("design_validation.py", T / "raw" / "ad-canvas-1080x1350.png").stdout)
+        (T / "ad-canvas.html").write_text(unfilled.read_text(encoding="utf-8").replace("Replace <em>me</em>", "Sold out by eleven")
+                                          .replace(">Brand<", ">Crumb<"), encoding="utf-8")
         for fmt in ("1080x1080", "1080x1350", "1080x1920", "1920x1080"):
             with self.subTest(fmt):
-                r = run("render.py", SKILL / "templates" / "ad-canvas.html", "--format", fmt, "--outdir", T / "out")
+                r = run("render.py", T / "ad-canvas.html", "--format", fmt, "--outdir", T / "out")
                 png = T / "out" / f"ad-canvas-{fmt}.png"
                 self.assertTrue(png.exists(), r.stdout + r.stderr)
                 v = run("design_validation.py", png)
@@ -129,6 +152,16 @@ class Scripts(unittest.TestCase):
                                     'left:80px;top:80px;color:#eee;font:700 90px sans-serif">Unreadable</h1></body>', encoding="utf-8")
         run("render.py", T / "bad.html", "--format", "1080x1350", "--outdir", T / "out")
         self.assertEqual(run("design_validation.py", T / "out" / "bad-1080x1350.png").returncode, 1)
+
+    def test_broken_copy_fails(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import design_validation as V
+        broken = ["Bread from {{time}}", "From undefined, Saturday", "Donâ€™t be late", "Bread \ufffd Saturday", "Hi {name}"]
+        fine = ["Don’t be late", "5% off", "Café Ünal, São Paulo", "Null Bock? Komm rein", "नमस्ते", "Âge d'or, à bientôt"]
+        for t in broken:
+            self.assertTrue(any(p.search(t) for p, _ in V.BROKEN), t)
+        for t in fine:
+            self.assertFalse(any(p.search(t) for p, _ in V.BROKEN), t)
 
     def test_copy_is_flagged(self):
         ad = ROOT / "assets" / "examples" / "mitti.jpg"

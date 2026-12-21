@@ -1,6 +1,6 @@
 # Aesthetic registers
 
-Load in steps 2 and 7. Choose the register from the brand, the audience and the idea, before layout. Minimal is one register, not the default for everything. Each register has its own craft standard and its own slop version: the generic look people reach for when they imitate it.
+Load in step 2. Choose the register from the brand, the audience and the idea, before layout. Minimal is one register, not the default for everything. Each register has its own craft standard and its own slop version: the generic look people reach for when they imitate it.
 
 **How to choose:** (1) What does the brand already look like, and must it stay there? (2) Where will the audience see it, and what is that feed full of? (3) What does the idea need: silence, noise, warmth, proof, a laugh? Write the register and one sentence of reason in the concept card. A campaign keeps one register; a single piece may break it only when the break is the idea.
 

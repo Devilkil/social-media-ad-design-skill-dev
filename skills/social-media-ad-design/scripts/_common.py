@@ -82,6 +82,11 @@ def expand(specs) -> list[str]:
     return out
 
 
+def is_thumb(path) -> bool:
+    """The small copies render.py --thumb and check.py write next to a render."""
+    return str(path).endswith(("-thumb.png", "-200.png"))
+
+
 def robots_allowed(url: str) -> bool:
     p = urllib.parse.urlparse(url)
     base = f"{p.scheme}://{p.netloc}"

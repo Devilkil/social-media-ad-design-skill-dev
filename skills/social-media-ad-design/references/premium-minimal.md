@@ -1,6 +1,6 @@
-# Premium Minimal — the house standard
+# Premium minimal
 
-The default register of this skill: **clean, minimal, visually striking, premium, art-directed, campaign-ready.** Use it unless the brand or brief calls for something else (and even then keep its discipline). Load this before layout exploration and again before final review.
+One of ten registers (`aesthetic-registers.md`): **clean, minimal, striking, art-directed.** Use it when the brand, the audience or the idea needs quiet, or when nothing points elsewhere. §4 (spacing), §10 (campaign-readiness) and §11 (detail pass) apply to every register. Load it for layout and again before the final review.
 
 ---
 
@@ -73,7 +73,7 @@ Minimal ads lose the brand easily. Make it present *without* making it loud:
 - Never put the logo in a box, a badge or a circle unless that *is* the brand's lockup.
 
 ## 9. Clear communication
-- **The 2-second read** at 360px: dominant element, idea, brand.
+- **The 2-second read** at 200 px: dominant element, idea, brand.
 - **≤7 words** in the headline beside a picture; 10–14 when the line *is* the picture. ≤20–25 in total excluding legal. If the idea needs body copy, the idea is weak or the image is wrong.
 - CTA only when the objective demands it, set as a quiet line of type. A button only in performance work.
 
@@ -88,7 +88,7 @@ A single striking image is a post; a **campaign** is a repeatable system. Before
 
 ## 11. Detail pass
 
-Do this on the final render at 100% and at 360px:
+Do this on the final render at 100% and at 200 px:
 - [ ] Every edge aligns to the grid or to another element (check with a 1px overlay of margins/columns)
 - [ ] Margins identical in every corner they're used; bottom optically compensated
 - [ ] Display type kerned; punctuation hung; no widows

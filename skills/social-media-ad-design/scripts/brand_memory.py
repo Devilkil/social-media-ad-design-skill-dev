@@ -25,7 +25,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import USER_DIR, cli  # noqa: E402
+from _common import USER_DIR, cli, expand  # noqa: E402
 
 DIR = USER_DIR / "brands"
 
@@ -161,7 +161,7 @@ def cmd_check(a):
     fonts = {x.lower() for x in f.get("fonts", [])}
     avoid = [w.lower() for w in f.get("avoid_words", [])]
     bad = 0
-    for p in a.layouts:
+    for p in expand(a.layouts):
         L = json.loads(Path(p).read_text(encoding="utf-8"))
         issues = []
         for e in L.get("elements", []):

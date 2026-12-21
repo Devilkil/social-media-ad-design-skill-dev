@@ -24,7 +24,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli  # noqa: E402
+from _common import cli, expand  # noqa: E402
 
 SIDES = ("left", "centre", "right")
 
@@ -125,6 +125,7 @@ def main():
     ap.add_argument("layouts", nargs="+")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
+    a.layouts = expand(a.layouts)
     if len(a.layouts) < 2:
         ap.error("give at least two layout maps")
     S, issues, missing = check(a.layouts)

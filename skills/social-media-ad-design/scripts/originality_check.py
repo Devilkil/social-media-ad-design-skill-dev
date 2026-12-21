@@ -30,12 +30,12 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, eprint, expand, hamming, load_image, read_jsonl  # noqa: E402
+from _common import cli, eprint, expand, hamming, is_thumb, load_image, read_jsonl  # noqa: E402
 from visual_analysis import analyze  # noqa: E402
 
 
 N = 32
-SCALES, SPOTS = (0.92, 0.84, 0.76, 0.68, 0.6), (0.0, 0.5, 1.0)
+SCALES, SPOTS = (0.92, 0.84, 0.76, 0.68, 0.6, 0.5), (0.0, 0.5, 1.0)
 TILTS = (-5, -2.5, 2.5, 5)
 # Set on 600 library pins and 140 synthetic layouts sampled apart from the benchmark (2026-12-15): unrelated pins
 # reached 0.88 on image and 0.82 on layout; lone centred subjects score high on layout, hence the review band.
@@ -54,20 +54,26 @@ def _unit(a):
     return a / n if n > 40 else np.zeros_like(a)  # a flat patch matches nothing
 
 
-def _patch(im, k=1.0, fx=0.0, fy=0.0):
+def _box(im, k, fx, fy, shape):
+    """A window of `im`: k of its size at position fx, fy. With `shape` (width / height) the window has those proportions,
+    so a 4:5 ad reused as a square, or a square pasted into a Story, still lines up."""
     w, h = im.size
-    x, y = (1 - k) * w * fx, (1 - k) * h * fy
-    return _unit(np.asarray(im.resize((N, N), Image.BILINEAR, box=(x, y, x + k * w, y + k * h)), np.float32))
+    bw, bh = (min(w, h * shape), min(h, w / shape)) if shape else (w, h)
+    bw, bh = k * bw, k * bh
+    x, y = (w - bw) * fx, (h - bh) * fy
+    return x, y, x + bw, y + bh
+
+
+def _patch(im, k=1.0, fx=0.0, fy=0.0, shape=None):
+    return _unit(np.asarray(im.resize((N, N), Image.BILINEAR, box=_box(im, k, fx, fy, shape)), np.float32))
 
 
 def _mirror(v):
     return v.reshape(N, N)[:, ::-1].ravel()
 
 
-def _detail(im, k=1.0, fx=0.0, fy=0.0, n=48):
-    w, h = im.size
-    x, y = (1 - k) * w * fx, (1 - k) * h * fy
-    a = np.asarray(im.resize((n, n), Image.BILINEAR, box=(x, y, x + k * w, y + k * h)), np.float32)
+def _detail(im, k=1.0, fx=0.0, fy=0.0, shape=None, n=48):
+    a = np.asarray(im.resize((n, n), Image.BILINEAR, box=_box(im, k, fx, fy, shape)), np.float32)
     gy, gx = np.gradient(a)
     m = np.hypot(gx, gy)
     m = np.minimum(m, np.percentile(m, 97) + 1e-3)
@@ -101,19 +107,19 @@ def layout_map(im, n=28):
 
 def _refine(whole, im, start):
     """Slide and zoom a window over `im` to where it best matches `whole`."""
-    best, (k, x, y) = start
+    best, (k, x, y, *shape) = start
     step = 0.06, 0.25
     for _ in range(5):
         moved = True
         while moved:
             moved = False
             for dk, dx, dy in ((step[0], 0, 0), (-step[0], 0, 0), (0, step[1], 0), (0, -step[1], 0), (0, 0, step[1]), (0, 0, -step[1])):
-                c = min(1, max(.45, k + dk)), min(1, max(0, x + dx)), min(1, max(0, y + dy))
-                v = float(whole @ _patch(im, *c))
+                c = min(1, max(.4, k + dk)), min(1, max(0, x + dx)), min(1, max(0, y + dy))
+                v = float(whole @ _patch(im, *c, *shape))
                 if v > best + 1e-4:
                     best, (k, x, y), moved = v, c, True
         step = step[0] / 2, step[1] / 2
-    return best, (k, x, y)
+    return best, (k, x, y, *shape)
 
 
 def pal_dist(p1, p2):
@@ -147,12 +153,27 @@ def compare(d: dict, refs: list[dict]) -> list[dict]:
         w, h = im.size
         im = im.crop((int(w * .08), int(h * .08), int(w * .92), int(h * .92)))
         turned.append((im, _patch(im)))
+    mine = {}  # windows of the design cut to a reference's proportions, shared by references of the same shape
+
+    def windows(im, shape):
+        win = [(k, x, y, shape) for k in (1.0, 0.8, 0.64, 0.5) for x in SPOTS for y in SPOTS]
+        return win, np.stack([_patch(im, *w) for w in win])
+
     tries = []  # per reference: (score, template, image to search, window, where the template came from, mirrored)
     for r in refs:
         a, m, b = r["patches"] @ whole, r["patches"] @ flip, d["patches"] @ r["patches"][0]
         opts = [(float(a[i]), whole, r["gray"], r["windows"][i], d["gray"], False) for i in np.argsort(-a)[:2]]
         opts += [(float(m[i]), flip, r["gray"], r["windows"][i], d["gray"], True) for i in np.argsort(-m)[:1]]
         opts += [(float(b[i]), r["patches"][0], d["gray"], d["windows"][i], r["gray"], False) for i in np.argsort(-b)[:1]]
+        if abs(math.log(d["aspect"] / r["aspect"])) > 0.06:  # different proportions: compare like with like
+            win, p = windows(r["gray"], d["aspect"])
+            for tpl, mirrored in ((whole, False), (flip, True)):
+                i = int(np.argmax(p @ tpl))
+                opts.append((float(p[i] @ tpl), tpl, r["gray"], win[i], d["gray"], mirrored))
+            shape = round(r["aspect"], 2)
+            win, p = mine.get(shape) or mine.setdefault(shape, windows(d["gray"], shape))
+            i = int(np.argmax(p @ r["patches"][0]))
+            opts.append((float(p[i] @ r["patches"][0]), r["patches"][0], d["gray"], win[i], r["gray"], False))
         for im, t in turned:
             c = r["patches"] @ t
             i = int(np.argmax(c))
@@ -216,7 +237,7 @@ def refs_from(specs, lib=None):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("designs", nargs="+")
-    ap.add_argument("--refs", action="append", required=True, help="JSONL with image fields, image paths or globs; repeatable")
+    ap.add_argument("--refs", action="extend", nargs="+", required=True, help="JSONL with image fields, image paths or globs; several are fine")
     ap.add_argument("--lib", help="folder that `local` image paths in a JSONL are relative to (Pinterest library)")
     ap.add_argument("--top", type=int, default=3)
     ap.add_argument("--json", action="store_true")
@@ -237,7 +258,7 @@ def main():
     flagged = False
     results = []
     for d in designs:
-        if d.endswith("-thumb.png"):
+        if is_thumb(d):
             continue
         dp = profile(d)
         rows = compare(dp, refs)

@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli  # noqa: E402
+from _common import cli, expand, is_thumb  # noqa: E402
 
 # Copy tells. (pattern, weight, why)
 COPY = [
@@ -207,7 +207,7 @@ def main():
     a = ap.parse_args()
     if not a.files and a.text is None:
         ap.error("give a file or --text")
-    res = ([check(text=a.text)] if a.text is not None else []) + [check(p) for p in a.files]
+    res = ([check(text=a.text)] if a.text is not None else []) + [check(p) for p in expand(a.files) if not is_thumb(p)]
     if a.json:
         print(json.dumps(res, ensure_ascii=False, indent=1))
     else:

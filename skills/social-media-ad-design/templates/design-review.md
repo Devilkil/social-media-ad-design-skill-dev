@@ -1,9 +1,10 @@
 # Design Review — <Direction> · <Format>
 
-Render: `exports/<file>.png` (viewed at full size and 360px thumbnail)
-Validation: `design_validation.py` → PASS / CHECK / FAIL — _errors/warnings summary_
+Render: `exports/<file>.png` (viewed at full size and at 200 px)
+Checks: `check.py design` → PASS / FAIL — _what it named_
+Scored by: _reviewer; say so if it is also the maker_
 
-## Score (self-review heuristic, not objective proof)
+## Scores (an opinion, not proof; what 10 and 6 mean: `references/quality-control.md` §2)
 | Criterion | /10 | Evidence (one line) |
 |---|---|---|
 | Originality | | |
@@ -16,7 +17,8 @@ Validation: `design_validation.py` → PASS / CHECK / FAIL — _errors/warnings 
 | Advertising effectiveness | | |
 | Technical execution | | |
 | Memorability | | |
-| **Total** | **/100** | target ≥85, none <7 |
+
+Below 7 in any row: fix before delivery.
 
 ## Anti-generic scan
 - [ ] No template composition / banned default (or justified)

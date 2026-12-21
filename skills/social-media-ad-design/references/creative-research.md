@@ -38,7 +38,7 @@ Follow every strong hit: the studio's other work, the designer's profile, the bo
 
 ## 3. Volume targets and honesty rules
 
-Mode A target, where access allows: **discover hundreds → inspect 50–100 → shortlist 15–25**. Quality and diversity over count: the shortlist should cover at least 4 different layout archetypes and at least 3 industries.
+Advanced depth target, where access allows: **discover hundreds → inspect 50–100 → shortlist 15–25**. Quality and diversity over count: the shortlist should cover at least 4 different layout archetypes and at least 3 industries.
 
 Rules:
 - "Inspected" means you saw the image (screenshot, Read of a downloaded file, or browser view). Metadata alone is "discovered".
