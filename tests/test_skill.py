@@ -460,6 +460,14 @@ class Execution(unittest.TestCase):
         self.assertTrue(any("gradient" in f["found"] for f in out["findings"]), out)
         Image.new("RGB", (540, 675), (240, 232, 218)).save(T / "plain.png")
         self.assertEqual(run("slop_check.py", T / "plain.png").returncode, 0)
+        # flat colour is no glow, and a few words on the left are not a centred layout
+        for name, spots, mirrored in (("left", [(50, 60, 330, 250), (50, 560, 260, 600)], False), ("middle", [(120, 200, 420, 500)], True)):
+            flat = Image.new("RGB", (540, 675), (15, 81, 50))
+            for box in spots:
+                ImageDraw.Draw(flat).rectangle(box, fill=(255, 157, 10))
+            flat.save(T / f"flat-{name}.png")
+            found = [f["found"] for f in json.loads(run("slop_check.py", T / f"flat-{name}.png", "--json").stdout)[0]["findings"]]
+            self.assertEqual([f.split(" (")[0] for f in found], ["mirror-symmetric"] if mirrored else [], name)
 
     def test_job_cost(self):
         job = T / "job"

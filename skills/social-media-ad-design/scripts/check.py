@@ -214,7 +214,7 @@ def cmd_design(a):
             order = {"ERROR": 0, "WARN": 1}
             r.update(errors=v["errors"], warnings=v["warnings"], slop=max(s["score"], sh["score"]),
                      issues=[f"{i['level']} {i['check']}: {i['msg']}" for i in sorted(v["issues"], key=lambda i: order.get(i["level"], 2))][:8],
-                     slop_notes=list(dict.fromkeys(x["found"] for x in s["findings"] + sh["findings"] if x["weight"] >= 2))[:4])
+                     slop_notes=list(dict.fromkeys(f"{x['found']}: {x['why']}" for x in sorted(s["findings"] + sh["findings"], key=lambda x: -x["weight"])))[:4])
             r["state"] = "FAIL" if r["errors"] or r["slop"] >= 6 else "PASS"
         c = r["claims"] = claims(png, brief)
         reused = r.pop("reused", False)

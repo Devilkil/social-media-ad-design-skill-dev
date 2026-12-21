@@ -234,14 +234,17 @@ def image_findings(path: Path):
     vert = np.array([a[int(x * (H - 1)), 4] for x in k])
     top = np.array([a[4, int(x * (W - 1))] for x in k])
     if flat.mean() > .55 and spread > .3 and (smooth_ramp(diag) or smooth_ramp(vert) or smooth_ramp(top)):
-        out.append({"area": "colour", "weight": 2, "found": "smooth full-frame gradient", "why": "a gradient standing in for an idea"})
-    sym = 1 - np.abs(a - a[:, ::-1, :]).mean() * 4
-    if sym > .9:
-        out.append({"area": "layout", "weight": 1, "found": f"mirror-symmetric ({sym:.2f})", "why": "centred template composition"})
-    busy = g.mean()
-    glow = ((v > .92) & (s > .25)).mean()
-    if glow > .12 and busy < .05:
-        out.append({"area": "image", "weight": 1, "found": "large soft glows", "why": "neon-glow look"})
+        out.append({"area": "colour", "weight": 2, "found": "smooth full-frame gradient", "why": "keep it only if it is light in the scene, not a filler behind the product"})
+    # symmetry of what is on the field, not of the empty field: a sparse left-aligned ad is not a centred one
+    q = (a * 10).astype(int).reshape(-1, 3)
+    k, n = np.unique(q, axis=0, return_counts=True)
+    drawn = np.abs(a - a.reshape(-1, 3)[(q == k[n.argmax()]).all(1)].mean(0)).max(2)
+    drawn = np.maximum(drawn, drawn[:, ::-1])
+    drawn[drawn < .08] = 0
+    if (drawn > 0).mean() > .01:
+        sym = 1 - (np.abs(a - a[:, ::-1]).max(2) * (drawn > 0)).sum() / drawn.sum()
+        if sym > .7:
+            out.append({"area": "layout", "weight": 1, "found": f"mirror-symmetric ({sym:.2f})", "why": "centred is the default layout; keep it only if symmetry is the idea"})
     return out
 
 
