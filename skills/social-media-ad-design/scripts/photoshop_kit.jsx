@@ -375,9 +375,11 @@ var smad = (function () {
     if (!dir.parent.exists) dir.parent.create();
     if (!dir.exists) dir.create();
     if (!dir.exists) throw new Error("can't write to " + dir.fsName);
-    var tmp = d.duplicate(stem + " (export copy)", false);
+    var tmp = d.duplicate(stem + " (export copy)", false), locked = [];
     try {
       walk(tmp, function (l, opacity, path) {
+        if (l.kind === LayerKind.TEXT && !l.textItem.contents) return;  // draws nothing
+        if (l.allLocked && !l.isBackgroundLayer) locked.push(l.id);
         var b = box(l), item = {name: l.name, groups: path, opacity: opacity, box: [b.x, b.y, b.w, b.h]};
         if (l.typename === "LayerSet") item.kind = "group";
         else if (l.kind === LayerKind.TEXT) {
@@ -393,6 +395,10 @@ var smad = (function () {
         list.push(item);
       }, 1, []);
       save(tmp, dir, stem, "");
+      if (locked.length) {  // only in the copy: a locked layer can't be hidden or recoloured
+        var free = target(new ActionDescriptor(), "Lyr "), none = new ActionDescriptor();
+        pick(locked); none.putBoolean(S("protectNone"), true); free.putObject(S("layerLocking"), S("layerLocking"), none); executeAction(S("applyLocking"), free, NO);
+      }
       if (ids.length) {
         pick(ids); executeAction(C("Hd  "), target(new ActionDescriptor(), "Lyr "), NO);
         save(tmp, dir, stem, "-bare");

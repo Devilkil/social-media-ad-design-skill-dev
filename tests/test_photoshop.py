@@ -2,6 +2,7 @@
 Photoshop itself isn't needed: the exports are drawn here, with answers known beforehand."""
 import json
 import re
+import sys
 import unittest
 
 from tests.test_skill import SCRIPTS, T, run
@@ -93,6 +94,35 @@ class Photoshop(unittest.TestCase):
         self.assertIn("smad.again()", r.stderr)
         (job / "exports" / "photoshop" / "tin-1080x1350.json").unlink()
         self.assertIn("no export", run("check.py", "design", job, f).stderr)
+
+    def test_a_damaged_export_says_what_to_run(self):
+        """A stopped script or a full disk leaves half an export behind."""
+        sys.path.insert(0, str(SCRIPTS))
+        import photoshop_layout as P
+
+        def edit(info, **k):
+            d = json.loads(info.read_text(encoding="utf-8"))
+            for l in d["layers"]:
+                l.update({x: v for x, v in k.items() if l["kind"] == "text"})
+            info.write_text(json.dumps(d), encoding="utf-8")
+        cases = {"list": lambda i: i.write_text("[]"), "empty": lambda i: i.write_text(""), "bare": lambda i: i.with_name("tin-1080x1350-bare.png").unlink(),
+                 "png": lambda i: i.with_name("tin-1080x1350.png").write_bytes(b"half"), "runs": lambda i: edit(i, runs=[]), "box": lambda i: edit(i, box=None)}
+        for n, (what, harm) in enumerate(cases.items()):
+            with self.subTest(what):
+                job, f = psd(f"dmg{n}", "tin-1080x1350", (1080, 1350), [HEAD, LOGO])
+                harm(job / "exports" / "photoshop" / "tin-1080x1350.json")
+                with self.assertRaisesRegex(ValueError, r"damaged.*smad\.again"):
+                    P.load(f)
+
+    def test_text_beside_the_picture_is_an_error(self):
+        lost = ("body | hours", "Come at five", 80, 400, 500, 60, INK, 255)
+        job, f = psd("ps8", "tin-1080x1350x2", (2160, 1350), [HEAD, LOGO, lost, ("headline | two", "Come early", 1160, 120, 800, 170, INK, 255)])
+        info = job / "exports" / "photoshop" / "tin-1080x1350x2.json"
+        d = json.loads(info.read_text(encoding="utf-8"))
+        next(l for l in d["layers"] if l["name"] == lost[0])["box"] = [2400, 400, 500, 60]
+        info.write_text(json.dumps(d), encoding="utf-8")
+        out = run("check.py", "design", job, f)
+        self.assertEqual((out.returncode, out.stdout.count('"Come at five" can\'t be seen')), (1, 1), out.stdout + out.stderr)
 
     def test_the_gate_watches_psds(self):
         job, f = psd("ps7", "tin-1080x1350", (1080, 1350), [HEAD, LOGO])

@@ -208,6 +208,23 @@ class Scripts(unittest.TestCase):
         self.assertIn("RERA number", r.stdout)
         self.assertIn("rule:", run("check.py", "gate", job).stdout)
 
+    def test_odd_input_gets_a_plain_answer(self):
+        from PIL import Image
+        d = T / "odd"
+        d.mkdir()
+        Image.new("RGB", (400, 500), "#c81e1e").save(d / "ad.png")
+        Image.new("RGB", (1, 5000), "#c81e1e").save(d / "line.png")
+        r = run("check.py", "design", d, d / "ad.png")  # a finished picture used to pass with its text unread
+        self.assertEqual((r.returncode, "not ad.png" in r.stderr), (2, True), r.stderr)
+        r = run("ps_plan.py", "fidelity", d / "ad.png", d / "line.png")  # used to run for minutes
+        self.assertIn("different shapes: 400x500 vs 1x5000", r.stdout + r.stderr)
+        sys.path.insert(0, str(SCRIPTS))
+        from reference_board import parse_nums
+        self.assertEqual(parse_nums("1-3, 7,9 - 8"), {1, 2, 3, 7, 8, 9})
+        for bad in ("2-", "a", "1-999999999", "1-2-3"):
+            with self.assertRaisesRegex(ValueError, "write numbers like"):
+                parse_nums(bad)
+
     def test_one_wide_page_becomes_slides(self):
         page = ("<html><style>body{margin:0}[data-canvas]{position:relative;width:calc(var(--w)*var(--slides));height:var(--h);background:#f4c20d;font:180px Georgia}"
                 "h1{position:absolute;top:120px;margin:0;font-size:180px}i{position:absolute;left:300px;top:700px;width:1560px;height:300px;background:#a8571c}</style>"

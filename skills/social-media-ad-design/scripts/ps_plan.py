@@ -283,12 +283,11 @@ def cmd_fidelity(a):
     """Compare Photoshop's export with the approved render, pixel by pixel, in a 6×6 grid."""
     import numpy as np
     from PIL import Image
-    ims = []
-    for f in (a.reference, a.result):
-        im = Image.open(f).convert("RGB")
-        ims.append(np.asarray(im.resize((540, round(540 * im.height / im.width)))).astype(float) / 255)
-    if ims[0].shape != ims[1].shape:
-        sys.exit(f"FAIL  different aspect ratios: {ims[0].shape[:2]} vs {ims[1].shape[:2]}")
+    ims = [Image.open(f).convert("RGB") for f in (a.reference, a.result)]
+    (w, h), (W, H) = (im.size for im in ims)
+    if abs(w * H - W * h) > .005 * w * H:
+        sys.exit(f"FAIL  different shapes: {w}x{h} vs {W}x{H}")
+    ims = [np.asarray(im.resize((540, max(6, round(540 * h / w))))).astype(float) / 255 for im in ims]
     d = np.abs(ims[0] - ims[1]).mean(2)
     H, W = d.shape
     cells = [(d[r * H // 6:(r + 1) * H // 6, c * W // 6:(c + 1) * W // 6].mean(), r, c) for r in range(6) for c in range(6)]

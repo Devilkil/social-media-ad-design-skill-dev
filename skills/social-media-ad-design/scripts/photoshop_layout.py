@@ -33,6 +33,21 @@ def how(psd: Path) -> str:
             f"$.evalFile(File(\"{KIT.as_posix()}\")); return smad.again();")
 
 
+def flaw(d, pics: dict) -> str:
+    """What is missing or damaged in an export, or ''. A full disk or a stopped script can leave half of one."""
+    num = lambda v: isinstance(v, (int, float)) and v == v  # noqa: E731
+    if not num(d["w"]) or not num(d["h"]) or not isinstance(d["layers"], list) or not isinstance(d["problems"], list):
+        return "the layer list"
+    for l in d["layers"]:
+        ok = isinstance(l, dict) and isinstance(l.get("box"), list) and len(l["box"]) == 4 and all(map(num, l["box"]))
+        if ok and l.get("kind") == "text":
+            ok = isinstance(l.get("text"), str) and bool(l.get("runs")) and all(num(r.get("size")) and r["size"] > 0 for r in l["runs"])
+        if not ok:
+            return f"layer {l.get('name') if isinstance(l, dict) else l}"
+    need = ["real"] + (["bare", "text"] if any(l["kind"] == "text" for l in d["layers"]) else [])
+    return next((f"the picture '{k}'" for k in need if k not in pics or pics[k].shape[:2] != (round(d["h"]), round(d["w"]))), "")
+
+
 @lru_cache(maxsize=1)
 def load(psd: Path) -> tuple[dict, dict]:
     """The layer list and the three pictures, or an error that says how to export them again."""
@@ -41,18 +56,27 @@ def load(psd: Path) -> tuple[dict, dict]:
     info = folder / f"{psd.stem}.json"
     if not info.is_file():
         raise ValueError(f"{psd.name} has no export for the checks yet: {how(psd)}")
-    d = read_json(info)
+    try:
+        d = read_json(info)
+    except ValueError:
+        d = None
+    if not isinstance(d, dict) or not {"w", "h", "layers", "problems", "bytes"} <= d.keys():
+        raise ValueError(f"the export of {psd.name} is damaged (the layer list): {how(psd)}")
     st = psd.stat()
-    if d.get("bytes") != st.st_size or info.stat().st_mtime < st.st_mtime - 2:
+    if d["bytes"] != st.st_size or info.stat().st_mtime < st.st_mtime - 2:
         raise ValueError(f"{psd.name} was saved again after its last export: {how(psd)}")
     pics = {}
     for k, end in (("real", ""), ("bare", "-bare"), ("text", "-text")):
         f = folder / f"{psd.stem}{end}.png"
-        if f.is_file() and (k == "real" or any(x["kind"] == "text" for x in d["layers"])):
+        try:
             with Image.open(f) as im:
                 pics[k] = np.asarray(im.convert("RGB"))
-        elif k == "real":
-            raise ValueError(f"{f.name} is missing: {how(psd)}")
+        except OSError:  # missing or unreadable: flaw() says so if it is needed
+            pass
+    if isinstance(d["layers"], list):
+        d["layers"] = [l for l in d["layers"] if not (isinstance(l, dict) and l.get("kind") == "text" and l.get("text") == "")]  # an empty text layer draws nothing
+    if flaw(d, pics):
+        raise ValueError(f"the export of {psd.name} is damaged or incomplete ({flaw(d, pics)}): {how(psd)}")
     return d, pics
 
 
@@ -112,7 +136,8 @@ def page(psd: Path, fmt: str, out: Path) -> Path:
         return {"x": round(b[0] / k - (slide - 1) * w, 1), "y": round(b[1] / k, 1), "w": round(b[2] / k, 1), "h": round(b[3] / k, 1)}
     for i, l in enumerate(d["layers"]):
         b, groups = local(l["box"]), l.get("groups", [])
-        if b["x"] >= w or b["x"] + b["w"] <= 0 or not b["w"] or not b["h"]:
+        lost = l["kind"] == "text" and slide == 1 and (l["box"][0] >= d["w"] or l["box"][0] + l["box"][2] <= 0)  # beside the whole picture: say so once
+        if not lost and (b["x"] >= w or b["x"] + b["w"] <= 0) or not b["w"] or not b["h"]:
             continue  # on another slide
         tags = {t.lower() for t in TAG.findall(" ".join([l["name"], *groups]))}
         role = role_of(l["name"], groups)
@@ -128,8 +153,9 @@ def page(psd: Path, fmt: str, out: Path) -> Path:
                  "reach": [b["y"], b["y"] + b["h"]], "under_box": 0, "words": len(say.split())}
             ys = slice(max(0, int(b["y"] * k) - 2), min(H, int((b["y"] + b["h"]) * k) + 3))
             xs = slice(max(0, int(b["x"] * k) - 2), min(W, int((b["x"] + b["w"]) * k) + 3))
+            inside = xs.stop > xs.start and ys.stop > ys.start
             cover = cover_of(view["text"][ys, xs], l.get("mark", 255))
-            got = read_letters(view["real"][ys, xs], view["bare"][ys, xs], cover, big["size"])
+            got = read_letters(view["real"][ys, xs], view["bare"][ys, xs], cover, big["size"]) if inside else None
             if got:
                 ix, iy, iw, ih = got.pop("ink")
                 e["measured"] = {"visible": True, "ink": {"x": round((xs.start + ix) / k, 1), "y": round((ys.start + iy) / k, 1), "w": round(iw / k, 1), "h": round(ih / k, 1)},
@@ -137,7 +163,8 @@ def page(psd: Path, fmt: str, out: Path) -> Path:
             else:
                 e["measured"] = {"visible": False}
             elements.append(e)
-            texts.append((e, l.get("mark", 255), big["size"], xs, ys))
+            if inside:
+                texts.append((e, l.get("mark", 255), big["size"], xs, ys))
             for r in l["runs"]:  # smaller words inside the same layer are checked for size on their own
                 if r["size"] < big["size"] * .97 and l["text"][r["from"]:r["to"]].strip():
                     elements.append({**e, "id": f"{i}.{r['from']}", "parent": i, "text": " ".join(l["text"][r["from"]:r["to"]].split()), "font_size": round(r["size"] / k, 2), "words": 0})

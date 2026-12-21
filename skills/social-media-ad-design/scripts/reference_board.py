@@ -15,6 +15,7 @@ status=shortlisted on the chosen numbers, so the research log counts stay honest
 from __future__ import annotations
 
 import argparse
+import re
 import json
 import sys
 from pathlib import Path
@@ -36,13 +37,12 @@ def font(size):
 
 def parse_nums(s: str) -> set[int]:
     out = set()
-    for part in (s or "").split(","):
-        part = part.strip()
-        if "-" in part:
-            a, b = part.split("-")
-            out |= set(range(int(a), int(b) + 1))
-        elif part:
-            out.add(int(part))
+    for part in filter(None, re.split(r"[,\s]+", re.sub(r"\s*[-–]\s*", "-", s or ""))):
+        m = re.fullmatch(r"(\d{1,5})(?:-(\d{1,5}))?", part)
+        if not m:
+            raise ValueError(f"write numbers like 1-48 or 3,7,12, not \"{part}\"")
+        a, b = int(m[1]), int(m[2] or m[1])
+        out |= set(range(min(a, b), max(a, b) + 1))
     return out
 
 

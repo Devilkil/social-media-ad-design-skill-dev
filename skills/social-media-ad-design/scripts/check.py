@@ -191,6 +191,8 @@ def cmd_design(a):
     out = Path(a.outdir) if a.outdir else job / "exports"
     asked = ["x".join(map(str, parse_format(f))) for f in a.format or []]
     files = [Path(p) for p in expand(a.designs)]
+    if odd := [f.name for f in files if not psd(f) and f.suffix.lower() not in (".html", ".htm")]:
+        raise ValueError(f"give the design itself, .html or .psd, not {', '.join(odd[:4])}: a picture can't be checked for its text")
     out.mkdir(parents=True, exist_ok=True)
     old = live(job, receipts(job).get("design", {}).get("files", {}))
     bf = find_brief(job)
