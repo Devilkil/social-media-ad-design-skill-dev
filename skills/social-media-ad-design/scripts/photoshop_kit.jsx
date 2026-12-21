@@ -24,6 +24,7 @@
 var smad = (function () {
   var S = stringIDToTypeID, C = charIDToTypeID, PX = charIDToTypeID("#Pxl"), PC = charIDToTypeID("#Prc"), NO = DialogModes.NO;
   var doc, tree, here;  // here: the layers and groups drawn so far at this level; groups are made at the end
+  var strange = [];  // letters a face doesn't have, which Photoshop silently drew in another one
 
   function hex(c) {
     var h = String(c).replace("#", "");
@@ -173,7 +174,7 @@ var smad = (function () {
   function text(name, str, x, y, o) {
     o = o || {};
     if (!o.font) throw new Error("\"" + name + "\": give a font by its PostScript name");
-    var parts = str instanceof Array ? str : [str], all = "", ranges = new ActionList(), size = o.size || 100, t = new ActionDescriptor(), at = new ActionDescriptor(), i;
+    var parts = str instanceof Array ? str : [str], all = "", asked = [], ranges = new ActionList(), size = o.size || 100, t = new ActionDescriptor(), at = new ActionDescriptor(), i;
     for (i = 0; i < parts.length; i++) {
       var own = parts[i] instanceof Array ? parts[i][1] : {}, s = String(parts[i] instanceof Array ? parts[i][0] : parts[i]).replace(/\r?\n/g, "\r"), from = all.length;
       var get = function (k, d) { return own[k] != null ? own[k] : (o[k] != null ? o[k] : d); };
@@ -185,6 +186,7 @@ var smad = (function () {
       if (get("leading")) st.putUnitDouble(C("Ldng"), PX, get("leading"));
       if (get("caps")) st.putEnumerated(S("fontCaps"), S("fontCaps"), S("allCaps"));
       g.putInteger(C("From"), from); g.putInteger(C("T   "), all.length); g.putObject(C("TxtS"), C("TxtS"), st); ranges.putObject(C("Txtt"), g);
+      asked.push({from: from, to: all.length, ps: f.postScriptName, family: f.family});
     }
     var ref = new ActionReference(), d = new ActionDescriptor(), pl = new ActionList(), pr = new ActionDescriptor(), pst = new ActionDescriptor();
     at.putUnitDouble(C("Hrzn"), PC, x / doc.width.as("px") * 100); at.putUnitDouble(C("Vrtc"), PC, (y + size) / doc.height.as("px") * 100);
@@ -200,6 +202,7 @@ var smad = (function () {
     ref.putClass(C("TxLr")); d.putReference(C("null"), ref); d.putObject(C("Usng"), C("TxLr"), t); executeAction(C("Mk  "), d, NO);
 
     var l = doc.activeLayer, ti = l.textItem, b;
+    lacking(runsOf(l), all, asked, strange);
     if (o.fit) {
       var k = o.fit / box(l).w; size *= k;
       if (parts.length > 1 || o.leading) l.resize(k * 100, k * 100, AnchorPosition.TOPLEFT); else ti.size = px(size);
@@ -340,13 +343,33 @@ var smad = (function () {
       var has = function (n) { return s.hasKey(S(n)) ? s : (base.hasKey(S(n)) ? base : null); }, g = function (n, type, d) { var w = has(n); return w ? w[type](S(n)) : d; };
       var c = has("color") ? has("color").getObjectValue(S("color")) : null, auto = g("autoLeading", "getBoolean", true);
       runs.push({from: q.getInteger(S("from")), to: q.getInteger(S("to")), size: g("size", "getUnitDoubleValue", 12) * k,
-        family: g("fontName", "getString", ""), style: g("fontStyleName", "getString", ""), found: g("fontAvailable", "getBoolean", true),
+        ps: g("fontPostScriptName", "getString", ""), family: g("fontName", "getString", ""), style: g("fontStyleName", "getString", ""), found: g("fontAvailable", "getBoolean", true),
         tracking: g("tracking", "getInteger", 0) / 1000, leading: auto ? null : g("leading", "getUnitDoubleValue", 0) * k,
         caps: has("fontCaps") ? g("fontCaps", "getEnumerationValue") === S("allCaps") : false,
         color: c && c.hasKey(C("Rd  ")) ? [Math.round(c.getDouble(C("Rd  "))), Math.round(c.getDouble(C("Grn "))), Math.round(c.getDouble(C("Bl  ")))] : null});
     }
     return runs;
   }
+  // name the letters of each face that were drawn in another one: usually \u20B9, an arrow or a whole script
+  function lacking(runs, all, asked, list) {
+    for (var i = 0; i < runs.length; i++) for (var j = 0; j < asked.length; j++) {
+      var r = runs[i], a = asked[j], from = Math.max(r.from, a.from), to = Math.min(r.to, a.to), k = 0;
+      if (from >= to || r.ps === a.ps || /emoji/i.test(r.family)) continue;
+      var s = words(all, from, to), start = a.family + " has no ", end = ": drawn in " + r.family + " instead";
+      while (k < list.length && !(list[k].start === start && list[k].end === end)) k++;
+      if (s && k === list.length) list.push({kind: "font", start: start, end: end, signs: {}, n: 0});
+      if (!s || list[k].signs[s] || list[k].n > 5) continue;
+      list[k].what = (list[k].n++ ? list[k].what.replace(end, ", ") : start) + s + end; list[k].signs[s] = 1;
+    }
+  }
+  // the same in a PSD the kit didn't draw: a plain system face in the middle of a line set in another one
+  function mixed(runs, all, list) {
+    var main = null, i, s;
+    for (i = 0; i < runs.length; i++) if (!spare(runs[i]) && (!main || runs[i].to - runs[i].from > main.to - main.from)) main = runs[i];
+    for (i = 0; main && i < runs.length; i++) if (spare(runs[i]) && (s = words(all, runs[i].from, runs[i].to))) list.push({kind: "font", what: s + " is drawn in " + runs[i].family + ", the line around it in " + main.family});
+  }
+  function words(all, from, to) { return all.substring(from, to).replace(/\s+/g, " ").replace(/^ | $/g, ""); }
+  function spare(r) { return /^(Myriad|Adobe (Devanagari|Thai|Gurmukhi|Arabic|Hebrew)|Nirmala UI|Kozuka Gothic)/.test(r.family) && /^(Regular|R)$/.test(r.style); }
   function walk(set, fn, opacity, path) {
     for (var i = set.layers.length - 1; i >= 0; i--) {  // bottom to top
       var l = set.layers[i];
@@ -371,7 +394,7 @@ var smad = (function () {
     var edited = !built && changed(new File(file.fsName), d);
     var opt = new PhotoshopSaveOptions(); opt.embedColorProfile = true; opt.layers = true; d.saveAs(file, opt, false, Extension.LOWERCASE);
     file = new File(file.fsName);
-    var stem = decodeURI(file.name).replace(/\.[^.]+$/, ""), dir = new Folder(file.parent.parent.fsName + "/exports/photoshop"), list = [], ids = [], boxes = [], problems = [], i, j;
+    var stem = decodeURI(file.name).replace(/\.[^.]+$/, ""), dir = new Folder(file.parent.parent.fsName + "/exports/photoshop"), list = [], ids = [], boxes = [], problems = built ? strange.slice(0) : [], i, j;
     if (!dir.parent.exists) dir.parent.create();
     if (!dir.exists) dir.create();
     if (!dir.exists) throw new Error("can't write to " + dir.fsName);
@@ -387,6 +410,7 @@ var smad = (function () {
           item.kind = "text"; item.id = ids.length; item.text = ti.contents.replace(/[\r\u0003]/g, "\n"); item.runs = runsOf(l);
           try { item.align = String(ti.justification).replace("Justification.", "").toLowerCase(); } catch (e) { item.align = "left"; }
           for (i = 0; i < item.runs.length; i++) if (!item.runs[i].found) problems.push({kind: "font", what: item.runs[i].family + " has no font file in Photoshop, so another face is drawn"});
+          if (!built) mixed(item.runs, ti.contents, problems);
           if (ti.kind === TextType.PARAGRAPHTEXT) {  // words that don't fit a text box disappear: give a copy of it room and compare
             var q = l.duplicate(); q.textItem.height = px(q.textItem.height.as("px") * 3 + 200); item.cut = box(q).h > b.h + 2; q.remove();
           }
@@ -452,16 +476,17 @@ var smad = (function () {
       if (!(o && o.replace) && changed(f, mine)) throw new Error(decodeURI(f.name) + " was changed after it was built, by hand or with other tools, and building again would erase that. Change the open "
         + "document and run smad.again(), build under another name, or pass {replace: true} if those changes may go.");
       if (mine) mine.close(SaveOptions.DONOTSAVECHANGES);
-      doc = null; tree = here = [];
+      doc = null; tree = here = []; strange = [];
       try {
         doc = app.documents.add(px(w * n), px(h), 72, name, NewDocumentMode.RGB, DocumentFill.WHITE, 1, BitsPerChannelType.EIGHT, "sRGB IEC61966-2.1");
         for (i = 1; i < n; i++) doc.guides.add(Direction.VERTICAL, px(w * i));
         $.global.smadDraw = function () { fn(); makeGroups(tree); };
         doc.suspendHistory("Build the ad", "$.global.smadDraw()");
         var o = new PhotoshopSaveOptions(); o.embedColorProfile = true; o.layers = true; doc.saveAs(f, o, false, Extension.LOWERCASE);
-        var t1 = new Date(); texts = out(doc, true);
+        var t1 = new Date(), look = []; texts = out(doc, true);
+        for (i = 0; i < strange.length; i++) look.push(strange[i].what);
         return "built " + name + ".psd (" + w * n + "x" + h + ", document id " + doc.id + "): " + idsOf(tree).length + " top-level layers, " + texts + " text layers, drawn in "
-          + ((t1 - t0) / 1000).toFixed(1) + " s, exported in " + ((new Date() - t1) / 1000).toFixed(1) + " s. Next: check.py design <job> <job>/designs/*.psd";
+          + ((t1 - t0) / 1000).toFixed(1) + " s, exported in " + ((new Date() - t1) / 1000).toFixed(1) + " s. " + (look.length ? "FONT: " + look.join("; ") + ". " : "") + "Next: check.py design <job> <job>/designs/*.psd";
       } catch (e) {
         if (doc) try { doc.close(SaveOptions.DONOTSAVECHANGES); } catch (x) {}
         throw new Error(String(e.message || e).replace(/^General Photoshop error[^\n]*\n- /, "Photoshop: ") + (e.line ? " (line " + e.line + (e.fileName ? " of " + decodeURI(File(e.fileName).name) : "") + ")" : ""));
@@ -471,7 +496,7 @@ var smad = (function () {
   /* After changing the open PSD with other tools or by hand: save it and export again. */
   function again() { return quietly(function () { var d = app.activeDocument; return "exported " + d.name + ", " + out(d) + " text layers. Next: check.py design <job> <job>/designs/*.psd"; }); }
 
-  return {ad: ad, again: again, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, drop: drop, grain: grain};
+  return {ad: ad, again: again, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, drop: drop, grain: grain, tested: {lacking: lacking, mixed: mixed}};
 })();
 var ad = smad.ad, R = smad.R, O = smad.O, shape = smad.shape, rect = smad.rect, oval = smad.oval, text = smad.text, stack = smad.stack,
     image = smad.image, group = smad.group, smart = smad.smart, copy = smad.copy, drop = smad.drop, grain = smad.grain;

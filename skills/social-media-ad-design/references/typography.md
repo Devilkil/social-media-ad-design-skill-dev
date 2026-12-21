@@ -64,4 +64,5 @@ Measured on 24 Devanagari Google fonts (December 2026). Have a native reader che
 - **No letter-spacing:** it breaks the joined top bar (shirorekha) into pieces.
 - **Size:** the bar sits at about Latin cap height (0.62–0.68 of the size in all 24), so same size reads as same height.
 - **Faces:** sans Mukta, Hind, Anek Devanagari, Baloo 2; serif Noto Serif Devanagari, Tiro Devanagari Hindi, Martel; condensed Khand, Teko, Rajdhani; display Rozha One, Yatra One, Modak, Sarpanch. For Hinglish lines use one family that has both scripts; in a bilingual lockup draw the Latin from the Devanagari (shared top bar), not the reverse.
-- A Latin-only font silently borrows another face for Hindi. `design_validation.py` flags all three faults.
+- A Latin-only font silently borrows another face for Hindi. The design check flags all three faults.
+- **₹ is missing from most faces** (1,273 of the 2,027 on one designer's computer), and a thin ₹ from a system font ruins a heavy price. The check names it. Pick the price face by its ₹, or set the sign alone in a face of the same weight. There, Anton, Inter, Manrope, Mona Sans, Montserrat, Oswald, Poppins and Raleway had it; Bodoni, Franklin Gothic, Futura, Garamond, Gotham, Impact and Syne didn't.

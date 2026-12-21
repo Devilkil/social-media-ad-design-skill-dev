@@ -2,6 +2,8 @@
 Photoshop itself isn't needed: the exports are drawn here, with answers known beforehand."""
 import json
 import re
+import shutil
+import subprocess
 import sys
 import unittest
 
@@ -123,6 +125,29 @@ class Photoshop(unittest.TestCase):
         info.write_text(json.dumps(d), encoding="utf-8")
         out = run("check.py", "design", job, f)
         self.assertEqual((out.returncode, out.stdout.count('"Come at five" can\'t be seen')), (1, 1), out.stdout + out.stderr)
+
+    @unittest.skipUnless(shutil.which("node"), "runs the kit's own code in Node")
+    def test_letters_borrowed_from_another_face_are_named(self):
+        """Photoshop draws a sign the face doesn't have in Myriad Pro Regular, and says nothing."""
+        js = "const stringIDToTypeID = s => s, charIDToTypeID = s => s, DialogModes = {NO: 0};\n" + (SCRIPTS / "photoshop_kit.jsx").read_text(encoding="utf-8") + """
+          const r = (from, to, ps, family, style = "Regular") => ({from, to, ps, family, style}), gill = {ps: "Gill-Bold", family: "Gill"}, plain = r(0, 1, "MyriadPro-Regular", "Myriad Pro");
+          const asked = (text, runs, faces) => { const l = []; smad.tested.lacking(runs, text, faces, l); return l.map(x => x.what); };
+          const found = (text, runs) => { const l = []; smad.tested.mixed(runs, text, l); return l.map(x => x.what); };
+          console.log(JSON.stringify([
+            asked("\u20b9490 \u2192", [plain, r(1, 5, "Gill-Bold", "Gill"), r(5, 6, "MyriadPro-Regular", "Myriad Pro")], [{from: 0, to: 6, ...gill}]),
+            asked("From \u20b99", [r(0, 5, "Mona-Bold", "Mona"), r(5, 6, "MyriadPro-Regular", "Myriad Pro"), r(6, 7, "Gill-Bold", "Gill")], [{from: 0, to: 5, ps: "Mona-Bold", family: "Mona"}, {from: 5, to: 7, ...gill}]),
+            asked("a b", [r(0, 1, "Gill-Bold", "Gill"), r(1, 2, "MyriadPro-Regular", "Myriad Pro"), r(2, 3, "Gill-Bold", "Gill")], [{from: 0, to: 3, ...gill}]),
+            asked("Hi", [r(0, 2, "Meiryo", "Meiryo")], [{from: 0, to: 2, ps: "Meiryo", family: "\u30e1\u30a4\u30ea\u30aa"}]),
+            found("\u20b9490", [plain, r(1, 4, "Gill-Bold", "Gill")]),
+            found("Only", [r(0, 4, "MyriadPro-Regular", "Myriad Pro")]),
+          ]));"""
+        got = subprocess.run(["node", "-"], input=js, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(json.loads(got.stdout or got.stderr), [
+            ["Gill has no ₹, →: drawn in Myriad Pro instead"], ["Gill has no ₹: drawn in Myriad Pro instead"], [], [], ["₹ is drawn in Myriad Pro, the line around it in Gill"], []])
+        job, f = psd("ps8", "price-1080x1350", (1080, 1350), [HEAD, LOGO], problems=[{"kind": "font", "what": w} for w in ("Gill has no ₹: drawn in Myriad Pro instead", "₹ is drawn in Myriad Pro, the line around it in Gill")])
+        out = run("check.py", "design", job, f).stdout
+        self.assertIn("WARN font: Gill has no ₹: drawn", out)
+        self.assertIn("WARN font: ₹ is drawn in", out)
 
     def test_the_gate_watches_psds(self):
         job, f = psd("ps7", "tin-1080x1350", (1080, 1350), [HEAD, LOGO])

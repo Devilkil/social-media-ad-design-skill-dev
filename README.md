@@ -83,7 +83,7 @@ Practice ads made with this skill. The brands are invented. Under each is the id
 - **Designs properly.** Layout, typography (including Hindi and other Indian scripts), light, colour and art direction guides.
 - **Recomposes each format.** 1080×1350, 1080×1080, 1080×1920 and 1920×1080, with Story and Reel safe zones.
 - **Checks its work.** Scripts measure contrast, text size, overlaps, cut-off text, missing fonts and similarity to the references.
-- **Can't quietly skip a check.** A gate refuses delivery until the idea, design, two-second and review checks have passed for the exact files being delivered, and the job is within budget.
+- **Can't quietly skip a check.** A gate refuses delivery until the idea, design, two-second and review checks have passed for the exact files being delivered.
 - **Doesn't invent offers.** Prices, discounts, offers and proof in the ad are compared with your brief; anything you didn't say is stopped.
 - **Knows what gets an ad stopped.** It flags copy that Meta rejects ("Are you diabetic?") and legal lines that Indian property and mutual fund ads need.
 - **Remembers each client.** Rules, feedback, rejected ideas and approved work carry over to the next job.

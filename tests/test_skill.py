@@ -670,9 +670,9 @@ class Gate(unittest.TestCase):
         self.assertEqual(self.gate(job)[0], 0, self.gate(job)[1])
         self.assertIn("reused", run("check.py", "design", job, f).stdout)  # unchanged: no second render
         run("job_cost.py", "log", job, "--step", "more", "--tools", 20)
-        code, out = self.gate(job)
-        self.assertEqual(code, 1)
-        self.assertIn("over budget", out)
+        code, out = self.gate(job)  # spent is spent: a failure here only taught agents to log less
+        self.assertEqual(code, 0)
+        self.assertIn("note: over budget: tools", out)
 
     def test_budget_without_usage_is_not_a_pass(self):
         job, f = self.job("nousage")
@@ -767,6 +767,9 @@ class Gate(unittest.TestCase):
         job, f = self.job("pro")
         self.ready(job, f, depth="professional")
         self.assertIn("needs a review by", self.gate(job)[1])
+        r = run("check.py", "read", job, "a clear reading of it", "--understood", "yes", "--by", "self", "--design", "nope")
+        self.assertEqual((r.returncode, "not a checked design: nope. Checked: " in r.stderr), (2, True), r.stderr)
+        self.assertEqual(run("check.py", "read", job, "a clear reading of it", "--understood", "yes", "--by", "self", "--design", f.stem).returncode, 0)
         self.assertEqual(run("check.py", "review", job, "--by", "cd=11").returncode, 2)
         run("check.py", "review", job, "--by", "cd=8,ad=6,audience=9")
         self.assertIn("reviewed below 7", self.gate(job)[1])

@@ -149,9 +149,12 @@ INDIA = re.compile(r"₹|[\u0900-\u097f]|\b(?:rs\.?|rupees?|lakhs?|crores?|bhk|i
                    r"noida|gurugram|gurgaon|thane|nashik|kota|lonavala|chandigarh|bhopal|patna|kerala|maharashtra|karnataka|gujarat|rajasthan|punjab|tamil nadu|telangana)\b", re.I)
 SELLS_HOMES = re.compile(r"^(?!.*\b(?:interior|furnitur\w*|mattress|cleaning|paint\w*|movers|decor)\b)(?=.*\b(?:bhk|apartments?|flats|villas?|plots?|township|real[- ]estate|housing project)\b)"
                          r"(?=.*\b(?:builders?|developers?|launch|possession|bookings?|buyers?|for sale|lakhs?|crores?)\b)", re.I | re.S)
+SELLS_INSURANCE = re.compile(r"(?<!free )(?<!accepts )(?<!takes )(?<!with )(?<!includes )(?<!including )\b(?:(?:term|life|health|motor|car|bike|travel|crop|home|general) (?:insurance|insurer|assurance)|term (?:plan|cover)"
+                             r"|insur(?:er|tech)|insurance (?:company|agent|app|brand|broker|plans?|polic\w+|startup)|mediclaim|ulips?|lic)\b", re.I)
 NEEDS = [  # (rule, the brief is about, the ad must then say, why)
     ("property", SELLS_HOMES, re.compile("rera", re.I), "property ads in India must show the project's RERA number and the RERA website: ask the client for them"),
     ("funds", re.compile(r"\b(?:[Mm]utual [Ff]unds?|AMC|NFO|SIPs?)\b"), re.compile(r"market risks?|जोखिम", re.I), "mutual fund ads in India must carry the standard risk warning, word for word"),
+    ("insurance", SELLS_INSURANCE, re.compile(r"irdai|\buin\b|sales brochure", re.I), "insurance ads in India need the insurer's registered name and the lines its advertisement committee sets: ask the client for them (IRDAI number, UIN, sales-brochure line)"),
     ("games", re.compile(r"\breal[- ](?:money|cash)\b|\brummy\b|\bteen ?patti\b|\bbetting\b|\bcasino\b|\bsatta\b|\bfantasy (?:cricket|league|sports?|team)\b", re.I), None,
      "ads for online money games are banned in India: tell the client before designing"),
 ]

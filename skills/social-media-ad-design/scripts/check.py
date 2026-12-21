@@ -14,8 +14,8 @@ Indian ad rules reject, writes a 200 px thumbnail for the two-second test, and p
 
 Every stage writes a receipt to <job>/checks.json, tied to the content of the files it saw. gate refuses delivery
 (exit 1) when a mandatory check is missing, failed, or older than the design it covers; when a design in the job was
-never checked; when the ad makes a claim the brief doesn't; or when the job is over budget. Usage the agent couldn't
-measure is reported as UNMEASURED, never as zero. Mandatory at every depth: budget, concepts, design, read.
+never checked; when the ad makes a claim the brief doesn't; or when no usage was logged. A job over its budget gets a note
+to pass on, and usage the agent couldn't measure is reported as UNMEASURED, never as zero. Mandatory at every depth: budget, concepts, design, read.
 Professional and Advanced also need review (3 and 6 reviewers). To drop a design, delete its HTML file.
 """
 from __future__ import annotations
@@ -287,10 +287,13 @@ def cmd_design(a):
 def cmd_read(a):
     job = Path(a.job)
     files = live(job, receipts(job).get("design", {}).get("files", {}))
-    if a.design:
-        files = {k: r for k, r in files.items() if any(Path(d).name == Path(r["src"]).name for d in a.design)}
     if not files:
-        raise ValueError("no checked design to read: run check.py design first" + (" (or fix --design)" if a.design else ""))
+        raise ValueError("no checked design to read: run check.py design first")
+    if a.design:  # the design or its picture, with or without the ending
+        names = {k: {n for f in (r["src"], r["png"]) for n in (Path(f).name, Path(f).stem)} for k, r in files.items()}
+        if odd := [d for d in a.design if not any(Path(d).name in n for n in names.values())]:
+            raise ValueError(f"not a checked design: {', '.join(odd)}. Checked: {', '.join(sorted({Path(r['png']).stem for r in files.values()}))}")
+        files = {k: r for k, r in files.items() if names[k] & {Path(d).name for d in a.design}}
     if len(a.said.strip()) < 8:
         raise ValueError("write what the reader said the ad means, in their words")
     seen = receipts(job).get("read", {}).get("designs", {})
@@ -428,7 +431,7 @@ def cmd_gate(a):
                 if b.get(k) and u.get(k) is None:
                     notes.append(f"{k} UNMEASURED")
                 elif b.get(k) and u[k] > b[k]:
-                    problems.append(f"over budget: {k} {u[k]} > {b[k]}")
+                    notes.append(f"over budget: {k} {u[k]} > {b[k]}. Nothing to fix now: tell the user")
     if not problems:
         LOOKS.parent.mkdir(parents=True, exist_ok=True)
         rows = [x for x in (read_jsonl(LOOKS) if LOOKS.exists() else []) if x["job"] != job.resolve().name]

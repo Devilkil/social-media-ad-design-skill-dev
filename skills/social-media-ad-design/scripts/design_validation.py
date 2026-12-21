@@ -238,7 +238,7 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
                 add("WARN", "typography", f"{len(fams)} font families for {script} text ({', '.join(sorted(fams))}) — keep to 2")
         for pr in lay.get("problems", []):
             lvl = "ERROR" if pr["kind"] == "image" else "WARN"
-            add(lvl, pr["kind"], (pr["what"] if " has no " in pr["what"] else f"{pr['kind']} did not load: {pr['what']}" ))
+            add(lvl, pr["kind"], (pr["what"] if re.search(" has no | is drawn in ", pr["what"]) else f"{pr['kind']} did not load: {pr['what']}" ))
         for o in lay.get("overlaps", []):
             if not o["ok"]:
                 add("ERROR", "overlap", f"\"{o['a']}\" and \"{o['b']}\" touch or overlap")

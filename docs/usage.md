@@ -94,7 +94,7 @@ At every depth the skill checks that the idea isn't worn out, validates the desi
 python3 scripts/check.py gate my-job
 ```
 
-It says FAIL and lists what is missing if a check was skipped, a design changed after its check, or the job went over its budget. If you drop a design, delete its file.
+It says FAIL and lists what is missing if a check was skipped, a design changed after its check, or no usage was logged. A job that went over its budget still passes, with a note that you should be told. If you drop a design, delete its file.
 
 ## Search the reference library
 

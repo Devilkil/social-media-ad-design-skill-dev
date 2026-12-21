@@ -259,6 +259,7 @@ def shoot(width, height, out, samples=160, look="AgX - Medium High Contrast", ex
         except Exception:
             continue
     s.cycles.samples, s.cycles.use_denoising, s.cycles.max_bounces, s.cycles.transmission_bounces = samples, True, 14, 12
+    s.cycles.transparent_max_bounces = 64  # five cut-out sheets on top of each other turn black at the usual 8
     s.view_settings.view_transform, s.view_settings.exposure = view, exposure
     s.view_settings.look = look if view == "AgX" else "None"
     s.render.resolution_x, s.render.resolution_y = width, height

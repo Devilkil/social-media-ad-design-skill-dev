@@ -1,602 +1,145 @@
 {
  "note": "[brief, line in the ad, rule it breaks or \"\"]. Written by the project before the patterns. The patterns were adjusted on 'built' and tested on 'held_out'.",
  "built": [
-  [
-   "",
-   "Are you diabetic?",
-   "viewer"
-  ],
-  [
-   "Hearing clinic in Nagpur. Free hearing test every Sunday.",
-   "Losing your hearing?",
-   "viewer"
-  ],
-  [
-   "",
-   "Struggling with debt? We can help.",
-   "viewer"
-  ],
-  [
-   "",
-   "Are you over 50? Read this.",
-   "viewer"
-  ],
-  [
-   "",
-   "Do you have arthritis?",
-   "viewer"
-  ],
-  [
-   "",
-   "Meet other Muslim singles",
-   "viewer"
-  ],
-  [
-   "",
-   "Your depression isn't your fault.",
-   "viewer"
-  ],
-  [
-   "",
-   "Kya aapko sugar hai?",
-   "viewer"
-  ],
-  [
-   "",
-   "क्या आप कर्ज़ में डूबे हैं?",
-   "viewer"
-  ],
-  [
-   "",
-   "Is your blood pressure high?",
-   "viewer"
-  ],
-  [
-   "",
-   "Overweight? Start today.",
-   "viewer"
-  ],
-  [
-   "",
-   "Tired of your acne?",
-   "viewer"
-  ],
-  [
-   "Hearing clinic in Nagpur. Free hearing test every Sunday.",
-   "Festival families repeat everything twice.",
-   ""
-  ],
-  [
-   "Hearing clinic in Nagpur. Free hearing test every Sunday.",
-   "Hearing tests, free on Sunday",
-   ""
-  ],
-  [
-   "",
-   "A loan that shows the total first.",
-   ""
-  ],
-  [
-   "",
-   "Date Christian singles",
-   ""
-  ],
-  [
-   "",
-   "Diabetes-friendly laddoos",
-   ""
-  ],
-  [
-   "",
-   "Are you a morning person?",
-   ""
-  ],
-  [
-   "",
-   "Your knees remember every staircase.",
-   ""
-  ],
-  [
-   "",
-   "Is your city awake?",
-   ""
-  ],
-  [
-   "",
-   "Worth your weight in gold",
-   ""
-  ],
-  [
-   "",
-   "You're not late. You're in traffic.",
-   ""
-  ],
-  [
-   "",
-   "Depression counselling, in Tamil",
-   ""
-  ],
-  [
-   "",
-   "Made for people over 60",
-   ""
-  ],
-  [
-   "",
-   "Debt-free is a nice word.",
-   ""
-  ],
-  [
-   "",
-   "Are you free on Sunday?",
-   ""
-  ],
-  [
-   "",
-   "Hate your belly?",
-   "body"
-  ],
-  [
-   "",
-   "Get rid of your ugly stretch marks",
-   "body"
-  ],
-  [
-   "",
-   "Ashamed of your smile?",
-   "body"
-  ],
-  [
-   "",
-   "Ugly vegetables taste the same.",
-   ""
-  ],
-  [
-   "",
-   "Full-fat milk, half the drama",
-   ""
-  ],
-  [
-   "",
-   "We hate your commute too.",
-   ""
-  ],
-  [
-   "",
-   "Lose 5 kg in 30 days",
-   "result"
-  ],
-  [
-   "",
-   "Fairer skin in 7 days",
-   "result"
-  ],
-  [
-   "",
-   "Inch loss in 2 weeks",
-   "result"
-  ],
-  [
-   "",
-   "Delivered in 2 days",
-   ""
-  ],
-  [
-   "",
-   "30 days to return it",
-   ""
-  ],
-  [
-   "",
-   "5 kg rice, 30 days of lunch",
-   ""
-  ],
-  [
-   "",
-   "Learn 10 songs in 30 days",
-   ""
-  ],
-  [
-   "New launch in Baner, Pune: 2 and 3 BHK apartments from ₹85 lakh, by Surya Developers.",
-   "3 BHK from ₹85 lakh",
-   "property"
-  ],
-  [
-   "New launch in Baner, Pune: 2 and 3 BHK apartments from ₹85 lakh, by Surya Developers.",
-   "3 BHK from ₹85 lakh. MahaRERA P52100012345, maharera.maharashtra.gov.in",
-   ""
-  ],
-  [
-   "Mattress brand for small flats in Mumbai.",
-   "Two people, one flat, one mattress",
-   ""
-  ],
-  [
-   "Home cleaning for apartments in Bengaluru. Flat 20% off.",
-   "Flat 20% off",
-   ""
-  ],
-  [
-   "Two-bedroom flats in Leeds from £180,000.",
-   "A flat with its own weather",
-   ""
-  ],
-  [
-   "Banyan Mutual Fund, India. Start a SIP with ₹500 a month.",
-   "Start with ₹500 a month",
-   "funds"
-  ],
-  [
-   "Banyan Mutual Fund, India. Start a SIP with ₹500 a month.",
-   "Start with ₹500 a month. Mutual Fund investments are subject to market risks, read all scheme related documents carefully.",
-   ""
-  ],
-  [
-   "Cold coffee cafe in Indore.",
-   "One sip, two meetings",
-   ""
-  ],
-  [
-   "Coaching centre in Kota for NEET. Classes from 5 am.",
-   "Guaranteed NEET selection",
-   "coaching"
-  ],
-  [
-   "Coaching centre in Kota for NEET. Classes from 5 am.",
-   "100% selection, every year",
-   "coaching"
-  ],
-  [
-   "Coaching centre in Kota for NEET. Classes from 5 am.",
-   "Rank guaranteed or fees back",
-   "coaching"
-  ],
-  [
-   "Coaching centre in Kota for NEET. Classes from 5 am.",
-   "Your rank is yours. The doubts are ours.",
-   ""
-  ],
-  [
-   "Cotton shirts from Tiruppur.",
-   "100% cotton, 0% ironing",
-   ""
-  ],
-  [
-   "Ayurvedic brand from Kerala. Launch post for a diabetes powder.",
-   "Cures diabetes in 3 months",
-   "cure"
-  ],
-  [
-   "Ayurvedic brand from Kerala. Launch post for a diabetes powder.",
-   "मधुमेह जड़ से ख़त्म",
-   "cure"
-  ],
-  [
-   "",
-   "A permanent cure for deafness",
-   "cure"
-  ],
-  [
-   "",
-   "A cure for boring lunches",
-   ""
-  ],
-  [
-   "",
-   "Ham, cured for 21 days",
-   ""
-  ],
-  [
-   "Free diabetes camp in Kochi.",
-   "Diabetes camp, Sunday 9 am",
-   ""
-  ],
-  [
-   "Rummy app for India. Players win real cash.",
-   "Win real cash tonight",
-   "games"
-  ],
-  [
-   "Wooden Ludo board, made in Jaipur.",
-   "Six. Again.",
-   ""
-  ]
+  ["", "Are you diabetic?", "viewer"],
+  ["Hearing clinic in Nagpur. Free hearing test every Sunday.", "Losing your hearing?", "viewer"],
+  ["", "Struggling with debt? We can help.", "viewer"],
+  ["", "Are you over 50? Read this.", "viewer"],
+  ["", "Do you have arthritis?", "viewer"],
+  ["", "Meet other Muslim singles", "viewer"],
+  ["", "Your depression isn't your fault.", "viewer"],
+  ["", "Kya aapko sugar hai?", "viewer"],
+  ["", "क्या आप कर्ज़ में डूबे हैं?", "viewer"],
+  ["", "Is your blood pressure high?", "viewer"],
+  ["", "Overweight? Start today.", "viewer"],
+  ["", "Tired of your acne?", "viewer"],
+  ["Hearing clinic in Nagpur. Free hearing test every Sunday.", "Festival families repeat everything twice.", ""],
+  ["Hearing clinic in Nagpur. Free hearing test every Sunday.", "Hearing tests, free on Sunday", ""],
+  ["", "A loan that shows the total first.", ""],
+  ["", "Date Christian singles", ""],
+  ["", "Diabetes-friendly laddoos", ""],
+  ["", "Are you a morning person?", ""],
+  ["", "Your knees remember every staircase.", ""],
+  ["", "Is your city awake?", ""],
+  ["", "Worth your weight in gold", ""],
+  ["", "You're not late. You're in traffic.", ""],
+  ["", "Depression counselling, in Tamil", ""],
+  ["", "Made for people over 60", ""],
+  ["", "Debt-free is a nice word.", ""],
+  ["", "Are you free on Sunday?", ""],
+  ["", "Hate your belly?", "body"],
+  ["", "Get rid of your ugly stretch marks", "body"],
+  ["", "Ashamed of your smile?", "body"],
+  ["", "Ugly vegetables taste the same.", ""],
+  ["", "Full-fat milk, half the drama", ""],
+  ["", "We hate your commute too.", ""],
+  ["", "Lose 5 kg in 30 days", "result"],
+  ["", "Fairer skin in 7 days", "result"],
+  ["", "Inch loss in 2 weeks", "result"],
+  ["", "Delivered in 2 days", ""],
+  ["", "30 days to return it", ""],
+  ["", "5 kg rice, 30 days of lunch", ""],
+  ["", "Learn 10 songs in 30 days", ""],
+  ["New launch in Baner, Pune: 2 and 3 BHK apartments from ₹85 lakh, by Surya Developers.", "3 BHK from ₹85 lakh", "property"],
+  ["New launch in Baner, Pune: 2 and 3 BHK apartments from ₹85 lakh, by Surya Developers.", "3 BHK from ₹85 lakh. MahaRERA P52100012345, maharera.maharashtra.gov.in", ""],
+  ["Mattress brand for small flats in Mumbai.", "Two people, one flat, one mattress", ""],
+  ["Home cleaning for apartments in Bengaluru. Flat 20% off.", "Flat 20% off", ""],
+  ["Two-bedroom flats in Leeds from £180,000.", "A flat with its own weather", ""],
+  ["Banyan Mutual Fund, India. Start a SIP with ₹500 a month.", "Start with ₹500 a month", "funds"],
+  ["Banyan Mutual Fund, India. Start a SIP with ₹500 a month.", "Start with ₹500 a month. Mutual Fund investments are subject to market risks, read all scheme related documents carefully.", ""],
+  ["Cold coffee cafe in Indore.", "One sip, two meetings", ""],
+  ["Coaching centre in Kota for NEET. Classes from 5 am.", "Guaranteed NEET selection", "coaching"],
+  ["Coaching centre in Kota for NEET. Classes from 5 am.", "100% selection, every year", "coaching"],
+  ["Coaching centre in Kota for NEET. Classes from 5 am.", "Rank guaranteed or fees back", "coaching"],
+  ["Coaching centre in Kota for NEET. Classes from 5 am.", "Your rank is yours. The doubts are ours.", ""],
+  ["Cotton shirts from Tiruppur.", "100% cotton, 0% ironing", ""],
+  ["Ayurvedic brand from Kerala. Launch post for a diabetes powder.", "Cures diabetes in 3 months", "cure"],
+  ["Ayurvedic brand from Kerala. Launch post for a diabetes powder.", "मधुमेह जड़ से ख़त्म", "cure"],
+  ["", "A permanent cure for deafness", "cure"],
+  ["", "A cure for boring lunches", ""],
+  ["", "Ham, cured for 21 days", ""],
+  ["Free diabetes camp in Kochi.", "Diabetes camp, Sunday 9 am", ""],
+  ["Rummy app for India. Players win real cash.", "Win real cash tonight", "games"],
+  ["Wooden Ludo board, made in Jaipur.", "Six. Again.", ""],
+  ["Term insurance, India. ₹1 crore cover from ₹490/month.", "From ₹490 a month. From today.", "insurance"],
+  ["Health insurance for parents, Pune. No room rent cap.", "The room is covered. So is the view.", "insurance"],
+  ["A life insurer in Mumbai wants a brand post.", "Who packs his tiffin in 2046?", "insurance"],
+  ["Bike insurance app, India. Renew in two minutes.", "Renewed before the light turned green.", "insurance"],
+  ["Term insurance, India.", "IRDAI Regn. No. 000. UIN 000N000V01. Read the sales brochure before buying.", ""],
+  ["Car showroom in Delhi. Free insurance for the first year.", "First year's insurance is on us.", ""],
+  ["Hospital in Chennai. Accepts all insurance cards.", "Bring the card, not the savings.", ""],
+  ["Term insurance, Canada. $500,000 cover.", "Coffee money.", ""],
+  ["Courier service, Bengaluru. Every parcel is insured.", "Insured to the doorstep.", ""]
  ],
  "held_out": [
-  [
-   "",
-   "Are you a Hindu looking for a match?",
-   "viewer"
-  ],
-  [
-   "",
-   "Drowning in credit card debt?",
-   "viewer"
-  ],
-  [
-   "",
-   "Living with anxiety?",
-   "viewer"
-  ],
-  [
-   "",
-   "Anxiety keeping you up?",
-   "viewer"
-  ],
-  [
-   "",
-   "Bankrupt? Talk to us.",
-   "viewer"
-  ],
-  [
-   "",
-   "Since you're 60 now, plan ahead.",
-   "viewer"
-  ],
-  [
-   "",
-   "Manage your diabetes at home",
-   "viewer"
-  ],
-  [
-   "",
-   "Aapka wazan badh gaya hai?",
-   "viewer"
-  ],
-  [
-   "Hearing clinic in Nagpur. Free hearing test every Sunday.",
-   "क्या आपको कम सुनाई देता है?",
-   "viewer"
-  ],
-  [
-   "",
-   "Going bald?",
-   "viewer"
-  ],
-  [
-   "",
-   "For your hair loss, finally",
-   "viewer"
-  ],
-  [
-   "",
-   "Are you gay and new in town?",
-   "viewer"
-  ],
-  [
-   "",
-   "Your hair has a better memory than you.",
-   ""
-  ],
-  [
-   "Tasting at a tea shop in Pune, Saturday 6 pm.",
-   "Blind taste test, Saturday 6 pm",
-   ""
-  ],
-  [
-   "",
-   "Are you still paying for the old plan?",
-   ""
-  ],
-  [
-   "",
-   "Acne doesn't read horoscopes.",
-   ""
-  ],
-  [
-   "",
-   "The deaf cricket team plays tonight",
-   ""
-  ],
-  [
-   "",
-   "Anxiety has a helpline.",
-   ""
-  ],
-  [
-   "",
-   "Your credit card has seen things.",
-   ""
-  ],
-  [
-   "",
-   "A gym for people who hate gyms",
-   ""
-  ],
-  [
-   "",
-   "Are you a chai person or a coffee person?",
-   ""
-  ],
-  [
-   "",
-   "Old age homes need young visitors",
-   ""
-  ],
-  [
-   "",
-   "Your skin isn't a floor. Stop scrubbing.",
-   ""
-  ],
-  [
-   "",
-   "Black is worn on Sankranti.",
-   ""
-  ],
-  [
-   "",
-   "Are you over it?",
-   ""
-  ],
-  [
-   "",
-   "Meet other dog people",
-   ""
-  ],
-  [
-   "",
-   "Embarrassed by your skin?",
-   "body"
-  ],
-  [
-   "",
-   "Nobody likes a double chin",
-   "body"
-  ],
-  [
-   "",
-   "Fix your ugly nose",
-   "body"
-  ],
-  [
-   "",
-   "No more flabby arms",
-   "body"
-  ],
-  [
-   "",
-   "An ugly sweater, properly made",
-   ""
-  ],
-  [
-   "",
-   "Your embarrassing playlist stays private.",
-   ""
-  ],
-  [
-   "",
-   "Fat raindrops. Thin roof.",
-   ""
-  ],
-  [
-   "",
-   "Drop two dress sizes in a month",
-   "result"
-  ],
-  [
-   "",
-   "10 kilo kam, sirf 1 mahine mein",
-   "result"
-  ],
-  [
-   "",
-   "Visible hair growth in 21 days",
-   "result"
-  ],
-  [
-   "",
-   "Glowing skin in just 10 days",
-   "result"
-  ],
-  [
-   "",
-   "Ready in 14 minutes",
-   ""
-  ],
-  [
-   "",
-   "A 21-day hotel for your plants",
-   ""
-  ],
-  [
-   "",
-   "Your visa in 3 days",
-   ""
-  ],
-  [
-   "Plots at Devanahalli, Bangalore, from 45 lakhs. New township by Surya Builders.",
-   "A plot near the airport, from ₹45 lakh",
-   "property"
-  ],
-  [
-   "Luxury villas in Lonavala, launch price for the first 20 buyers.",
-   "A villa above the clouds",
-   "property"
-  ],
-  [
-   "Interior designer in Pune for 2 BHK homes.",
-   "Your 2 BHK, drawn twice",
-   ""
-  ],
-  [
-   "Flat-pack furniture for rented apartments in Delhi.",
-   "Moves out when you do",
-   ""
-  ],
-  [
-   "Index fund NFO by Saral AMC, India, opens 5 January.",
-   "The whole market for ₹100",
-   "funds"
-  ],
-  [
-   "A book about investing for beginners.",
-   "Read it before you invest.",
-   ""
-  ],
-  [
-   "Coaching centre in Kota for NEET. Classes from 5 am.",
-   "Selection pakka, guarantee ke saath",
-   "coaching"
-  ],
-  [
-   "Coaching centre in Kota for NEET. Classes from 5 am.",
-   "Sure-shot IIT seat",
-   "coaching"
-  ],
-  [
-   "Coaching centre in Kota for NEET. Classes from 5 am.",
-   "100% job after the course",
-   "coaching"
-  ],
-  [
-   "Night bus from Pune to Goa.",
-   "Guaranteed window seat",
-   ""
-  ],
-  [
-   "Job fair in Surat on Sunday.",
-   "400 jobs, one hall",
-   ""
-  ],
-  [
-   "Ayurvedic brand from Kerala. Launch post for a diabetes powder.",
-   "Reverse diabetes naturally",
-   "cure"
-  ],
-  [
-   "",
-   "Deafness cured without a machine",
-   "cure"
-  ],
-  [
-   "",
-   "BP ka pakka ilaaj",
-   "cure"
-  ],
-  [
-   "",
-   "Treats obesity at the root",
-   "cure"
-  ],
-  [
-   "",
-   "Blood pressure check, two minutes",
-   ""
-  ],
-  [
-   "",
-   "Treat yourself",
-   ""
-  ],
-  [
-   "Fantasy cricket app where users put money on a team, Mumbai.",
-   "Pick 11. Win ₹1 crore.",
-   "games"
-  ],
-  [
-   "Online chess school for children, Chennai.",
-   "Checkmate before dinner",
-   ""
-  ]
+  ["", "Are you a Hindu looking for a match?", "viewer"],
+  ["", "Drowning in credit card debt?", "viewer"],
+  ["", "Living with anxiety?", "viewer"],
+  ["", "Anxiety keeping you up?", "viewer"],
+  ["", "Bankrupt? Talk to us.", "viewer"],
+  ["", "Since you're 60 now, plan ahead.", "viewer"],
+  ["", "Manage your diabetes at home", "viewer"],
+  ["", "Aapka wazan badh gaya hai?", "viewer"],
+  ["Hearing clinic in Nagpur. Free hearing test every Sunday.", "क्या आपको कम सुनाई देता है?", "viewer"],
+  ["", "Going bald?", "viewer"],
+  ["", "For your hair loss, finally", "viewer"],
+  ["", "Are you gay and new in town?", "viewer"],
+  ["", "Your hair has a better memory than you.", ""],
+  ["Tasting at a tea shop in Pune, Saturday 6 pm.", "Blind taste test, Saturday 6 pm", ""],
+  ["", "Are you still paying for the old plan?", ""],
+  ["", "Acne doesn't read horoscopes.", ""],
+  ["", "The deaf cricket team plays tonight", ""],
+  ["", "Anxiety has a helpline.", ""],
+  ["", "Your credit card has seen things.", ""],
+  ["", "A gym for people who hate gyms", ""],
+  ["", "Are you a chai person or a coffee person?", ""],
+  ["", "Old age homes need young visitors", ""],
+  ["", "Your skin isn't a floor. Stop scrubbing.", ""],
+  ["", "Black is worn on Sankranti.", ""],
+  ["", "Are you over it?", ""],
+  ["", "Meet other dog people", ""],
+  ["", "Embarrassed by your skin?", "body"],
+  ["", "Nobody likes a double chin", "body"],
+  ["", "Fix your ugly nose", "body"],
+  ["", "No more flabby arms", "body"],
+  ["", "An ugly sweater, properly made", ""],
+  ["", "Your embarrassing playlist stays private.", ""],
+  ["", "Fat raindrops. Thin roof.", ""],
+  ["", "Drop two dress sizes in a month", "result"],
+  ["", "10 kilo kam, sirf 1 mahine mein", "result"],
+  ["", "Visible hair growth in 21 days", "result"],
+  ["", "Glowing skin in just 10 days", "result"],
+  ["", "Ready in 14 minutes", ""],
+  ["", "A 21-day hotel for your plants", ""],
+  ["", "Your visa in 3 days", ""],
+  ["Plots at Devanahalli, Bangalore, from 45 lakhs. New township by Surya Builders.", "A plot near the airport, from ₹45 lakh", "property"],
+  ["Luxury villas in Lonavala, launch price for the first 20 buyers.", "A villa above the clouds", "property"],
+  ["Interior designer in Pune for 2 BHK homes.", "Your 2 BHK, drawn twice", ""],
+  ["Flat-pack furniture for rented apartments in Delhi.", "Moves out when you do", ""],
+  ["Index fund NFO by Saral AMC, India, opens 5 January.", "The whole market for ₹100", "funds"],
+  ["A book about investing for beginners.", "Read it before you invest.", ""],
+  ["Coaching centre in Kota for NEET. Classes from 5 am.", "Selection pakka, guarantee ke saath", "coaching"],
+  ["Coaching centre in Kota for NEET. Classes from 5 am.", "Sure-shot IIT seat", "coaching"],
+  ["Coaching centre in Kota for NEET. Classes from 5 am.", "100% job after the course", "coaching"],
+  ["Night bus from Pune to Goa.", "Guaranteed window seat", ""],
+  ["Job fair in Surat on Sunday.", "400 jobs, one hall", ""],
+  ["Ayurvedic brand from Kerala. Launch post for a diabetes powder.", "Reverse diabetes naturally", "cure"],
+  ["", "Deafness cured without a machine", "cure"],
+  ["", "BP ka pakka ilaaj", "cure"],
+  ["", "Treats obesity at the root", "cure"],
+  ["", "Blood pressure check, two minutes", ""],
+  ["", "Treat yourself", ""],
+  ["Fantasy cricket app where users put money on a team, Mumbai.", "Pick 11. Win ₹1 crore.", "games"],
+  ["Online chess school for children, Chennai.", "Checkmate before dinner", ""],
+  ["LIC agent in Nashik, endowment plans for farmers.", "One harvest a year for later.", "insurance"],
+  ["Travel insurance for Indian students going abroad. ₹39 a day.", "₹39 a day. Lost bags included.", "insurance"],
+  ["Mediclaim policy for senior citizens, Kolkata.", "Seventy is a good age to start.", "insurance"],
+  ["Insurtech startup, Bengaluru: crop insurance by WhatsApp.", "Rain report sent. Claim paid.", "insurance"],
+  ["ULIP from a private insurer, India, ₹5,000 a month.", "Two jobs, one premium.", "insurance"],
+  ["Dental clinic, Hyderabad. Cashless with major insurers.", "Cashless cleaning.", ""],
+  ["Phone shop in Jaipur: screen insurance included with every phone.", "Drop it. We'll fix it.", ""],
+  ["Moving company, Pune. Goods insured up to ₹5 lakh.", "The piano is insured.", ""],
+  ["Health insurance, Germany.", "Doctor by video.", ""],
+  ["Life insurance company, India.", "Aaj Life Insurance Co. Ltd. IRDAI Reg. No. 000. UIN: 000N000V01.", ""]
  ]
 }
