@@ -65,9 +65,7 @@ def main():
     ap.add_argument("--limit", type=int, default=24, help="images per project sheet")
     ap.add_argument("--text", type=int, default=600, help="characters of case-study text to print per project")
     a = ap.parse_args()
-    files = [p for c in a.captures for p in (sorted(Path(c).parent.glob(Path(c).name)) if "*" in c else [Path(c)])]
-    if not files:
-        raise ValueError("no capture files matched")
+    files = [Path(p) for p in expand(a.captures)]
     if not a.out and not a.sheets:
         ap.error("give --out for grid captures, --sheets for project captures, or both")
     seen = {r.get("url") for r in read_jsonl(a.out)} if a.out and a.append else set()

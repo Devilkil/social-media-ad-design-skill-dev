@@ -187,6 +187,9 @@ def main():
     else:
         for r in out:
             print(json.dumps(r, ensure_ascii=False))
+    if out and not any(str(r.get("fetch_status")).startswith("ok") for r in out):
+        eprint("nothing could be read: open these pages in the browser instead")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

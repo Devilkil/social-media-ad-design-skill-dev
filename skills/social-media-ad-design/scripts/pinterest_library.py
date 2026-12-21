@@ -11,7 +11,8 @@ rows [pin_id, hash, ext, title, carousel_slides].
   py pinterest_library.py stats   --lib research/library
 
 Layout written under --lib:
-  index.jsonl                      one record per (board, pin) with ids, links, titles, status
+  index.jsonl                      one record per (board, pin) with ids, links, titles, status; ingesting more captures
+                                   adds to it, and a pin keeps its number, tags and note when its board is captured again
   images/<profile>/<board>/<NNNN>_<pin_id>.<ext>
   sheets/<profile>__<board>/sheet-XX.png + sheet-index.json   numbered contact sheets for inspection
   duplicates.json                  exact + perceptual duplicate groups across all boards
@@ -22,6 +23,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures as cf
 import json
+import re
 import sys
 import time
 import urllib.request
@@ -29,12 +31,17 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, USER_AGENT, dhash, eprint, hamming, phash, read_jsonl, write_jsonl  # noqa: E402
+from _common import cli, USER_AGENT, dhash, eprint, phash, read_jsonl, write_jsonl, write_whole  # noqa: E402
 
 
 def img_url(h: str, ext: str, size: str = "736x") -> str:
     ext = {"j": "jpg", "p": "png", "g": "gif", "w": "webp"}.get(ext, ext)
     return f"https://i.pinimg.com/{size}/{h[0:2]}/{h[2:4]}/{h[4:6]}/{h}.{ext}"
+
+
+def place(r) -> int:
+    """Where the pin stood on the page when it was last captured. Its "order" is its number in the library and never changes."""
+    return r.get("position") or r.get("order", 0)
 
 
 def set_origin(rows):
@@ -51,7 +58,7 @@ def set_origin(rows):
         c = Counter(r["pin_id"][:-9] for r in num)
         for r in v:
             pid = r.get("pin_id") or ""
-            past_end = bool(total) and r.get("order", 0) > total  # Pinterest lists the board's own pins first
+            past_end = bool(total) and place(r) > total  # Pinterest lists the board's own pins first
             r["origin"] = "suggested" if past_end or (pid.isdigit() and c[pid[:-9]] < 0.1 * len(num)) else "board"
             r.pop("maybe_not_board_pin", None)
         # Small boards without a total: the board's own pins come first, so a closing run of pins from other
@@ -59,30 +66,38 @@ def set_origin(rows):
         if not total and num:
             top, n_top = c.most_common(1)[0]
             if n_top >= 0.5 * len(num):
-                last = max(r.get("order", 0) for r in num if r["pin_id"][:-9] == top)
+                last = max(place(r) for r in num if r["pin_id"][:-9] == top)
                 for r in v:
                     pid = r.get("pin_id") or ""
-                    if r.get("order", 0) > last and pid.isdigit() and pid[:-9] != top:
+                    if place(r) > last and pid.isdigit() and pid[:-9] != top:
                         r["origin"] = "suggested"
 
 
 def cmd_ingest(a):
     lib = Path(a.lib)
     lib.mkdir(parents=True, exist_ok=True)
-    old = {(r["board"], r["hash"]): r for r in read_jsonl(lib / "index.jsonl")}
-    rows, report = [], []
+    index = {(r["board"], r["hash"]): r for r in read_jsonl(lib / "index.jsonl")}
+    before, report = len(index), []
+    last = Counter()
+    for r in index.values():
+        last[r["board"]] = max(last[r["board"]], r["order"])
     for f in sorted(Path(a.captures).glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
         board_path = d.get("board", "").strip("/")
         parts = board_path.split("/")
-        profile, board = (parts + ["", ""])[:2]
+        profile, board = ("" if set(x) <= {"."} or "\\" in x or ":" in x else x for x in (parts + ["", ""])[:2])  # they become folder names
         for i, r in enumerate(d.get("rows", []), 1):
             pin_id, h, ext, title = r[0], r[1], r[2], (r[3] if len(r) > 3 else "")
+            if not (re.fullmatch(r"[\w-]*", pin_id or "") and re.fullmatch(r"\w+", h) and re.fullmatch(r"\w+", ext)):
+                eprint(f"  skipped a row that isn't a pin in {f.name}")
+                continue
             slides = r[4] if len(r) > 4 else ""
-            key = (board_path, h)
-            rec = old.get(key, {})
+            rec = index.setdefault((board_path, h), {"order": 0})
+            if not rec["order"]:
+                last[board_path] += 1
+                rec["order"] = last[board_path]
             rec.update({
-                "board": board_path, "profile": profile, "board_slug": board, "order": i,
+                "board": board_path, "profile": profile, "board_slug": board, "position": i,
                 "pin_id": pin_id, "pin_url": f"https://www.pinterest.com/pin/{pin_id}/" if pin_id else "",
                 "hash": h, "ext": ext, "image": img_url(h, ext), "original": img_url(h, ext, "originals"),
                 "title": title, "carousel_slides": int(slides) if str(slides).isdigit() else None,
@@ -90,12 +105,12 @@ def cmd_ingest(a):
                 "captured_at": d.get("captured_at"), "source": "pinterest",
             })
             rec.setdefault("status", "discovered")
-            rows.append(rec)
         report.append(f"{board_path}: {len(d.get('rows', []))} captured / {d.get('board_total')} on board")
+    rows = list(index.values())
     set_origin(rows)
     write_jsonl(lib / "index.jsonl", rows)
     print("\n".join(report))
-    print(f"{len(rows)} records -> {lib / 'index.jsonl'}")
+    print(f"{len(rows)} records ({len(rows) - before} new) -> {lib / 'index.jsonl'}")
 
 
 def _dl(job):
@@ -106,7 +121,7 @@ def _dl(job):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Referer": "https://www.pinterest.com/"})
             with urllib.request.urlopen(req, timeout=30) as r:
-                dest.write_bytes(r.read())
+                write_whole(dest, r.read())
             return "ok"
         except Exception as e:
             err = str(e)
@@ -135,6 +150,7 @@ def cmd_download(a):
 
 
 def cmd_dedupe(a):
+    import numpy as np
     from PIL import Image
     lib = Path(a.lib)
     rows = read_jsonl(lib / "index.jsonl")
@@ -156,10 +172,13 @@ def cmd_dedupe(a):
                 r["image_error"] = True
     near, seen = [], set()
     with_ph = [r for r in uniq if r.get("phash")]
+    codes = np.array([int(r["phash"], 16) for r in with_ph], dtype=np.uint64).view(np.uint16).reshape(-1, 4)
+    ones = np.array([bin(n).count("1") for n in range(65536)], dtype=np.uint8)  # differing bits of 16-bit pieces
     for i, r in enumerate(with_ph):
         if r["hash"] in seen:
             continue
-        grp = [x for x in with_ph[i + 1:] if x["hash"] not in seen and hamming(r["phash"], x["phash"]) <= a.threshold]
+        close = np.flatnonzero(ones[codes[i + 1:] ^ codes[i]].sum(axis=1) <= a.threshold) + i + 1
+        grp = [with_ph[k] for k in close if with_ph[k]["hash"] not in seen]
         if grp:
             seen.update(x["hash"] for x in grp)
             near.append([f"{r['board']}#{r['order']}"] + [f"{x['board']}#{x['order']}" for x in grp])
@@ -174,7 +193,7 @@ def cmd_dedupe(a):
         first = by_hash[r["hash"]][0]
         r["duplicate_of"] = (f"{first['board']}#{first['order']}" if first is not r else None) or dup_of.get(key)
     write_jsonl(lib / "index.jsonl", rows)
-    (lib / "duplicates.json").write_text(json.dumps({"exact_same_image": exact, "near_identical": near}, indent=1), encoding="utf-8")
+    write_whole(lib / "duplicates.json", json.dumps({"exact_same_image": exact, "near_identical": near}, indent=1))
     nd = sum(1 for r in rows if r.get("duplicate_of"))
     print(f"{len(rows)} records, {len(uniq)} unique images, {len(exact)} exact groups, {len(near)} near-identical groups, {nd} records marked duplicate")
 

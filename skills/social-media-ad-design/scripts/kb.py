@@ -37,7 +37,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import KB_DIR, USER_DIR, _fail, cli, eprint, hamming, load_image, normalize_url, read_jsonl  # noqa: E402
+from _common import positive, KB_DIR, USER_DIR, _fail, cli, eprint, hamming, load_image, normalize_url, read_jsonl  # noqa: E402
 
 SHIPPED = KB_DIR / "reference-index.jsonl"  # comes with the skill, read only
 INDEX = USER_DIR / "reference-index.jsonl"  # the user's own additions, kept through updates
@@ -335,7 +335,7 @@ def main():
     si = sub.add_parser("similar")
     si.add_argument("image")
     for p in (se, si):
-        p.add_argument("--limit", type=int, default=12)
+        p.add_argument("--limit", type=positive, default=12)
     for f in ("industry", "approach", "layout", "source", "status", "tag", "timeless_or_trend"):
         se.add_argument(f"--{f.replace('_', '-')}", dest=f)
     sh = sub.add_parser("show")

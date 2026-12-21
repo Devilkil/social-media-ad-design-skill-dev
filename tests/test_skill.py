@@ -326,6 +326,17 @@ class Intelligence(unittest.TestCase):
             self.assertEqual(r.returncode, 2, args)
             self.assertNotIn("Traceback", r.stderr, args)
 
+    def test_empty_searches_and_unknown_categories_say_so(self):
+        for args in (("pin_search.py", ""), ("pin_search.py", "--like", " "), ("pin_search.py", "tea", "--limit", 0), ("kb.py", "search", "tea", "--limit", -3)):
+            self.assertEqual(run(*args).returncode, 2, args)
+        self.assertIn("showing 1", run("pin_search.py", "coffee", "--limit", 1).stdout)
+        idea = "A cup of tea drawn as a battery that is charging up"
+        self.assertIn("no saturation row", run("concept_check.py", "--category", "zzzz", idea).stdout)
+        self.assertNotIn("no saturation row", run("concept_check.py", "--category", "coffee", idea).stdout)
+        r = run("metadata_extraction.py", (ROOT / "README.md").as_uri())
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("not a web address", r.stdout)
+
     def test_layer_spec(self):
         p = self._layout("spec", "Fraunces", 80)
         spec = json.loads(run("layer_spec.py", p).stdout)
@@ -425,6 +436,87 @@ class Execution(unittest.TestCase):
         b = json.loads(run("visual_analysis.py", T / "c.png").stdout)
         self.assertEqual(a, b)
         self.assertTrue(any((T / "cache").rglob("*.json")))
+
+
+class Capture(unittest.TestCase):
+    """Reference research: browser snippet -> local server -> index, on a made-up Pinterest page (no network)."""
+    CELL = ('<div data-grid-item="true"><a href="/pin/{pin}/" aria-label="{title}"><img src="https://i.pinimg.com/236x/{a}/{b}/{c}/{h}.jpg" '
+            'srcset="https://i.pinimg.com/236x/{a}/{b}/{c}/{h}.jpg 1x, https://i.pinimg.com/736x/{a}/{b}/{c}/{h}.jpg 2x"></a></div>')
+
+    def page(self, n, extra=""):
+        cells = "".join(self.CELL.format(pin=1000000000001 + i, title=f"Ad {i} चाय", h=(h := f"{i:032x}"), a=h[:2], b=h[2:4], c=h[4:6]) for i in range(1, n + 1))
+        return f"<!doctype html><meta charset=utf-8><body>{extra}{cells}</body>"
+
+    def test_browser_to_library(self):
+        import threading
+        sys.path.insert(0, str(SCRIPTS))
+        import capture_server
+        import render as R
+        from playwright.sync_api import sync_playwright
+        caps = T / "caps"
+        caps.mkdir(exist_ok=True)
+        capture_server.H.out = caps
+        server = capture_server.Server(("127.0.0.1", 0), capture_server.H)
+        port = server.server_address[1]
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with sync_playwright() as pw:
+                browser = R.launch_browser(pw)
+                ctx = browser.new_context()
+                ctx.route("https://**/*", lambda r: r.fulfill(status=200, content_type="text/html", body=self.page(5, "<div>5 Pins</div>")) if "/pinterest.com" in r.request.url or ".pinterest.com" in r.request.url else r.abort())
+                tabs = []
+                for url, js in (("https://in.pinterest.com/search/pins/?q=%E0%A4%9A%E0%A4%BE%E0%A4%AF", "pinterest_search_capture.js"),
+                                ("https://in.pinterest.com/anna/ads/", "pinterest_board_capture.js")):
+                    tab = ctx.new_page()
+                    tab.goto(url)
+                    tab.evaluate(f"window.__PORT = {port}; window.__MAX = 5")
+                    tab.evaluate((SCRIPTS / js).read_text(encoding="utf-8") + ";1")
+                    tabs.append(tab)
+                for tab in tabs:
+                    tab.wait_for_url("**/recv*", timeout=25000)
+                    tab.wait_for_function("window.__saved", timeout=5000)
+                browser.close()
+        finally:
+            server.shutdown()
+            server.server_close()
+        found = sorted(f.name for f in caps.glob("*.json"))
+        self.assertEqual(len(found), 2, found)
+        search = next(f for f in found if f.startswith("pinsearch"))
+        run("pinterest_ingest.py", caps / search, "--out", T / "pins.jsonl")
+        pins = [json.loads(x) for x in (T / "pins.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual((len(pins), pins[0]["query"], pins[0]["pin_url"]), (5, "चाय", "https://in.pinterest.com/pin/1000000000002/"))
+        (caps / search).unlink()
+        lib = T / "pinlib"
+        r = run("pinterest_library.py", "ingest", "--captures", caps, "--lib", lib)
+        self.assertIn("5 captured / 5 on board", r.stdout, r.stderr)
+
+    def test_new_captures_never_lose_notes(self):
+        lib = T / "keep"
+        def ingest(name, board, pins):
+            d = T / name
+            d.mkdir(exist_ok=True)
+            (d / "c.json").write_text(json.dumps({"board": board, "page": "x", "board_total": len(pins), "rows": [[str(p), f"{p:032x}", "j", f"pin {p}", ""] for p in pins]}), encoding="utf-8")
+            run("pinterest_library.py", "ingest", "--captures", d, "--lib", lib)
+        def rows():
+            return {r["title"]: r for r in map(json.loads, (lib / "index.jsonl").read_text(encoding="utf-8").splitlines())}
+        ingest("k1", "anna/ads", [1000000000001, 1000000000002])
+        (lib / "tags").mkdir()
+        (lib / "tags" / "anna__ads.tsv").write_text("2\tTYPE *\tmy own note\n", encoding="utf-8")
+        run("pinterest_library.py", "mark", "--lib", lib)
+        ingest("k2", "ben/type", [2000000000001])
+        ingest("k3", "anna/ads", [1000000000009, 1000000000001, 1000000000002])  # a new pin on top moves the others down
+        run("pinterest_library.py", "mark", "--lib", lib)
+        now = rows()
+        self.assertEqual(len(now), 4)
+        self.assertEqual([k for k, r in now.items() if r.get("note")], ["pin 1000000000002"])
+
+    def test_only_design_sites_may_save(self):
+        sys.path.insert(0, str(SCRIPTS))
+        from capture_server import ALLOWED_ORIGINS
+        for o in ("https://www.pinterest.com", "https://in.pinterest.com", "https://pinterest.co.uk", "https://www.behance.net", "https://www.are.na"):
+            self.assertTrue(ALLOWED_ORIGINS.match(o), o)
+        for o in ("https://pinterest.com.evil.example", "https://pinterest.evil", "https://evilpinterest.com", "http://www.pinterest.com", "https://behance.net.example", "null"):
+            self.assertFalse(ALLOWED_ORIGINS.match(o), o)
 
 
 class Gate(unittest.TestCase):

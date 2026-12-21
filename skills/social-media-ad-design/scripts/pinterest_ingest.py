@@ -18,6 +18,7 @@ import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import unquote_plus
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import cli, eprint, expand, read_jsonl, write_jsonl  # noqa: E402
@@ -39,7 +40,8 @@ def main():
     for f in expand(a.captures):
         data = json.loads(Path(f).read_text(encoding="utf-8"))
         page = data.get("page", "")
-        q = a.query or (re.search(r"[?&]q=([^&]+)", page) or [None, ""])[1].replace("%20", " ").replace("+", " ")
+        q = a.query or (re.search(r"[?&]q=([^&]+)", page) or [None, ""])[1]
+        q = unquote_plus(q)  # चाय arrives as %E0%A4%9A...
         n = 0
         for it in data.get("items", []):
             k = image_key(it.get("image", ""))

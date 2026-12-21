@@ -11,13 +11,22 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-ALLOWED_ORIGINS = re.compile(r"^https://([a-z0-9-]+\.)*(pinterest\.[a-z.]+|behance\.net|dribbble\.com|are\.na|savee\.it)$")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _common import cli  # noqa: E402
+
+# Pinterest's own country sites, written out: "pinterest." followed by anything would also trust pinterest.com.someone-else.example
+PINTEREST = r"pinterest\.(?:com|com\.au|com\.mx|com\.br|co\.uk|co\.kr|co\.in|at|ca|ch|cl|de|dk|es|fi|fr|ie|in|info|it|jp|nl|no|nz|ph|pt|ru|se)"
+SITES = rf"^https://(?:[a-z0-9-]+\.)*(?:{PINTEREST}|behance\.net|dribbble\.com|are\.na|savee\.it)$"
+ALLOWED_ORIGINS = re.compile(SITES)
+MAX_BODY = 100_000_000
 
 
 def free_name(p: Path) -> Path:
@@ -55,7 +64,7 @@ class H(BaseHTTPRequestHandler):
 <body style="font:14px system-ui;padding:20px">waiting for capture...<pre id=log></pre><script>
 const log = m => document.getElementById('log').textContent += m + '\\n';
 window.addEventListener('message', async (e) => {
-  if (!/^https:\\/\\/([a-z0-9-]+\\.)*(pinterest\\.[a-z.]+|behance\\.net|dribbble\\.com|are\\.na|savee\\.it)$/.test(e.origin)) return;
+  if (!new RegExp(__SITES__).test(e.origin)) return;
   const {name, payload} = e.data || {};
   if (!name) return;
   const r = await fetch('/save?name=' + encodeURIComponent(name), {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)}).then(r=>r.json()).catch(err=>({error:String(err)}));
@@ -76,8 +85,9 @@ if (window.opener) window.opener.postMessage({ready: true}, '*');
     history.replaceState(null, '', '/recv');
   } catch (err) { log('error ' + err); window.__saved = {error: String(err)}; }
 })();
-</script>"""
+</script>""".replace(b"__SITES__", json.dumps(SITES).encode())
         self.send_response(200)
+        self.send_header("X-Frame-Options", "DENY")  # no hidden frames: a hand-off has to happen in a tab you can see
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.end_headers()
         self.wfile.write(page)
@@ -97,11 +107,12 @@ if (window.opener) window.opener.postMessage({ready: true}, '*');
             return
         q = parse_qs(urlparse(self.path).query)
         name = re.sub(r"[^A-Za-z0-9._-]", "_", (q.get("name") or ["capture.json"])[0])[:120]
-        n = int(self.headers.get("Content-Length", 0))
-        body = self.rfile.read(n)
         try:
-            data = json.loads(body)
-        except Exception:
+            n = int(self.headers.get("Content-Length", 0))
+            data = json.loads(self.rfile.read(n)) if 0 < n <= MAX_BODY else None
+            if not isinstance(data, (dict, list)):
+                raise ValueError
+        except ValueError:
             self.send_response(400)
             self._cors()
             self.end_headers()
@@ -109,7 +120,8 @@ if (window.opener) window.opener.postMessage({ready: true}, '*');
         with LOCK:
             p = free_name(self.out / name)
             p.write_text(json.dumps(data, ensure_ascii=True, indent=1), encoding="utf-8")
-        cnt = len(data.get("items", [])) if isinstance(data, dict) else len(data)
+        found = data if isinstance(data, list) else data.get("items") or data.get("rows")
+        cnt = len(found) if isinstance(found, list) else 0
         print(f"saved {p} ({cnt} items)", flush=True)
         self.send_response(200)
         self._cors()
@@ -121,6 +133,10 @@ if (window.opener) window.opener.postMessage({ready: true}, '*');
         pass
 
 
+class Server(ThreadingHTTPServer):
+    allow_reuse_address = os.name != "nt"  # Windows would let a second server share the port and lose captures between the two
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True)
@@ -128,9 +144,13 @@ def main():
     a = ap.parse_args()
     H.out = Path(a.out)
     H.out.mkdir(parents=True, exist_ok=True)
+    try:
+        server = Server(("127.0.0.1", a.port), H)
+    except OSError:
+        raise ValueError(f"port {a.port} is taken, probably by a capture server that is still running: stop it, or use --port") from None
     print(f"capture server on http://127.0.0.1:{a.port} -> {H.out.resolve()}", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", a.port), H).serve_forever()
+    server.serve_forever()
 
 
 if __name__ == "__main__":
-    main()
+    cli(main)

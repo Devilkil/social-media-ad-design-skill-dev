@@ -77,6 +77,8 @@ def cmd_concepts(a):
     save(Path(a.job), "concepts", {"count": len(cs), "verdicts": [r["verdict"] for r in res], "compared": n,
                                     "file": rel(Path(a.file), Path(a.job)) if a.file else None, "texts": cs if a.file else None})
     print(f"compared with {n} ads. Replace WORN; change the mechanism of FAMILIAR.")
+    if concept_check.no_row(a.category, cats):
+        print("note: " + concept_check.no_row(a.category, cats))
 
 
 def rel(p: Path, job: Path) -> str:

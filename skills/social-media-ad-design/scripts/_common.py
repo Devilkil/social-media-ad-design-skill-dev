@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -82,6 +83,14 @@ def expand(specs) -> list[str]:
     return out
 
 
+def positive(s) -> int:
+    """argparse type for --limit and the like."""
+    n = int(s)
+    if n < 1:
+        raise ValueError
+    return n
+
+
 def is_thumb(path) -> bool:
     """The small copies render.py --thumb and check.py write next to a render."""
     return str(path).endswith(("-thumb.png", "-200.png"))
@@ -106,6 +115,8 @@ def robots_allowed(url: str) -> bool:
 def fetch(url: str, *, timeout: int = 20, check_robots: bool = True, accept: str = "*/*",
           max_bytes: int = 15_000_000, headers: dict | None = None) -> tuple[bytes, str]:
     """GET a URL politely. Returns (body, content_type). Raises on failure."""
+    if not re.match(r"https?://", url, re.I):  # lists of links come from web pages: never let one read a local file
+        raise ValueError(f"not a web address: {url[:80]}")
     if check_robots and not robots_allowed(url):
         raise PermissionError(f"robots.txt disallows {url}")
     host = urllib.parse.urlparse(url).netloc
@@ -166,12 +177,26 @@ def read_jsonl(path, must_exist: bool = False) -> list[dict]:
     return out
 
 
-def write_jsonl(path, rows, append: bool = False):
+def write_whole(path, data) -> None:
+    """Write a file in one step, so a crash or a full disk leaves the old version and never half a file."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a" if append else "w", encoding="utf-8") as f:
-        for r in rows:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    tmp = path.with_name(f"{path.name}.{os.getpid()}-{threading.get_ident()}.tmp")
+    try:
+        tmp.write_bytes(data if isinstance(data, bytes) else data.encode("utf-8"))
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def write_jsonl(path, rows, append: bool = False):
+    text = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+    if not append:
+        return write_whole(path, text)
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8", newline="\n") as f:
+        f.write(text)
 
 
 def load_image(src: str):
@@ -182,7 +207,11 @@ def load_image(src: str):
         cpath = CACHE_DIR / (hashlib.sha1(src.encode()).hexdigest() + ".img")
         if not cpath.exists():
             body, _ = fetch(src, check_robots=False, accept="image/*")
-            cpath.write_bytes(body)
+            try:
+                write_whole(cpath, body)
+            except PermissionError:  # Windows: another run is reading the copy it just saved
+                if not cpath.exists():
+                    raise
         im = Image.open(cpath)
     else:
         im = Image.open(src)
@@ -264,6 +293,8 @@ def cached(kind: str, key_bytes: bytes, compute):
         except ValueError:
             pass
     r = compute()
-    f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps(r, ensure_ascii=False), encoding="utf-8")
+    try:
+        write_whole(f, json.dumps(r, ensure_ascii=False))
+    except PermissionError:  # another run saved the same result a moment ago
+        pass
     return r, False

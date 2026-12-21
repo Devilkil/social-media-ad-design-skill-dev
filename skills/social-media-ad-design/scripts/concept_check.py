@@ -56,6 +56,13 @@ def rows_for(category, sat):
     return hit + [r for r in sat if r[0].lower().startswith("trend")]
 
 
+def no_row(category, rows) -> str:
+    """Say so when the category isn't in the saturation map: silence would look like "nothing is worn here"."""
+    if not category or any(not r.lower().startswith("trend") for r in rows):
+        return ""
+    return f"no saturation row for \"{category}\": only general trends and the studied ads were compared, so look at that category's ads yourself"
+
+
 def parse_file(p: Path):
     t = p.read_text(encoding="utf-8")
     if p.suffix == ".json":
@@ -153,7 +160,8 @@ def main():
     if a.json:
         print(json.dumps({"compared": n, "categories": cats, "results": res}, ensure_ascii=False, indent=1))
     else:
-        print(f"compared with {n} studied ads; saturation rows: {', '.join(cats) or 'none'}\n")
+        print(f"compared with {n} studied ads; saturation rows: {', '.join(cats) or 'none'}")
+        print(f"{no_row(a.category, cats)}\n")
         for i, r in enumerate(res, 1):
             print(f"{i}. {r['verdict']}  {r['concept'][:110]}")
             if r["verdict"] == "UNCHECKED":

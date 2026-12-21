@@ -20,7 +20,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, load_image  # noqa: E402
+from _common import positive, cli, load_image  # noqa: E402
 KB = Path(__file__).resolve().parent.parent / "knowledge-base" / "pinterest-shortlist.jsonl"
 EXTRA = KB.with_name("research-shortlist.jsonl")
 ENGINES = {
@@ -221,7 +221,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("query", nargs="?", default=""); a.add_argument("--codes", default=""); a.add_argument("--engine", choices=ENGINES)
-    a.add_argument("--limit", type=int, default=12); a.add_argument("--per-board", type=int, default=3)
+    a.add_argument("--limit", type=positive, default=12); a.add_argument("--per-board", type=positive, default=3)
     a.add_argument("--lib"); a.add_argument("--board"); a.add_argument("--engines", action="store_true")
     a.add_argument("--like", help="a sentence describing an idea or situation; ranks by meaning (related words count)")
     a = a.parse_args()
@@ -233,6 +233,8 @@ def main():
     if a.engines:
         for k, n in ENGINES.items(): print(f"{k:4} {n:40} {sum(r.get('engine') == k for r in rows):4}")
         return
+    if not (a.query.strip() or (a.like or "").strip() or a.codes.strip() or a.engine):
+        raise ValueError("say what to look for: words, --like \"the situation in one sentence\", --codes or --engine")
     want = {c.strip().upper() for c in a.codes.split(",") if c.strip()}
     rows = [r for r in rows if want <= set(r["codes"]) and (not a.engine or r.get("engine") == a.engine)]
     if a.board and not a.lib:  # the first file's pictures live in the library, so only the second file can be drawn
