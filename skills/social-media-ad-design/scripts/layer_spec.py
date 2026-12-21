@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli  # noqa: E402
+from _common import cli, export_stem  # noqa: E402
 
 
 def rgb_hex(s):
@@ -43,7 +43,7 @@ def spec(L):
                        "font": e.get("font_family"), "weight": e.get("font_weight"), "size": e.get("font_size"),
                        "colour": rgb_hex(e.get("color")), "opacity": e.get("opacity", 1), "tracking": e.get("tracking", 0),
                        "leading": e.get("line_height"), "align": e.get("align")})
-    return {"frame": {"name": Path(L.get("source", "design")).stem + " " + L.get("format", f"{W}x{H}"), "w": W, "h": H},
+    return {"frame": {"name": export_stem(Path(L.get("source", "design")).stem, L.get("format", f"{W}x{H}")), "w": W, "h": H},
             "layers": layers, "notes": ["Text stays live text; don't outline it.", "Name layers as given so reviews and edits can find them.",
                                         "Positions are the text box, top left; check the first baseline by eye."]}
 

@@ -281,6 +281,26 @@ def parse_format(fmt: str) -> tuple[int, int]:
     return w, h
 
 
+def named_size(stem: str) -> str | None:
+    """'launch-1080x1920' was built for 1080x1920: that is the size to render it at."""
+    m = re.search(r"[-_ ](\d{2,4})x(\d{2,4})$", stem)
+    return f"{m[1]}x{m[2]}" if m else None
+
+
+def sizes_for(f: Path, files: list[Path], asked: list[str]) -> list[str]:
+    """The sizes to render one design at: the one in its name, else what was asked for, else the feed. A size asked
+    for is left out when another file in the same call was built for it (launch-1080x1350 beside launch-1080x1920)."""
+    own = named_size(f.stem)
+    if not own:
+        return asked or ["1080x1350"]
+    others = {g.stem for g in files if g.parent == f.parent}
+    return [s for s in asked if s == own or f.stem[:-len(own)] + s not in others] if asked else [own]
+
+
+def export_stem(stem: str, fmt: str) -> str:
+    return stem if named_size(stem) == fmt else f"{stem}-{fmt}"
+
+
 def cached(kind: str, key_bytes: bytes, compute):
     """Return a JSON result stored under the content hash, computing it once. Same input, no repeat work."""
     import hashlib

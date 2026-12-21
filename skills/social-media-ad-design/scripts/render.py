@@ -36,7 +36,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, eprint, expand, parse_format  # noqa: E402
+from _common import cli, eprint, expand, export_stem, parse_format, sizes_for  # noqa: E402
 
 LAYOUT_JS = r"""
 (canvasSel) => {
@@ -61,13 +61,47 @@ LAYOUT_JS = r"""
   // any CSS colour format -> rgba()
   const cx = Object.assign(document.createElement('canvas'), {width: 1, height: 1}).getContext('2d', {willReadFrequently: true});
   const rgba = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return `rgba(${d[0]}, ${d[1]}, ${d[2]}, ${+(d[3] / 255).toFixed(3)})`; };
-  // share of the text box hidden by an ancestor that clips its overflow (glyph boxes have slack above and below)
-  const clippedBy = (el, r, fs) => {
+  const upright = (el) => {
+    if (el.getScreenCTM) { const m = el.getScreenCTM(); return !!m && Math.abs(m.b) + Math.abs(m.c) < .001 && m.a > 0 && m.d > 0; }
+    for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+      const s = getComputedStyle(e), t = s.transform;
+      if (s.writingMode !== 'horizontal-tb' || (s.rotate && s.rotate !== 'none')) return false;
+      if (t && t !== 'none') { const m = new DOMMatrix(t); if (Math.abs(m.b) + Math.abs(m.c) > .001 || m.a < 0 || m.d < 0) return false; }
+    }
+    return true;
+  };
+  // How far the letters reach, top and bottom. A line's box only knows the font's usual height: Hindi vowel signs and
+  // stacked accents go past it, and most Latin lines stay well inside. null when the text is turned.
+  const reachOf = (el) => {
+    if (!upright(el)) return null;
+    let top = Infinity, bottom = -Infinity, n = 0;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), g = document.createRange();
+    for (let t; (t = w.nextNode()) && n < 400;) {
+      const p = t.parentElement, s = getComputedStyle(p), k = scaleOf(p), lines = [];
+      if (!vis(p)) continue;
+      for (let i = 0; i < t.length && n < 400; i++, n++) {
+        g.setStart(t, i); g.setEnd(t, i + 1); const b = g.getBoundingClientRect(), l = lines[lines.length - 1];
+        if (!b.height) { if (l) l.s += t.data[i]; continue; }  // a joined sign has no box of its own
+        if (l && Math.abs(b.top - l.top) < b.height / 2) l.s += t.data[i]; else lines.push({s: t.data[i], top: b.top, bottom: b.bottom});
+      }
+      cx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+      for (const l of lines) {
+        if (!l.s.trim()) continue;
+        const m = cx.measureText(s.textTransform === 'uppercase' ? l.s.toUpperCase() : l.s);
+        top = Math.min(top, l.top + (m.fontBoundingBoxAscent - m.actualBoundingBoxAscent) * k);
+        bottom = Math.max(bottom, l.bottom - (m.fontBoundingBoxDescent - m.actualBoundingBoxDescent) * k);
+      }
+    }
+    return bottom > top ? {top, bottom} : null;
+  };
+  // does an ancestor that hides its overflow cut the letters off? (without a measured reach, a line box has slack above and below)
+  const clippedBy = (el, r, fs, reach) => {
+    const y = reach || {top: r.top + fs * .27, bottom: r.bottom - fs * .27};
     for (let e = el; e && e !== root; e = e.parentElement) {
       const s = getComputedStyle(e);
       if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
       const c = e.getBoundingClientRect();
-      if (c.top - r.top > fs * .3 || r.bottom - c.bottom > fs * .3 || c.left - r.left > fs * .08 || r.right - c.right > fs * .08) return true;
+      if (c.top - y.top > fs * .03 || y.bottom - c.bottom > fs * .03 || c.left - r.left > fs * .08 || r.right - c.right > fs * .08) return true;
     }
     return false;
   };
@@ -115,13 +149,14 @@ LAYOUT_JS = r"""
     if (r.width < 1 || r.height < 1) continue;
     const s = getComputedStyle(el), txt = (svg ? el.textContent : el.innerText).replace(/\s+/g, ' ').trim();
     const roleEl = el.closest('[data-role]'), fam = s.fontFamily.split(',')[0].replace(/["']/g, '').trim();
-    const fs = parseFloat(s.fontSize) * scaleOf(el), bleed = !!el.closest('[data-bleed]');
+    const fs = parseFloat(s.fontSize) * scaleOf(el), bleed = !!el.closest('[data-bleed]'), reach = reachOf(el);
     el.setAttribute('data-smad-t', id);
     const par = el.parentElement.closest('[data-smad-t]');
     textEls.push([el, out.elements.length]);
     out.elements.push({kind: 'text', id: id++, parent: par ? +par.dataset.smadT : null, role: roleEl ? roleEl.dataset.role : '', text: txt.slice(0, 200),
       box: box(r), font_size: +fs.toFixed(2), font_family: fam, stack: s.fontFamily, font_weight: s.fontWeight, color: rgba(s.color), opacity: +opacityOf(el).toFixed(3), blur: +(blurOf(el) * scaleOf(el)).toFixed(2),
-      align: s.textAlign, bleed, svg, tracking: (parseFloat(s.letterSpacing) || 0) / parseFloat(s.fontSize), line_height: parseFloat(s.lineHeight) * scaleOf(el) || null, lines: r.height / ((parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2) * scaleOf(el)), overlap_ok: !!el.closest('[data-overlap]'), art: !!el.closest('[data-art]'), clipped: clippedBy(el, r, fs),
+      align: s.textAlign, bleed, svg, tracking: (parseFloat(s.letterSpacing) || 0) / parseFloat(s.fontSize), line_height: parseFloat(s.lineHeight) * scaleOf(el) || null, lines: r.height / ((parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2) * scaleOf(el)), overlap_ok: !!el.closest('[data-overlap]'), art: !!el.closest('[data-art]'), clipped: clippedBy(el, r, fs, reach),
+      reach: reach && [Math.round(reach.top - cb.top), Math.round(reach.bottom - cb.top)],
       chars: charBoxes(el), under_box: svg ? 0 : underBox(el),
       words: txt.split(/\s+/).filter(Boolean).length});
   }
@@ -240,16 +275,43 @@ def measure_text(page, shoot, layout: dict, scale: float) -> None:
         x0, y0 = int(max(0, b["x"] * scale - pad)), int(max(0, b["y"] * scale - pad))
         return slice(y0, int(min(H, (b["y"] + b["h"]) * scale + pad)) + 1), slice(x0, int(min(W, (b["x"] + b["w"]) * scale + pad)) + 1)
 
+    # blocks that come close are measured apart, so one line's letters don't count as the other's
+    fam = {e["id"]: e.get("parent") for e in texts}
+
+    def related(a, b):
+        for x, y in ((a, b), (b, a)):
+            while x is not None:
+                if x == y:
+                    return True
+                x = fam[x]
+        return False
+
+    def area(e):
+        b, r = e["box"], e.get("reach")
+        if not r:
+            return b
+        y0, y1 = min(b["y"], r[0]), max(b["y"] + b["h"], r[1])
+        return {"x": b["x"], "w": b["w"], "y": y0, "h": y1 - y0}
+
+    def meet(p, q):
+        return p["x"] < q["x"] + q["w"] and q["x"] < p["x"] + p["w"] and p["y"] < q["y"] + q["h"] and q["y"] < p["y"] + p["h"]
+    pairs = [(a, b) for i, a in enumerate(texts) for b in texts[i + 1:] if not related(a["id"], b["id"]) and meet(area(a), area(b))][:40]
+    alone = {}
+    for e in (x for pair in pairs for x in pair):
+        if e["id"] not in alone:
+            alone[e["id"]] = np.abs(fill("#fff", e["id"]) - fill("#000", e["id"])).max(axis=2)
+
     for e in texts:
-        ys, xs = window(e["box"])
+        ys, xs = window(area(e))
         letters = e.pop("chars", [])
-        c = cover[ys, xs]
+        mine = alone.get(e["id"], cover)
+        c = mine[ys, xs]
         peak = int(c.max()) if c.size else 0
         if peak < 8:
             e["measured"] = {"visible": False}
             continue
         core = c >= 0.85 * peak
-        gone = sum(1 for b in letters if not cover[window(b)].size or cover[window(b)].max() < 0.25 * peak)
+        gone = sum(1 for b in letters if not mine[window(b)].size or mine[window(b)].max() < 0.25 * peak)
         la, lb = rel_lum_array(real[ys, xs].reshape(-1, 3)), rel_lum_array(bare[ys, xs].reshape(-1, 3))
         r2 = np.where(core, ((np.maximum(la, lb) + .05) / (np.minimum(la, lb) + .05)).reshape(c.shape), 0)
         # Smoothed edge pixels read weaker than the stroke they belong to, so each takes the best value within
@@ -266,33 +328,16 @@ def measure_text(page, shoot, layout: dict, scale: float) -> None:
         e["measured"] = {"visible": True, "ink": ink, "hidden_letters": round(gone / max(1, len(letters)), 3), "contrast": round(float(np.median(ratio)), 2), "contrast_low": round(float(np.percentile(ratio, 10)), 2),
                          "share_below_3": round(float((ratio < 2.95).mean()), 3), "share_below_4_5": round(float((ratio < 4.45).mean()), 3)}
 
-    # letters touching letters: only blocks whose boxes meet get their own pass
-    fam = {e["id"]: e.get("parent") for e in texts}
-
-    def related(a, b):
-        for x, y in ((a, b), (b, a)):
-            while x is not None:
-                if x == y:
-                    return True
-                x = fam[x]
-        return False
-
-    def meet(a, b):
-        p, q = a["box"], b["box"]
-        return p["x"] < q["x"] + q["w"] and q["x"] < p["x"] + p["w"] and p["y"] < q["y"] + q["h"] and q["y"] < p["y"] + p["h"]
-    pairs = [(a, b) for i, a in enumerate(texts) for b in texts[i + 1:] if not related(a["id"], b["id"]) and meet(a, b)][:40]
-    ink, hits = {}, []
+    # letters touching letters
+    hits = []
     for a, b in pairs:
-        for e in (a, b):
-            if e["id"] not in ink:
-                ink[e["id"]] = np.abs(fill("#fff", e["id"]) - fill("#000", e["id"])).max(axis=2) > 60
         small = min(a["font_size"], b["font_size"]) * scale
         r = max(1, int(small * .06))
-        m = ink[a["id"]]
+        m = alone[a["id"]] > 60
         grown = m.copy()
         for k in range(1, r + 1):  # cheap dilation: letters closer than ~6% of the smaller size count as touching
             grown[k:] |= m[:-k]; grown[:-k] |= m[k:]; grown[:, k:] |= m[:, :-k]; grown[:, :-k] |= m[:, k:]
-        if int((grown & ink[b["id"]]).sum()) > 4:
+        if int((grown & (alone[b["id"]] > 60)).sum()) > 4:
             hits.append({"a": a["text"][:40], "b": b["text"][:40], "ok": a["overlap_ok"] or b["overlap_ok"]})
     layout["overlaps"] = hits
 
@@ -368,7 +413,7 @@ def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, b
         if page.query_selector(cand):
             sel = cand
             break
-    stem = f"{html_path.stem}-{w}x{h}"
+    stem = export_stem(html_path.stem, f"{w}x{h}")
     png = outdir / f"{stem}.png"
     if sel:
         el = page.query_selector(sel)
@@ -450,16 +495,20 @@ def launch_browser(p):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("html", nargs="+")
-    ap.add_argument("--format", action="append", help="WxH, repeatable (default 1080x1350)")
+    ap.add_argument("--format", action="append", help="WxH, repeatable (default: the size in the file's name, else 1080x1350)")
     ap.add_argument("--outdir", default="exports")
     ap.add_argument("--scale", type=float, default=1.0, help="device scale (2 = @2x export)")
     ap.add_argument("--thumb", action="store_true", help="also write a 360px-wide phone-scale preview")
     ap.add_argument("--art", action="store_true", help="also write <name>-art.png: the design without its live text, for Photoshop or Figma")
     a = ap.parse_args()
-    formats = a.format or ["1080x1350"]
-    for fmt in formats:
-        parse_format(fmt)
+    asked = ["x".join(map(str, parse_format(f))) for f in a.format or []]
     files = [Path(p) for p in expand(a.html)]
+    jobs = [(f, fmt) for f in files for fmt in sizes_for(f, files, asked)]
+    names = {}
+    for f, fmt in jobs:
+        name = export_stem(f.stem, fmt)
+        if names.setdefault(name, f) != f:
+            sys.exit(f"{f} and {names[name]} would both export {name}.png: rename one")
     outdir = Path(a.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     try:
@@ -471,9 +520,8 @@ def main():
         for f in files:
             for warn in lint_source(f):
                 print("WARN", warn, file=sys.stderr)
-            for fmt in formats:
-                png = render(f, fmt, outdir, a.scale, a.thumb, browser, a.art)
-                print(png)
+        for f, fmt in jobs:
+            print(render(f, fmt, outdir, a.scale, a.thumb, browser, a.art))
         browser.close()
 
 

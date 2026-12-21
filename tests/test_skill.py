@@ -169,6 +169,47 @@ class Scripts(unittest.TestCase):
                 {"kind": "text", "id": 0, "role": "logo", "text": "Crumb, Pune", "box": box, "font_size": px, "font_family": "Georgia", "font_weight": "400", "color": "rgba(0, 0, 0, 1)", "words": 2}]}), encoding="utf-8")
             self.assertEqual("type size" in run("design_validation.py", png).stdout, bad, (w, h, px))
 
+    def test_each_design_is_checked_at_the_size_in_its_name(self):
+        """A Story saved as x-1080x1920.html used to be drawn, and passed, at 1080x1350."""
+        job = T / "sizes"
+        (job / "designs").mkdir(parents=True)
+        page = (SKILL / "templates" / "ad-canvas.html").read_text(encoding="utf-8").replace("Replace me", "Opens at 7").replace(">Brand<", ">Crumb<")
+        for name in ("seven-1080x1350", "seven-1080x1920", "late"):
+            (job / "designs" / f"{name}.html").write_text(page, encoding="utf-8")
+        out = run("check.py", "design", job, job / "designs" / "*.html").stdout
+        for said in ("seven-1080x1350.html@1080x1350", "seven-1080x1920.html@1080x1920", "late.html@1080x1350"):
+            self.assertIn(said, out)
+        self.assertEqual(sorted(p.name for p in (job / "exports").glob("*.png") if "-200" not in p.name), ["late-1080x1350.png", "seven-1080x1350.png", "seven-1080x1920.png"])
+        sys.path.insert(0, str(SCRIPTS))
+        from _common import sizes_for
+        fs = [Path("a-1080x1350.html"), Path("a-1080x1920.html"), Path("b.html")]
+        self.assertEqual([sizes_for(f, fs, ["1080x1920"]) for f in fs], [[], ["1080x1920"], ["1080x1920"]])  # the feed file is no Story
+        self.assertEqual(sizes_for(fs[0], fs[:1], ["1080x1920"]), ["1080x1920"])  # nothing was built for it: do as asked
+
+    def test_letters_that_leave_their_line_box_are_seen(self):
+        """Hindi vowel signs go above the box the font reports. A font told to report a low box stands in for one here."""
+        head = ("<!doctype html><meta charset=utf-8><style>@font-face{font-family:Low;src:local('Arial'),local('Liberation Sans'),local('DejaVu Sans'),local('Helvetica');"
+                "ascent-override:40%;descent-override:10%}body{margin:0;background:#fff}p,div{position:absolute;margin:0;left:90px;font:200px/.5 Low}</style><body>")
+        pages = {"cut": "<p style='top:-30px'>HOLD</p>", "box": "<div style='top:400px;width:900px;height:100px;overflow:hidden'>HOLD</div>",
+                 "touch": "<p style='top:400px'>HOLD</p><p style='top:510px'>HOLD</p>", "fine": "<p style='top:400px'>HOLD</p><p style='top:580px'>HOLD</p>"}
+        for name, body in pages.items():
+            (T / f"low-{name}.html").write_text(head + body + "</body>", encoding="utf-8")
+        run("render.py", *(T / f"low-{n}.html" for n in pages), "--outdir", T / "low")
+        said = {n: run("design_validation.py", T / "low" / f"low-{n}-1080x1350.png").stdout for n in pages}
+        self.assertIn("runs off the canvas", said["cut"])
+        self.assertIn("cut off by its own container", said["box"])
+        self.assertIn("touch or overlap", said["touch"])
+        self.assertNotIn("ERROR", said["fine"])
+
+    def test_two_type_families_for_each_script(self):
+        sys.path.insert(0, str(SCRIPTS))
+        from design_validation import families
+        def most(*texts):
+            return max(len(f) for f in families([{"text": t, "font_family": f} for t, f in texts]).values())
+        self.assertEqual(most(("पहले", "Rozha One"), ("मैं", "Modak"), ("120 ठेले", "Mukta")), 3)
+        self.assertEqual(most(("Mango", "Anton"), ("Ratnagiri", "Inter"), ("आंबा", "Mukta"), ("रत्नागिरी", "Baloo 2")), 2)
+        self.assertEqual(most(("Mango", "Anton"), ("Ratnagiri", "Inter"), ("₹99", "Impact")), 3)
+
     def test_bad_design_fails(self):
         (T / "bad.html").write_text('<body style="margin:0;background:#fff"><h1 data-role="headline" style="position:absolute;'
                                     'left:80px;top:80px;color:#eee;font:700 90px sans-serif">Unreadable</h1></body>', encoding="utf-8")

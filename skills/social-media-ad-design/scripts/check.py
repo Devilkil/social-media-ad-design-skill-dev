@@ -3,7 +3,7 @@
 
   py check.py budget   <job> --depth fast            (or --tools 15 --tokens 120000)
   py check.py concepts <job> --category coffee --file <job>/concepts/concepts.md
-  py check.py design   <job> <job>/designs/*.html [--format 1080x1350 --format 1080x1920]
+  py check.py design   <job> <job>/designs/*.html      # each file at the size in its name; or --format 1080x1920
   py check.py read     <job> "what the reader said the ad means" --understood yes --by subagent [--design a.html]
   py check.py review   <job> --by cd=8,ad=7,audience=9 [--blocker "claim needs proof"]
   py check.py gate     <job>
@@ -165,10 +165,10 @@ def cmd_design(a):
     import design_validation
     import slop_check
     from PIL import Image
-    from _common import parse_format
+    from _common import export_stem, parse_format, sizes_for
     job = Path(a.job)
     out = Path(a.outdir) if a.outdir else job / "exports"
-    formats = ["x".join(map(str, parse_format(f))) for f in (a.format or ["1080x1350"])]
+    asked = ["x".join(map(str, parse_format(f))) for f in a.format or []]
     files = [Path(p) for p in expand(a.html)]
     out.mkdir(parents=True, exist_ok=True)
     old = live(job, receipts(job).get("design", {}).get("files", {}))
@@ -177,9 +177,9 @@ def cmd_design(a):
     todo, results = [], {}
     taken = {r["png"]: r["src"] for r in old.values()}
     for f in files:
-        for fmt in formats:
+        for fmt in sizes_for(f, files, asked):
             src = rel(f, job)
-            key, target = f"{src}@{fmt}", rel(out / f"{f.stem}-{fmt}.png", job)
+            key, target = f"{src}@{fmt}", rel(out / f"{export_stem(f.stem, fmt)}.png", job)
             if taken.setdefault(target, src) != src:
                 raise ValueError(f"{src} and {taken[target]} would both export {target}: rename one")
             prev = old.get(key)

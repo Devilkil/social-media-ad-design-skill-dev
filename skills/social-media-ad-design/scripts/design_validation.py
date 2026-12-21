@@ -34,6 +34,7 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 import numpy as np
@@ -141,6 +142,21 @@ def intersects(box, band, tol=0.0):
     return not (bx1 <= x0 or bx0 >= x1 or by1 <= y0 or by0 >= y1)
 
 
+def families(texts: list) -> dict[str, set]:
+    """Font families by the script they set. रातांबा in a Hindi face beside a Latin pair is that pair's partner, not a
+    third voice, so each script has its own two. Prices and signs count with the ad's main script."""
+    by: dict = {}
+    for e in texts:
+        scripts = {unicodedata.name(ch, "?").split()[0].title() for ch in e.get("text", "") if ch.isalpha()}
+        for s in scripts or {None}:
+            by.setdefault(s, set()).add(e["font_family"])
+    signs = by.pop(None, set())
+    main = "Latin" if "Latin" in by else max(by, key=lambda s: len(by[s]), default="this")
+    if signs:
+        by.setdefault(main, set()).update(signs)
+    return by
+
+
 def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | None) -> dict:
     im = load_image(str(png))
     W, H = im.size
@@ -216,14 +232,9 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
         stats["words"] = words
         if words > 25:
             add("WARN", "copy load", f"{words} words outside legal — single ads read best under ~25")
-        # a family that only ever sets a non-Latin script (रातांबा beside a Latin pair) is a script partner, not a third voice
-        latin = lambda t: any("a" <= ch.lower() <= "z" for ch in t)  # noqa: E731
-        fams = sorted({e["font_family"] for e in texts if latin(e.get("text", ""))})
-        script = sorted({e["font_family"] for e in texts} - set(fams))
-        if len(fams) > 2:
-            add("WARN", "typography", f"{len(fams)} font families ({', '.join(fams)}) — keep to 2")
-        if script:
-            add("INFO", "typography", f"script partner (non-Latin text only, not counted): {', '.join(script)}")
+        for script, fams in families(texts).items():
+            if len(fams) > 2:
+                add("WARN", "typography", f"{len(fams)} font families for {script} text ({', '.join(sorted(fams))}) — keep to 2")
         for pr in lay.get("problems", []):
             lvl = "ERROR" if pr["kind"] == "image" else "WARN"
             add(lvl, pr["kind"], (pr["what"] if " has no " in pr["what"] else f"{pr['kind']} did not load: {pr['what']}" ))
@@ -301,7 +312,8 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
             if e.get("clipped") and not e.get("bleed"):
                 add("ERROR", "clip", f"{label} is cut off by its own container")
             off = max(-b["x"], b["x"] + b["w"] - W)
-            high = max(-b["y"], b["y"] + b["h"] - H) > 0.3 * e["font_size"] * s
+            r, em = e.get("reach"), e["font_size"] * s
+            high = max(-r[0] * s, r[1] * s - H) > .03 * em if r else max(-b["y"], b["y"] + b["h"] - H) > .3 * em
             if (off > 0.02 * W or high) and not e.get("bleed"):
                 add("ERROR", "clip", f"{label} runs off the canvas; mark data-bleed if the crop is intended")
             if not e.get("bleed"):

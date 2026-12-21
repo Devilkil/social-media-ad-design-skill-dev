@@ -11,18 +11,20 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-cls, tests = "", []
-for line in (ROOT / "tests" / "test_skill.py").read_text(encoding="utf-8").splitlines():
-    if m := re.match(r"class (\w+)\(unittest", line):
-        cls = m[1]
-    elif m := re.match(r"    def (test_\w+)", line):
-        tests.append(f"{cls}.{m[1]}")
+tests = []
+for f in sorted((ROOT / "tests").glob("test_*.py")):
+    cls = ""
+    for line in f.read_text(encoding="utf-8").splitlines():
+        if m := re.match(r"class (\w+)\(unittest", line):
+            cls = m[1]
+        elif m := re.match(r"    def (test_\w+)", line):
+            tests.append(f"{f.stem}.{cls}.{m[1]}")
 if len(sys.argv) > 1:
     tests = [t for t in tests if re.search(sys.argv[1], t)]
 
 
 def go(t):
-    r = subprocess.run([sys.executable, "-m", "unittest", f"tests.test_skill.{t}"], cwd=ROOT, capture_output=True, text=True,
+    r = subprocess.run([sys.executable, "-m", "unittest", f"tests.{t}"], cwd=ROOT, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
     return t, r.returncode, r.stderr
 
