@@ -148,13 +148,15 @@ class Scripts(unittest.TestCase):
 
     def test_fonts_are_checked_by_what_was_drawn(self):
         f = T / "fonts.html"
-        f.write_text("<!doctype html><meta charset=utf-8><body style='margin:0;font-size:90px'><p style='font-family:sans-serif'>Any face → is fine</p>"
+        f.write_text("<!doctype html><meta charset=utf-8><style>@font-face{font-family:House;src:local('Arial'),local('Liberation Sans'),local('Helvetica')}</style>"
+                     "<body style='margin:0;font-size:90px'><p style='font-family:sans-serif'>Any face → is fine</p><p style='font-family:House'>By another name</p>"
                      "<p style='font-family:\"Nope Sans\",serif'>Not here</p><p style='font-family:\"Nirmala UI\"'>पुणे ₹99</p>"
                      "<p style='font-family:Georgia'>ग्यारह तक</p></body>", encoding="utf-8")
         run("render.py", f, "--outdir", T)
         said = " | ".join(p["what"] for p in json.loads((T / "fonts-1080x1350.layout.json").read_text(encoding="utf-8"))["problems"])
         self.assertIn("Nope Sans (drawn in ", said)
         self.assertNotIn("→", said)
+        self.assertNotIn("House", said)
         if sys.platform == "win32":  # the other systems have neither face
             self.assertIn("Georgia has no Devanagari letters: drawn in Nirmala UI", said)
             self.assertNotIn("Nirmala UI (", said)

@@ -222,13 +222,19 @@ def check_fonts(page, layout: dict) -> None:
         node = cdp.send("DOM.querySelector", {"nodeId": root, "selector": selector})["nodeId"]
         return [f for f in cdp.send("CSS.getPlatformFontsForNode", {"nodeId": node})["fonts"] if "emoji" not in f["familyName"].lower()] if node else []
     loaded = {key(f) for f in page.evaluate("[...document.fonts].filter(f => f.status === 'loaded').map(f => f.family)")}
+    # @font-face {font-family: House; src: local("Arial")}: House is Arial, not a face that failed to load
+    local = {key(f): names for f, names in page.evaluate("""() => { const o = {};
+      for (const sheet of document.styleSheets) { let rules = []; try { rules = sheet.cssRules; } catch { continue; }  // another site's sheet
+        for (const r of rules) if (r instanceof CSSFontFaceRule) (o[r.style.getPropertyValue('font-family').replace(/["']/g, '').trim()] ||= [])
+          .push(...[...r.style.getPropertyValue('src').matchAll(/local\\((["']?)(.*?)\\1\\)/g)].map(m => m[2])); }
+      return o; }""").items()}
     found = {}
     for e in layout["elements"]:
         if e["kind"] != "text":
             continue
         stack = [f.strip(" \"'") for f in e.pop("stack").split(",")]
         used = drawn_with(f'[data-smad-t="{e["id"]}"]')
-        named = [f for f in stack if not GENERIC.match(f)]
+        named = [n for f in stack if not GENERIC.match(f) for n in (f, *local.get(key(f), []))]
         if not used or GENERIC.match(stack[0]):
             continue
         strange = [f for f in used if not f["isCustomFont"] and not any(is_face(f, n) for n in named)]
