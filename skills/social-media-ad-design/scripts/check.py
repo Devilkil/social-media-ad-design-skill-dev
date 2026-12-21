@@ -115,29 +115,13 @@ def looks_same(a: str, b: str) -> bool:
     return len(x) == len(y) and max(abs(i - j) for i, j in zip(x, y)) <= 24
 
 
-# Offers and claims that cost the client money or trouble when invented. Plain numbers are only noted.
-OFFER = re.compile(r"\b(free|gratis|gratuit\w*|kostenlos\w*|discount\w*|cash ?back|guarantee[ds]?|warranty|award[- ]winning|best[- ]selling|"
-                   r"clinically|dermatolog\w+|doctor[- ]recommended|certified|organic|vegan|sugar[- ]free|no\.? ?1|#1|half price|bogo|"
-                   r"ends (?:sunday|monday|tuesday|wednesday|thursday|friday|saturday|today|tonight|tomorrow|soon)|limited time|last chance)\b|मुफ़्त|मुफ्त|फ्री|छूट", re.I)
-MONEY = re.compile(r"(?:[$€£₹¥₦₩]|\b(?:Rs\.?|INR|USD|EUR|IDR|Rp)) ?\d[\d.,]*|\d[\d.,]*(?: ?%| percent\b| ?(?:€|₹|£)| off\b)", re.I)
-NUMBER = re.compile(r"\d[\d.,:/]*")
-
-
 def claims(png: Path, brief: str) -> dict:
-    """Offers, prices and numbers in the ad's own copy that the brief doesn't contain."""
+    """Offers, prices and proof in the ad's own copy that the brief doesn't contain."""
+    from claims import compare
     lay = png.with_suffix(".layout.json")
     if not lay.exists():
         return {"unbacked": [], "numbers": []}
-    texts = [e["text"] for e in json.loads(lay.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text" and not e.get("art")]
-    digits = lambda s: re.sub(r"[^\d]", "", s)  # noqa: E731
-    have, low = {digits(m) for m in NUMBER.findall(brief)}, re.sub(r"[\s-]+", " ", brief.lower())
-    bad, nums = [], []
-    for t in dict.fromkeys(texts):
-        money = MONEY.findall(t)
-        bad += [m.strip() for m in money if digits(m) not in have]
-        bad += [m.group(0) for m in OFFER.finditer(t) if re.sub(r"[\s-]+", " ", m.group(0).lower()) not in low]
-        nums += [n.strip(".,:/") for n in NUMBER.findall(t) if digits(n) not in have and not any(n in m for m in money)]
-    return {"unbacked": list(dict.fromkeys(bad))[:8], "numbers": list(dict.fromkeys(nums))[:8]}
+    return compare([e["text"] for e in json.loads(lay.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text" and not e.get("art")], brief)
 
 
 def find_brief(job: Path) -> Path | None:

@@ -194,6 +194,20 @@ class Intelligence(unittest.TestCase):
         self.assertGreaterEqual(fresh.count("FRESH") / len(fresh), .7, fresh)
         self.assertNotIn("FRESH", verdicts(d["repeat"]))
 
+    def test_invented_offers_are_stopped_and_honest_copy_passes(self):
+        sys.path.insert(0, str(SCRIPTS))
+        from claims import compare
+        d = json.loads((ROOT / "benchmark" / "data" / "claims-labelled.json").read_text(encoding="utf-8"))
+        wrong = [(b, t) for b, t, invented in d["built"] + d["held_out"] if bool(compare([t], b)["unbacked"]) != bool(invented)]
+        self.assertLessEqual(len(wrong), 2, wrong)
+
+    def test_banned_words_in_hindi(self):
+        run("brand_memory.py", "init", "Tel", "--avoid", "सस्ता,cheap")
+        f = T / "tel.layout.json"
+        for text, code in (("सबसे सस्ता तेल", 1), ("महंगा तेल", 0), ("Not cheap", 1), ("Cheapest", 0)):
+            f.write_text(json.dumps({"elements": [{"kind": "text", "text": text, "role": "logo"}]}), encoding="utf-8")
+            self.assertEqual(run("brand_memory.py", "check", "Tel", f).returncode, code, text)
+
     def test_stock_copy_is_caught_in_english_and_hindi(self):
         sys.path.insert(0, str(SCRIPTS))
         import slop_check

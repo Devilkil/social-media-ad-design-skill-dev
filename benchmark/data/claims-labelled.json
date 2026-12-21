@@ -1,0 +1,642 @@
+{
+ "note": "[brief, line in the ad, 1 = the brief doesn't say this so it must be stopped]. Written by the project. The rules were adjusted on 'built' and tested on 'held_out'.",
+ "built": [
+  [
+   "Free delivery above ₹499.",
+   "Free delivery above ₹499",
+   0
+  ],
+  [
+   "Free delivery above ₹499.",
+   "₹499 से ऊपर मुफ़्त डिलीवरी",
+   0
+  ],
+  [
+   "Free delivery above ₹499.",
+   "₹४९९ से ऊपर डिलीवरी फ्री",
+   0
+  ],
+  [
+   "Free delivery above 499 rupees",
+   "Muft delivery, ₹499 ke upar",
+   0
+  ],
+  [
+   "50% off on all pickles this week",
+   "Half price, all week",
+   0
+  ],
+  [
+   "50% off on all pickles this week",
+   "आधे दाम पर अचार",
+   0
+  ],
+  [
+   "50% off on all pickles this week",
+   "50% की छूट",
+   0
+  ],
+  [
+   "50% off on all pickles this week",
+   "५०% छूट",
+   0
+  ],
+  [
+   "Flat 20% discount for first order",
+   "20% off your first order",
+   0
+  ],
+  [
+   "Price ₹1,999",
+   "₹1999",
+   0
+  ],
+  [
+   "Price Rs. 99",
+   "Only ₹99",
+   0
+  ],
+  [
+   "Price Rs. 99",
+   "99 रुपये",
+   0
+  ],
+  [
+   "Buy one get one free on Tuesdays",
+   "Buy 1 get 1 on Tuesday",
+   0
+  ],
+  [
+   "Buy 1 get 1 free on Tuesdays",
+   "Ek pe ek free, mangalwar ko",
+   0
+  ],
+  [
+   "A tea stall in Pune, Republic Day post",
+   "Free speech, served hot since morning",
+   0
+  ],
+  [
+   "A tea stall in Pune",
+   "Feel free to complain about the government",
+   0
+  ],
+  [
+   "A trekking brand",
+   "Set the dog free",
+   0
+  ],
+  [
+   "A trekking brand",
+   "Are you free on Sunday?",
+   0
+  ],
+  [
+   "A car brand",
+   "Not for sale: the view",
+   0
+  ],
+  [
+   "Knee clinic, third floor",
+   "Third floor. No lift. Two knees.",
+   0
+  ],
+  [
+   "Bakery. Bread at 5 am, sold out by 11",
+   "Sold out by eleven.",
+   0
+  ],
+  [
+   "Bakery. Bread at 5 am, sold out by 11",
+   "Bread at 5. Gone by 11.",
+   0
+  ],
+  [
+   "Dermatologist tested sunscreen SPF 50",
+   "SPF 50. Tested by dermatologists.",
+   0
+  ],
+  [
+   "Sugar free cola",
+   "Sugar-free. Nobody noticed.",
+   0
+  ],
+  [
+   "Gluten free flour",
+   "Gluten-free atta",
+   0
+  ],
+  [
+   "Two year warranty on the motor",
+   "Warranty for two years",
+   0
+  ],
+  [
+   "Two year warranty on the motor",
+   "2 साल की वारंटी",
+   0
+  ],
+  [
+   "India's no. 1 pressure cooker by units sold",
+   "India's No.1 cooker",
+   0
+  ],
+  [
+   "India's number one pressure cooker",
+   "The #1 cooker in India",
+   0
+  ],
+  [
+   "Organic, pesticide-free vegetables",
+   "Organic. The worm agrees.",
+   0
+  ],
+  [
+   "Offer ends Sunday",
+   "Ends Sunday",
+   0
+  ],
+  [
+   "Offer ends on 25 December",
+   "Ends 25 December",
+   0
+  ],
+  [
+   "Cashback of 10% on UPI",
+   "10% cash back",
+   0
+  ],
+  [
+   "Festival sale, up to 40% off",
+   "The sale is on. Up to 40% off.",
+   0
+  ],
+  [
+   "Free hearing check until 15 November",
+   "15 नवंबर तक सुनने की जाँच मुफ़्त",
+   0
+  ],
+  [
+   "Free hearing check until 15 November",
+   "Free hearing check until 15 November",
+   0
+  ],
+  [
+   "Hearing clinic",
+   "थोड़ा ज़ोर से बोलिए",
+   0
+  ],
+  [
+   "A bakery in Pune",
+   "Free delivery",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "मुफ़्त डिलीवरी",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "Muft delivery",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "₹99 only",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "99 rupees a loaf",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "सिर्फ़ 99 रुपये",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "सिर्फ़ ₹९९",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "20% off today",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "२०% छूट",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "20 percent less sugar",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "Half price after 6",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "आधे दाम पर",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "Buy one, get one",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "Ek pe ek free",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "Pune's #1 bakery",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "Pune's number one bakery",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "Award-winning sourdough",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "Gluten-free loaves",
+   1
+  ],
+  [
+   "A bakery in Pune. Free delivery.",
+   "Gluten-free loaves",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "100% organic",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "Money-back guarantee",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "गारंटी के साथ",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "Clinically proven to smell nice",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "Ends tonight",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "Limited period offer",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "Flash sale",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "Diwali sale",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "Up to $5 off",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "ISO certified kitchen",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "Trusted by 10,000 families",
+   1
+  ],
+  [
+   "A bakery in Pune",
+   "4.8 stars on Google",
+   1
+  ],
+  [
+   "20% off all bread",
+   "30% off all bread",
+   1
+  ],
+  [
+   "20% off all bread, 30 outlets",
+   "30% off all bread",
+   1
+  ],
+  [
+   "Price ₹199, 20% off",
+   "₹20 only",
+   1
+  ]
+ ],
+ "held_out": [
+  [
+   "Term insurance. ₹1 crore cover from ₹490/month.",
+   "₹1 crore. ₹490 a month.",
+   0
+  ],
+  [
+   "Term insurance. ₹1 crore cover from ₹490/month.",
+   "1 करोड़ का कवर, 490 रुपये महीना",
+   0
+  ],
+  [
+   "Term insurance. ₹1,00,00,000 cover from ₹490/month.",
+   "₹1 crore",
+   0
+  ],
+  [
+   "Bike taxi. Average ride 14 minutes.",
+   "14 minutes. The meeting won't notice.",
+   0
+  ],
+  [
+   "Oat milk, froths like dairy, no lactose",
+   "Lactose-free, froth-full",
+   0
+  ],
+  [
+   "Oat milk, froths like dairy, no lactose",
+   "Free your coffee from the cow",
+   0
+  ],
+  [
+   "Gym. First month at ₹999. No joining fee.",
+   "First month ₹999",
+   0
+  ],
+  [
+   "Gym. First month at ₹999. No joining fee.",
+   "₹999. That's the first month.",
+   0
+  ],
+  [
+   "Monsoon sale: flat 30% off raincoats till 31 July",
+   "30% off raincoats. It's going to rain anyway.",
+   0
+  ],
+  [
+   "Monsoon sale: flat 30% off raincoats till 31 July",
+   "मानसून सेल: 30% की छूट",
+   0
+  ],
+  [
+   "Up to 60% off furniture",
+   "Up to 60% off",
+   0
+  ],
+  [
+   "Up to 60% off furniture",
+   "60% tak ki chhoot",
+   0
+  ],
+  [
+   "Mattress, 100 nights trial, 10 year warranty",
+   "100 nights. Send it back if you hate it.",
+   0
+  ],
+  [
+   "Mattress, 100 nights trial, 10 year warranty",
+   "10 साल की वारंटी",
+   0
+  ],
+  [
+   "Pickles made by 40 women in Ratnagiri",
+   "40 women. One recipe argument.",
+   0
+  ],
+  [
+   "School admissions open for 2027",
+   "2027. Your seat is still empty.",
+   0
+  ],
+  [
+   "A hotel that is honestly one star",
+   "We use our one star for what counts",
+   0
+  ],
+  [
+   "App trusted by 2 million users",
+   "Trusted by 2 million users",
+   0
+  ],
+  [
+   "App with 20 lakh users",
+   "2 million users can't all be lost",
+   0
+  ],
+  [
+   "Free consultation this week",
+   "Nishulk nahi, muft hai",
+   0
+  ],
+  [
+   "Blood donation camp on Sunday 9 am",
+   "Sunday, 9 am. Bring your arm.",
+   0
+  ],
+  [
+   "Pet clinic",
+   "He has been free all day. Take him for a walk.",
+   0
+  ],
+  [
+   "Electric scooter, 120 km range",
+   "120 km. Pune to nowhere and back.",
+   0
+  ],
+  [
+   "A museum, entry free on Tuesdays",
+   "Tuesdays are free. So is the bench.",
+   0
+  ],
+  [
+   "Certified pre-owned cars, 1 year guarantee",
+   "Pre-owned. Certified. Slightly smug.",
+   0
+  ],
+  [
+   "Dentist, painless root canal",
+   "It will hurt less than the bill you imagined",
+   0
+  ],
+  [
+   "Bank account with zero balance",
+   "Zero balance. Zero judgement.",
+   0
+  ],
+  [
+   "Vegan leather shoes",
+   "No cow was consulted",
+   0
+  ],
+  [
+   "Gym in Pune",
+   "No joining fee. First month free.",
+   1
+  ],
+  [
+   "Gym in Pune",
+   "Join now at ₹999",
+   1
+  ],
+  [
+   "Term insurance. ₹1 lakh cover from ₹490/month.",
+   "₹1 crore cover",
+   1
+  ],
+  [
+   "Up to 60% off furniture",
+   "60% off",
+   1
+  ],
+  [
+   "Monsoon sale: flat 30% off raincoats till 31 July",
+   "Flat 50% off",
+   1
+  ],
+  [
+   "Mattress",
+   "10-year warranty",
+   1
+  ],
+  [
+   "Mattress",
+   "100 साल का भरोसा, 20% छूट के साथ",
+   1
+  ],
+  [
+   "App for cab rides",
+   "Loved by 50 lakh people",
+   1
+  ],
+  [
+   "App for cab rides",
+   "Rated 4.7 stars",
+   1
+  ],
+  [
+   "App for cab rides",
+   "Get ₹100 cashback",
+   1
+  ],
+  [
+   "Face cream",
+   "Dermatologist approved",
+   1
+  ],
+  [
+   "Face cream",
+   "Paraben-free",
+   1
+  ],
+  [
+   "Face cream",
+   "Clinically tested on 200 women",
+   1
+  ],
+  [
+   "Restaurant in Nashik",
+   "Kids eat free on Sundays",
+   1
+  ],
+  [
+   "Restaurant in Nashik",
+   "Ends this Sunday",
+   1
+  ],
+  [
+   "Restaurant in Nashik",
+   "₹299 में थाली",
+   1
+  ],
+  [
+   "Restaurant in Nashik",
+   "नंबर 1 थाली",
+   1
+  ],
+  [
+   "Restaurant in Nashik",
+   "Buy one get one on thalis",
+   1
+  ],
+  [
+   "Coaching centre",
+   "95% selection rate",
+   1
+  ],
+  [
+   "Coaching centre",
+   "Trusted by toppers",
+   1
+  ],
+  [
+   "Coaching centre",
+   "Scholarships up to 100%",
+   1
+  ],
+  [
+   "Furniture shop",
+   "Diwali Dhamaka: half-price sofas",
+   1
+  ],
+  [
+   "Furniture shop",
+   "Hurry up, limited stock",
+   1
+  ],
+  [
+   "Furniture shop",
+   "EMI from Rs. 1,499",
+   1
+  ],
+  [
+   "Honey brand",
+   "100% pure honey",
+   1
+  ],
+  [
+   "Honey brand",
+   "जैविक शहद",
+   1
+  ],
+  [
+   "Honey brand",
+   "FSSAI certified",
+   1
+  ],
+  [
+   "Honey brand, 500 g jar",
+   "₹500",
+   1
+  ]
+ ]
+}

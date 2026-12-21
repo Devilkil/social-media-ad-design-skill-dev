@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import USER_DIR, cli, expand  # noqa: E402
 
 DIR = USER_DIR / "brands"
+EDGE_L, EDGE_R = r"(?<![\w\u0900-\u0dff])", r"(?![\w\u0900-\u0dff])"  # \b misses Indian words that end in a vowel sign
 
 
 def slug(name: str) -> str:
@@ -175,7 +176,7 @@ def cmd_check(a):
                 issues.append(("WARN", f"text colour rgb{c} is off the palette: \"{e['text'][:40]}\""))
             low = e["text"].lower()
             for w in avoid:
-                if re.search(r"\b" + re.escape(w) + r"\b", low):
+                if re.search(EDGE_L + re.escape(w) + EDGE_R, low):
                     issues.append(("ERROR", f"banned word \"{w}\" in \"{e['text'][:50]}\""))
         if not any(e.get("role") == "logo" for e in L.get("elements", [])):
             issues.append(("WARN", "no element marked data-role=logo"))
