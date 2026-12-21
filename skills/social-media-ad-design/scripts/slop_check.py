@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, expand, is_thumb  # noqa: E402
+from _common import cli, expand, is_thumb, read_layout  # noqa: E402
 
 # Copy tells. (pattern, weight, why)
 COPY = [
@@ -264,7 +264,7 @@ def check(path=None, text=None):
             f += image_findings(p)
             lay = p.with_name(p.stem + ".layout.json")
             if lay.exists():  # render.py writes the text and fonts next to the PNG
-                lf, txt = layout_findings(json.loads(lay.read_text(encoding="utf-8")))
+                lf, txt = layout_findings(read_layout(lay))
                 f += lf + copy_findings(txt)
             raw = None
         else:

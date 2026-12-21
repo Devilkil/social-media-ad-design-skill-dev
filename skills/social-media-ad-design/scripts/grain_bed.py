@@ -10,6 +10,7 @@ To bury something: place it over the "back" file, then lay a second file with an
 lower, over its foot. Put a soft dark ellipse at the foot and darken the bed where small type sits.
 """
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -24,7 +25,7 @@ SOIL = "#603a26,#4e2e1f,#70462e,#3e251a,#583422"
 
 def rgb(h):
     h = h.strip().lstrip("#")
-    if len(h) != 6: raise SystemExit(f"not a 6-digit hex colour: {h}")
+    if not re.fullmatch(r"[0-9a-fA-F]{6}", h): raise SystemExit(f"not a 6-digit hex colour: {h}")
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 

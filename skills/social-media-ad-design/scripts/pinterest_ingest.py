@@ -13,7 +13,6 @@ Several captures can be passed at once. Duplicates (same image across sizes) are
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import sys
 from datetime import datetime, timezone
@@ -21,7 +20,7 @@ from pathlib import Path
 from urllib.parse import unquote_plus
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, eprint, expand, read_jsonl, write_jsonl  # noqa: E402
+from _common import cli, eprint, expand, read_json, read_jsonl, write_jsonl  # noqa: E402
 
 
 def image_key(u: str) -> str:
@@ -38,7 +37,7 @@ def main():
     existing = {image_key(r.get("image", "")) for r in read_jsonl(a.out)} if a.append else set()
     rows, seen = [], set(existing)
     for f in expand(a.captures):
-        data = json.loads(Path(f).read_text(encoding="utf-8"))
+        data = read_json(f)
         page = data.get("page", "")
         q = a.query or (re.search(r"[?&]q=([^&]+)", page) or [None, ""])[1]
         q = unquote_plus(q)  # चाय arrives as %E0%A4%9A...
@@ -60,6 +59,8 @@ def main():
                 "discovered_at": data.get("captured_at") or datetime.now(timezone.utc).isoformat(timespec="seconds"),
             })
         eprint(f"{f}: {len(data.get('items', []))} pins, {n} new; related searches: {', '.join(data.get('related_searches', [])[:8])}")
+    if not rows and not a.append:
+        raise ValueError(f"no pins in these captures; {a.out} was not written")
     write_jsonl(a.out, rows, append=a.append)
     eprint(f"{len(rows)} candidates -> {a.out}")
 

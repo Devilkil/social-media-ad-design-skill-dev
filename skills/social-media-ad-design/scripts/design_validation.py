@@ -34,13 +34,12 @@ import argparse
 import json
 import re
 import sys
-import unicodedata
 from pathlib import Path
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, expand, is_thumb, load_image, parse_format  # noqa: E402
+from _common import cli, expand, is_thumb, load_image, parse_format, read_layout, scripts_in  # noqa: E402
 from visual_analysis import analyze, contrast  # noqa: E402
 
 # Unsafe bands as fractions of height/width. Checked 2026-12-15:
@@ -147,8 +146,7 @@ def families(texts: list) -> dict[str, set]:
     third voice, so each script has its own two. Prices and signs count with the ad's main script."""
     by: dict = {}
     for e in texts:
-        scripts = {unicodedata.name(ch, "?").split()[0].title() for ch in e.get("text", "") if ch.isalpha()}
-        for s in scripts or {None}:
+        for s in scripts_in(e.get("text", "")) or {None}:
             by.setdefault(s, set()).add(e["font_family"])
     signs = by.pop(None, set())
     main = "Latin" if "Latin" in by else max(by, key=lambda s: len(by[s]), default="this")
@@ -205,7 +203,7 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
         layout_path = cand if cand.exists() else None
     stats = {"words": None}
     if layout_path:
-        lay = json.loads(Path(layout_path).read_text(encoding="utf-8"))
+        lay = read_layout(layout_path)
         for im_ in lay.get("images", []):
             share = ghost_edge(arr, im_["box"], s)
             if share > 0.3:

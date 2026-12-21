@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import USER_DIR, cli  # noqa: E402
+from _common import USER_DIR, cli, read_json, read_jsonl  # noqa: E402
 
 
 def cmd_log(a):
@@ -36,9 +36,9 @@ def cmd_report(a):
     f = Path(a.job) / "cost.jsonl"
     if not f.exists():
         sys.exit(f"no {f}; log steps with: job_cost.py log {a.job} --step <name> …")
-    rows = [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
+    rows = [r for r in read_jsonl(f) if r.get("step")]
     pf = USER_DIR / "prices.json"
-    prices = json.loads(pf.read_text(encoding="utf-8")) if pf.exists() else {}
+    prices = read_json(pf) if pf.exists() else {}
     by = {}
     def add(s, k, v):  # None = not measured; stays None until a real number arrives
         if v is not None:
@@ -47,8 +47,8 @@ def cmd_report(a):
         s = by.setdefault(r["step"], {"in": None, "out": None, "tools": None, "seconds": None, "cached": 0, "n": 0, "usd": 0.0})
         for k in ("in", "out", "tools", "seconds"):
             add(s, k, r.get(k))
-        s["cached"] += bool(r["cached"]); s["n"] += 1
-        p = prices.get(r["model"])
+        s["cached"] += bool(r.get("cached")); s["n"] += 1
+        p = prices.get(r.get("model"))
         if p and r.get("in") is not None:
             s["usd"] += (r["in"] or 0) / 1e6 * p[0] + (r.get("out") or 0) / 1e6 * p[1]
     def total(k):

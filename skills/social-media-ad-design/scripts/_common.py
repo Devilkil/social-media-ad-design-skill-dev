@@ -6,7 +6,6 @@ User-Agent, a timeout, simple per-host rate limiting and robots.txt checks.
 from __future__ import annotations
 
 import hashlib
-import io
 import json
 import os
 import re
@@ -171,10 +170,36 @@ def read_jsonl(path, must_exist: bool = False) -> list[dict]:
         line = line.strip()
         if line:
             try:
-                out.append(json.loads(line))
+                row = json.loads(line)
             except json.JSONDecodeError:
+                row = None
+            if isinstance(row, dict):
+                out.append(row)
+            else:
                 eprint(f"skip bad line in {path}")
     return out
+
+
+def read_json(path):
+    """A JSON file, or one line that says which file is wrong."""
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except ValueError as e:
+        raise ValueError(f"{path} is not readable JSON: {e}") from None
+
+
+def read_layout(path) -> dict:
+    """The layout map render.py writes next to each PNG."""
+    L = read_json(path)
+    if not isinstance(L, dict) or not isinstance(L.get("elements"), list) or not isinstance(L.get("canvas"), dict):
+        raise ValueError(f"{path} is not a layout map from render.py (render again)")
+    return L
+
+
+def scripts_in(text: str) -> set[str]:
+    """Writing systems in a text: {'Latin', 'Devanagari'}. Empty for prices and signs."""
+    import unicodedata
+    return {unicodedata.name(ch, "?").split()[0].title() for ch in text or "" if ch.isalpha()}
 
 
 def write_whole(path, data) -> None:

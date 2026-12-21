@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, export_stem  # noqa: E402
+from _common import cli, export_stem, read_layout  # noqa: E402
 
 
 def rgb_hex(s):
@@ -72,7 +72,7 @@ def main():
     ap.add_argument("--out")
     ap.add_argument("--script", choices=["photoshop"])
     a = ap.parse_args()
-    S = spec(json.loads(Path(a.layout).read_text(encoding="utf-8")))
+    S = spec(read_layout(a.layout))
     txt = jsx(S) if a.script else json.dumps(S, ensure_ascii=False, indent=1)
     if a.out:
         Path(a.out).write_text(txt, encoding="utf-8")

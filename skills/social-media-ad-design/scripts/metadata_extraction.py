@@ -172,7 +172,9 @@ def main():
         base_rows += [{"url": l.strip()} for l in Path(a.file).read_text(encoding="utf-8").splitlines()
                       if l.strip() and not l.startswith("#")]
     if a.inp:
-        base_rows += read_jsonl(a.inp)
+        base_rows += read_jsonl(a.inp, must_exist=True)
+    if not base_rows:
+        ap.error("nothing to read: give URLs, --file or --in")
     if a.limit:
         base_rows = base_rows[: a.limit]
     out = []

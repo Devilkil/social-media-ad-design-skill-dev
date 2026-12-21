@@ -28,7 +28,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import USER_DIR, cli, expand  # noqa: E402
+from _common import USER_DIR, cli, expand, read_json, read_layout  # noqa: E402
 
 DIR = USER_DIR / "brands"
 EDGE_L, EDGE_R = r"(?<![\w\u0900-\u0dff])", r"(?![\w\u0900-\u0dff])"  # \b misses Indian words that end in a vowel sign
@@ -54,7 +54,7 @@ def load(name, must=True):
             raise ValueError(f"no memory for {name!r}; start one with: brand_memory.py init \"{name}\"")
         return {"name": name, "fixed": {"colours": [], "fonts": [], "avoid_words": [], "voice": "", "logo": ""},
                 "rules": [], "approved": [], "feedback": []}
-    return json.loads(p.read_text(encoding="utf-8"))
+    return read_json(p)
 
 
 def save(d):
@@ -200,7 +200,7 @@ def cmd_check(a):
     avoid = [w.lower() for w in f.get("avoid_words", [])]
     bad = 0
     for p in expand(a.layouts):
-        L = json.loads(Path(p).read_text(encoding="utf-8"))
+        L = read_layout(p)
         issues = []
         for e in L.get("elements", []):
             if e.get("kind") != "text" or not e.get("text"):
@@ -228,7 +228,7 @@ def cmd_check(a):
 
 def cmd_list(a):
     for p in sorted(DIR.glob("*.json")) if DIR.exists() else []:
-        d = json.loads(p.read_text(encoding="utf-8"))
+        d = read_json(p)
         print(f"{d['name']}: {len(d['rules'])} rules, {len(d['feedback'])} feedback, {len(d['approved'])} approved")
 
 

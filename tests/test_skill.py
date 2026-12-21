@@ -280,7 +280,7 @@ class Intelligence(unittest.TestCase):
         run("brand_memory.py", "init", "Tel", "--avoid", "सस्ता,cheap")
         f = T / "tel.layout.json"
         for text, code in (("सबसे सस्ता तेल", 1), ("महंगा तेल", 0), ("Not cheap", 1), ("Cheapest", 0)):
-            f.write_text(json.dumps({"elements": [{"kind": "text", "text": text, "role": "logo"}]}), encoding="utf-8")
+            f.write_text(json.dumps({"canvas": {"w": 1080, "h": 1350}, "elements": [{"kind": "text", "text": text, "role": "logo"}]}), encoding="utf-8")
             self.assertEqual(run("brand_memory.py", "check", "Tel", f).returncode, code, text)
 
     def test_stock_copy_is_caught_in_english_and_hindi(self):

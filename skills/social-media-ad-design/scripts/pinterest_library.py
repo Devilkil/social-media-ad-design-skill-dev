@@ -31,7 +31,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, USER_AGENT, dhash, eprint, phash, read_jsonl, write_jsonl, write_whole  # noqa: E402
+from _common import USER_AGENT, cli, dhash, eprint, phash, read_json, read_jsonl, write_jsonl, write_whole  # noqa: E402
 
 
 def img_url(h: str, ext: str, size: str = "736x") -> str:
@@ -82,7 +82,7 @@ def cmd_ingest(a):
     for r in index.values():
         last[r["board"]] = max(last[r["board"]], r["order"])
     for f in sorted(Path(a.captures).glob("*.json")):
-        d = json.loads(f.read_text(encoding="utf-8"))
+        d = read_json(f)
         board_path = d.get("board", "").strip("/")
         parts = board_path.split("/")
         profile, board = ("" if set(x) <= {"."} or "\\" in x or ":" in x else x for x in (parts + ["", ""])[:2])  # they become folder names

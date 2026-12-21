@@ -11,14 +11,13 @@ Examples:
 from __future__ import annotations
 
 import argparse
-import glob
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, expand, is_thumb  # noqa: E402
+from _common import cli, expand, is_thumb, positive  # noqa: E402
 
 
 def font(size):
@@ -34,8 +33,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("images", nargs="+")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--cols", type=int, default=0, help="default: all in one row up to 5")
-    ap.add_argument("--height", type=int, default=600, help="tile height in px")
+    ap.add_argument("--cols", type=positive, help="default: all in one row up to 5")
+    ap.add_argument("--height", type=positive, default=600, help="tile height in px")
     ap.add_argument("--gap", type=int, default=32)
     ap.add_argument("--labels", action="store_true", help="file name under each tile")
     ap.add_argument("--bg", default="#e9e7e2")

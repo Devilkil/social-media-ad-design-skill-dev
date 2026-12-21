@@ -164,7 +164,7 @@ def add_record(rec: dict, rows: list, force=False) -> tuple[bool, str]:
     rec["added"] = rec.get("added") or now()
     if isinstance(rec.get("tags"), str):
         rec["tags"] = [t.strip() for t in rec["tags"].split(",") if t.strip()]
-    if rec.get("image", "").startswith(("C:", "/", ".")) or re.match(r"^[A-Za-z]:\\", rec.get("image", "")):
+    if rec.get("image") and not re.match(r"https?://", str(rec["image"])):
         rec["image_local_note"] = "local analysis copy; not stored in KB"
         rec.pop("image")
     rows.append(rec)

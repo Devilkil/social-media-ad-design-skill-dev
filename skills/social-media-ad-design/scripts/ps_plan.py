@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli  # noqa: E402
+from _common import cli, read_json, read_layout  # noqa: E402
 from layer_spec import spec  # noqa: E402
 
 ALIGN = {"left": "LEFT", "start": "LEFT", "center": "CENTER", "centre": "CENTER", "right": "RIGHT", "end": "RIGHT"}
@@ -132,7 +132,7 @@ def text_args(l):
 
 
 def steps_for(layout_path: Path, psd: str | None):
-    L = json.loads(layout_path.read_text(encoding="utf-8"))
+    L = read_layout(layout_path)
     S = spec(L)
     S["layers"] = merge_runs(S["layers"])
     with_ids(S["layers"])
@@ -230,7 +230,7 @@ def cmd_revise(a):
     """Change only what differs, found by stable id: text, font, size, colour, tracking, leading, alignment, box,
     opacity, position, image size and image source. Everything else in the PSD stays as it is."""
     def load(f):
-        return {l["id"]: l for l in with_ids(merge_runs(spec(json.loads(Path(f).read_text(encoding="utf-8")))["layers"]))}
+        return {l["id"]: l for l in with_ids(merge_runs(spec(read_layout(f))["layers"]))}
     old, new = load(a.old), load(a.new)
     steps = []
     for i, l in new.items():
@@ -302,8 +302,8 @@ def cmd_fidelity(a):
 
 
 def cmd_verify(a):
-    plan = json.loads(Path(a.plan).read_text(encoding="utf-8"))
-    got = json.loads(Path(a.layers).read_text(encoding="utf-8"))
+    plan = read_json(a.plan)
+    got = read_json(a.layers)
     names = set(re.findall(r'"name"\s*:\s*"([^"]+)"', json.dumps(got, ensure_ascii=False)))
     ids = {n.split(" | ")[0] for n in names}
     missing = [n for n in plan["layers"] if n not in names and n.split(" | ")[0] not in ids]

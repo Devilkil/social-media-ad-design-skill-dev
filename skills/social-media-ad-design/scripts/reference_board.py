@@ -22,7 +22,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, eprint, load_image, prefetch, read_jsonl, write_jsonl  # noqa: E402
+from _common import cli, eprint, load_image, positive, prefetch, read_jsonl, write_jsonl  # noqa: E402
 
 
 def font(size):
@@ -55,6 +55,7 @@ def build(a):
     outdir = Path(a.out)
     outdir.mkdir(parents=True, exist_ok=True)
     prefetch(r["image"] for r in rows)
+    marks = {r.get("url") or r["image"]: r.get("status") for r in read_jsonl(outdir / "index.jsonl")}  # building again keeps them
     index, tiles = [], []
     for r in rows:
         try:
@@ -64,6 +65,8 @@ def build(a):
             continue
         n = len(index) + 1
         index.append({"n": n, **r})
+        if marks.get(r.get("url") or r["image"]) in ("inspected", "shortlisted"):
+            index[-1]["status"] = marks[r.get("url") or r["image"]]
         tiles.append((n, im))
     cols, cell = a.cols, a.cell
     f = font(int(cell * 0.09))
@@ -85,24 +88,29 @@ def build(a):
         p = outdir / f"board-{b // a.per + 1:02d}.png"
         sheet.save(p)
         boards.append(str(p))
-    (outdir / "index.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in index) + "\n", encoding="utf-8")
+    write_jsonl(outdir / "index.jsonl", index)
     print("\n".join(boards))
     eprint(f"{len(index)} images on {len(boards)} boards; index -> {outdir / 'index.jsonl'}. Read every board before marking.")
 
 
 def mark(a):
     d = Path(a.mark)
-    idx = read_jsonl(d / "index.jsonl")
-    seen = parse_nums(a.inspected) if a.inspected else {r["n"] for r in idx}
-    short = parse_nums(a.shortlist)
+    idx = read_jsonl(d / "index.jsonl", must_exist=True)
+    there = {r["n"] for r in idx}
+    seen = parse_nums(a.inspected) if a.inspected else there
+    short, drop = parse_nums(a.shortlist), parse_nums(a.drop)
+    if wrong := sorted((seen | short | drop) - there):
+        raise ValueError(f"not on these boards (1-{max(there, default=0)}): {', '.join(map(str, wrong[:8]))}")
     for r in idx:
         if r["n"] in short:
             r["status"] = "shortlisted"
-        elif r["n"] in seen:
+        elif r["n"] in drop or (r["n"] in seen and r.get("status") != "shortlisted"):  # a later pass adds to the shortlist
             r["status"] = "inspected"
     write_jsonl(d / "index.jsonl", idx)
     if a.out_jsonl:
-        write_jsonl(a.out_jsonl, [r for r in idx if r["n"] in short], append=True)
+        mine = {r.get("url") or r["image"] for r in idx}
+        rest = [r for r in read_jsonl(a.out_jsonl) if (r.get("url") or r.get("image")) not in mine]
+        write_jsonl(a.out_jsonl, rest + [r for r in idx if r.get("status") == "shortlisted"])
     c = {s: sum(1 for r in idx if r.get("status") == s) for s in ("discovered", "inspected", "shortlisted")}
     print(f"discovered-only {c['discovered']}, inspected {c['inspected']}, shortlisted {c['shortlisted']}")
 
@@ -112,14 +120,15 @@ def main():
     ap.add_argument("candidates", nargs="?")
     ap.add_argument("--out", help="board output folder")
     ap.add_argument("--source", help="only rows from this source (e.g. pinterest)")
-    ap.add_argument("--per", type=int, default=24)
-    ap.add_argument("--cols", type=int, default=6)
-    ap.add_argument("--cell", type=int, default=300)
+    ap.add_argument("--per", type=positive, default=24)
+    ap.add_argument("--cols", type=positive, default=6)
+    ap.add_argument("--cell", type=positive, default=300)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--mark", help="board folder to update statuses in")
     ap.add_argument("--inspected", help="numbers actually looked at, e.g. 1-48 (default: all on the boards)")
     ap.add_argument("--shortlist", default="", help="numbers to shortlist, e.g. 3,7,12")
-    ap.add_argument("--out-jsonl", help="append shortlisted records here")
+    ap.add_argument("--drop", default="", help="numbers to take off the shortlist again")
+    ap.add_argument("--out-jsonl", help="keep the shortlisted records of these boards in this file")
     a = ap.parse_args()
     if a.mark:
         mark(a)

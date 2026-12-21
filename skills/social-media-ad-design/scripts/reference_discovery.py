@@ -34,7 +34,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import USER_DIR, cli, eprint, fetch, fetch_json, normalize_url, write_jsonl  # noqa: E402
+from _common import USER_DIR, cli, eprint, fetch, fetch_json, normalize_url, read_json, write_jsonl  # noqa: E402
 
 FEEDS = {
     "behance-featured": "https://www.behance.net/feeds/projects",
@@ -71,7 +71,7 @@ def load_feeds() -> dict:
     feeds = dict(FEEDS)
     if EXTRA_FEEDS_FILE.exists():
         try:
-            feeds.update(json.loads(EXTRA_FEEDS_FILE.read_text(encoding="utf-8")))
+            feeds.update(read_json(EXTRA_FEEDS_FILE))
         except Exception as e:
             eprint(f"ignoring {EXTRA_FEEDS_FILE}: {e}")
     return feeds
@@ -318,6 +318,9 @@ def main():
             continue
         seen.add(key)
         uniq.append(row)
+    if not uniq:
+        eprint("nothing found" + (f"; {a.out} left as it was" if a.out else ""))
+        sys.exit(1)
     if a.out:
         write_jsonl(a.out, uniq, append=a.append)
         eprint(f"{len(uniq)} rows -> {a.out}")

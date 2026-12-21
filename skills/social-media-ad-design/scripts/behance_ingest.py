@@ -11,7 +11,6 @@ A cover is chosen to sell the project. Judge a project only after reading its sh
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import sys
 from pathlib import Path
@@ -19,7 +18,7 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, eprint, expand, load_image, prefetch, read_jsonl, write_jsonl  # noqa: E402
+from _common import cli, eprint, expand, load_image, prefetch, read_json, read_jsonl, write_jsonl  # noqa: E402
 
 
 def sheet(data, out, cols, width, limit):
@@ -69,9 +68,9 @@ def main():
     if not a.out and not a.sheets:
         ap.error("give --out for grid captures, --sheets for project captures, or both")
     seen = {r.get("url") for r in read_jsonl(a.out)} if a.out and a.append else set()
-    rows, made = [], 0
+    rows, made, unknown = [], 0, []
     for f in files:
-        d = json.loads(f.read_text(encoding="utf-8"))
+        d = read_json(f)
         if d.get("kind") == "behance-grid" and a.out:
             n = 0
             for it in d["items"]:
@@ -92,7 +91,15 @@ def main():
                 made += ok
                 print(f"{out.name if ok else 'NO IMAGES'} | {p['title']} | {', '.join(p.get('owners', [])[:4])} | {len(p['items'])} images, {p.get('videos', 0)} videos, {p.get('likes')} likes"
                       f"\n    {(p.get('description') or '')[:200]}\n    {p.get('text', '')[:a.text]!r}")
-    if a.out:
+        elif d.get("kind") not in ("behance-grid", "behance-projects"):
+            unknown.append(f.name)
+    if unknown:
+        eprint(f"not a capture from behance_capture.js: {', '.join(unknown)}")
+        if len(unknown) == len(files):
+            sys.exit(1)
+    if a.out and (rows or a.append or not a.sheets):
+        if not rows and not a.append:
+            raise ValueError(f"no projects in these captures; {a.out} was not written")
         write_jsonl(a.out, rows, append=a.append)
         eprint(f"{len(rows)} candidates -> {a.out}")
     if a.sheets:
