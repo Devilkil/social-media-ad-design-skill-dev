@@ -29,7 +29,7 @@ All of them are in [`skills/social-media-ad-design/scripts/`](../skills/social-m
 | `contact_sheet.py` | Tiles directions or formats onto one board for comparison | no |
 | `check.py` | One call per stage. `design` renders changed files, validates them, runs the slop checks and writes a 200 px thumbnail; it also compares prices, discounts and offers in the ad with the brief. `concepts`, `read` (the two-second test), `review` (reviewers' scores) and `budget` record the rest; `gate` refuses delivery if a check the depth needs is missing, failed or older than the file it covers, no budget was set, no usage was logged or the job is over budget | fonts only |
 | `concept_check.py` | Is the idea already common? Compares concepts by meaning with 2,907 studied ads and the category's overused ideas; flags directions that are too alike. FRESH / FAMILIAR / WORN, or UNCHECKED when there is nothing to compare. `--embed` adds multilingual matching if you already have `sentence-transformers` and a model; it never downloads one | no |
-| `slop_check.py` | Flags generated-looking copy and styling in HTML, text or layout maps | no |
+| `slop_check.py` | Flags generated-looking copy (English, Hindi, Hinglish) and styling in HTML, text or layout maps | no |
 | `brand_memory.py` | Keeps each client's rules, feedback and approved work; prints a short brief; checks designs against it | no |
 | `campaign_check.py` | Checks that a campaign's pieces share one system: type, logo, colours, margins, formats | no |
 | `layer_spec.py` | Turns a rendered design into named editable layers for Figma, or a Photoshop script | no |
@@ -44,7 +44,7 @@ Mistakes such as a missing file give one clear line and exit code 2.
 - `concept_check.py` and `pin_search.py --like` match words and related words, not true meaning. An idea described in very different words can slip through, and an idea written in Hindi or another non-Latin script can't be compared: it comes back UNCHECKED, so write it as one English sentence. `--embed` is meant to help with that, but hasn't been measured yet.
 - The gate ties each result to the contents of the files it covered, so an edited design has to be checked again. It still relies on the agent logging its tool calls honestly, and it can't tell whether an idea is good.
 - The Photoshop route was tested in Photoshop 2027 on Windows. The scripts pass their tests on macOS, but the Photoshop route hasn't been tried on a Mac.
-- `slop_check.py` finds habits. A gradient or a centred layout can be the idea; keep it if you can say why.
+- `slop_check.py` finds known stock phrases and lines made only of praise words, in English, Hindi and Hinglish. It rarely flags a good line (3 of 302 real headlines) but misses most stock lines it hasn't seen (caught 12 of 44). A gradient or a centred layout can be the idea; keep it if you can say why.
 - The image analysis measures things. It doesn't judge whether an ad is good.
 - The originality check finds the same picture when it is cropped, mirrored or slightly rotated, and similar layouts. It can miss collages, redrawn copies and large rotations, and it finds an ad pasted into a Story only about half the time.
 - Story and Reel safe zones follow Meta's Ads Guide as read on 15 December 2026. The TikTok values come from a third party. Check the current rules before an important launch.

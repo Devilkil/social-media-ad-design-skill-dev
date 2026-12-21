@@ -47,13 +47,68 @@ COPY = [
     (r"\bdive into\b|\bdelve\b", 3, "AI tell"),
     (r"\bin a world where\b", 3, "trailer cliché"),
     (r"\bdiscover the\b|\bexperience the\b", 1, "'discover/experience the' is weak"),
-    (r"\byour (journey|story) (starts|begins)\b", 3, "cliché"),
+    (r"\b(your|the) (\w+ )?(journey|story)( to [\w ]+?)? (starts|begins)\b", 3, "cliché"),
+    (r"\byou deserve\b", 2, "'you deserve' flatters instead of saying something"),
+    (r"\b(magic|love|joy|goodness|happiness) in every \w+", 3, "'X in every Y' formula"),
+    (r"\b(sip|bite|moment|drop|step|detail|stitch|mile)s? (that )?(counts?|matters?)\b|\bmake every \w+ count\b", 2, "'make every … count' formula"),
+    (r"\b(innovation|excellence|quality|comfort|style|design|flavou?rs?|taste) that (inspires?|delights?|speaks?|matters?|lasts?|delivers?|moves?)\b", 2, "'X that inspires' claims without showing"),
+    (r"\byour (perfect|ultimate|trusted|ideal) (\w+ )?(companion|partner|destination|choice)\b", 3, "cliché"),
+    (r"\b(made|baked|brewed|cooked|served|crafted|built) with (love|passion|care|a smile)\b", 2, "every maker says this"),
+    (r"\blife is (too )?short\b", 2, "cliché"),
     (r"\bcrafted (for|with)\b|\bdesigned for you\b", 1, "vague 'crafted for'"),
     (r"\bpremium quality\b|\bhigh[- ]quality\b|\bbest[- ]in[- ]class\b", 2, "claim with no proof"),
     (r"\bready to [a-z ]+\?", 2, "rhetorical 'Ready to…?' opener"),
     (r"\bfeel the difference\b|\btaste the difference\b", 2, "cliché"),
     (r"\bshop now\b|\blearn more\b", 1, "default button text; often no CTA is better"),
 ]
+# Stock lines of Indian advertising, in Latin letters and in Devanagari. A fluent reader still has to judge the copy.
+COPY += [
+    (r"\bhar (pal|lamh[ae]|khushi|din|rishte)\b.{0,14}\b(kh?aa?s|yaa?dgaa?r|behtar|haseen)", 3, "'har pal ko khaas' stock line"),
+    (r"\bkhushiy(on|aan?|an)\b.{0,24}\b(nay[ai]|rang|tyoha?ar|saath|ghar|pal|bharpur)|\bnay[ai] and[ae]az\b", 3, "'khushiyon ka…' stock line"),
+    (r"\b(sw|s)[aw]*a+d\b.{0,16}\bdil\b|\bdil jeet|\bdil se dil tak\b", 3, "'swad jo dil jeet le' stock line"),
+    (r"\bparampara\b.{0,20}\b(aa?dhunikta|saath|sangam)|\b(ka|ki) (anokha )?sangam\b", 3, "'tradition meets modern' in Hindi"),
+    (r"\bab har ghar\b|\baapk[aei] (apna|vishwas|bharos[ae])", 2, "stock line"),
+    (r"हर (पल|लम्ह\S*|ख़?ुशी|दिन|रिश्त\S*).{0,16}(ख़?ास|खास|यादगार|बेहतर|हसीन)", 3, "'हर पल को खास' stock line"),
+    (r"(ख़ुशियों|खुशियों|खुशियां|खुशियाँ).{0,24}(नया|नई|रंग|त्योहार|साथ|घर|पल|भरपूर|अंदाज)|(नया|नए) अंदाज़?", 3, "'खुशियों का…' stock line"),
+    (r"(स्वाद|ज़ायका|जायका).{0,14}दिल|दिल जीत|दिल से दिल तक", 3, "'स्वाद जो दिल जीत ले' stock line"),
+    (r"परंपरा.{0,20}(आधुनिकता|साथ|संगम)|(का|की) (अनोखा |अनूठा )?संगम", 3, "'tradition meets modern' in Hindi"),
+    (r"अब हर घर|आपक[ाेी] (अपना|विश्वास|भरोस\S*)", 2, "stock line"),
+]
+# Words any brand could print. A line made only of these says nothing about this product.
+VAGUE = set("""luxury luxurious living life live lifestyle reimagined reinvented redefined trusted trust partner companion health healthy
+wellness moment moments memory memories era comfort comfortable style stylish beauty beautiful boundaries limits joy happy happiness power
+powerful passion passionate dream dreams big bigger better best good great greatness senses sense quality smile smiles shine sparkle glow
+radiance radiant bold unforgettable timeless elegance elegant excellence perfection perfect experience experiences journey journeys story
+stories world worlds future tomorrow today everyday every day new next begin begins beginning start starts simple simply pure purity natural
+nature inspire inspired inspiring inspiration innovation innovative create created creating bring bringing brings make makes making made feel
+feeling feelings love loved care caring heart soul spirit together togetherness family families celebrate celebrating celebration special
+matter matters delight delightful craft crafted crafting design designed designs premium exclusive ultimate finest true truly real essence
+art touch taste flavour flavours flavor flavors goodness fresh freshness energy confidence confident success value values promise tradition
+traditional modern modernity heritage legacy culture meets meet blend harmony balance discover explore experience enjoy embrace elevate
+transform transforming unlock unleash ignite empower empowering believe imagine possibilities possible endless infinite extraordinary
+exceptional remarkable amazing wonderful magic magical welcome choice choose deserve deserves count counts beyond forever always never
+stop home reality detail details priority priorities inside outside full delivered delivering unique personal thrive bright brighter brightest smarter smart stronger strong faster easy easier effortless seamless vision mission change""".split())
+VAGUE |= set("""rishte rishton rishta mithas khaas khas khushi khushiyan khushiyon zindagi naya nayi naye mod andaaz andaz pal lamhe lamhon har
+apno apne apna apni apnon aap aapka aapke aapki aapko saath sath tyohar tyohaar tyoharon dil dilon jeet jeete bharosa bharose bharosemand
+vishwas doosra dusra naam pehchan pahchan sapne sapno sapnon behtar behtareen swad swaad zaika rang rangeen pyar pyaar parampara aadhunikta
+sangam jashn ehsaas ehsas yaadein yaadgaar shuddh shuddhta sehat gunvatta kal aaj roshni umeed parivar parivaar ghar kahani kahaniyan pasand sach judi juda karein
+रिश्ते रिश्तों रिश्ता मिठास खास ख़ास खुशी खुशियां खुशियाँ खुशियों ख़ुशियों ज़िंदगी जिंदगी ज़िन्दगी जिन्दगी नया नई नए मोड़ अंदाज अंदाज़ पल लम्हे लम्हों हर
+अपनों अपने अपना अपनी आप आपका आपके आपकी आपको साथ त्योहार त्यौहार त्योहारों दिल दिलों जीत जीते भरोसा भरोसे भरोसेमंद विश्वास दूसरा नाम पहचान सपने
+सपनों बेहतर बेहतरीन स्वाद ज़ायका जायका रंग रंगीन प्यार परंपरा आधुनिकता संगम जश्न एहसास अहसास यादें यादगार शुद्ध शुद्धता सेहत गुणवत्ता कल आज रोशनी उम्मीद परिवार घर कहानी कहानियां पसंद सच जुड़ी करें""".split())
+GLUE = set("""a an the and or but of to in on at for from with by as is are be been was were it its it's this that these those you your yours we
+our ours us i my me they their he she his her can will do don't not no so up into since one all more most than just only when where what who how
+here there now turn turns turned come comes give gives get gets let lets because every through between about you're we're
+ka ki ke ko se mein me par hai hain ho aur ya bhi liye do ek jo jab tak ab banaye banaen banao le de aaye laye
+का की के को से में पर है हैं हो और या भी लिए दो एक जो जब तक अब बनाएं बनाये बनाओ ले दे आए लाए ये यह""".split())
+
+
+def says_nothing(line: str) -> bool:
+    """True when every meaningful word is a praise word that fits any brand: no thing, place, number, name or person."""
+    words = re.findall(r"[^\W\d_][\w'\u0900-\u0963\u200c\u200d]*|\d+", line.lower().replace("\u2019", "'"))
+    rest = [w for w in words if w not in GLUE]
+    return len(words) >= 2 and len(rest) >= 2 and all(w in VAGUE for w in rest)
+
+
 EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2728\u2B50\u2705\U0001F680]")
 
 # Styling tells in HTML/CSS. (pattern, weight, why)
@@ -73,6 +128,10 @@ def copy_findings(text: str):
     for pat, w, why in COPY:
         for m in re.finditer(pat, low):
             out.append({"area": "copy", "weight": w, "found": text[m.start():m.end()], "why": why})
+    if not out:
+        for line in (s.strip() for s in text.split("\n")):
+            if says_nothing(line):
+                out.append({"area": "copy", "weight": 2, "found": line[:60], "why": "only general words: any brand could print this line. Name a thing, a person, a place or a number"})
     em = EMOJI.findall(text)
     if em:
         out.append({"area": "copy", "weight": 2 if len(em) > 1 else 1, "found": "".join(em[:5]), "why": "emoji in ad copy"})
@@ -80,8 +139,8 @@ def copy_findings(text: str):
         out.append({"area": "copy", "weight": 1, "found": f"{text.count('!')} exclamation marks", "why": "shouting"})
     if len(re.findall(r"\u2014", text)) >= 3:
         out.append({"area": "copy", "weight": 1, "found": "many em dashes", "why": "AI rhythm"})
-    for m in re.finditer(r"\b(\w+), (\w+),? and (\w+)\b", text):
-        if all(re.search(r"(ful|ive|ous|less|able|ant|ent|ing|ed|ish)$|^(bold|fresh|pure|smooth|rich|clean|simple|modern|smart|fast|easy)$", x.lower()) for x in m.groups()):
+    for m in re.finditer(r"\b(\w+), (\w+),? and (\w+)\b|\b(\w+)\. (\w+)\. (\w+)\.", text):
+        if all(re.search(r"(ful|ive|ous|less|able|ant|ent|ing|ed|ish)$|^(bold|fresh|pure|smooth|rich|clean|simple|modern|smart|fast|easy)$", x.lower()) for x in m.groups() if x):
             out.append({"area": "copy", "weight": 2, "found": m.group(0), "why": "list of three adjectives"})
     return out
 

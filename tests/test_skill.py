@@ -194,6 +194,14 @@ class Intelligence(unittest.TestCase):
         self.assertGreaterEqual(fresh.count("FRESH") / len(fresh), .7, fresh)
         self.assertNotIn("FRESH", verdicts(d["repeat"]))
 
+    def test_stock_copy_is_caught_in_english_and_hindi(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import slop_check
+        d = json.loads((ROOT / "benchmark" / "data" / "copy-labelled.json").read_text(encoding="utf-8"))
+        hit = {k: [bool(slop_check.check(text=x)["score"]) for x in d[k]] for k in ("stock", "specific")}
+        self.assertGreaterEqual(sum(hit["stock"]) / len(hit["stock"]), .85)
+        self.assertEqual([x for x, h in zip(d["specific"], hit["specific"]) if h], [])
+
     def test_other_scripts_are_not_called_fresh(self):
         r = run("concept_check.py", "रात की आखिरी चाय और एक खाली कप", "--category", "tea")
         self.assertIn("UNCHECKED", r.stdout, r.stderr)
