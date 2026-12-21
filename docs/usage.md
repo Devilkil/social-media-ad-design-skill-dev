@@ -40,7 +40,7 @@ It picks the task from your request. Name one if you want to be sure.
 <brand>-<campaign>/
 ├── research/    brief, references, report
 ├── concepts/    directions and the concept check
-├── designs/     editable HTML (or a link to the Figma or PSD file)
+├── designs/     editable PSD or HTML (or a link to the Figma file)
 └── exports/     final PNGs
 ```
 
@@ -53,6 +53,12 @@ python3 scripts/brand_memory.py brief "Mitti Nursery"
 ```
 
 The skill reads the brief at the start of every job for that client and records new feedback at the end.
+
+After the campaign has run, save what happened. It tells you whether the difference is more than chance, and the skill uses it next time:
+
+```bash
+python3 scripts/brand_memory.py result "Mitti Nursery" --what "gravestone label vs price tag" --a 412/19800 --b 268/20100
+```
 
 ## Check an idea before designing it
 
@@ -68,7 +74,11 @@ python3 scripts/concept_check.py --category coffee "A cup of coffee drawn as a b
 claude mcp add photoshop -- npx -y @alisaitteke/photoshop-mcp
 ```
 
-For Codex or Cursor, add the same command (`npx -y @alisaitteke/photoshop-mcp`) to the agent's MCP config. Then say "build it in Photoshop". The skill plans the build with `ps_plan.py`, runs it in your open Photoshop, checks the layers, compares the result with the approved design and saves a PSD with live text and smart objects. If Photoshop isn't running, you still get the PNGs and the plan.
+For Codex or Cursor, add the same command (`npx -y @alisaitteke/photoshop-mcp`) to the agent's MCP config. Then say "build it in Photoshop". The skill writes one script that draws the ad in a new document as live text, vector shapes and smart objects, with no HTML step. It saves the PSD, exports the PNGs and runs the same checks on them as on an HTML ad. A carousel is one wide PSD, so a picture can run across the slides.
+
+It never touches the documents you have open. Once you have changed the PSD yourself, it won't build over it: it edits the open document instead.
+
+Already have the ad in HTML? Say "turn it into a PSD".
 
 **Figma:** connect a Figma MCP server and say "build it in Figma".
 
@@ -84,7 +94,7 @@ At every depth the skill checks that the idea isn't worn out, validates the desi
 python3 scripts/check.py gate my-job
 ```
 
-It says FAIL and lists what is missing if a check was skipped, a design changed after its check, or the job went over its budget. If you drop a design, delete its HTML file.
+It says FAIL and lists what is missing if a check was skipped, a design changed after its check, or the job went over its budget. If you drop a design, delete its file.
 
 ## Search the reference library
 

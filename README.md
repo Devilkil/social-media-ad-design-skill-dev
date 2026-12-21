@@ -6,7 +6,7 @@
 [![Release](https://img.shields.io/github/v/release/Devilkil/social-media-ad-design-skill)](https://github.com/Devilkil/social-media-ad-design-skill/releases)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-24292f)](LICENSE)
 
-An open-source **AI graphic design and creative direction skill** for Claude Code, Codex and other agents that read `SKILL.md`. Give it a brief. It researches the category, finds ideas, designs the ad in HTML, Figma or Photoshop, checks the result and exports every format.
+An open-source **AI graphic design and creative direction skill** for Claude Code, Codex and other agents that read `SKILL.md`. Give it a brief. It researches the category, finds ideas, designs the ad in Photoshop, HTML or Figma, checks the result and exports every format.
 
 **[Install](#install)** · **[Examples](#examples)** · **[How it works](#how-it-works)** · **[Documentation](#documentation)** · **[Contribute](CONTRIBUTING.md)**
 
@@ -84,10 +84,11 @@ Practice ads made with this skill. The brands are invented. Under each is the id
 - **Recomposes each format.** 1080×1350, 1080×1080, 1080×1920 and 1920×1080, with Story and Reel safe zones.
 - **Checks its work.** Scripts measure contrast, text size, overlaps, cut-off text, missing fonts and similarity to the references.
 - **Can't quietly skip a check.** A gate refuses delivery until the idea, design, two-second and review checks have passed for the exact files being delivered, and the job is within budget.
-- **Doesn't invent offers.** Prices, discounts and offers in the ad are compared with your brief; anything you didn't say is stopped.
+- **Doesn't invent offers.** Prices, discounts, offers and proof in the ad are compared with your brief; anything you didn't say is stopped.
 - **Remembers each client.** Rules, feedback, rejected ideas and approved work carry over to the next job.
 - **Keeps campaigns consistent.** It checks type, logo, colour and margins across every piece and format.
-- **Works inside Photoshop.** Through [photoshop-mcp](https://github.com/alisaitteke/photoshop-mcp) it builds native PSDs with live text, smart objects and named layers, compares them with the approved design, and edits only what changed. Figma works through a Figma connector.
+- **Builds in Photoshop.** Through [photoshop-mcp](https://github.com/alisaitteke/photoshop-mcp) it draws the ad as a native PSD with live text, vector shapes, smart objects and named layers, with no HTML step, and runs the same checks on it. Figma works through a Figma connector.
+- **Makes real carousels.** One wide design becomes the slides, so the picture can run across the swipe.
 - **Spends only what the job needs.** Fast, Professional and Advanced depth; cached analysis; cost tracking per job.
 
 ## How it works
@@ -95,7 +96,7 @@ Practice ads made with this skill. The brands are invented. Under each is the id
 1. **Brief:** objective, audience, placement and the one message.
 2. **Research:** the brand, its category and ads from other industries.
 3. **Ideas:** different concepts, checked against overused ones.
-4. **Design:** layouts, then the best direction built in HTML, Figma or Photoshop.
+4. **Design:** layouts, then the best direction built in Photoshop, HTML or Figma.
 5. **Review:** automatic checks, a two-second test, independent reviewers for bigger jobs, and fixes.
 6. **Delivery:** PNGs per format, editable sources and a short rationale.
 
@@ -136,7 +137,7 @@ The design guides are useful on their own, even without an AI agent:
 
 ## FAQ
 
-**Does it need Figma or Photoshop?** No. It builds ads as HTML and exports PNGs. Connect a Figma or Photoshop MCP server if you want layered files.
+**Does it need Figma or Photoshop?** No. Without them it builds ads as HTML and exports PNGs. Connect a Photoshop or Figma MCP server if you want layered files.
 
 **Does it create photos?** Not by itself. It uses your product photos first, and an image generator only if your agent has one.
 

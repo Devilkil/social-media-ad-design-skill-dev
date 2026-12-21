@@ -188,6 +188,24 @@ class Scripts(unittest.TestCase):
         self.assertEqual([sizes_for(f, fs, ["1080x1920"]) for f in fs], [[], ["1080x1920"], ["1080x1920"]])  # the feed file is no Story
         self.assertEqual(sizes_for(fs[0], fs[:1], ["1080x1920"]), ["1080x1920"])  # nothing was built for it: do as asked
 
+    def test_one_wide_page_becomes_slides(self):
+        page = ("<html><style>body{margin:0}[data-canvas]{position:relative;width:calc(var(--w)*var(--slides));height:var(--h);background:#f4c20d;font:180px Georgia}"
+                "h1{position:absolute;top:120px;margin:0;font-size:180px}i{position:absolute;left:300px;top:700px;width:1560px;height:300px;background:#a8571c}</style>"
+                "<div data-canvas><i data-role='product' data-bleed></i><h1 data-role='headline' style='left:80px'>5 am</h1>"
+                "<h1 data-role='headline' style='left:%dpx'>11 am</h1><p data-role='logo' style='position:absolute;left:1160px;top:1160px;margin:0;font-size:56px'>Crumb</p></div></html>")
+        d = T / "wide" / "designs"
+        d.mkdir(parents=True)
+        (d / "loaf-1080x1350x2.html").write_text(page % 1160, encoding="utf-8")
+        r = run("check.py", "design", d.parent, d / "loaf-1080x1350x2.html")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        words = [[e["text"] for e in json.loads((d.parent / "exports" / f"loaf-{k}-1080x1350.layout.json").read_text(encoding="utf-8"))["elements"] if e["kind"] == "text"] for k in (1, 2)]
+        self.assertEqual(words, [["5 am"], ["11 am", "Crumb"]])
+        self.assertTrue((d.parent / "exports" / "loaf-strip.png").is_file())
+        (d / "seam-1080x1350x2.html").write_text(page % 960, encoding="utf-8")  # a headline across the seam
+        r = run("check.py", "design", d.parent, d / "seam-1080x1350x2.html")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn('"11 am" runs off the canvas', r.stdout)
+
     def test_letters_that_leave_their_line_box_are_seen(self):
         """Hindi vowel signs go above the box the font reports. A font told to report a low box stands in for one here."""
         head = ("<!doctype html><meta charset=utf-8><style>@font-face{font-family:Low;src:local('Arial'),local('Liberation Sans'),local('DejaVu Sans'),local('Helvetica');"

@@ -27,7 +27,7 @@ For each shortlisted reference, actually look at the image (screenshot via brows
 
 1. **Look at every PNG** (Read the file). With several directions or formats, put them on one board: `py <SKILL>/scripts/contact_sheet.py exports/*-1080x1350.png --out concepts/directions.png --labels`. A pass can't see a weak idea, a cropped-out idea or a line that contradicts the picture (list in `references/quality-control.md` §1).
 2. **Originality:** `py <SKILL>/scripts/originality_check.py exports/*.png --refs research/shortlist.jsonl` (also `--refs <SKILL>/knowledge-base/research-shortlist.jsonl`; for library pins `pinterest-shortlist.jsonl --lib <library folder>`). It must say how many references it compared; "NOT CHECKED" is not a pass. REPLICATION RISK or "close" means rework two of idea, archetype, type, image language; "tone and texture only" means look at both side by side.
-3. **One system across pieces** (two or more): `py <SKILL>/scripts/campaign_check.py exports/*.layout.json`. A client with memory: `py <SKILL>/scripts/brand_memory.py check "<brand>" exports/*.layout.json`.
+3. **One system across pieces** (two or more): `py <SKILL>/scripts/campaign_check.py exports/*.layout.json` (`--carousel` for the slides of one carousel). A client with memory: `py <SKILL>/scripts/brand_memory.py check "<brand>" exports/*.layout.json`.
 4. **Detail pass:** `references/premium-minimal.md` §11.
 5. **The panel:** `references/creative-review.md`. Its scores are the ones that count.
 
