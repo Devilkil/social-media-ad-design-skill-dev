@@ -130,5 +130,46 @@ class Input(unittest.TestCase):
         self.assertIn("not a capture", r.stderr)
 
 
+class Start(unittest.TestCase):
+    def test_one_page_before_any_idea(self):
+        job = T / "startjob"
+        r = run("check.py", "start", job, "--depth", "fast", "--category", "term insurance", "--like", "new parents put off the paperwork")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for part in ("'tools': 15", "Worn in Finance, insurance", "Ads that already exist", "Ad rules in India, insurance", "First thought:"):
+            self.assertIn(part, r.stdout)
+        self.assertTrue((job / "designs").is_dir())
+        ideas = job / "concepts" / "concepts.md"
+        ideas.write_text("First thought: a child's pencil height marks on a door frame rise while the parents put it off\n\n"
+                         "- A tear-off calendar hangs beside a child's pencil height marks that rise while the parents put it off\n"
+                         "- One grey umbrella stand is bolted to the floor of a dry desert petrol station\n", encoding="utf-8")
+        out = run("check.py", "concepts", job).stdout  # file and category come from the job
+        self.assertIn("your first thought", out.splitlines()[0])
+        self.assertNotIn("your first thought", out.splitlines()[1])
+        self.assertIn("before the start page could be read", out)
+
+    def test_first_thoughts_are_not_directions(self):
+        sys.path.insert(0, str(SCRIPTS))
+        from concept_check import first_thoughts, parse_file
+        f = T / "first.md"
+        for text in ("First thought: a bed from above\n- two votes on two pillows\n", "- **First thought 1:** a bed from above\n- two votes on two pillows\n",
+                     "## First thoughts\n- a bed from above\n\n## Directions\n- two votes on two pillows\n"):
+            f.write_text(text, encoding="utf-8")
+            self.assertEqual((first_thoughts(f)[0], parse_file(f)), (["a bed from above"], ["two votes on two pillows"]), text)
+
+    def test_everyday_names_find_their_trade(self):
+        sys.path.insert(0, str(SCRIPTS))
+        from concept_check import plain, rows_for, saturation
+        for said, row in {"bank": "Finance, insurance", "sofa": "Furniture", "saree": "Saris, ethnic wear", "dog food": "Pet food", "flats in Thane": "Real estate",
+                          "wedding photographer": "Wedding planning, photography", "bike-taxi app": "Public transport, metro, commuting"}.items():
+            self.assertEqual(plain(rows_for(said, saturation())[0][0]), row, said)
+
+    def test_the_last_count_of_calls_replaces_the_one_before(self):
+        job = T / "calls"
+        run("check.py", "budget", job, "--depth", "fast")
+        run("check.py", "gate", job, "--tools", "9")
+        run("check.py", "gate", job, "--tools", "12")
+        self.assertEqual(sum(json.loads(x)["tools"] for x in (job / "cost.jsonl").read_text(encoding="utf-8").splitlines()), 12)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """One call per stage: the checks a job needs, with short output and a record that they ran.
 
-  py check.py budget   <job> --depth fast            (or --tools 15 --tokens 120000)
-  py check.py concepts <job> --category coffee --file <job>/concepts/concepts.md
-  py check.py design   <job> <job>/designs/*.html      # or *.psd; each file at the size in its name, or --format 1080x1920
+  py check.py start    <job> --depth fast --category coffee --like "a night nurse on her third cup" [--brand "Ata Mama"]
+  py check.py concepts <job>                          # reads <job>/concepts/concepts.md, or --file; --category if start wasn't used
+  py check.py design   <job> [files]                  # every .html and .psd in <job>/designs, each at the size in its name, or --format 1080x1920
   py check.py read     <job> "what the reader said the ad means" --understood yes --by subagent [--design a.html]
   py check.py review   <job> --by cd=8,ad=7,audience=9 [--blocker "claim needs proof"]
-  py check.py gate     <job>
+  py check.py gate     <job> --tools <calls made so far>
+
+start makes the folders, sets the budget and prints one page to read before any idea is written: what is worn and what is
+rare in the trade, ads that exist, its ad rules, your last looks, and where ideas come from. A revision or a new format of an
+approved ad needs no ideas: check.py budget <job> --depth fast (or --tools 15 --tokens 120000) is enough.
 
 design renders every HTML file (skipping files unchanged since their last render), validates each PNG, runs the
 copy, styling and image slop checks, compares numbers and offers with research/brief.md, notes copy that Meta or
@@ -29,6 +33,7 @@ import json
 import os
 import re
 import sys
+import textwrap
 import time
 from pathlib import Path
 
@@ -64,23 +69,33 @@ def save(job: Path, kind: str, data: dict):
 
 def cmd_concepts(a):
     import concept_check
-    from concept_check import parse_file as read_file
-    cs = [c for c in (read_file(Path(a.file)) if a.file else a.concepts) if len(c.strip()) >= 8]
+    job, began = Path(a.job), receipts(Path(a.job)).get("start", {})
+    file = Path(a.file) if a.file else None if a.concepts else job / "concepts" / "concepts.md"
+    if file and not a.file and not file.is_file():
+        raise ValueError(f"no concepts: write {file.as_posix()}, or give --file or the concepts as arguments, one plain sentence each")
+    category = a.category or began.get("category")
+    cs = [c for c in (concept_check.parse_file(file) if file else a.concepts) if len(c.strip()) >= 8]
     if not cs:
         raise ValueError("no concepts: give --file or the concepts as arguments, one plain sentence each")
-    res, n, cats = concept_check.check(cs, a.category)
+    first = concept_check.first_thoughts(file)[0] if file else []
+    res, n, cats = concept_check.check(cs, category, first=first)
     for i, r in enumerate(res, 1):
         near = r["nearest"][0] if r["nearest"] else None
-        extra = f"  nearest {near['score']}: {near['note'][:70]}" if r["verdict"] != "FRESH" and near else ""
+        extra = f"  nearest {near['score']}: {near['note'][:70]}" if r["verdict"] != "FRESH" and near and near["score"] > .3 else ""
         worn = f"  worn: {r['worn_executions'][0]['execution']}" if r["worn_executions"] else ""
+        again = f"  <- your first thought, so every AI's: {r['first_thought'][0][:60]}" if r["first_thought"] else ""
         if r["verdict"] == "UNCHECKED":
             worn, extra = "  <- write it as one plain English sentence, so there is something to compare", ""
-        print(f"{i}. {r['verdict']:8} {r['concept'][:70]}{worn}{extra}")
-    save(Path(a.job), "concepts", {"count": len(cs), "verdicts": [r["verdict"] for r in res], "compared": n,
-                                    "file": rel(Path(a.file), Path(a.job)) if a.file else None, "texts": cs if a.file else None})
-    print(f"compared with {n} ads. Replace WORN; change the mechanism of FAMILIAR.")
-    if concept_check.no_row(a.category, cats):
-        print("note: " + concept_check.no_row(a.category, cats))
+        print(f"{i}. {r['verdict']:8} {r['concept'][:70]}{worn}{again}{extra}")
+    save(job, "concepts", {"count": len(cs), "verdicts": [r["verdict"] for r in res], "compared": n,
+                           "file": rel(file, job) if file else None, "texts": cs if file else None})
+    print(f"compared with {n} ads{f' and {len(first)} first thoughts' if first else ''}. Replace WORN; change the mechanism of FAMILIAR.")
+    if concept_check.no_row(category, cats):
+        print("note: " + concept_check.no_row(category, cats))
+    if began and file and file.stat().st_mtime < began["began"] + 2:
+        print("note: these ideas were written before the start page could be read. Read it, then write them again or say why they stand.")
+    elif began and not first:
+        print("note: no \"First thought:\" lines, so nobody checked that these aren't the ideas every AI has first.")
 
 
 def rel(p: Path, job: Path) -> str:
@@ -232,6 +247,11 @@ def board(pictures: list[Path], out: Path) -> Path:
     return out
 
 
+def drawn(job: Path) -> list[Path]:
+    """The designs of a job: every .html, and every .psd that wasn't built from one."""
+    return [f for f in sorted((job / "designs").glob("*")) if f.suffix == ".html" or (psd(f) and not f.with_suffix(".html").exists())]
+
+
 def cmd_design(a):
     import design_validation
     import slop_check
@@ -241,7 +261,9 @@ def cmd_design(a):
     job = Path(a.job)
     out = Path(a.outdir) if a.outdir else job / "exports"
     asked = ["x".join(map(str, parse_format(f))) for f in a.format or []]
-    files = [Path(p) for p in expand(a.designs)]
+    files = [Path(p) for p in expand(a.designs)] if a.designs else drawn(job)
+    if not files:
+        raise ValueError(f"no .html or .psd in {(job / 'designs').as_posix()}")
     if odd := [f.name for f in files if not psd(f) and f.suffix.lower() not in (".html", ".htm")]:
         raise ValueError(f"give the design itself, .html or .psd, not {', '.join(odd[:4])}: a picture can't be checked for its text")
     out.mkdir(parents=True, exist_ok=True)
@@ -381,6 +403,31 @@ def cmd_budget(a):
     print(f"budget: {b}")
 
 
+def cmd_start(a):
+    import concept_check
+    job = Path(a.job)
+    for d in ("research", "concepts", "designs", "exports"):
+        (job / d).mkdir(parents=True, exist_ok=True)
+    cmd_budget(a)
+    bf = find_brief(job)
+    if not bf:
+        print("Save the request in the user's own words as research/brief.md: the ad may only claim what is in it.")
+    if a.brand:
+        import brand_memory
+        if brand_memory.path(a.brand).exists():
+            brand_memory.cmd_brief(argparse.Namespace(brand=a.brand, last=5))
+        else:
+            print(f"No memory of {a.brand} yet. Save what can never change: brand_memory.py init")
+    offer = re.search(r"\boffers?\b|discount|\bsale\b|\bfree\b|\d\s*% off", bf.read_text(encoding="utf-8", errors="replace") if bf else "", re.I)
+    print(concept_check.sheet(a.category, a.like or "", bool(offer)))
+    log = USER_DIR / "job-log.md"
+    past = [x.split("|")[-1].strip() for x in log.read_text(encoding="utf-8", errors="replace").replace("\0", "").splitlines() if x.count("|") >= 2][-5:] if log.exists() else []
+    if past:
+        print("Your last jobs, so use another medium and viewpoint: " + " / ".join(textwrap.shorten(x, 80, placeholder="…") for x in past))
+    print((Path(__file__).resolve().parent.parent / "templates" / "idea-sheet.md").read_text(encoding="utf-8").strip().replace("<job>", job.as_posix()))
+    save(job, "start", {"category": a.category, "like": a.like or "", "began": receipts(job).get("start", {}).get("began") or time.time()})
+
+
 def usage(job: Path):
     f = job / "cost.jsonl"
     if not f.exists():
@@ -390,6 +437,17 @@ def usage(job: Path):
         vals = [r.get(k) for r in rows if r.get(k) is not None]
         return sum(vals) if vals else None
     return {"tools": tot("tools"), "tokens": (tot("in") or 0) + (tot("out") or 0) if tot("in") is not None else None}
+
+
+def log_calls(job: Path, tools: int):
+    """All calls of the job so far. A later gate replaces the number of an earlier one."""
+    if tools < 0:
+        raise ValueError("usage can't be negative")
+    f = job / "cost.jsonl"
+    rows = [r for r in (read_jsonl(f) if f.exists() else []) if r.get("by") != "gate"]
+    rows.append({"t": round(time.time()), "step": "all", "by": "gate", "tools": max(0, tools - sum(r.get("tools") or 0 for r in rows))})
+    job.mkdir(parents=True, exist_ok=True)
+    f.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
 
 
 def named(keys) -> str:
@@ -450,8 +508,7 @@ def cmd_gate(a):
     if own:
         notes.append(f"two-second test of {named(own)} was done by the maker, not an independent reader")
     checked = {d["src"] for d in now.values()}
-    made = [f for f in sorted((job / "designs").glob("*")) if f.suffix == ".html" or (psd(f) and not f.with_suffix(".html").exists())]
-    skipped = [f.name for f in made if rel(f, job) not in checked]
+    skipped = [f.name for f in drawn(job) if rel(f, job) not in checked]
     if skipped:
         problems.append(f"never checked: {', '.join(skipped)} (check it, or delete or move it if it was dropped)")
     extra = strays(job, {d["png"] for d in now.values()}) if now else []
@@ -478,13 +535,15 @@ def cmd_gate(a):
     if rv.get("blocker"):
         problems.append(f"reviewer blocker: {rv['blocker']}")
     b = r.get("budget")
+    if a.tools is not None:
+        log_calls(job, a.tools)
     u = usage(job)
     if b and u is None and getattr(a, "accept_unmeasured", False):
         notes.append("usage UNMEASURED, accepted: the budget couldn't be checked"); b = None
     if b:
         if u is None:
-            problems.append("budget set but no usage logged: run job_cost.py log <job> --step all --tools N "
-                            "(add --in/--out only if the agent shows tokens) or --accept-unmeasured")
+            problems.append("budget set but no usage logged: add --tools <calls made so far> (tokens, if the agent shows them: "
+                            "job_cost.py log <job> --step all --in N --out N) or --accept-unmeasured")
         else:
             for k in ("tools", "tokens"):
                 if b.get(k) and u.get(k) is None:
@@ -508,14 +567,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = ap.add_subparsers(dest="cmd", required=True)
     c = s.add_parser("concepts"); c.add_argument("job"); c.add_argument("concepts", nargs="*"); c.add_argument("--file"); c.add_argument("--category")
-    d = s.add_parser("design"); d.add_argument("job"); d.add_argument("designs", nargs="+", help=".html or .psd files"); d.add_argument("--format", action="append")
+    d = s.add_parser("design"); d.add_argument("job"); d.add_argument("designs", nargs="*", help=".html or .psd files; default: all in <job>/designs"); d.add_argument("--format", action="append")
     d.add_argument("--outdir"); d.add_argument("--force", action="store_true")
     r = s.add_parser("read"); r.add_argument("job"); r.add_argument("said"); r.add_argument("--understood", choices=["yes", "no"], required=True)
     r.add_argument("--by", choices=["subagent", "person", "self"], required=True)
     r.add_argument("--design", action="append", help="only this file (repeatable); default: every checked design")
     v = s.add_parser("review"); v.add_argument("job"); v.add_argument("--by", required=True, help="cd=8,ad=7,audience=9"); v.add_argument("--blocker")
     b = s.add_parser("budget"); b.add_argument("job"); b.add_argument("--depth", choices=list(DEPTH_BUDGET)); b.add_argument("--tools", type=int); b.add_argument("--tokens", type=int)
-    g = s.add_parser("gate"); g.add_argument("job"); g.add_argument("--accept-unmeasured", action="store_true"); g.add_argument("--accept-worn", action="store_true", help="keep a WORN idea on purpose; say why to the user")
+    t = s.add_parser("start"); t.add_argument("job"); t.add_argument("--depth", choices=list(DEPTH_BUDGET)); t.add_argument("--category", required=True, help="the trade: coffee, real estate, term insurance")
+    t.add_argument("--like", help="the human situation in one sentence"); t.add_argument("--brand", help="a returning client"); t.add_argument("--tools", type=int); t.add_argument("--tokens", type=int)
+    g = s.add_parser("gate"); g.add_argument("job"); g.add_argument("--tools", type=int, help="tool calls made in this job so far"); g.add_argument("--accept-unmeasured", action="store_true"); g.add_argument("--accept-worn", action="store_true", help="keep a WORN idea on purpose; say why to the user")
     a = ap.parse_args()
     globals()["cmd_" + a.cmd](a)
 

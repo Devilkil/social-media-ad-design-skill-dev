@@ -63,8 +63,8 @@ _MAP: dict[str, set[str]] = {}
 
 
 def stem(t: str) -> str:
-    if len(t) > 4 and t.endswith("ies"):
-        return t[:-3] + "y"
+    if len(t) > 4 and t.endswith(("ies", "ie")):  # movie, movies
+        return t[:-3 if t[-1] == "s" else -2] + "y"
     if len(t) > 5 and t.endswith("ing"):
         t = t[:-3]
         return t[:-1] if len(t) > 3 and t[-1] == t[-2] else t

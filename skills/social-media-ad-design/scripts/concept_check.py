@@ -18,15 +18,18 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import KB_DIR, USER_DIR, cli, read_jsonl  # noqa: E402
+from pin_search import FILL, SUBJECTS, search, words_of  # noqa: E402
 from semantic import build_idf, cosine, coverage, damp, related, stem, tokens, vector  # noqa: E402
 
 SAT = KB_DIR / "saturation-map.md"
+VAGUE = FILL | set("day new best local online india indian firm company shop store business service premium app public care planning training centre center".split())  # says nothing about the trade
 
 
 def library():
@@ -38,23 +41,73 @@ def library():
     return rows
 
 
+def table():
+    """The map's rows as written: category, what everyone does, open space."""
+    rows = [[x.strip() for x in line.strip().strip("|").split("|")] for line in SAT.read_text(encoding="utf-8").splitlines()]
+    return [tuple(c) for c in rows if len(c) == 3 and c[0] != "Category" and not set(c[0]) <= set("-")]
+
+
 def saturation():
     out = []
-    for line in SAT.read_text(encoding="utf-8").splitlines():
-        c = [x.strip() for x in line.strip().strip("|").split("|")]
-        if len(c) == 3 and c[0] not in ("Category", "---") and not set(c[0]) <= set("-"):
-            cell = re.sub(r"\([^)]*\)|:\s+(?:about|nearly|\d).*", "", c[1])  # counts and examples in brackets are not executions
-            items = [i.strip(" .\"'") for i in re.split(r",|;| and (?=[a-z])", cell)]
-            out.append((c[0], [i for i in items if len(tokens(i)) >= 1], c[2]))
+    for name, worn, space in table():
+        cell = re.sub(r"\([^)]*\)|:\s+(?:about|nearly|\d).*", "", worn)  # counts and examples in brackets are not executions
+        items = [i.strip(" .\"'") for i in re.split(r",|;| and (?=[a-z])", cell)]
+        out.append((name, [i for i in items if len(tokens(i)) >= 1], space))
     return out
 
 
+def plain(category: str) -> str:
+    """The row's name without its other names: "Coffee (cafe, espresso)" is Coffee."""
+    return re.sub(r"\s*\(.*?\)", "", category)
+
+
 def rows_for(category, sat):
+    """Rows of the map for this trade, best first: one that names it (3), one from the same trade (a tyre shop is car service: 2),
+    one that is only related (1). A word found in few rows says more than one found in many ("dog" in "dog food")."""
     if not category:
         return sat
-    q = set(tokens(category))
-    hit = [r for r in sat if q & set(tokens(r[0])) or coverage(category, r[0], loose=True) >= .5]
-    return hit + [r for r in sat if r[0].lower().startswith("trend")]
+    trend = [r for r in sat if r[0].lower().startswith("trend")]
+    same = [r for r in sat if category.strip().lower() in (r[0].lower(), plain(r[0]).lower())]
+    if same:
+        return same + trend
+
+    def words(t):
+        joined = " ".join(re.sub("-", "", w) for w in re.findall(r"\w+(?:-\w+)+", t))  # co-working is coworking; bike-taxi is also a taxi
+        return [w for w in words_of(f"{t} {joined}") if len(w) > 1 and w not in VAGUE]
+    rows = [(r, set(words(plain(r[0]))), set(words(r[0]))) for r in sat if r not in trend]
+    trades = [set(words(names)) for names, _, _ in SUBJECTS]
+    seen_near = [set(words(near.replace("_", " "))) for _, near, _ in SUBJECTS]
+
+    def fits(word):
+        """How well each row fits one word, by the strongest kind of match any row has."""
+        for hit in ({i: 3.0 if word in name else 2.9 for i, (_, name, also) in enumerate(rows) if word in also},
+                    {i: 2.5 for i, (_, _, also) in enumerate(rows) if any(same_root(word, w) for w in also)}):
+            if hit:
+                return hit
+        for groups, value in ((trades, 2.0), (seen_near, 1.5)):
+            mine = [trades[g] for g, names in enumerate(groups) if word in names]
+            hit = {i: value * max(len(name & g) / len(name) for g in mine) for i, (_, name, _) in enumerate(rows) if mine and name}
+            if any(hit.values()):
+                return {i: v for i, v in hit.items() if v}
+        near = related(word)
+        return {i: len(near & name) / len(name) for i, (_, name, _) in enumerate(rows) if near & name}
+
+    out = []
+    for part in re.split(r"[,;/&+]|\band\b", category):
+        score = {}
+        for word in dict.fromkeys(words(part)):
+            hit = fits(word)
+            for i, v in hit.items():
+                score[i] = score.get(i, 0) + v / len(hit) ** .5
+        top = max(score.values(), default=0)
+        out += [i for i in sorted(score, key=lambda i: -score[i]) if score[i] >= max(.6, .7 * top)][:3]
+    return [rows[i][0] for i in dict.fromkeys(out)] + trend
+
+
+def same_root(a: str, b: str) -> bool:
+    """photographer/photography, finance/financial"""
+    n = len(os.path.commonprefix([a, b]))
+    return min(len(a), len(b)) >= 6 and n >= 5 and n >= min(len(a), len(b)) - 2
 
 
 def no_row(category, rows) -> str:
@@ -64,8 +117,30 @@ def no_row(category, rows) -> str:
     return f"no saturation row for \"{category}\": only general trends and the studied ads were compared, so look at that category's ads yourself"
 
 
+FIRST = re.compile(r"^[\W\d_]*first (?:thought|idea)s?\b[\W\d_]*", re.I)
+
+
+def first_thoughts(p: Path):
+    """The ideas that came first ("First thought: ..." lines, or a "First thoughts" list) and the file without them."""
+    t, first, rest, inside = p.read_text(encoding="utf-8"), [], [], False
+    if p.suffix == ".json":
+        return [], t
+    for line in t.splitlines():
+        m = FIRST.match(line)
+        if m:
+            said = line[m.end():].strip(" *_")
+            inside = not said  # a heading: its list follows
+            first += [said] if said else []
+        elif inside and re.match(r"^\s*(?:[-*•]|\d+[.)])\s+\S", line):
+            first.append(re.sub(r"^\s*(?:[-*•]|\d+[.)])\s+", "", line))
+        else:
+            inside = inside and not line.strip()
+            rest.append(line)
+    return first, "\n".join(rest)
+
+
 def parse_file(p: Path):
-    t = p.read_text(encoding="utf-8")
+    t = first_thoughts(p)[1]
     if p.suffix == ".json":
         d = json.loads(t)
         return [x if isinstance(x, str) else " ".join(str(v) for v in x.values()) for x in d]
@@ -102,7 +177,9 @@ def share_of(note: dict, own: set) -> float:
     return sum(note[t] for t in hit) / sum(note.values()) if len(hit) >= 2 else 0.0
 
 
-def check(concepts, category, top=5, embed=False):
+def check(concepts, category, top=5, embed=False, first=()):
+    """first: the ideas that came to mind first. Separate runs of one model often have the same idea for the same brief
+    (5 of 7 briefs in the benchmark), so a direction that repeats one is FAMILIAR even when no studied ad is close."""
     lib = library()
     idf = build_idf([r["note"] for r in lib] + concepts)
     vecs = [(r, vector(r["note"], idf)) for r in lib]
@@ -121,6 +198,7 @@ def check(concepts, category, top=5, embed=False):
     world -= shared
     cv = [damp(damp(vector(c, idf), shared), world, .45) for c in concepts]
     vecs = [(r, damp(damp(v, shared), world, .45)) for r, v in vecs]
+    fv = [damp(damp(vector(f, idf), shared), world, .45) for f in first]
     E = None
     if embed:
         from semantic import embedder
@@ -148,16 +226,61 @@ def check(concepts, category, top=5, embed=False):
                 # one word (keyhole, umbrellas) is worn in its own category, not in every other one
                 if cov >= 0.66 and (len(tokens(it)) >= 2 or (category and cov == 1 and len(tokens(it)[0]) > 3 and
                                                                 (len(it.split()) == 1 or it.lower() in c.lower()))):
-                    worn.append({"category": cat, "execution": it, "match": round(cov, 2)})
+                    worn.append({"category": plain(cat), "execution": it, "match": round(cov, 2)})
         peers = [j + 1 for j in range(len(concepts)) if j != i and cosine(cv[i], cv[j]) >= 0.45]
+        again = [f for f, v in zip(first, fv) if cosine(cv[i], v) >= .3 and len(own & set(tokens(f))) >= 2]
         top_sim = sims[0][0] if sims else 0
         close = [s for s, _ in sims if s >= 0.42]
         near = [s for s in close if s >= 0.6]  # a shared audience (parents, office workers) alone lands around 0.5
-        verdict = "UNCHECKED" if not comparable(c) else "WORN" if worn or len(near) >= 2 else "FAMILIAR" if close or top_sim >= 0.35 or peers else "FRESH"
-        res.append({"concept": c, "verdict": verdict, "worn_executions": worn[:5], "too_close_to_directions": peers,
+        verdict = "UNCHECKED" if not comparable(c) else "WORN" if worn or len(near) >= 2 else "FAMILIAR" if close or top_sim >= 0.35 or peers or again else "FRESH"
+        res.append({"concept": c, "verdict": verdict, "worn_executions": worn[:5], "too_close_to_directions": peers, "first_thought": again[:1],
                     "nearest": [{"score": round(s, 2), "note": r["note"][:160], "url": r.get("url", "")} for s, r in sims],
                     "open_space": [o for cat, _, o in sat if not cat.lower().startswith("trend")][:2]})
-    return res, len(lib), [r[0] for r in sat]
+    return res, len(lib), [plain(r[0]) for r in sat]
+
+
+def near_ads(category: str, like: str, n: int = 6):
+    """Ads of the same trade that had an idea, the nearest situation first, at most two per engine."""
+    rows = [r for f in ("pinterest-shortlist.jsonl", "research-shortlist.jsonl") for r in read_jsonl(KB_DIR / f) if r.get("note")]
+    trade = re.sub(r"\b(?:flats?|apartments?)\b", "property", category, flags=re.I)  # "flat colour" is in half the notes
+    found = [r for r in search(rows, trade, 80, 80)[0] if r.get("engine")]
+    named = [r for r in found if not r.get("related")]
+    idf = build_idf([r["note"] for r in rows])
+    q = vector(like, idf)
+    ranked = sorted(named if len(named) >= 3 else found, key=lambda r: (-cosine(q, vector(r["note"], idf)), r["engine"] == "E1"))
+    out = []
+    for r in ranked:
+        if len(out) < n and sum(x["engine"] == r["engine"] for x in out) < 2:
+            out.append(r)
+    return out
+
+
+def rules_for(text: str, offer: bool = False):
+    """Rows of the table in references/ad-rules.md that fit this trade."""
+    rows = []
+    for line in (KB_DIR.parent / "references" / "ad-rules.md").read_text(encoding="utf-8").splitlines():
+        c = [x.strip() for x in line.strip().strip("|").split("|")]
+        if len(c) == 3 and c[0].startswith("**"):
+            rows.append((c[0].replace("**", ""), c[1], c[2]))
+    hit = rows_for(text, rows) if text else []
+    return [r for r in rows if r in hit or (offer and r[0].startswith("Any offer"))]
+
+
+def sheet(category: str, like: str, offer: bool = False) -> str:
+    """One page to read before any idea is written: what is worn and what exists in this trade, its ad rules, and where ideas come from."""
+    out = []
+    rows = [r for r in rows_for(category, table()) if not r[0].lower().startswith("trend")][:2]
+    for name, worn, space in rows:
+        out += [f"Worn in {plain(name)}: {worn}", f"Rarely seen there: {space}"]
+    if not rows:
+        out.append(no_row(category, []))
+    ads = near_ads(category, like or category)
+    if ads:
+        out.append("Ads that already exist in this trade. Learn the mechanism, don't repeat the ad:")
+        out += [f"- {r['note'][:150]} [{r['engine']}]" for r in ads]
+    for name, must, never in rules_for(category, offer):
+        out.append(f"Ad rules in India, {plain(name).lower()}. " + " ".join(x for x in (f"Must: {must}." if must else "", f"May not: {never}." if never else "") if x))
+    return "\n".join(out)
 
 
 def main():
@@ -172,7 +295,7 @@ def main():
     concepts = list(a.concept) + (parse_file(Path(a.file)) if a.file else [])
     if not concepts:
         ap.error("give at least one concept, or --file")
-    res, n, cats = check(concepts, a.category, a.top, a.embed)
+    res, n, cats = check(concepts, a.category, a.top, a.embed, first_thoughts(Path(a.file))[0] if a.file else ())
     if a.json:
         print(json.dumps({"compared": n, "categories": cats, "results": res}, ensure_ascii=False, indent=1))
     else:
@@ -187,6 +310,8 @@ def main():
                 print(f"   worn in {w['category']}: {w['execution']}")
             if r["too_close_to_directions"]:
                 print(f"   too close to direction(s) {r['too_close_to_directions']}: make them differ in idea, not look")
+            if r["first_thought"]:
+                print(f"   your first thought: {r['first_thought'][0][:110]}")
             near = [m for m in r["nearest"][:3] if m["score"] > .3]  # .3 and under share one word at most
             for m in near:
                 print(f"   {m['score']:.2f}  {m['note'][:110]}  {m['url']}")

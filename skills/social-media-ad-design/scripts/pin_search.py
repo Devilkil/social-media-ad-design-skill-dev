@@ -111,7 +111,7 @@ def topic_of(ref):
 
 
 def stem(t):
-    if len(t) > 4 and t.endswith("ies"): return t[:-3] + "y"
+    if len(t) > 4 and t.endswith(("ies", "ie")): return t[:-3 if t[-1] == "s" else -2] + "y"  # movie, movies
     if len(t) > 4 and re.search(r"(ss|x|z|ch|sh)es$", t): return t[:-2]
     return t[:-1] if len(t) > 3 and t.endswith("s") and not re.search(r"(ss|us|is)$", t) else t
 
