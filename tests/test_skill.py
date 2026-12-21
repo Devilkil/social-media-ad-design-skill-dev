@@ -246,18 +246,26 @@ class Intelligence(unittest.TestCase):
         self.assertEqual(res[1]["verdict"], "FRESH")
         self.assertEqual(r.returncode, 1)
 
-    def test_concept_check_accuracy_does_not_regress(self):
-        """Labelled ideas in benchmark/data: catch the worn ones, leave the unusual ones alone."""
+    def labelled(self, kind, category=True):
         sys.path.insert(0, str(SCRIPTS))
         import concept_check
         d = json.loads((ROOT / "benchmark" / "data" / "concepts-labelled.json").read_text(encoding="utf-8"))
-        def verdicts(rows):
-            return [concept_check.check([s], c)[0][0]["verdict"] for c, s in rows]
-        worn, fresh = (verdicts(d[k] + d["held_out"][k]) for k in ("worn", "fresh"))
+        return [concept_check.check([s], c if category else None)[0][0]["verdict"] for c, s in d[kind] + d["held_out"].get(kind, [])]
+
+    def test_worn_and_repeated_ideas_keep_being_caught(self):
+        """Labelled ideas in benchmark/data."""
+        worn = self.labelled("worn")
         self.assertGreaterEqual(worn.count("WORN") / len(worn), .7, worn)
+        self.assertNotIn("FRESH", self.labelled("repeat"))
+
+    def test_unusual_ideas_are_left_alone(self):
+        fresh, anywhere = self.labelled("fresh"), self.labelled("fresh", category=False)
         self.assertLessEqual(fresh.count("WORN") / len(fresh), .06, fresh)
         self.assertGreaterEqual(fresh.count("FRESH") / len(fresh), .7, fresh)
-        self.assertNotIn("FRESH", verdicts(d["repeat"]))
+        self.assertLessEqual(anywhere.count("WORN") / len(anywhere), .06, anywhere)
+        from concept_check import check, saturation
+        self.assertNotIn("read", [i for _, items, _ in saturation() for i in items])  # an example in brackets, not an idea
+        self.assertNotEqual(check(["The back of an auto with its painted saying, because the person stuck behind it has read it forty times"], "transport")[0][0]["verdict"], "WORN")
 
     def test_invented_offers_are_stopped_and_honest_copy_passes(self):
         sys.path.insert(0, str(SCRIPTS))

@@ -392,7 +392,8 @@ def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, b
     page = ctx.new_page()
     failed: list[str] = []
     used: list[str] = []  # local CSS, images and fonts, so check.py notices when one of them changes
-    page.on("request", lambda r: used.append(r.url) if r.url.startswith("file:") else None)
+    remote: list[str] = []
+    page.on("request", lambda r: used.append(r.url) if r.url.startswith("file:") else remote.append(r.url) if r.url.startswith("http") else None)
     page.on("requestfailed", lambda r: failed.append(r.url))
     page.on("response", lambda r: failed.append(r.url) if r.status >= 400 else None)
     set_fmt = (f"(()=>{{const d=document.documentElement; if(!d) return;"
@@ -400,8 +401,10 @@ def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, b
                f"d.style.setProperty('--w','{w}px'); d.style.setProperty('--h','{h}px'); d.style.setProperty('--slides','{slides}');}})()")
     # set early for page scripts that read it, and again after parse (the <html> element doesn't exist yet at init)
     page.add_init_script(f"document.addEventListener('DOMContentLoaded',()=>{set_fmt});")
-    page.goto(html_path.resolve().as_uri(), wait_until="networkidle")
+    page.goto(html_path.resolve().as_uri(), wait_until="load")
     page.evaluate(set_fmt)
+    if remote:  # half a second of silence on the network; a page with only local files doesn't need it
+        page.wait_for_load_state("networkidle")
     page.evaluate("document.fonts.ready")
     page.evaluate("Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => {i.onload=i.onerror=r})))")
     page.wait_for_timeout(150)

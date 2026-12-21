@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 import re
+from functools import lru_cache
 from collections import Counter
 
 STOP = set("""the a an and or of to in on for with by is it this that as at from be are was its into their his her
@@ -78,25 +79,36 @@ for _g in GROUPS.strip().split("\n"):
         _MAP.setdefault(_w, set()).update(_s)
 
 
+@lru_cache(maxsize=8192)  # the studied notes are read again for every idea
+def _tokens(s: str) -> tuple:
+    return tuple(stem(t) for t in re.findall(r"[a-z0-9]+", s.lower()) if t not in STOP and len(t) > 1)
+
+
 def tokens(s: str) -> list[str]:
-    return [stem(t) for t in re.findall(r"[a-z0-9]+", (s or "").lower()) if t not in STOP and len(t) > 1]
+    return list(_tokens(s or ""))
 
 
 def related(t: str) -> set[str]:
     return _MAP.get(t, set()) - {t}
 
 
-def vector(s: str, idf: dict | None = None, expand: float = 0.35) -> dict[str, float]:
-    """Term weights; related words get a share of the weight so near-synonyms meet."""
+@lru_cache(maxsize=8192)
+def _terms(s: str, expand: float) -> tuple:
     v: Counter = Counter()
-    for t in tokens(s):
+    for t in _tokens(s):
         v[t] += 1.0
         for r in related(t):
             v[r] += expand
+    return tuple(v.items())
+
+
+def vector(s: str, idf: dict | None = None, expand: float = 0.35) -> dict[str, float]:
+    """Term weights; related words get a share of the weight so near-synonyms meet."""
+    terms = _terms(s or "", expand)
     if idf:
         top = idf.get("", 1.0)  # an unseen word is as rare as it gets; build_idf stores the maximum once
-        return {t: w * idf.get(t, top) for t, w in v.items()}
-    return dict(v)
+        return {t: w * idf.get(t, top) for t, w in terms}
+    return dict(terms)
 
 
 def build_idf(docs: list[str]) -> dict[str, float]:

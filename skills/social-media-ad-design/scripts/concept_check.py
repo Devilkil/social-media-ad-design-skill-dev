@@ -43,7 +43,8 @@ def saturation():
     for line in SAT.read_text(encoding="utf-8").splitlines():
         c = [x.strip() for x in line.strip().strip("|").split("|")]
         if len(c) == 3 and c[0] not in ("Category", "---") and not set(c[0]) <= set("-"):
-            items = [re.sub(r"\(.*?\)", "", i).strip(" .\"'") for i in re.split(r",|;| and (?=[a-z])", c[1])]
+            cell = re.sub(r"\([^)]*\)|:\s+(?:about|nearly|\d).*", "", c[1])  # counts and examples in brackets are not executions
+            items = [i.strip(" .\"'") for i in re.split(r",|;| and (?=[a-z])", cell)]
             out.append((c[0], [i for i in items if len(tokens(i)) >= 1], c[2]))
     return out
 
@@ -144,7 +145,8 @@ def check(concepts, category, top=5, embed=False):
         for cat, items, _ in sat:
             for it in items:
                 cov = max(coverage(it, c), coverage(it, c, loose=True) if len(set(tokens(it)) & set(tokens(c))) >= 2 else 0)
-                if cov >= 0.66 and (len(tokens(it)) >= 2 or (cov == 1 and len(tokens(it)[0]) > 3 and
+                # one word (keyhole, umbrellas) is worn in its own category, not in every other one
+                if cov >= 0.66 and (len(tokens(it)) >= 2 or (category and cov == 1 and len(tokens(it)[0]) > 3 and
                                                                 (len(it.split()) == 1 or it.lower() in c.lower()))):
                     worn.append({"category": cat, "execution": it, "match": round(cov, 2)})
         peers = [j + 1 for j in range(len(concepts)) if j != i and cosine(cv[i], cv[j]) >= 0.45]

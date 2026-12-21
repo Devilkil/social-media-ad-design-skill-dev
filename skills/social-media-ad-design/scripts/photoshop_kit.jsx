@@ -276,22 +276,29 @@ var smad = (function () {
       list[i] = doc.activeLayer.id;
     }
   }
+  function layerOf(v, what) {  // text() returns a box with its layer, the others the layer itself
+    if (v && v.kids) throw new Error(what + "(\"" + v.name + "\"): a group is only made at the end; wrap it first: smart(group(...))");
+    if (!v || (!v.layer && !v.id)) throw new Error(what + "() needs what text(), shape(), image(), smart() or copy() returned");
+    return v.layer || v;
+  }
   /* A group (or layer) as one smart object. Its copies all change together when it is edited. */
   function smart(g) {
+    if (!g || !g.kids) g = layerOf(g, "smart");
+    var name = g.name;  // the layer itself is gone after this
     for (var i = here.length - 1; i >= 0; i--) if (here[i] === g || here[i] === g.id) here.splice(i, 1);
     pick(g.kids ? idsOf(g.kids) : [g.id]); executeAction(S("newPlacedLayer"), undefined, NO);
-    var l = settle(doc.activeLayer, g.name); top();
+    var l = settle(doc.activeLayer, name); top();
     return l;
   }
   function top() { doc.activeLayer = doc.layers[0]; }  // new layers land above the active one, so the last one drawn must be active
   /* A copy on top of everything drawn so far, its top left at x, y, k times the size. */
   function copy(l, name, x, y, k, o) {
-    var c = l.duplicate(doc, ElementPlacement.PLACEATBEGINNING), b; doc.activeLayer = c;
+    var c = layerOf(l, "copy").duplicate(doc, ElementPlacement.PLACEATBEGINNING), b; doc.activeLayer = c;
     if (k && k !== 1) c.resize(k * 100, k * 100, AnchorPosition.TOPLEFT);
     b = box(c); c.translate(px(x - b.x), px(y - b.y));
     return settle(c, name, o);
   }
-  function drop(l) { for (var i = here.length - 1; i >= 0; i--) if (here[i] === l.id) here.splice(i, 1); pick([l.id]); executeAction(C("Dlt "), target(new ActionDescriptor(), "Lyr "), NO); top(); }
+  function drop(l) { l = layerOf(l, "drop"); for (var i = here.length - 1; i >= 0; i--) if (here[i] === l.id) here.splice(i, 1); pick([l.id]); executeAction(C("Dlt "), target(new ActionDescriptor(), "Lyr "), NO); top(); }
   /* Fine grain over everything below: takes the plastic look off flat colour. 3 to 6 is plenty. */
   function grain(amount, o) {
     var l = doc.artLayers.add(), k = new SolidColor(); k.rgb.red = k.rgb.green = k.rgb.blue = 128;
