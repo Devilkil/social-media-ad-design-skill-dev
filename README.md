@@ -85,6 +85,7 @@ Practice ads made with this skill. The brands are invented. Under each is the id
 - **Checks its work.** Scripts measure contrast, text size, overlaps, cut-off text, missing fonts and similarity to the references.
 - **Can't quietly skip a check.** A gate refuses delivery until the idea, design, two-second and review checks have passed for the exact files being delivered, and the job is within budget.
 - **Doesn't invent offers.** Prices, discounts, offers and proof in the ad are compared with your brief; anything you didn't say is stopped.
+- **Knows what gets an ad stopped.** It flags copy that Meta rejects ("Are you diabetic?") and legal lines that Indian property and mutual fund ads need.
 - **Remembers each client.** Rules, feedback, rejected ideas and approved work carry over to the next job.
 - **Keeps campaigns consistent.** It checks type, logo, colour and margins across every piece and format.
 - **Builds in Photoshop.** Through [photoshop-mcp](https://github.com/alisaitteke/photoshop-mcp) it draws the ad as a native PSD with live text, vector shapes, smart objects and named layers, with no HTML step, and runs the same checks on it. Figma works through a Figma connector.
@@ -133,6 +134,7 @@ The design guides are useful on their own, even without an AI agent:
 | Direct photos, light and colour | [art-direction.md](skills/social-media-ad-design/references/art-direction.md) |
 | Get a clean, premium look | [premium-minimal.md](skills/social-media-ad-design/references/premium-minimal.md) |
 | Match the approach to the goal | [advertising-strategy.md](skills/social-media-ad-design/references/advertising-strategy.md) |
+| Check what Meta and Indian law allow | [ad-rules.md](skills/social-media-ad-design/references/ad-rules.md) |
 | Judge a finished ad | [quality-control.md](skills/social-media-ad-design/references/quality-control.md) |
 
 ## FAQ

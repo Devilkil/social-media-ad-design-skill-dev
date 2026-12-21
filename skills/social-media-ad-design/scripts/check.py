@@ -9,8 +9,8 @@
   py check.py gate     <job>
 
 design renders every HTML file (skipping files unchanged since their last render), validates each PNG, runs the
-copy, styling and image slop checks, compares numbers and offers with research/brief.md, writes a 200 px thumbnail
-for the two-second test, and prints only problems.
+copy, styling and image slop checks, compares numbers and offers with research/brief.md, notes copy that Meta or
+Indian ad rules reject, writes a 200 px thumbnail for the two-second test, and prints only problems.
 
 Every stage writes a receipt to <job>/checks.json, tied to the content of the files it saw. gate refuses delivery
 (exit 1) when a mandatory check is missing, failed, or older than the design it covers; when a design in the job was
@@ -117,13 +117,29 @@ def looks_same(a: str, b: str) -> bool:
     return len(x) == len(y) and max(abs(i - j) for i, j in zip(x, y)) <= 24
 
 
+def ad_lines(png: Path) -> list[str]:
+    lay = png.with_suffix(".layout.json")
+    return [e["text"] for e in json.loads(lay.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text" and not e.get("art")] if lay.exists() else []
+
+
 def claims(png: Path, brief: str) -> dict:
     """Offers, prices and proof in the ad's own copy that the brief doesn't contain."""
     from claims import compare
-    lay = png.with_suffix(".layout.json")
-    if not lay.exists():
-        return {"unbacked": [], "numbers": []}
-    return compare([e["text"] for e in json.loads(lay.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text" and not e.get("art")], brief)
+    return compare(ad_lines(png), brief)
+
+
+def ad_rules(job: Path, files: dict, brief: str) -> list[str]:
+    """Copy that gets an ad rejected or fined, and lines its category needs: once per design, all slides together."""
+    from claims import rules
+    lines = {}
+    for r in files.values():
+        if (job / r["png"]).is_file():
+            lines.setdefault(r["src"], []).extend(ad_lines(job / r["png"]))
+    said = {}
+    for src, ls in lines.items():
+        for x in rules(ls, brief):
+            said.setdefault(f"\"{x['words']}\" {x['why']}" if x["words"] else x["why"], []).append(Path(src).name)
+    return [f"{', '.join(names)}: {what} (references/ad-rules.md)" for what, names in said.items()]
 
 
 LOOKS = USER_DIR / "looks.jsonl"  # one line per delivered job, so the next one can look different
@@ -260,6 +276,8 @@ def cmd_design(a):
     save(job, "design", {"files": {**old, **results}})
     for n in dict.fromkeys(n for r in results.values() for n in repeats(job, job / r["png"])):
         print(f"look: {n}")
+    for n in ad_rules(job, results, brief):
+        print(f"rule: {n}")
     print("Look at each PNG once, then run the two-second test on the -200 thumbnails.")
     sys.exit(1 if bad else 0)
 
@@ -317,6 +335,14 @@ def usage(job: Path):
     return {"tools": tot("tools"), "tokens": (tot("in") or 0) + (tot("out") or 0) if tot("in") is not None else None}
 
 
+def named(keys) -> str:
+    """designs/x.psd@1080x1350#1/5 … #5/5 as one item: designs/x.psd (5 slides)."""
+    n = {}
+    for k in keys:
+        n.setdefault(k.split("#")[0], []).append(k)
+    return ", ".join(k if len(v) == 1 and "#" not in v[0] else f"{k} (slide{'s' if len(v) > 1 else ''} {', '.join(x.split('#')[1].split('/')[0] for x in v)})" for k, v in n.items())
+
+
 def cmd_gate(a):
     job = Path(a.job)
     r = receipts(job)
@@ -338,7 +364,7 @@ def cmd_gate(a):
     if not now:
         problems.append("designs not checked (check.py design)")
     reads = r.get("read", {}).get("designs", {})
-    unread, stale = [], []
+    unread, stale, own = [], [], []
     for k, d in now.items():
         png = job / d["png"]
         if d["hash"] != digest(job / d["src"], d["deps"]) or not png.is_file() or file_hash(png) != d["png_hash"]:
@@ -357,11 +383,15 @@ def cmd_gate(a):
         elif not rd["understood"]:
             problems.append(f"two-second test: {k} not understood")
         elif rd["by"] == "self":
-            notes.append(f"two-second test of {k} was done by the maker, not an independent reader")
+            own.append(k)
+    bf = find_brief(job)
+    notes += [f"rule: {n}" for n in ad_rules(job, now, bf.read_text(encoding="utf-8") if bf else "")]
     if unread:
-        problems.append(f"two-second test not recorded for {', '.join(unread)} (check.py read)")
+        problems.append(f"two-second test not recorded for {named(unread)} (check.py read)")
     if stale:
-        problems.append(f"{', '.join(stale)} looks different since the two-second test: run it again")
+        problems.append(f"{named(stale)} looks different since the two-second test: run it again")
+    if own:
+        notes.append(f"two-second test of {named(own)} was done by the maker, not an independent reader")
     checked = {d["src"] for d in now.values()}
     made = [f for f in sorted((job / "designs").glob("*")) if f.suffix == ".html" or (psd(f) and not f.with_suffix(".html").exists())]
     skipped = [f.name for f in made if rel(f, job) not in checked]
@@ -380,7 +410,7 @@ def cmd_gate(a):
     unseen = [k for k, d in now.items() if NEEDS.get(depth) and rv and (job / d["png"]).is_file()
               and not (rv.get("saw", {}).get(k) and looks_same(rv["saw"][k], signature(job / d["png"])))]
     if unseen:
-        problems.append(f"no reviewer has seen the current {', '.join(unseen)}: rerun the reviewers whose area changed (check.py review)")
+        problems.append(f"no reviewer has seen the current {named(unseen)}: rerun the reviewers whose area changed (check.py review)")
     if rv.get("blocker"):
         problems.append(f"reviewer blocker: {rv['blocker']}")
     b = r.get("budget")

@@ -23,7 +23,7 @@ A good festival or regional idea uses one of these as the mechanism, not as deco
 3. **Sacred things:** deities, scripture, flags, religious symbols and national emblems are not props. Many countries regulate their use in ads.
 4. **Tragedy and news:** don't attach a product to a disaster, death or conflict. Topical posts on sensitive news wait or stay silent.
 5. **Calendar:** check the festival's date for the year and region, and fasting, mourning or election silence periods.
-6. **Children, health, money:** follow the local advertising code (in India, ASCI guidelines) on claims, influencers and disclosures.
+6. **Children, health, money, property, education:** `ad-rules.md` has what Meta and Indian rules demand or forbid; elsewhere follow the local advertising code.
 
 ## 4. Where to look
 Local newspapers' ad sections, street signage and shop boards, regional Instagram creators, festival markets, WhatsApp-forward humour (as tone, not content), regional cinema dialogue. The saturation map's festival rows (`knowledge-base/saturation-map.md`) list what everyone already does for each festival.

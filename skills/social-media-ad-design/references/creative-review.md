@@ -11,7 +11,7 @@ Each reviewer gets only what a real viewer or client would have: the brief (one 
 | **Art director** | Craft | Hierarchy at 200 px, composition, type, image quality, colour, detail errors. The one change that would improve it most |
 | **Copy chief** | Words | Is every line necessary, specific and in the brand's voice? Any cliché or AI phrasing? Is the line doing the idea's work or explaining it? |
 | **Audience reader** | First 2 seconds | Describe what you saw and understood in two seconds as the target viewer. Would you stop, save, share? What confused you? |
-| **Culture and risk** | Fit and safety | Stereotypes, sacred things, claims that need proof, legal and platform rules, how it could be misread |
+| **Culture and risk** | Fit and safety | Stereotypes, sacred things, claims that need proof, legal and platform rules (`ad-rules.md`), how it could be misread |
 | **Brand guardian** | Consistency | Does it obey the brand memory and the campaign system? Run `brand_memory.py check` and `campaign_check.py` |
 
 ## 2. How to run it

@@ -1,4 +1,4 @@
-"""Does the ad promise something the brief doesn't say? Used by check.py; not a command of its own.
+"""Does the ad promise something the brief doesn't say, or break a rule that gets ads rejected? Used by check.py; not a command of its own.
 
 An ad may only state a price, discount, offer, deadline, award or proof that the client gave. Each row of CLAIMS is one
 promise: how an ad says it (English, Hinglish, Hindi) and what in the brief backs it, in any of those languages. Amounts
@@ -115,3 +115,59 @@ def compare(lines: list[str], brief: str) -> dict:
             bad.append(f"{words} without \"up to\"")
     bad = [b for b in dict.fromkeys(bad) if not any(b != c and b.lower() in c.lower() for c in bad)]
     return {"unbacked": bad[:8], "numbers": list(dict.fromkeys(nums))[:8]}
+
+
+# --- Rules that get an ad rejected or fined (references/ad-rules.md). Something to look at, never a stop. ---
+_ILL = (r"diabet\w*|depress(?:ion|ed)|anxiety|arthritis|cancer|asthma|acne|eczema|psoriasis|infertil\w+|obes\w+|deafness|hearing loss|hair ?loss|baldness"
+        r"|cataracts?|blood pressure|insomnia|thyroid|migraines?")
+_OWE = r"debts?|bad credit|bankruptcy"
+_WHO = r"christians?|catholics?|muslims?|hindus?|sikhs?|jains?|buddhists?|jewish|jews|black|asian|hispanic|dalits?|gay|lesbian|bisexual|trans(?:gender)?|queer|disabled|autistic"
+_AM = r"diabetic|depressed|anxious|overweight|obese|fat|bald(?:ing)?|deaf|infertile|pregnant|bankrupt|broke|in debt|unemployed|jobless"
+_HI = (r"sugar|diabetes|motap\w+|wazan|vazan|karz\w*|ganj[ae]\w*|depression|bp|शुगर|डायबिटीज|मधुमेह|मोटाप\S*|वज़?न|कर्ज़?\S*|गंज\S*|डिप्रेशन|कम (?:सुनाई|दिखाई)|kam (?:sunai|dikhai)\w*")
+_BODY = r"body|belly|tummy|thighs?|arms?|legs?|nose|skin|smile|teeth|face|chin|hips?|stretch marks|cellulite|wrinkles|love handles"
+_TIME = r"(?:in|within|sirf|only|bas|मात्र|सिर्फ) (?:just |only |sirf )?(?:\d+|an?|one|two|three|ek|एक) ?-?(?:days?|weeks?|months?|din|hafte|mahine?|दिन|हफ़?्ते|महीने)"
+_LOOK = r"weight|kg|kilos?|pounds|lbs|inch(?:es)?|fair\w*|white(?:r|ning)|glow\w*|skin|slim\w*|fat|hair|abs|wrinkles?|acne|वज़?न|किलो|गोरा\S*"
+_SICK = r"diabetes|madhumeh|sugar|deafness|blindness|cataracts?|obesity|motap\w+|blood pressure|bp|impoten\w+|infertility|cancer|मधुमेह|डायबिटीज|शुगर|बहरापन|मोटाप\S*"
+RULES = [  # (rule, what the copy says, why it matters)
+    ("viewer", rf"are you (?:an? |still |also )?(?:{_WHO}|{_AM}|(?:over |under |past )?\d\d(?: years old)?)(?! to)|^(?:{_AM})\?|(?:other|fellow) (?:{_WHO})"
+               rf"|your (?!weight in)(?:\w+ )?(?:{_ILL}|{_OWE})|is your (?:blood pressure|sugar|weight|cholesterol)"
+               rf"|(?:do you have|(?:suffering|struggling|living|battling|drowning|diagnosed) (?:from|with|in)) (?:\w+ ){{0,3}}(?:{_ILL}|{_OWE})"
+               rf"|(?:losing|lost) your (?:hearing|hair|sight|eyesight|memory)|going (?:bald|deaf|blind)|(?:{_ILL}) (?:getting|keeping|holding|dragging) you"
+               rf"|(?:since|now that) you'?re \d\d|(?:aap|tum)\w* (?:\w+ ){{0,2}}(?:{_HI})|(?:आप|तुम)\S* (?:\S+ ){{0,2}}(?:{_HI})",
+     "tells viewers what they are. Meta rejects that: talk about the product or the moment"),
+    ("body", rf"(?:hate|ashamed of|embarrassed (?:by|about|of)|insecure about) your (?:\w+ )?(?:{_BODY})|(?:ugly|flabby|saggy|disgusting|gross|unsightly|fat) (?:\w+ )?(?:{_BODY})"
+             rf"|(?:nobody|no one) (?:likes|wants|loves) (?:an? |your )?(?:\w+ )?(?:{_BODY})",
+     "makes people feel bad about their body. Meta rejects that"),
+    ("result", rf"(?:lose|drop|shed|burn) (?:up to )?(?:\d+|an?|one|two|three|four|five|ten) ?(?:kg|kilos?|pounds|lbs|inch\w*|(?:dress |jeans |trouser )sizes?)|(?:{_LOOK}) .{{0,24}}{_TIME}", "promises a body result by a date. Meta calls that clickbait"),
+    ("coaching", r"(?:guarant\w+|assured|sure[- ]shot|100 ?%|pakk[ai]|गारंटी|पक्क[ाी]) .{0,24}(?:selection|rank|admission|jobs?|placement|marks|iit|सिलेक्शन|नौकरी)"
+                 r"|(?:selection|rank|admission|jobs?|placement|marks|सिलेक्शन|नौकरी) .{0,12}(?:guarant\w+|assured|pakk[ai]|गारंटी|पक्क[ाी])", "guarantees a result. India's rules for coaching ads forbid it"),
+    ("cure", rf"(?:cur(?:e|es|ed|ing)|revers(?:e|es|ed|ing)|treats?|heals?|ends|ilaa?j|इलाज) .{{0,24}}(?:{_SICK})|(?:{_SICK}) .{{0,24}}(?:cured?|reversed|healed|gone|khatam|ilaa?j|इलाज|ख़?त्म|खत्म)",
+     "promises a cure. India bans ads for medicines and remedies that say so about listed diseases (diabetes, deafness, obesity, blood pressure and more)"),
+]
+RULES = [(k, re.compile(f"{L}(?:{rx}){R}" if not rx.startswith("^") else rx, re.I), why) for k, rx, why in RULES]
+INDIA = re.compile(r"₹|[\u0900-\u097f]|\b(?:rs\.?|rupees?|lakhs?|crores?|bhk|india\w*|mumbai|delhi|ben?galuru|bangalore|pune|chennai|hyderabad|kolkata|ahmedabad|jaipur|lucknow|nagpur|indore|kochi|goa|surat|"
+                   r"noida|gurugram|gurgaon|thane|nashik|kota|lonavala|chandigarh|bhopal|patna|kerala|maharashtra|karnataka|gujarat|rajasthan|punjab|tamil nadu|telangana)\b", re.I)
+SELLS_HOMES = re.compile(r"^(?!.*\b(?:interior|furnitur\w*|mattress|cleaning|paint\w*|movers|decor)\b)(?=.*\b(?:bhk|apartments?|flats|villas?|plots?|township|real[- ]estate|housing project)\b)"
+                         r"(?=.*\b(?:builders?|developers?|launch|possession|bookings?|buyers?|for sale|lakhs?|crores?)\b)", re.I | re.S)
+NEEDS = [  # (rule, the brief is about, the ad must then say, why)
+    ("property", SELLS_HOMES, re.compile("rera", re.I), "property ads in India must show the project's RERA number and the RERA website: ask the client for them"),
+    ("funds", re.compile(r"\b(?:[Mm]utual [Ff]unds?|AMC|NFO|SIPs?)\b"), re.compile(r"market risks?|जोखिम", re.I), "mutual fund ads in India must carry the standard risk warning, word for word"),
+    ("games", re.compile(r"\breal[- ](?:money|cash)\b|\brummy\b|\bteen ?patti\b|\bbetting\b|\bcasino\b|\bsatta\b|\bfantasy (?:cricket|league|sports?|team)\b", re.I), None,
+     "ads for online money games are banned in India: tell the client before designing"),
+]
+
+
+def rules(lines: list[str], brief: str) -> list[dict]:
+    """[{"rule", "words", "why"}]: copy that Meta or Indian ad rules reject, and lines the category needs."""
+    ad = [plain(x) for x in lines]
+    out = {}
+    for t in (*ad, " ".join(ad)):  # a headline is often one layer per line
+        for k, rx, why in RULES:
+            m = rx.search(t)
+            if m and k not in out:
+                out[k] = {"rule": k, "words": m[0], "why": why}
+    if INDIA.search(brief):
+        for k, about, must, why in NEEDS:
+            if about.search(brief) and not (must and must.search(" ".join(ad))):
+                out[k] = {"rule": k, "words": "", "why": why}
+    return list(out.values())

@@ -13,10 +13,10 @@ metadata:
 
 Work as an art director and creative director at a top independent studio: idea first, then craft, and **understood in two seconds**. A clever idea the viewer doesn't get is a failure; so is a clear ad with no idea.
 
-`<SKILL>` is this skill's folder. Scripts: Python 3.10+, `py` on Windows, `python3` elsewhere; if an import fails, ask before `pip install -r <SKILL>/requirements.txt`. Knowledge lives in `references/` and loads only at the step that names it. The user's data lives in `~/.social-media-ad-design/` (`SMAD_HOME`). If you can't view images or run scripts, say which checks were skipped.
+`<SKILL>` is this skill's folder. Scripts: Python 3.10+, `py` on Windows, `python3` elsewhere; if an import fails, ask before `pip install -r <SKILL>/requirements.txt`. Knowledge lives in `references/` and loads only at the step that names it. The user's data lives in `~/.social-media-ad-design/` (`SMAD_HOME`).
 
 ## House standard
-One idea a stranger could repeat, in the register the brand and audience need (`references/aesthetic-registers.md`; premium minimal only when nothing points elsewhere). One dominant element wins at 200 px wide. At most two type families with clear scale contrast; an 8px spacing system; a deliberate colour system; brand codes, not a big logo; a system that extends to three executions and every format. **Draw only what reads:** if an SVG figure or object won't read at 200 px, use type, a real object, a photo or a diagram instead. References inspire, never replicate.
+One idea a stranger could repeat, in the register the brand and audience need (`references/aesthetic-registers.md`; premium minimal only when nothing points elsewhere). One dominant element wins at 200 px wide. At most two type families with clear scale contrast; an 8px spacing system; a deliberate colour system; brand codes, not a big logo; a system that extends to three executions and every format. **Draw only what reads:** if an SVG figure or object won't read at 200 px, use type, a real object, a photo or a diagram instead.
 
 ## Depth and budget
 **Task:** A campaign · B single post · C revision or new format · D research only · E critique. Say the depth in your first line; the user can override it.
@@ -32,7 +32,7 @@ Set it first, always: `py <SKILL>/scripts/check.py budget <job> --depth fast`. D
 ## The workflow
 Create `<brand>-<campaign>/` with `research/ concepts/ designs/ exports/`.
 
-1. **Brief.** Objective, audience, placement, formats, mandatory elements, one message, CTA or not. Save the request in the user's own words as `research/brief.md`: **the ad may only claim what is in it.** If the job needs a price, offer, date or proof the user didn't give, list it there under "To confirm with the client" and say so on delivery. Professional and up: `templates/creative-brief.md` and `references/advertising-strategy.md`.
+1. **Brief.** Objective, audience, placement, formats, mandatory elements, one message, CTA or not. Regulated category (property, health, food, finance, education, alcohol, gaming), an offer, or copy about the viewer: `references/ad-rules.md`. Save the request in the user's own words as `research/brief.md`: **the ad may only claim what is in it.** If the job needs a price, offer, date or proof the user didn't give, list it there under "To confirm with the client" and say so on delivery. Professional and up: `templates/creative-brief.md` and `references/advertising-strategy.md`.
 2. **Brand.** Returning client: `brand_memory.py brief "<brand>"` and obey it. New: save what can never change with `brand_memory.py init`. Name the register and why in one sentence.
 3. **References.** `py <SKILL>/scripts/pin_search.py --like "<the human situation in one sentence>"` first; grep the category's row in `knowledge-base/saturation-map.md`. Web research only at Professional and up (`references/workflow-detail.md` §3).
 4. **Insight.** A human truth with tension, from one of: product truth, place, moment, behaviour, language (`references/creative-thinking.md` §2). Festivals, languages, regions and communities: `references/cultural-intelligence.md`.
@@ -44,13 +44,13 @@ Create `<brand>-<campaign>/` with `research/ concepts/ designs/ exports/`.
    - **HTML/CSS** otherwise: `designs/<direction>-<format>.html`, real web fonts, `data-role` on logo, headline, CTA and product (`data-bleed`, `data-overlap`, `data-art` for intended crops, overlaps and lettering in drawings). Figma is built from it (`editable-output.md` §3).
 
    A carousel is one wide design, `<direction>-1080x1350x5`; the check cuts it into slides. Recompose per format; Stories keep the bottom 35% clear. Imagery: the brand's photos first; generated images art-directed (`references/art-direction.md` §8b).
-8. **Check, mandatory, one call:** `py <SKILL>/scripts/check.py design <job> <job>/designs/*.html` (or `*.psd`) takes each file at the size in its name, measures, compares the copy with the brief and writes 200 px thumbnails. Fix only what it names and run it again. PASS means the checks passed, not that the ad is good: look at each PNG once.
+8. **Check, mandatory, one call:** `py <SKILL>/scripts/check.py design <job> <job>/designs/*.html` (or `*.psd`) takes each file at the size in its name, measures, compares the copy with the brief and writes 200 px thumbnails. A `rule:` line means Meta or the law may stop the ad. PASS isn't proof that the ad is good: look at each PNG once.
 9. **Two-second test, mandatory:** someone who hasn't seen your reasoning (a person, or a subagent with only the 200 px thumbnail) says what the ad means. Record it: `check.py read <job> "<what they said>" --understood yes|no --by subagent|person|self`. If they missed it, simplify (fewer words, bigger idea, plainer picture) before adding anything.
 10. **Review.** Professional and up: `references/creative-review.md`; record with `check.py review <job> --by cd=8,ad=8,audience=9`; after a fix, rerun only the reviewers whose area changed. Advanced adds originality, campaign and brand checks (`references/workflow-detail.md` §9). After three fix loops replace the idea, not the polish.
 11. **Deliver.** Delete the files of directions you dropped. Log what you spent: `py <SKILL>/scripts/job_cost.py log <job> --step all --tools <calls made>` (tokens only if the agent shows them). **Mandatory, last:** `py <SKILL>/scripts/check.py gate <job>` must PASS; show its output. Then the finals, one line of alt text each, a few lines of rationale, and what was skipped or unmeasured. Add one line to the job log; save feedback with `brand_memory.py feedback`, `approve` or `rule`, and real campaign numbers with `result`.
 
 ## Non-negotiables
 - Idea before layout; every element earns its place (`references/quality-control.md` §3).
-- Never skip a mandatory step silently: if one can't run, say so and the gate will show it.
-- Don't copy campaigns. Honest research: report what you opened, what was blocked, what came from memory.
+- Never skip a mandatory step silently: if you can't run it, or can't view images, say so.
+- References inspire, never replicate. Honest research: report what you opened, what was blocked, what came from memory.
 - Respect logins, robots, rate limits and copyright. No CAPTCHA or paywall bypassing.

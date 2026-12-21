@@ -188,6 +188,26 @@ class Scripts(unittest.TestCase):
         self.assertEqual([sizes_for(f, fs, ["1080x1920"]) for f in fs], [[], ["1080x1920"], ["1080x1920"]])  # the feed file is no Story
         self.assertEqual(sizes_for(fs[0], fs[:1], ["1080x1920"]), ["1080x1920"])  # nothing was built for it: do as asked
 
+    def test_copy_that_gets_an_ad_rejected(self):
+        sys.path.insert(0, str(SCRIPTS))
+        from claims import rules
+        d = json.loads((ROOT / "benchmark" / "data" / "rules-labelled.json").read_text(encoding="utf-8"))
+        for brief, line, rule in d["built"] + d["held_out"]:
+            with self.subTest(line=line):
+                self.assertEqual([r["rule"] for r in rules([line], brief)], [rule] if rule else [])
+        self.assertEqual([r["rule"] for r in rules(["Are you", "diabetic?"], "")], ["viewer"])  # one layer per line
+        flats = "New launch in Pune: 3 BHK apartments from ₹85 lakh, by Surya Developers."
+        job = T / "rules"
+        (job / "designs").mkdir(parents=True)
+        (job / "research").mkdir()
+        (job / "research" / "brief.md").write_text(flats, encoding="utf-8")
+        f = job / "designs" / "home-1080x1350.html"
+        f.write_text("<body style='margin:0;background:#fff'><h1 data-role='headline' style='margin:120px 80px;font:140px Georgia'>A home in Pune</h1></body>", encoding="utf-8")
+        r = run("check.py", "design", job, f)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)  # something to look at, not a stop
+        self.assertIn("RERA number", r.stdout)
+        self.assertIn("rule:", run("check.py", "gate", job).stdout)
+
     def test_one_wide_page_becomes_slides(self):
         page = ("<html><style>body{margin:0}[data-canvas]{position:relative;width:calc(var(--w)*var(--slides));height:var(--h);background:#f4c20d;font:180px Georgia}"
                 "h1{position:absolute;top:120px;margin:0;font-size:180px}i{position:absolute;left:300px;top:700px;width:1560px;height:300px;background:#a8571c}</style>"
