@@ -1,8 +1,10 @@
 """The tools around the main checks: campaign sets, captures, duplicates."""
 import json
+import struct
+import sys
 import unittest
 
-from tests.test_skill import T, run
+from tests.test_skill import SCRIPTS, T, run
 
 
 def piece(name, headline, face, logo=True, **canvas):
@@ -29,6 +31,48 @@ class Campaign(unittest.TestCase):
         r = run("campaign_check.py", en, en2, hi, piece("hi2", "एक बार सिकी", "Mukta"))
         self.assertEqual(r.returncode, 1)
         self.assertIn("Mukta differs from Modak", r.stdout)
+
+
+def tiny_font(path, family, letters, instances=()):
+    """The smallest file a font reader accepts: letters, names, weight, and named instances for a variable font."""
+    def names(pairs):
+        text = b"".join(s.encode("utf-16-be") for _, s in pairs)
+        rows, at = b"", 0
+        for key, s in pairs:
+            rows += struct.pack(">6H", 3, 1, 0x409, key, 2 * len(s), at)
+            at += 2 * len(s)
+        return struct.pack(">3H", 0, len(pairs), 6 + 12 * len(pairs)) + rows + text
+    codes = [ord(c) for c in letters] + [0xFFFF]
+    n = len(codes)
+    old = struct.pack(">7H", 4, 16 + 8 * n, 0, 2 * n, 0, 0, 0) + struct.pack(f">{n}H", *codes) + b"\0\0" + struct.pack(f">{n}H", *codes) + bytes(4 * n)
+    tables = {b"cmap": struct.pack(">HHHHI", 0, 1, 3, 1, 12) + old, b"OS/2": struct.pack(">3H", 4, 500, 700),
+              b"name": names([(1, family), (2, "Bold"), (6, family.replace(" ", "") + "-Bold"), *((256 + i, s) for i, (s, _) in enumerate(instances))])}
+    if instances:
+        tables[b"fvar"] = (struct.pack(">8H", 1, 0, 16, 2, 1, 20, len(instances), 8) + b"wght" + struct.pack(">3iHH", 100 << 16, 400 << 16, 900 << 16, 0, 256)
+                           + b"".join(struct.pack(">HHi", 256 + i, 0, w << 16) for i, (_, w) in enumerate(instances)))
+    head, body, at = struct.pack(">IHHHH", 0x10000, len(tables), 0, 0, 0), b"", 12 + 16 * len(tables)
+    for tag, data in tables.items():
+        head += struct.pack(">4sIII", tag, 0, at + len(body), len(data))
+        body += data
+    path.write_bytes(head + body)
+    return path
+
+
+class Fonts(unittest.TestCase):
+    def test_only_typefaces_with_every_letter_are_listed(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import find_fonts
+        f = tiny_font(T / "price.ttf", "Price Sans", "₹0123456789")
+        self.assertEqual([(x["family"], x["weight"], x["postscript"]) for x in find_fonts.faces(f, "₹349")], [("Price Sans", 700, "PriceSans-Bold")])
+        self.assertEqual(find_fonts.faces(f, "₹349 क"), [])
+        v = tiny_font(T / "vary.ttf", "Vary", "₹", [("Thin", 100), ("Extra Bold", 800)])
+        self.assertEqual([(x["postscript"], x["weight"]) for x in find_fonts.faces(v, "₹")], [("Vary-Thin", 100), ("Vary-ExtraBold", 800)])
+        (T / "broken.ttf").write_bytes(f.read_bytes()[:60])
+        real, find_fonts.files = find_fonts.files, lambda: [T / "broken.ttf", T / "gone.ttf", f, v]
+        try:
+            self.assertEqual(sorted(find_fonts.find("₹")[0]), ["Price Sans", "Vary"])  # a damaged file doesn't stop the rest
+        finally:
+            find_fonts.files = real
 
 
 class Boards(unittest.TestCase):

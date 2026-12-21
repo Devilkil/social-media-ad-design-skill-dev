@@ -209,6 +209,29 @@ def psd(f: Path) -> bool:
     return f.suffix.lower() in (".psd", ".psb")
 
 
+def board(pictures: list[Path], out: Path) -> Path:
+    """One picture to look at instead of one per format: every design side by side, none enlarged."""
+    from PIL import Image
+    rows, gap = [[]], 24
+    for f in pictures:
+        with Image.open(f) as im:
+            k = min(1, 900 / im.height, 2400 / im.width)
+            tile = im.convert("RGB").resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+        if rows[-1] and sum(t.width + gap for t in rows[-1]) + tile.width > 2500:
+            rows.append([])
+        rows[-1].append(tile)
+    sheet = Image.new("RGB", (max(sum(t.width + gap for t in r) for r in rows) + gap, sum(max(t.height for t in r) + gap for r in rows) + gap), "#808080")
+    y = gap
+    for r in rows:
+        x = gap
+        for t in r:
+            sheet.paste(t, (x, y))
+            x += t.width + gap
+        y += max(t.height for t in r) + gap
+    sheet.save(out)
+    return out
+
+
 def cmd_design(a):
     import design_validation
     import slop_check
@@ -255,7 +278,7 @@ def cmd_design(a):
                 deps = json.loads(png.with_suffix(".layout.json").read_text(encoding="utf-8")).get("deps", [])
                 results[key] = {"src": src, "png": rel(png, job), "deps": deps, "hash": digest(f, deps), "png_hash": file_hash(png)}
             browser.close()
-    bad = 0
+    bad, looks = 0, [job / r["png"] for k, r in results.items() if "#" not in k]
     for key, r in results.items():
         png = job / r["png"]
         if "state" not in r:
@@ -286,7 +309,7 @@ def cmd_design(a):
             strip.paste(im.resize((w, h), Image.LANCZOS), (n * (w + 6), 0))
         f = (job / slides[0]["png"]).with_name(re.sub(r"-1-\d+x\d+$", "", Path(slides[0]["png"]).stem) + "-strip.png")
         strip.save(f)
-        print(f"all slides side by side: {rel(f, job)}")
+        looks.append(f)
     for key, r in results.items():
         png, c = job / r["png"], r["claims"]
         reused = r.pop("reused", False)
@@ -308,7 +331,8 @@ def cmd_design(a):
         print(f"look: {n}")
     for n in ad_rules(job, results, brief):
         print(f"rule: {n}")
-    print("Look at each PNG once, then run the two-second test on the -200 thumbnails.")
+    print(f"Look at {(looks[0] if len(looks) == 1 else board(looks, job / 'look.png')).as_posix()}{f' (all {len(looks)} at once)' if len(looks) > 1 else ''}, "
+          "then run the two-second test on the -200 thumbnails.")
     sys.exit(1 if bad else 0)
 
 

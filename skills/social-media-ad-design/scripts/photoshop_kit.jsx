@@ -306,6 +306,14 @@ var smad = (function () {
     b = box(c); c.translate(px(x - b.x), px(y - b.y));
     return settle(c, name, o);
   }
+  /* Print on a card, page or sign that stands at an angle: draw it straight, with its top left corner at x, y; everything
+     fn draws is then turned about that corner. Degrees clockwise. Text stays live. */
+  function turned(x, y, degrees, fn) {
+    var from = here.length, d = target(new ActionDescriptor(), "Lyr "), p = new ActionDescriptor();
+    fn(); pick(idsOf(here.slice(from)));
+    d.putEnumerated(C("FTcs"), C("QCSt"), S("QCSIndependent")); p.putUnitDouble(C("Hrzn"), PX, x); p.putUnitDouble(C("Vrtc"), PX, y);
+    d.putObject(C("Pstn"), C("Pnt "), p); d.putUnitDouble(C("Angl"), C("#Ang"), degrees); executeAction(C("Trnf"), d, NO); top();
+  }
   function drop(l) { l = layerOf(l, "drop"); for (var i = here.length - 1; i >= 0; i--) if (here[i] === l.id) here.splice(i, 1); pick([l.id]); executeAction(C("Dlt "), target(new ActionDescriptor(), "Lyr "), NO); top(); }
   /* Fine grain over everything below: takes the plastic look off flat colour. 3 to 6 is plenty. */
   function grain(amount, o) {
@@ -450,7 +458,7 @@ var smad = (function () {
     if (!dir.parent.exists) dir.parent.create();
     if (!dir.exists) dir.create();
     if (!dir.exists) throw new Error("can't write to " + dir.fsName);
-    var tmp = d.duplicate(stem + " (export copy)", false), locked = [];
+    var tmp = d.duplicate(stem + " (export copy)", false), locked = [], faint = [];
     try {
       walk(tmp, function (l, opacity, path) {
         if (l.kind === LayerKind.TEXT && !l.textItem.contents) return;  // draws nothing
@@ -466,6 +474,7 @@ var smad = (function () {
           if (ti.kind === TextType.PARAGRAPHTEXT) {  // words that don't fit a text box disappear: give a copy of it room and compare
             var q = l.duplicate(); q.textItem.height = px(q.textItem.height.as("px") * 3 + 200); item.cut = box(q).h > b.h + 2; q.remove();
           }
+          if (l.blendMode !== BlendMode.NORMAL || l.opacity < 100) faint.push(l);
           ids.push(l.id); boxes.push([b.x, b.y, b.right, b.bottom, item.runs[0].size]);
         } else if (l.kind === LayerKind.SMARTOBJECT) {
           var c = contentsOf(l, d), seen = held[c.id] !== undefined ? null : new RegExp("\"contents\": \"" + c.id + "\", \"words\": (\"(?:[^\"\\\\]|\\\\.)*\")").exec(last);
@@ -487,6 +496,7 @@ var smad = (function () {
         save(tmp, dir, stem, "-bare");
         var ground = tmp.artLayers.add(), black = new SolidColor(); black.rgb.red = black.rgb.green = black.rgb.blue = 0;
         tmp.selection.selectAll(); tmp.selection.fill(black); tmp.selection.deselect(); ground.move(tmp, ElementPlacement.PLACEATBEGINNING);
+        for (i = 0; i < faint.length; i++) { faint[i].blendMode = BlendMode.NORMAL; faint[i].opacity = 100; }  // multiplied letters would vanish on black
         pick(ids); executeAction(C("Shw "), target(new ActionDescriptor(), "Lyr "), NO);
         var mv = target(new ActionDescriptor(), "Lyr "), to = new ActionReference(); to.putEnumerated(C("Lyr "), C("Ordn"), C("Frnt")); mv.putReference(C("T   "), to); executeAction(C("move"), mv, NO);
         try { executeAction(S("disableLayerStyle"), target(new ActionDescriptor(), "Lyr "), NO); } catch (e) {}
@@ -558,7 +568,7 @@ var smad = (function () {
   /* After changing the open PSD with other tools or by hand: save it and export again. */
   function again() { return quietly(function () { var d = app.activeDocument; return "exported " + d.name + ", " + out(d) + " text layers. Next: check.py design <job> <job>/designs/*.psd"; }); }
 
-  return {ad: ad, again: again, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, drop: drop, grain: grain, tested: {lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled}};
+  return {ad: ad, again: again, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, turned: turned, drop: drop, grain: grain, tested: {lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled}};
 })();
 var ad = smad.ad, R = smad.R, O = smad.O, shape = smad.shape, rect = smad.rect, oval = smad.oval, text = smad.text, stack = smad.stack,
-    image = smad.image, group = smad.group, smart = smad.smart, copy = smad.copy, drop = smad.drop, grain = smad.grain;
+    image = smad.image, group = smad.group, smart = smad.smart, copy = smad.copy, turned = smad.turned, drop = smad.drop, grain = smad.grain;

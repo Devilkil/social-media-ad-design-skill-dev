@@ -7,9 +7,11 @@ Runs INSIDE Blender (tested on 5.3), from a scene file you write:
   start()
   box("table", (-4,4), (-3,3), (-.2,0), mat("oak", (.35,.2,.1), .5))
   lathe("cup", CUP, mat("glaze", (.8,.2,.1), .15), at=(0,0,0))      # any round object from a profile
-  area((-4,-3,5), (50,0,-50), 3, 500, (1,.9,.8))                    # rotation in degrees, power in watts
-  camera(width=5.5, height=2.2, shift_y=.2)
-  shoot(1080, 1350, "designs/plate.png", samples=160)
+  aim((-4,-3,5), (0,0,1), 3, 500, (1,.9,.8))                        # a lamp at one point that looks at another
+  for name, w, h, unit, x, y in (("feed",1080,1350,190,700,1180), ("story",1080,1920,190,700,1330)):
+      spot = frame(w, h, unit, x, y)                                # the cup stands on pixel x, y of each format
+      print(name, spot((0,-.6,.9)))                                 # where a point of the scene lands: live type goes there
+      shoot(w, h, f"designs/plate-{name}.png")
 Run:  "<blender.exe>" -b --factory-startup -P designs/scene.py
 Windows path: C:/Program Files/Blender Foundation/Blender <version>/blender.exe
 
@@ -23,7 +25,8 @@ Metal and glass only show what is around them: in an empty scene they melt into 
 light card (a thin box out of frame on each side) so their edges get a line.
 A flat object seen from above or a wall panel: lay it on z = 0 and use camera(tilt=90, height=0); lathes then face you.
 Carousel panorama: 6 units per slide, camera(width=6*slides, distance=170) so objects at the ends don't lean.
-A lathe profile with few points renders as facets; round it (Chaikin, 3 turns) and keep the foot crisp.
+A lathe profile with few points renders as facets: pass it through rounded() and add a crisp foot by hand.
+Nothing real has one flat colour: mottle() blends a second one in (damp clay, worn paint, plaster), bump() roughens it.
 Glowing parts: AgX bleaches strong emission to pastel, so keep Emission_Strength under 1 over a dark base colour.
 Brushed metal: noise stretched about 1:130 into bump and roughness.
 """
@@ -34,6 +37,7 @@ import sys
 try:
     import bmesh
     import bpy
+    from bpy_extras.object_utils import world_to_camera_view
     from mathutils import Vector
 except ImportError:
     print(__doc__)
@@ -83,6 +87,28 @@ def bump(m, scale=15, strength=.4, distance=.03, detail=6):
     return m
 
 
+def mottle(m, colour, scale=1, amount=.5, soft=.15, rough=None):
+    """Blend a second colour into a material in patches: amount of it from 0 to 1, soft = how blurred the edges are;
+    rough gives the patches their own roughness (wet, polished or worn places)."""
+    t, p = m.node_tree, _bsdf(m)
+    c, n, r = (t.nodes.new(x) for x in ("ShaderNodeTexCoord", "ShaderNodeTexNoise", "ShaderNodeMapRange"))
+    n.inputs["Scale"].default_value, n.inputs["Detail"].default_value = scale, 6
+    r.interpolation_type, edge = "SMOOTHSTEP", .72 - .44 * amount  # noise lies between about .28 and .72
+    r.inputs["From Min"].default_value, r.inputs["From Max"].default_value = edge - soft / 2, edge + soft / 2
+    t.links.new(c.outputs["Object"], n.inputs["Vector"])
+    t.links.new(n.outputs[0], r.inputs["Value"])
+
+    def blend(target, a, b):
+        ramp = t.nodes.new("ShaderNodeValToRGB")
+        ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = a, b
+        t.links.new(r.outputs[0], ramp.inputs[0])
+        t.links.new(ramp.outputs[0], p.inputs[target])
+    blend("Base Color", tuple(p.inputs["Base Color"].default_value), (*colour, 1))
+    if rough is not None:
+        blend("Roughness", (p.inputs["Roughness"].default_value,) * 3 + (1,), (rough,) * 3 + (1,))
+    return m
+
+
 def mesh(name, verts, faces, m, smooth=False, bevel=0):
     """Object from raw vertices and faces."""
     me = bpy.data.meshes.new(name)
@@ -112,6 +138,14 @@ def box(name, x, y, z, m, bevel=.03):
     v = [(a, b, c) for a in x for b in y for c in z]
     f = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
     return mesh(name, v, f, m, bevel=bevel)
+
+
+def rounded(profile, turns=3):
+    """A lathe profile with its corners rounded off; the two ends stay where they are."""
+    for _ in range(turns):
+        cut = [tuple(k * i + (1 - k) * j for i, j in zip(a, b)) for a, b in zip(profile, profile[1:]) for k in (.75, .25)]
+        profile = [profile[0], *cut, profile[-1]]
+    return profile
 
 
 def lathe(name, profile, m, at=(0, 0, 0), start_deg=0, end_deg=360, cut=None, segments=160):
@@ -263,6 +297,22 @@ def camera(width=6, height=2, distance=15, tilt=0, shift_y=0, fstop=1.4, focus=N
     d.sensor_fit, d.sensor_width, d.lens, d.shift_y = "HORIZONTAL", 36, 36 * distance / width, shift_y
     d.dof.use_dof, d.dof.focus_distance, d.dof.aperture_fstop = True, focus or distance, fstop
     return o
+
+
+def frame(width, height, unit, x, y, stand=2.4, distance=22, tilt=0, fstop=2, focus=None):
+    """The camera for one format: the point (0, 0, 0), where objects stand, lands on pixel x, y, and one unit there is
+    `unit` pixels. One call per format recomposes the same scene instead of cropping it. Returns spot(point), which
+    gives the pixel [x, y] of any point in the scene, so live type can sit on a card, a sign or a page."""
+    o, s = camera(width / unit, stand, distance, tilt, fstop=fstop, focus=focus), bpy.context.scene
+    s.render.resolution_x, s.render.resolution_y = width, height
+
+    def spot(point):
+        bpy.context.view_layer.update()
+        p = world_to_camera_view(s, o, Vector(point))
+        return [round(p.x * width, 1), round((1 - p.y) * height, 1)]
+    now = spot((0, 0, 0))
+    o.data.shift_x, o.data.shift_y = (now[0] - x) / width, (y - now[1]) / width
+    return spot
 
 
 def shoot(width, height, out, samples=160, look="AgX - Medium High Contrast", exposure=0, view="AgX"):

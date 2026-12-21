@@ -182,6 +182,8 @@ class Scripts(unittest.TestCase):
         for said in ("seven-1080x1350.html@1080x1350", "seven-1080x1920.html@1080x1920", "late.html@1080x1350"):
             self.assertIn(said, out)
         self.assertEqual(sorted(p.name for p in (job / "exports").glob("*.png") if "-200" not in p.name), ["late-1080x1350.png", "seven-1080x1350.png", "seven-1080x1920.png"])
+        self.assertIn("look.png (all 3 at once)", out)  # one picture to open, not one per format
+        self.assertIn("exports/late-1080x1350.png", run("check.py", "design", job, job / "designs" / "late.html").stdout)
         sys.path.insert(0, str(SCRIPTS))
         from _common import sizes_for
         fs = [Path("a-1080x1350.html"), Path("a-1080x1920.html"), Path("b.html")]
@@ -350,6 +352,7 @@ class Intelligence(unittest.TestCase):
         d = json.loads((ROOT / "benchmark" / "data" / "claims-labelled.json").read_text(encoding="utf-8"))
         wrong = [(b, t) for b, t, invented in d["built"] + d["held_out"] if bool(compare([t], b)["unbacked"]) != bool(invented)]
         self.assertLessEqual(len(wrong), 2, wrong)
+        self.assertEqual(compare(["1 litre", "Open 9 to 5"], "One litre of clay, made in Pune.")["numbers"], ["9", "5"])
 
     def test_real_results_are_kept_only_when_they_are_not_luck(self):
         run("brand_memory.py", "init", "Shop")

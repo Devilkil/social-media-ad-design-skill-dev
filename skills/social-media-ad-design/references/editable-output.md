@@ -7,7 +7,7 @@ One script draws the whole ad as real layers (live text, vector shapes, smart ob
 
 **Setup, once:** [photoshop-mcp](https://github.com/alisaitteke/photoshop-mcp) by Ali Sait Teke (MIT), Photoshop on Windows or macOS, Node 18+: `claude mcp add photoshop -- npx -y @alisaitteke/photoshop-mcp`; other agents add the same command to their MCP config. Photoshop must be open.
 
-1. `photoshop_ping` (retry once while Photoshop starts), then `photoshop_list_fonts` with `query` for the PostScript names. A font that isn't installed stops the build, because Photoshop would silently draw another.
+1. `photoshop_ping` (retry once while Photoshop starts). Typeface: `py <SKILL>/scripts/find_fonts.py "₹349"` lists the installed families that have every letter you give it, with the PostScript names the script wants. A font that isn't installed stops the build, because Photoshop would silently draw another.
 2. **Photos:** cut the product out in a document of its own (`photoshop_open_image`, `photoshop_recipe_remove_background`, `photoshop_export_as` PNG), then place the PNG with `image()`.
 3. Write `designs/<direction>-1080x1350.jsx`. The size is in the name; `<direction>-1080x1350x5` is one wide design cut into five carousel slides, so a picture can run across the seams.
 
@@ -25,7 +25,7 @@ ad($.fileName, function () {                       // makes <direction>-1080x135
 ```
 
 4. Run it in one `photoshop_execute_script` call with `document_id: null` and `timeout_ms: 180000`: `return $.evalFile(File("<job>/designs/<direction>-1080x1350.jsx"));` It works in a new document and never touches the user's open ones. Allow about half a second per layer.
-5. `py <SKILL>/scripts/check.py design <job> <job>/designs/*.psd` writes the final PNGs to `exports/`. Look at them.
+5. `py <SKILL>/scripts/check.py design <job> <job>/designs/*.psd` writes the final PNGs to `exports/`, and names one picture that shows every format. Look at it.
 6. **Changes:** edit the script and run it again. Once somebody has changed the PSD itself, the kit refuses to build over it: change the open document with the `photoshop_*` tools instead, then run `$.evalFile(File("<SKILL>/scripts/photoshop_kit.jsx")); return smad.again();` to save and export it. That line also prepares any other open PSD for the checks, as long as it lies in `<job>/designs/`.
 
 | Call | What it draws |
@@ -36,6 +36,7 @@ ad($.fileName, function () {                       // makes <direction>-1080x135
 | `text(name, words, x, y, o)` | live text. `o`: `font`, `size` or `fit` (letters exactly this wide), `color`, `align`, `tracking`, `leading`, `caps`, `box: [w,h]`, `arc`, `taper` (lettering on a road). Words can be parts: `["Sold by ", ["11", {color: "#ff0"}]]`. Returns `{x, y, w, h, right, bottom, size}` |
 | `stack(name, lines, x, y, width, gap, o)` | lines that all fill one width, like a painted sign |
 | `image(name, file, x, y, w, h, o)` | an embedded smart object; `w` is the width of what shows (a clear border around a cut-out doesn't count); with `h` it is cropped to fill the box |
+| `turned(x, y, degrees, fn)` | print on a card, sign or page that stands at an angle: draw it straight with its top left corner at `x, y`, and all of it turns about that corner. Add `blend: "multiply"` and dark ink takes the paper's light |
 | `group(name, fn)`, `smart(group)`, `copy(layer, name, x, y, k)`, `drop(layer)`, `grain(4)` | structure, one object to repeat, a copy k times the size, remove, fine film grain |
 | `o` on every layer | `opacity`, `blend`, `rotate`, `blur`, `shade: [dx, dy, colour]` (hard painted shadow), `stroke: [px, colour]`, `clip` (only inside the layer below) |
 

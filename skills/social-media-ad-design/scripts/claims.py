@@ -89,7 +89,8 @@ def compare(lines: list[str], brief: str) -> dict:
     loose = PERCENT.sub(" ", brief)  # a percentage in the brief never backs a price
     known = {v for _, v in amounts(NUMBER, loose)}
     prices = {v for _, v in amounts(NUMBER, MEASURE.sub(" ", loose))}
-    everything = known | percents
+    everything = known | percents | {v for v, w in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)
+                                     if re.search(rf"\b{w}\b", brief, re.I)}  # "One litre" in the brief, "1 litre" in the ad
     ad = plain(" \n ".join(lines))
     for t in dict.fromkeys(plain(x) for x in lines):
         rest = NOT_AN_OFFER.sub(" ", t)
