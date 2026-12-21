@@ -225,6 +225,23 @@ class Scripts(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "write numbers like"):
                 parse_nums(bad)
 
+    def test_stretched_and_blown_up_pictures_are_named(self):
+        from PIL import Image
+        d = T / "pics"
+        d.mkdir()
+        for n, size in (("cup.png", (300, 300)), ("wall.jpg", (540, 675)), ("fine.png", (600, 600)), ("tile.png", (40, 40))):
+            Image.effect_noise(size, 60).convert("RGB").save(d / n)
+        (d / "x.html").write_text("""<style>body{margin:0;width:1080px;height:1350px;position:relative;background:url(tile.png)}img,div,svg{position:absolute}</style>
+          <div style="left:0;top:0;width:1080px;height:600px;background:url(wall.jpg) center/cover"></div>
+          <img src="cup.png" style="left:100px;top:650px;width:330px;height:300px"><img src="cup.png" style="left:500px;top:650px;width:300px;height:200px;object-fit:cover">
+          <img src="cup.png" data-art style="left:820px;top:650px;width:200px;height:300px"><img src="fine.png" style="left:100px;top:1000px;width:300px;padding:10px">
+          <img src="fine.png" style="left:500px;top:1000px;width:250px;transform:rotate(12deg)"><img style="left:800px;top:1000px;width:250px;height:90px" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Crect width='10' height='10'/%3E%3C/svg%3E">
+          <h1 data-role="headline" style="position:absolute;left:100px;top:1260px;margin:0;font:60px Georgia;color:#fff;background:#111">Tea at five</h1>""", encoding="utf-8")
+        out = run("check.py", "design", d, d / "x.html").stdout
+        self.assertIn("ERROR image: cup.png is stretched, 10% too wide", out)
+        self.assertIn("WARN image: wall.jpg is enlarged to 200% of its own pixels", out)
+        self.assertEqual((out.count("is stretched"), out.count("is enlarged")), (1, 1), out)
+
     def test_one_wide_page_becomes_slides(self):
         page = ("<html><style>body{margin:0}[data-canvas]{position:relative;width:calc(var(--w)*var(--slides));height:var(--h);background:#f4c20d;font:180px Georgia}"
                 "h1{position:absolute;top:120px;margin:0;font-size:180px}i{position:absolute;left:300px;top:700px;width:1560px;height:300px;background:#a8571c}</style>"
@@ -747,7 +764,9 @@ class Gate(unittest.TestCase):
         self.ready(job, good)
         self.assertIn("bad.html@1080x1350 failed", self.gate(job)[1])
         bad.unlink()  # dropped on purpose
-        self.assertEqual(self.gate(job)[0], 0, self.gate(job)[1])
+        code, out = self.gate(job)
+        self.assertEqual(code, 0, out)
+        self.assertIn("left over from a dropped design, don't deliver: exports/bad-1080x1350.png", out)
         self.job("two", "late.html")
         self.assertIn("never checked: late.html", self.gate(job)[1])
 

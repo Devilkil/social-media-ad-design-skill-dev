@@ -35,7 +35,7 @@ ad($.fileName, function () {                       // makes <direction>-1080x135
 | fill | `"#0e7c45"`, or a gradient `["#00000000", "#000000cc 60%"]` with `o.angle` (0 to the right, 90 upwards) or `o.radial` |
 | `text(name, words, x, y, o)` | live text. `o`: `font`, `size` or `fit` (letters exactly this wide), `color`, `align`, `tracking`, `leading`, `caps`, `box: [w,h]`, `arc`, `taper` (lettering on a road). Words can be parts: `["Sold by ", ["11", {color: "#ff0"}]]`. Returns `{x, y, w, h, right, bottom, size}` |
 | `stack(name, lines, x, y, width, gap, o)` | lines that all fill one width, like a painted sign |
-| `image(name, file, x, y, w, h, o)` | an embedded smart object; with `h` it is cropped to fill the box |
+| `image(name, file, x, y, w, h, o)` | an embedded smart object; `w` is the width of what shows (a clear border around a cut-out doesn't count); with `h` it is cropped to fill the box |
 | `group(name, fn)`, `smart(group)`, `copy(layer, name, x, y, k)`, `drop(layer)`, `grain(4)` | structure, one object to repeat, a copy k times the size, remove, fine film grain |
 | `o` on every layer | `opacity`, `blend`, `rotate`, `blur`, `shade: [dx, dy, colour]` (hard painted shadow), `stroke: [px, colour]`, `clip` (only inside the layer below) |
 

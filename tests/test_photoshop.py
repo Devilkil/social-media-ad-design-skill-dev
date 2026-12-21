@@ -7,6 +7,8 @@ import subprocess
 import sys
 import unittest
 
+from PIL import Image, ImageDraw
+
 from tests.test_skill import SCRIPTS, T, run
 
 FIELD, INK = (255, 194, 14), (11, 61, 38)  # 7.59:1
@@ -14,7 +16,6 @@ FIELD, INK = (255, 194, 14), (11, 61, 38)  # 7.59:1
 
 def psd(job, name, size, texts, field=FIELD, covered=(), scale=1, **info):
     """A PSD's worth of files. texts: (layer name, words, x, y, w, h, colour, mark); the letters are upright bars."""
-    from PIL import Image, ImageDraw
     d, out = T / job / "designs", T / job / "exports" / "photoshop"
     d.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
@@ -149,12 +150,30 @@ class Photoshop(unittest.TestCase):
         self.assertIn("WARN font: Gill has no ₹: drawn", out)
         self.assertIn("WARN font: ₹ is drawn in", out)
 
+    def test_stretched_and_blown_up_smart_objects_are_named(self):
+        job, f = psd("ps9", "cup-1080x1350", (1080, 1350), [HEAD, LOGO], scale=2)
+        info = job / "exports" / "photoshop" / "cup-1080x1350.json"
+        d = json.loads(info.read_text(encoding="utf-8"))
+        for name, scale in (("product | cup", [3.6, 3.6]), ("product | lid", [1.2, 1.0]), ("texture | paper [art]", [1.0, 2.0]), ("product | spoon", [2.1, 2.1]), ("photo | from Illustrator", None)):
+            d["layers"].insert(1, {"name": name, "groups": [], "opacity": 1, "box": [200, 1000, 800, 600], "kind": "image", "scale": scale})
+        info.write_text(json.dumps(d), encoding="utf-8")
+        out = run("check.py", "design", job, f).stdout
+        self.assertIn('WARN image: "product | cup" is enlarged to 180% of its own pixels', out)  # the file is drawn at double size
+        self.assertIn('ERROR image: "product | lid" is stretched, 20% too wide', out)
+        self.assertEqual((out.count("is stretched"), out.count("is enlarged")), (1, 1), out)
+
     def test_the_gate_watches_psds(self):
         job, f = psd("ps7", "tin-1080x1350", (1080, 1350), [HEAD, LOGO])
         self.assertIn("designs not checked", run("check.py", "gate", job).stdout)
         run("check.py", "design", job, f)
         psd("ps7", "other-1080x1350", (1080, 1350), [HEAD, LOGO])
         self.assertIn("never checked: other-1080x1350.psd", run("check.py", "gate", job).stdout)
+        with Image.open(job / "exports" / "tin-1080x1350.png") as im:
+            im.convert("RGB").resize((540, 675)).save(job / "exports" / "for-the-client.jpg", quality=70)
+            other = im.convert("RGB")
+        other.paste((255, 255, 255), (100, 160, 180, 240))
+        other.save(job / "exports" / "final.png")
+        self.assertIn("no checked design looks like exports/final.png:", run("check.py", "gate", job).stdout)  # and not the copy
         f.write_bytes(f.read_bytes() + b"1")
         self.assertIn("changed after its check", run("check.py", "gate", job).stdout)
 

@@ -40,7 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import cli, eprint, expand, export_stem, parse_format, sizes_for, slide_of  # noqa: E402
 
 LAYOUT_JS = r"""
-(canvasSel) => {
+async (canvasSel) => {
   const canvas = canvasSel ? document.querySelector(canvasSel) : null;
   const root = canvas || document.body;
   const cb = canvas ? canvas.getBoundingClientRect() : {left:0, top:0, width: innerWidth, height: innerHeight, right: innerWidth, bottom: innerHeight};
@@ -171,6 +171,28 @@ LAYOUT_JS = r"""
     out.elements.push({kind: 'role', role: el.dataset.role, box: box(r), bleed: !!el.closest('[data-bleed]')});
   }
   out.images = [...root.querySelectorAll('img')].filter(i => vis(i) && i.naturalWidth && !elsewhere(i.getBoundingClientRect())).slice(0, 12).map(i => ({src: (i.getAttribute('src') || '').slice(-60), box: box(i.getBoundingClientRect())}));
+  // How far each side of a picture is stretched beyond its own pixels: a small file blown up looks soft, two different
+  // numbers mean it lost its proportions. Drawings (SVG) and turned pictures are left out.
+  out.pictures = [];
+  for (const e of [root, ...root.querySelectorAll('*')]) {
+    if (out.pictures.length > 23 || e instanceof SVGElement) continue;
+    const s = getComputedStyle(e), back = e.tagName === 'IMG' ? null : (/^url\("([^"]*)"\)$/.exec(s.backgroundImage) || [])[1], url = back || (e.tagName === 'IMG' && (e.currentSrc || e.src));
+    if (!url || /\.svg([?#]|$)|^data:image\/svg/i.test(url) || !vis(e) || !upright(e)) continue;
+    const k = scaleOf(e), r = e.getBoundingClientRect(), v = (...p) => p.reduce((a, q) => a + parseFloat(s[q]) * k, 0);
+    if (elsewhere(r)) continue;
+    const i = back ? Object.assign(new Image(), {src: back}) : e;
+    try { await i.decode(); } catch { continue; }
+    const pad = back ? 0 : 1, w = r.width - v('borderLeftWidth', 'borderRightWidth') - pad * v('paddingLeft', 'paddingRight'), h = r.height - v('borderTopWidth', 'borderBottomWidth') - pad * v('paddingTop', 'paddingBottom');
+    let x = w / i.naturalWidth, y = h / i.naturalHeight;
+    const fit = back ? s.backgroundSize : s.objectFit, one = {cover: Math.max(x, y), contain: Math.min(x, y), 'scale-down': Math.min(x, y, k), none: k, auto: k}[fit];
+    if (one) x = y = one;
+    else if (back) {
+      const [a, b = 'auto'] = fit.split(' '), of = (t, full, n) => t === 'auto' ? null : (t.endsWith('%') ? parseFloat(t) / 100 * full : parseFloat(t) * k) / n;
+      const p = of(a, w, i.naturalWidth), q = of(b, h, i.naturalHeight);
+      x = p ?? q ?? k; y = q ?? p ?? k;
+    }
+    if (x > 0 && y > 0) out.pictures.push({name: /^data:/.test(url) ? 'a picture' : decodeURIComponent(url.split(/[?#]/)[0].split('/').pop()), scale: [+x.toFixed(3), +y.toFixed(3)], art: !!e.closest('[data-art]')});
+  }
   for (const i of root.querySelectorAll('img')) if (vis(i) && i.complete && !i.naturalWidth) out.problems.push({kind: 'image', what: (i.getAttribute('src') || '(no src)').slice(0, 120)});
   out.problems = [...new Map(out.problems.map(p => [p.kind + p.what, p])).values()];
   return out;

@@ -370,6 +370,16 @@ var smad = (function () {
   }
   function words(all, from, to) { return all.substring(from, to).replace(/\s+/g, " ").replace(/^ | $/g, ""); }
   function spare(r) { return /^(Myriad|Adobe (Devanagari|Thai|Gurmukhi|Arabic|Hebrew)|Nirmala UI|Kozuka Gothic)/.test(r.family) && /^(Regular|R)$/.test(r.style); }
+  // how far a smart object's two sides are enlarged beyond its own pixels; null for vector files and what Photoshop won't tell
+  function enlarged(l) {
+    try {
+      var r = new ActionReference(); r.putIdentifier(C("Lyr "), l.id);
+      var a = executeActionGet(r), m = a.getObjectValue(S("smartObjectMore")), t = m.getList(S("transform")), z = m.getObjectValue(S("size")), p = [], i;
+      if (typeIDToStringID(a.getObjectValue(S("smartObject")).getEnumerationValue(S("placed"))) === "vectorData") return null;
+      for (i = 0; i < 8; i++) p.push(t.getDouble(i));
+      return [Math.sqrt(Math.pow(p[2] - p[0], 2) + Math.pow(p[3] - p[1], 2)) / z.getDouble(S("width")), Math.sqrt(Math.pow(p[6] - p[0], 2) + Math.pow(p[7] - p[1], 2)) / z.getDouble(S("height"))];
+    } catch (e) { return null; }
+  }
   function walk(set, fn, opacity, path) {
     for (var i = set.layers.length - 1; i >= 0; i--) {  // bottom to top
       var l = set.layers[i];
@@ -415,7 +425,8 @@ var smad = (function () {
             var q = l.duplicate(); q.textItem.height = px(q.textItem.height.as("px") * 3 + 200); item.cut = box(q).h > b.h + 2; q.remove();
           }
           ids.push(l.id); boxes.push([b.x, b.y, b.right, b.bottom, item.runs[0].size]);
-        } else item.kind = l.kind === LayerKind.SMARTOBJECT ? "image" : (l.kind === LayerKind.SOLIDFILL || l.kind === LayerKind.GRADIENTFILL ? "shape" : "layer");
+        } else if (l.kind === LayerKind.SMARTOBJECT) { item.kind = "image"; item.scale = enlarged(l); }
+        else item.kind = l.kind === LayerKind.SOLIDFILL || l.kind === LayerKind.GRADIENTFILL ? "shape" : "layer";
         list.push(item);
       }, 1, []);
       save(tmp, dir, stem, "");
@@ -482,7 +493,7 @@ var smad = (function () {
         for (i = 1; i < n; i++) doc.guides.add(Direction.VERTICAL, px(w * i));
         $.global.smadDraw = function () { fn(); makeGroups(tree); };
         doc.suspendHistory("Build the ad", "$.global.smadDraw()");
-        var o = new PhotoshopSaveOptions(); o.embedColorProfile = true; o.layers = true; doc.saveAs(f, o, false, Extension.LOWERCASE);
+        var psdOptions = new PhotoshopSaveOptions(); psdOptions.embedColorProfile = true; psdOptions.layers = true; doc.saveAs(f, psdOptions, false, Extension.LOWERCASE);
         var t1 = new Date(), look = []; texts = out(doc, true);
         for (i = 0; i < strange.length; i++) look.push(strange[i].what);
         return "built " + name + ".psd (" + w * n + "x" + h + ", document id " + doc.id + "): " + idsOf(tree).length + " top-level layers, " + texts + " text layers, drawn in "

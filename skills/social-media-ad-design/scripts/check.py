@@ -14,8 +14,10 @@ Indian ad rules reject, writes a 200 px thumbnail for the two-second test, and p
 
 Every stage writes a receipt to <job>/checks.json, tied to the content of the files it saw. gate refuses delivery
 (exit 1) when a mandatory check is missing, failed, or older than the design it covers; when a design in the job was
-never checked; when the ad makes a claim the brief doesn't; or when no usage was logged. A job over its budget gets a note
-to pass on, and usage the agent couldn't measure is reported as UNMEASURED, never as zero. Mandatory at every depth: budget, concepts, design, read.
+never checked; when exports/ holds a picture that isn't one of the checked designs (a copy in another size or file type
+is fine); when the ad makes a claim the brief doesn't; or when no usage was logged. A job over its budget gets a note to
+pass on, and usage the agent couldn't measure is reported as UNMEASURED, never as zero. Mandatory at every depth: budget,
+concepts, design, read.
 Professional and Advanced also need review (3 and 6 reviewers). To drop a design, delete its HTML file.
 """
 from __future__ import annotations
@@ -115,6 +117,32 @@ def signature(png: Path) -> str:
 def looks_same(a: str, b: str) -> bool:
     x, y = base64.b64decode(a), base64.b64decode(b)
     return len(x) == len(y) and max(abs(i - j) for i, j in zip(x, y)) <= 24
+
+
+def same_picture(a: Path, b: Path) -> bool:
+    """One picture saved twice: another size or file type moves no 8-pixel patch by more than about 10 grey levels, one
+    changed digit moves one by 60 (measured on 18 real ads)."""
+    from PIL import Image, ImageChops
+    try:
+        with Image.open(a) as x, Image.open(b) as y:
+            if abs(x.width * y.height - y.width * x.height) > .01 * x.width * y.height:
+                return False
+            w = min(720, x.width, y.width)
+            size = w, round(w * x.height / x.width)
+            d = ImageChops.difference(*(i.convert("L").resize(size, Image.LANCZOS) for i in (x, y)))
+    except OSError:
+        return False
+    return d.resize((max(1, size[0] // 8), max(1, size[1] // 8)), Image.BOX).getextrema()[1] <= 16
+
+
+def strays(job: Path, checked: set) -> list[str]:
+    """Pictures in exports/ that are neither a checked design nor a copy of one: easy to publish by mistake."""
+    out, done = [], [job / p for p in checked if (job / p).is_file()]
+    for f in sorted((job / "exports").rglob("*")):
+        own = re.search(r"-(200|strip|art)$", f.stem) or "photoshop" in f.relative_to(job / "exports").parts[:-1]
+        if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") and not own and rel(f, job) not in checked and not any(same_picture(f, d) for d in done):
+            out.append(rel(f, job))
+    return out
 
 
 def ad_lines(png: Path) -> list[str]:
@@ -402,6 +430,13 @@ def cmd_gate(a):
     skipped = [f.name for f in made if rel(f, job) not in checked]
     if skipped:
         problems.append(f"never checked: {', '.join(skipped)} (check it, or delete or move it if it was dropped)")
+    extra = strays(job, {d["png"] for d in now.values()}) if now else []
+    old = [f for f in extra if f in {d.get("png") for d in files.values()}]
+    if old:
+        notes.append(f"left over from a dropped design, don't deliver: {', '.join(old[:4])}{' …' if len(old) > 4 else ''}")
+        extra = [f for f in extra if f not in old]
+    if extra:
+        problems.append(f"no checked design looks like {', '.join(extra[:4])}{' …' if len(extra) > 4 else ''}: check the design it came from, or move it out of exports/")
     depth = r.get("budget", {}).get("depth", "")
     if "budget" not in r:
         problems.append("no depth or budget set (check.py budget <job> --depth fast)")

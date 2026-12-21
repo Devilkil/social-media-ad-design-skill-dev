@@ -16,8 +16,9 @@ Windows path: C:/Program Files/Blender Foundation/Blender <version>/blender.exe
 Units: think of 1 unit as ~5 cm. x = right, y = away from the camera, z = up; objects stand on z = 0.
 Blender's lens maths reads units as metres, so depth of field is 20x too weak for that 5 cm scale: to blur a
 foreground pole or far city lights into discs use fstop .3-.5 (focus on the subject's distance).
-Draft at half size with samples=48 first (seconds on a GPU). Set type in HTML over the render, not in 3D;
-labels on objects are the exception: render a label PNG and wrap it with label(), or lay printed paper with paper().
+Draft at half size with samples=48 first (seconds on a GPU). Set type in Photoshop or HTML, not in 3D: on flat things
+(a card, a page, a wall) render them blank and white and multiply the render over live type. On curved things render a
+label PNG and wrap it with label(), or lay printed paper with paper().
 Metal and glass only show what is around them: in an empty scene they melt into the wall. Add a dark and a
 light card (a thin box out of frame on each side) so their edges get a line.
 A flat object seen from above or a wall panel: lay it on z = 0 and use camera(tilt=90, height=0); lathes then face you.
@@ -212,6 +213,30 @@ def area(at, rotation, size, watts, colour=(1, 1, 1), size_y=None):
     o.location, o.rotation_euler = at, [math.radians(a) for a in rotation]
     o.visible_camera = False
     return o
+
+
+def aim(at, to, size, watts, colour=(1, 1, 1)):
+    """A lamp at one point that looks at another: no angles to work out."""
+    e = (Vector(to) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
+    return area(at, [math.degrees(a) for a in e], size, watts, colour)
+
+
+def window(x, y, bars_x=(), bars_y=(), sun=(-30, 21, 31), watts=27000, colour=(1, .84, .62), bar=.34, size=.9):
+    """Low sun through a window onto z = 0 (a table top, or a wall seen with tilt=90). x, y: the (min, max) of the lit
+    patch; bars_x, bars_y: where the bars' shadows fall (keep them off the words). A larger size blurs the edges. Pair it
+    with ambient((.66, .78, 1), .8) so the shade stays open and cool. Turns a flat scene into a photograph of an evening."""
+    k, iron = .29, mat("iron", (.05, .05, .05), .6)
+
+    def shade(x0, x1, y0, y1):  # hangs between the sun and the wall, unseen by the camera
+        px, py = [v + (sun[0] - v) * k for v in (x0, x1)], [v + (sun[1] - v) * k for v in (y0, y1)]
+        box("shade", px, py, (sun[2] * k - .05, sun[2] * k + .05), iron, bevel=0).visible_camera = False
+    for edge in ((-60, x[0], -60, 60), (x[1], 60, -60, 60), (*x, -60, y[0]), (*x, y[1], 60)):
+        shade(*edge)
+    for b in bars_x:
+        shade(b - bar / 2, b + bar / 2, *y)
+    for b in bars_y:
+        shade(*x, b - bar / 2, b + bar / 2)
+    return aim(sun, (0, 0, 0), size, watts, colour)
 
 
 def ambient(colour=(.6, .65, .7), strength=.2):

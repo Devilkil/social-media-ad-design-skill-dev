@@ -10,7 +10,7 @@ pass --layout), text-level checks run too. Checks:
   contrast       WCAG contrast of the letters as rendered (opacity, gradients, overlays included)
   overlap        letters of two text blocks touching (mark data-overlap if intended)
   cut-off text   text hidden, cropped by the canvas or by its own box
-  assets         images, fonts or files that failed to load
+  assets         images, fonts or files that failed to load; pictures stretched out of proportion or blown up until soft
   logo           an element marked data-role="logo" exists
   profile grid   headline and logo still whole after Instagram's 3:4 profile-grid crop
   margins        text kept off the edges (unless marked data-bleed)
@@ -211,6 +211,12 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
             share = ghost_edge(arr, im_["box"], s)
             if share > 0.3:
                 add("WARN", "image edge", f"the rectangle of {im_['src'].split('/')[-1] or 'an image'} shows faintly against the background ({share:.0%} of its border): cut it out, fade it, or match the two colours exactly")
+        for p in lay.get("pictures", []):
+            (x, y), wide = p["scale"], p["scale"][0] / p["scale"][1]
+            if abs(wide - 1) > .03 and not p.get("art"):
+                add("ERROR", "image", f"{p['name']} is stretched, {max(wide, 1 / wide) - 1:.0%} too {'wide' if wide > 1 else 'tall'}: keep its proportions (data-art if the distortion is the idea)")
+            elif max(x, y) > 1.3:
+                add("WARN", "image", f"{p['name']} is enlarged to {max(x, y):.0%} of its own pixels and looks soft: use a larger file, or show it smaller")
         if lay["canvas"]["w"] < 2 or lay["canvas"]["h"] < 2:
             add("ERROR", "blank", "the canvas has no size")
         texts = [e for e in lay["elements"] if e["kind"] == "text"]
