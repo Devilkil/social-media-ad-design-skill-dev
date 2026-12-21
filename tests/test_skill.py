@@ -139,13 +139,12 @@ class Scripts(unittest.TestCase):
         self.assertIn("placeholder", run("design_validation.py", T / "raw" / "ad-canvas-1080x1350.png").stdout)
         (T / "ad-canvas.html").write_text(unfilled.read_text(encoding="utf-8").replace("Replace me", "Sold out by eleven")
                                           .replace(">Brand<", ">Crumb<"), encoding="utf-8")
-        for fmt in ("1080x1080", "1080x1350", "1080x1920", "1920x1080"):
-            with self.subTest(fmt):
-                r = run("render.py", T / "ad-canvas.html", "--format", fmt, "--outdir", T / "out")
-                png = T / "out" / f"ad-canvas-{fmt}.png"
-                self.assertTrue(png.exists(), r.stdout + r.stderr)
-                v = run("design_validation.py", png)
-                self.assertEqual(v.returncode, 0, v.stdout + v.stderr)
+        formats = ("1080x1080", "1080x1350", "1080x1920", "1920x1080", "1000x1500", "1200x628")
+        r = run("render.py", T / "ad-canvas.html", *(x for f in formats for x in ("--format", f)), "--outdir", T / "out")
+        pngs = [T / "out" / f"ad-canvas-{f}.png" for f in formats]
+        self.assertEqual([p.name for p in pngs if not p.exists()], [], r.stdout + r.stderr)
+        v = run("design_validation.py", *pngs)
+        self.assertEqual(v.returncode, 0, v.stdout + v.stderr)
 
     def test_fonts_are_checked_by_what_was_drawn(self):
         f = T / "fonts.html"

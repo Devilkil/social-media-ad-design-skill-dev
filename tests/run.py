@@ -28,7 +28,7 @@ def go(t):
 
 
 start, bad = time.time(), 0
-with ThreadPoolExecutor(min(6, max(2, os.cpu_count() or 2))) as ex:
+with ThreadPoolExecutor(min(8, max(4, (os.cpu_count() or 2) // 2))) as ex:  # half the cores: the browser needs some too
     for t, code, err in ex.map(go, tests):
         print(("ok    " if code == 0 else "FAIL  ") + t, flush=True)
         if code:
