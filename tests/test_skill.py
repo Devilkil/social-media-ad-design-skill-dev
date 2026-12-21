@@ -202,6 +202,13 @@ class Intelligence(unittest.TestCase):
         self.assertGreaterEqual(sum(hit["stock"]) / len(hit["stock"]), .85)
         self.assertEqual([x for x, h in zip(d["specific"], hit["specific"]) if h], [])
 
+    def test_default_cream_field_is_noted(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import slop_check
+        from PIL import Image
+        for colour, expected in (("#f2e6d0", True), ("#ffffff", False), ("#1b4434", False), ("#f2c230", False)):
+            self.assertEqual(slop_check.cream_field(Image.new("RGB", (400, 500), colour)), expected, colour)
+
     def test_other_scripts_are_not_called_fresh(self):
         r = run("concept_check.py", "रात की आखिरी चाय और एक खाली कप", "--category", "tea")
         self.assertIn("UNCHECKED", r.stdout, r.stderr)

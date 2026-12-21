@@ -55,7 +55,7 @@ Basics are in `typography.md`. The premium level adds:
 
 - **Two colours plus one accent at most.** Often: brand colour field + ink + one point of accent.
 - **Tonal palettes** (one hue family, different values) feel expensive, but must still separate figure from ground at thumbnail.
-- Off-white and off-black (`#f2efe9`, `#141412`) instead of pure white and black, tied to the brand.
+- Tint white and black with the brand's own colour instead of using them pure. **Not cream by habit:** half of 18 benchmark ads, with and without this skill, sat on a cream field; 13% of 1,609 strong real ads do.
 - The accent appears **once**, on the most important thing, and is best carried by a real object in the picture (a cyan tool handle), not a graphic. Pick it by lightness, not hue: coral on teal measured 1.4:1. A mid-tone brand colour under small white type fails (3.5:1); darken the field a step (Line 3 test, 16 Dec).
 - No gradients unless they are photographic light (a real falloff on a surface).
 

@@ -17,7 +17,7 @@ Type is a visual element with a voice. Choose it like casting an actor.
 | Mono | engineering, honesty, data | tech, product specs | JetBrains Mono, IBM Plex Mono, Space Mono, DM Mono |
 | Display / expressive | specific tone | festivals, entertainment | Rubik Mono One, Bungee, Climate Crisis, Rubik Glitch — use sparingly |
 
-Rule: the *brand's* typeface wins. Use these only when the brand has no font or the brief allows campaign type.
+**Habits to break:** Anton and Fraunces turned up in most of this project's own test ads. If your first choice is one of them, name a reason from the brand or pick again. Rule: the *brand's* typeface wins. Use these only when the brand has no font or the brief allows campaign type.
 
 ## 2. Pairing rules
 
