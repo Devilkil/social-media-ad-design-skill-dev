@@ -171,7 +171,9 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
     thumb = im.copy()
     thumb.thumbnail((360, 360))
     g = np.asarray(thumb.convert("L"), dtype=np.float32)
-    if g.std() < 28:
+    if g.std() < 1.5:
+        add("ERROR", "blank", "the image is practically one flat colour: nothing can be seen")
+    elif g.std() < 28:
         add("WARN", "thumbnail", f"low thumbnail contrast (RMS {g.std():.0f}) — may vanish in feed")
 
     if layout_path is None:
@@ -184,6 +186,8 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
             share = ghost_edge(arr, im_["box"], s)
             if share > 0.3:
                 add("WARN", "image edge", f"the rectangle of {im_['src'].split('/')[-1] or 'an image'} shows faintly against the background ({share:.0%} of its border): cut it out, fade it, or match the two colours exactly")
+        if lay["canvas"]["w"] < 2 or lay["canvas"]["h"] < 2:
+            add("ERROR", "blank", "the canvas has no size")
         texts = [e for e in lay["elements"] if e["kind"] == "text"]
         roles = [e for e in lay["elements"] if e["kind"] == "role"]
         # One wide drawing cut into carousel slides carries the other slides' lettering too: not part of this slide.

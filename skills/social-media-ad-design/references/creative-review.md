@@ -32,7 +32,8 @@ Name anything that looks generated, templated or seen before. Be specific: name 
 - The audience reader's two-second read decides "clear": if it misses the idea, the idea is not clear, whatever the others say.
 - A culture and risk concern blocks delivery until it is answered.
 - Show the user disagreements, not only the average: "The art director wants the logo bigger, the creative director says it would weaken the idea."
+- Record the scores: `check.py review <job> --by cd=8,ad=7,audience=9` (also `copy`, `culture`, `brand`; `--blocker "…"` for a culture or risk stop). The delivery gate wants every reviewer the depth needs, none below 7 and no blocker.
 - Fix, re-render, and run only the reviewers whose areas changed.
 
 ## 5. Revisions: review only what changed
-After a fix, rerun only the reviewers whose area the change touched: copy edits go to the copy chief and the audience reader; layout and type go to the art director and the audience reader; a new idea goes back to the full panel. Give them the previous review and say what changed. Stop when the panel's median is 85 or more and the audience reader gets it.
+After a fix, rerun only the reviewers whose area the change touched: copy edits go to the copy chief and the audience reader; layout and type go to the art director and the audience reader; a new idea goes back to the full panel. Give them the previous review and say what changed. Stop when every area scores 7 or more, the median is 8 or more, and the audience reader gets it.

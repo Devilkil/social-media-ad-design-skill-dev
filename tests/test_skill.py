@@ -299,33 +299,124 @@ class Execution(unittest.TestCase):
 
 
 class Gate(unittest.TestCase):
-    """v1.3: one-call checks, mandatory receipts, budgets, unmeasured usage."""
+    """The delivery gate: one-call checks, receipts tied to the files, budgets, claims, reviews."""
+    PAGE = ("<html><body style='margin:0;background:#efe6d6;color:%s;font-family:Georgia'>"
+            "<h1 data-role='headline' style='position:absolute;left:80px;top:80px;font-size:120px;margin:0'>%s</h1>"
+            "<div data-role='logo' style='position:absolute;left:80px;bottom:80px;font-size:48px'>Crumb</div></body></html>")
+
+    def job(self, name, html="a.html", head="Sold out by noon.", colour="#1b1b1b"):
+        job = T / name
+        (job / "designs").mkdir(parents=True, exist_ok=True)
+        f = job / "designs" / html
+        f.write_text(self.PAGE % (colour, head), encoding="utf-8")
+        return job, f
+
+    def ready(self, job, *files, depth="fast"):
+        """Everything the gate wants, in order."""
+        run("check.py", "budget", job, "--depth", depth)
+        run("job_cost.py", "log", job, "--step", "all", "--tools", 9)
+        run("check.py", "concepts", job, "A loaf sliced into opening hours, the last slice gone", "--category", "bakery")
+        r = run("check.py", "design", job, *files)
+        run("check.py", "read", job, "bread sells out early", "--understood", "yes", "--by", "subagent")
+        return r
+
+    def gate(self, job, *args):
+        r = run("check.py", "gate", job, *args)
+        return r.returncode, r.stdout + r.stderr
 
     def test_gate_blocks_until_every_mandatory_check_ran(self):
-        job = T / "gatejob"
-        (job / "designs").mkdir(parents=True, exist_ok=True)
-        html = job / "designs" / "a.html"
-        html.write_text("<html><body style='margin:0;background:#efe6d6;font-family:Georgia'>"
-                        "<h1 data-role='headline' style='position:absolute;left:80px;top:80px;font-size:120px;margin:0'>Sold out by 11.</h1>"
-                        "<div data-role='logo' style='position:absolute;left:80px;bottom:80px;font-size:40px'>Crumb</div></body></html>", encoding="utf-8")
-        self.assertEqual(run("check.py", "gate", job).returncode, 1)
-        r = run("check.py", "design", job, html)
+        job, f = self.job("gatejob")
+        code, out = self.gate(job)
+        self.assertEqual(code, 1)
+        for need in ("concept check", "designs not checked", "budget"):
+            self.assertIn(need, out)
+        r = self.ready(job, f)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertTrue(list((job / "exports").glob("*-200.png")))
-        self.assertIn("reused", run("check.py", "design", job, html).stdout)  # unchanged: no second render
-        run("check.py", "concepts", job, "A loaf sliced into opening hours, the last slice gone", "--category", "bakery")
-        g = run("check.py", "gate", job)
-        self.assertEqual(g.returncode, 1)
-        self.assertIn("two-second test", g.stdout)
-        run("check.py", "read", job, "bread sells out early", "--understood", "yes", "--by", "subagent")
-        self.assertEqual(run("check.py", "gate", job).returncode, 0)
-        run("check.py", "budget", job, "--depth", "fast")
-        self.assertEqual(run("check.py", "gate", job).returncode, 1)  # budget without usage is not a pass
-        self.assertIn("UNMEASURED", run("check.py", "gate", job, "--accept-unmeasured").stdout)
-        run("job_cost.py", "log", job, "--step", "all", "--tools", 20)
-        g = run("check.py", "gate", job)
-        self.assertEqual(g.returncode, 1)
-        self.assertIn("over budget", g.stdout)
+        self.assertEqual(self.gate(job)[0], 0, self.gate(job)[1])
+        self.assertIn("reused", run("check.py", "design", job, f).stdout)  # unchanged: no second render
+        run("job_cost.py", "log", job, "--step", "more", "--tools", 20)
+        code, out = self.gate(job)
+        self.assertEqual(code, 1)
+        self.assertIn("over budget", out)
+
+    def test_budget_without_usage_is_not_a_pass(self):
+        job, f = self.job("nousage")
+        self.ready(job, f)
+        (job / "cost.jsonl").unlink()
+        self.assertEqual(self.gate(job)[0], 1)
+        code, out = self.gate(job, "--accept-unmeasured")
+        self.assertEqual(code, 0, out)
+        self.assertIn("UNMEASURED", out)
+
+    def test_editing_after_the_check_reopens_the_gate(self):
+        job, f = self.job("edited")
+        self.ready(job, f)
+        f.write_text(self.PAGE % ("#1b1b1b", "Gone by noon."), encoding="utf-8")
+        code, out = self.gate(job)
+        self.assertEqual(code, 1)
+        self.assertIn("changed after its check", out)
+
+    def test_new_look_needs_a_new_reader(self):
+        job, f = self.job("restyled")
+        self.ready(job, f)
+        f.write_text((self.PAGE % ("#1b1b1b", "Different.")).replace("top:80px", "top:700px"), encoding="utf-8")
+        run("check.py", "design", job, f)
+        code, out = self.gate(job)
+        self.assertEqual(code, 1)
+        self.assertIn("looks different since", out)
+
+    def test_linked_css_counts_as_the_design(self):
+        job, f = self.job("css")
+        css = job / "designs" / "s.css"
+        css.write_text("h1{color:#1b1b1b}", encoding="utf-8")
+        f.write_text("<link rel=stylesheet href=s.css>" + self.PAGE % ("#1b1b1b", "Sold out by noon."), encoding="utf-8")
+        self.ready(job, f)
+        css.write_text("h1{color:#e9e0d0!important}", encoding="utf-8")
+        self.assertIn("changed after its check", self.gate(job)[1])
+        self.assertEqual(run("check.py", "design", job, f).returncode, 1)
+
+    def test_a_failed_design_is_not_forgotten(self):
+        job, good = self.job("two")
+        bad = self.job("two", "bad.html", colour="#e9e0d0")[1]
+        self.assertEqual(run("check.py", "design", job, bad).returncode, 1)
+        self.ready(job, good)
+        self.assertIn("bad.html@1080x1350 failed", self.gate(job)[1])
+        bad.unlink()  # dropped on purpose
+        self.assertEqual(self.gate(job)[0], 0, self.gate(job)[1])
+        self.job("two", "late.html")
+        self.assertIn("never checked: late.html", self.gate(job)[1])
+
+    def test_invented_offers_are_stopped(self):
+        job, f = self.job("claims", head="20% off, free rolls")
+        self.ready(job, f)
+        code, out = self.gate(job)
+        self.assertEqual(code, 1)
+        self.assertIn("20%", out)
+        self.assertIn("free", out)
+        (job / "research").mkdir()
+        (job / "research" / "brief.md").write_text("Offer: 20% off and free rolls on Saturday", encoding="utf-8")
+        self.assertEqual(run("check.py", "design", job, f).returncode, 0)
+        self.assertEqual(self.gate(job)[0], 0, self.gate(job)[1])
+
+    def test_professional_work_needs_its_reviewers(self):
+        job, f = self.job("pro")
+        self.ready(job, f, depth="professional")
+        self.assertIn("needs a review by", self.gate(job)[1])
+        self.assertEqual(run("check.py", "review", job, "--by", "cd=11").returncode, 2)
+        run("check.py", "review", job, "--by", "cd=8,ad=6,audience=9")
+        self.assertIn("reviewed below 7", self.gate(job)[1])
+        run("check.py", "review", job, "--by", "ad=8")
+        self.assertEqual(self.gate(job)[0], 0, self.gate(job)[1])
+
+    def test_empty_input_is_refused(self):
+        job, f = self.job("empty")
+        f.write_text("", encoding="utf-8")
+        r = run("check.py", "design", job, f)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("blank", r.stdout)
+        self.assertEqual(run("check.py", "concepts", job, "").returncode, 2)
+        self.assertEqual(run("check.py", "read", job, "", "--understood", "yes", "--by", "self").returncode, 2)
 
     def test_embed_flag_never_breaks_word_matching(self):
         r = run("concept_check.py", "a loaf sliced into opening hours", "--category", "bakery", "--embed")

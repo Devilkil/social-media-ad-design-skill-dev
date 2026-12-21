@@ -288,11 +288,30 @@ def lint_source(html_path: Path) -> list[str]:
             for m in UNQUOTED_CLOSE.finditer(text)][:5]
 
 
+def local_files(urls: list[str], html_path: Path) -> list[str]:
+    """file: URLs a page loaded -> paths relative to its folder, without the page itself."""
+    import os
+    from urllib.parse import urlsplit
+    from urllib.request import url2pathname
+    here = html_path.resolve()
+    out = []
+    for u in dict.fromkeys(urls):
+        p = Path(url2pathname(urlsplit(u).path)).resolve()
+        if p != here:
+            try:
+                out.append(Path(os.path.relpath(p, here.parent)).as_posix())
+            except ValueError:  # another drive on Windows
+                out.append(p.as_posix())
+    return out
+
+
 def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, browser, art: bool = False) -> Path:
     w, h = parse_format(fmt)
     ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=scale)
     page = ctx.new_page()
     failed: list[str] = []
+    used: list[str] = []  # local CSS, images and fonts, so check.py notices when one of them changes
+    page.on("request", lambda r: used.append(r.url) if r.url.startswith("file:") else None)
     page.on("requestfailed", lambda r: failed.append(r.url))
     page.on("response", lambda r: failed.append(r.url) if r.status >= 400 else None)
     set_fmt = (f"(()=>{{const d=document.documentElement; if(!d) return;"
@@ -337,7 +356,8 @@ def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, b
     measure_text(page, shoot, layout, scale)
     for pr in layout["problems"]:
         eprint(f"  warning: {pr['kind']} did not load: {pr['what']}")
-    layout.update({"format": f"{w}x{h}", "source": str(html_path), "scale": scale})
+    layout.update({"format": f"{w}x{h}", "source": str(html_path), "scale": scale,
+                   "deps": local_files(used, html_path)})
     png.with_suffix(".layout.json").write_text(json.dumps(layout, indent=1), encoding="utf-8")
     if art:  # everything except live text, for the artwork layer under editable type in Photoshop or Figma
         page.evaluate("document.getElementById('smad-fill')?.remove()")  # the contrast probe's own override

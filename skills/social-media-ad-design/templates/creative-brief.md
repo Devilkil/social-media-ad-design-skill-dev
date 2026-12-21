@@ -1,6 +1,6 @@
 # Creative Brief — <Brand> · <Campaign>
 
-_Date · Mode (A full / B quick / C revision / D research / E critique)_
+_Date · Task (A campaign / B single post / C revision / D research / E critique) · Depth (fast / professional / advanced)_
 
 ## The job
 - **Objective:** awareness / launch / teaser / performance / promo / festival / topical / lifestyle / feature / carousel / story / reel cover / key visual / OOH-to-social / e-commerce
@@ -33,6 +33,10 @@ _Date · Mode (A full / B quick / C revision / D research / E critique)_
 - Tone of voice:
 - Previous campaigns worth knowing:
 - Competitors:
+
+## To confirm with the client
+_Offers, prices, dates or numbers the ad uses that the client did not give. List each one here and in the delivery note._
+-
 
 ## Unknowns to resolve (ask the user only for what blocks quality)
 -

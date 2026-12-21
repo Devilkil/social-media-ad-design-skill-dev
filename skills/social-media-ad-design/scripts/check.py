@@ -1,25 +1,31 @@
 #!/usr/bin/env python3
 """One call per stage: the checks a job needs, with short output and a record that they ran.
 
+  py check.py budget   <job> --depth fast            (or --tools 15 --tokens 120000)
   py check.py concepts <job> --category coffee --file <job>/concepts/concepts.md
   py check.py design   <job> <job>/designs/*.html [--format 1080x1350 --format 1080x1920]
-  py check.py read     <job> "what the reviewer said the ad means" --understood yes --by subagent
-  py check.py budget   <job> --depth fast            (or --tools 15 --tokens 120000)
+  py check.py read     <job> "what the reader said the ad means" --understood yes --by subagent [--design a.html]
+  py check.py review   <job> --by cd=8,ad=7,audience=9 [--blocker "claim needs proof"]
   py check.py gate     <job>
 
 design renders every HTML file (skipping files unchanged since their last render), validates each PNG, runs the
-copy, styling and image slop checks, writes a 200 px thumbnail for the two-second test, and prints only problems.
-That replaces separate render, validation and slop calls.
+copy, styling and image slop checks, compares numbers and offers with research/brief.md, writes a 200 px thumbnail
+for the two-second test, and prints only problems.
 
-Every stage writes a receipt to <job>/checks.json. gate refuses delivery (exit 1) when a mandatory check is missing
-or failed, or when the job is over its budget. Usage the agent couldn't measure is reported as UNMEASURED, never as
-zero. Mandatory at every depth: concepts, design (no errors, not GENERIC), read (the two-second test).
+Every stage writes a receipt to <job>/checks.json, tied to the content of the files it saw. gate refuses delivery
+(exit 1) when a mandatory check is missing, failed, or older than the design it covers; when a design in the job was
+never checked; when the ad makes a claim the brief doesn't; or when the job is over budget. Usage the agent couldn't
+measure is reported as UNMEASURED, never as zero. Mandatory at every depth: budget, concepts, design, read.
+Professional and Advanced also need review (3 and 6 reviewers). To drop a design, delete its HTML file.
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
+import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -30,107 +36,224 @@ from _common import cli, expand  # noqa: E402
 DEPTH_BUDGET = {"fast": {"tools": 15}, "professional": {"tools": 35}, "advanced": {"tools": 80}}
 
 
+REVIEWERS = {"cd": "creative director", "ad": "art director", "copy": "copy chief", "audience": "audience reader",
+             "culture": "culture and risk", "brand": "brand guardian"}
+NEEDS = {"professional": ["cd", "ad", "audience"], "advanced": list(REVIEWERS)}
+
+
 def receipts(job: Path) -> dict:
     f = job / "checks.json"
-    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    if not f.exists():
+        return {}
+    try:
+        return json.loads(f.read_text(encoding="utf-8"))
+    except ValueError:
+        raise ValueError(f"{f} is damaged: delete it and run the checks again") from None
 
 
 def save(job: Path, kind: str, data: dict):
     r = receipts(job)
     r[kind] = {**data, "at": round(time.time())}
     job.mkdir(parents=True, exist_ok=True)
-    (job / "checks.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp = job / "checks.json.tmp"
+    tmp.write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, job / "checks.json")
 
 
 def cmd_concepts(a):
     import concept_check
     from concept_check import parse_file as read_file
-    cs = read_file(Path(a.file)) if a.file else a.concepts
+    cs = [c for c in (read_file(Path(a.file)) if a.file else a.concepts) if len(c.strip()) >= 8]
     if not cs:
-        sys.exit("no concepts: give --file or the concepts as arguments")
+        raise ValueError("no concepts: give --file or the concepts as arguments, one plain sentence each")
     res, n, cats = concept_check.check(cs, a.category)
     for i, r in enumerate(res, 1):
         near = r["nearest"][0] if r["nearest"] else None
         extra = f"  nearest {near['score']}: {near['note'][:70]}" if r["verdict"] != "FRESH" and near else ""
         worn = f"  worn: {r['worn_executions'][0]['execution']}" if r["worn_executions"] else ""
         print(f"{i}. {r['verdict']:8} {r['concept'][:70]}{worn}{extra}")
-    save(Path(a.job), "concepts", {"count": len(cs), "verdicts": [r["verdict"] for r in res], "compared": n})
+    save(Path(a.job), "concepts", {"count": len(cs), "verdicts": [r["verdict"] for r in res], "compared": n,
+                                    "file": rel(Path(a.file), Path(a.job)) if a.file else None, "texts": cs if a.file else None})
     print(f"compared with {n} ads. Replace WORN; change the mechanism of FAMILIAR.")
 
 
-def digest(p: Path) -> str:
+def rel(p: Path, job: Path) -> str:
+    """Path as stored in a receipt: relative to the job where possible, so a job folder can be moved."""
+    try:
+        return Path(os.path.relpath(p.resolve(), job.resolve())).as_posix()
+    except ValueError:  # another drive on Windows
+        return p.resolve().as_posix()
+
+
+def digest(html: Path, deps=()) -> str:
+    """Content of the page and of every local file it loaded (CSS, images, fonts)."""
+    h = hashlib.sha256(html.read_bytes())
+    for d in deps:
+        f = html.parent / d
+        h.update(d.encode("utf-8") + (hashlib.sha256(f.read_bytes()).digest() if f.is_file() else b"missing"))
+    return h.hexdigest()[:16]
+
+
+def file_hash(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()[:16]
+
+
+SIG = (20, 25)
+
+
+def signature(png: Path) -> str:
+    """The ad as a reader sees it in two seconds: a tiny grey picture. Small fixes keep it, a new headline doesn't."""
+    from PIL import Image
+    with Image.open(png) as im:
+        return base64.b64encode(im.convert("L").resize(SIG, Image.BOX).tobytes()).decode()
+
+
+def looks_same(a: str, b: str) -> bool:
+    x, y = base64.b64decode(a), base64.b64decode(b)
+    return len(x) == len(y) and max(abs(i - j) for i, j in zip(x, y)) <= 24
+
+
+# Offers and claims that cost the client money or trouble when invented. Plain numbers are only noted.
+OFFER = re.compile(r"\b(free|gratis|gratuit\w*|kostenlos\w*|discount\w*|cash ?back|guarantee[ds]?|warranty|award[- ]winning|best[- ]selling|"
+                   r"clinically|dermatolog\w+|doctor[- ]recommended|certified|organic|vegan|sugar[- ]free|no\.? ?1|#1|half price|bogo|"
+                   r"ends (?:sunday|monday|tuesday|wednesday|thursday|friday|saturday|today|tonight|tomorrow|soon)|limited time|last chance)\b|मुफ़्त|मुफ्त|फ्री|छूट", re.I)
+MONEY = re.compile(r"(?:[$€£₹¥₦₩]|\b(?:Rs\.?|INR|USD|EUR|IDR|Rp)) ?\d[\d.,]*|\d[\d.,]*(?: ?%| percent\b| ?(?:€|₹|£)| off\b)", re.I)
+NUMBER = re.compile(r"\d[\d.,:/]*")
+
+
+def claims(png: Path, brief: str) -> dict:
+    """Offers, prices and numbers in the ad's own copy that the brief doesn't contain."""
+    lay = png.with_suffix(".layout.json")
+    if not lay.exists():
+        return {"unbacked": [], "numbers": []}
+    texts = [e["text"] for e in json.loads(lay.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text" and not e.get("art")]
+    digits = lambda s: re.sub(r"[^\d]", "", s)  # noqa: E731
+    have, low = {digits(m) for m in NUMBER.findall(brief)}, re.sub(r"[\s-]+", " ", brief.lower())
+    bad, nums = [], []
+    for t in dict.fromkeys(texts):
+        money = MONEY.findall(t)
+        bad += [m.strip() for m in money if digits(m) not in have]
+        bad += [m.group(0) for m in OFFER.finditer(t) if re.sub(r"[\s-]+", " ", m.group(0).lower()) not in low]
+        nums += [n.strip(".,:/") for n in NUMBER.findall(t) if digits(n) not in have and not any(n in m for m in money)]
+    return {"unbacked": list(dict.fromkeys(bad))[:8], "numbers": list(dict.fromkeys(nums))[:8]}
+
+
+def find_brief(job: Path) -> Path | None:
+    return next((f for f in (job / "research" / "brief.md", job / "brief.md") if f.is_file()), None)
+
+
+def live(job: Path, files: dict) -> dict:
+    """Design receipts whose HTML still exists."""
+    return {k: r for k, r in files.items() if r.get("src") and (job / r["src"]).is_file()}
 
 
 def cmd_design(a):
     import design_validation
     import slop_check
     from PIL import Image
+    from _common import parse_format
     job = Path(a.job)
     out = Path(a.outdir) if a.outdir else job / "exports"
-    out.mkdir(parents=True, exist_ok=True)
-    formats = a.format or ["1080x1350"]
+    formats = ["x".join(map(str, parse_format(f))) for f in (a.format or ["1080x1350"])]
     files = [Path(p) for p in expand(a.html)]
-    old = receipts(job).get("design", {}).get("files", {})
+    out.mkdir(parents=True, exist_ok=True)
+    old = live(job, receipts(job).get("design", {}).get("files", {}))
+    bf = find_brief(job)
+    brief = bf.read_text(encoding="utf-8") if bf else ""
     todo, results = [], {}
+    taken = {r["png"]: r["src"] for r in old.values()}
     for f in files:
         for fmt in formats:
-            key = f"{f.name}@{fmt}"
+            src = rel(f, job)
+            key, target = f"{src}@{fmt}", rel(out / f"{f.stem}-{fmt}.png", job)
+            if taken.setdefault(target, src) != src:
+                raise ValueError(f"{src} and {taken[target]} would both export {target}: rename one")
             prev = old.get(key)
-            png = Path(prev["png"]) if prev else None
-            if prev and prev.get("hash") == digest(f) and png and png.exists() and not a.force:
-                results[key] = prev  # unchanged since the last render: reuse, no browser
+            png = job / prev["png"] if prev else None
+            if prev and png.is_file() and not a.force and prev["hash"] == digest(f, prev["deps"]) and prev["png_hash"] == file_hash(png):
+                results[key] = {**prev, "reused": True}  # unchanged since the last render: no browser
             else:
-                todo.append((f, fmt, key))
+                todo.append((f, fmt, key, src))
     if todo:
         import render as R
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
             browser = R.launch_browser(p)
-            for f, fmt, key in todo:
+            for f, fmt, key, src in todo:
                 for warn in R.lint_source(f):
                     print(f"  lint {f.name}: {warn}")
                 png = R.render(f, fmt, out, 1.0, False, browser)
-                results[key] = {"png": str(png), "hash": digest(f), "fresh": True}
+                deps = json.loads(png.with_suffix(".layout.json").read_text(encoding="utf-8")).get("deps", [])
+                results[key] = {"src": src, "png": rel(png, job), "deps": deps, "hash": digest(f, deps), "png_hash": file_hash(png)}
             browser.close()
     bad = 0
     for key, r in results.items():
-        png = Path(r["png"])
-        if r.get("fresh") or "verdict" not in r:
+        png = job / r["png"]
+        if "state" not in r:
             with Image.open(png) as im:
                 ratio = im.width / im.height
                 th = im.copy()
             th.thumbnail((200, 400))
             th.save(png.with_name(png.stem + "-200.png"))
-            placement = "story" if ratio < .6 else "landscape" if ratio > 1.3 else "feed"
-            v = design_validation.validate(png, None, placement, None)
-            s = slop_check.check(png)
-            html = next((f for f in files if key.startswith(f.name + "@")), None)
-            sh = slop_check.check(html) if html else {"score": 0, "findings": []}
-            r.update(verdict=v["verdict"], errors=v["errors"], warnings=v["warnings"],
-                     issues=[f"{i['level']} {i['check']}: {i['msg']}" for i in v["issues"]][:8],
-                     slop=max(s["score"], sh["score"]),
-                     slop_notes=[f"{x['found']}" for x in (s["findings"] + sh["findings"]) if x["weight"] >= 2][:4])
-            r.pop("fresh", None)
-        state = "FAIL" if r["errors"] or r["slop"] >= 6 else "PASS"
-        bad += state == "FAIL"
-        print(f"{state} {key}  {r['errors']}E {r['warnings']}W slop {r['slop']}  thumb {Path(r['png']).stem}-200.png"
-              + ("  (unchanged, reused)" if r["hash"] == old.get(key, {}).get("hash") and not a.force else ""))
+            v = design_validation.validate(png, key.rsplit("@", 1)[1], "story" if ratio < .6 else "landscape" if ratio > 1.3 else "feed", None)
+            s, sh = slop_check.check(png), slop_check.check(job / r["src"])
+            order = {"ERROR": 0, "WARN": 1}
+            r.update(errors=v["errors"], warnings=v["warnings"], slop=max(s["score"], sh["score"]),
+                     issues=[f"{i['level']} {i['check']}: {i['msg']}" for i in sorted(v["issues"], key=lambda i: order.get(i["level"], 2))][:8],
+                     slop_notes=list(dict.fromkeys(x["found"] for x in s["findings"] + sh["findings"] if x["weight"] >= 2))[:4])
+            r["state"] = "FAIL" if r["errors"] or r["slop"] >= 6 else "PASS"
+        c = r["claims"] = claims(png, brief)
+        reused = r.pop("reused", False)
+        fail = r["state"] == "FAIL" or bool(c["unbacked"])
+        bad += fail
+        print(f"{'FAIL' if fail else 'PASS'} {key}  {r['errors']}E {r['warnings']}W slop {r['slop']}  thumb {png.stem}-200.png"
+              + ("  (unchanged, reused)" if reused else ""))
         for i in r["issues"]:
             print(f"   {i}")
         for n in r["slop_notes"]:
             print(f"   slop: {n}")
-    save(job, "design", {"files": results, "failed": bad})
+        if c["unbacked"]:
+            print(f"   CLAIM not in the brief: {', '.join(c['unbacked'])}. Remove it, or add it to research/brief.md under "
+                  "\"To confirm with the client\" and tell the user")
+        if c["numbers"]:
+            print(f"   number not in the brief, make sure it's true: {', '.join(c['numbers'])}")
+    save(job, "design", {"files": {**old, **results}})
     print("Look at each PNG once, then run the two-second test on the -200 thumbnails.")
     sys.exit(1 if bad else 0)
 
 
 def cmd_read(a):
-    save(Path(a.job), "read", {"said": a.said, "understood": a.understood == "yes", "by": a.by})
-    print("recorded" + ("" if a.understood == "yes" else ": not understood, simplify before delivery"))
+    job = Path(a.job)
+    files = live(job, receipts(job).get("design", {}).get("files", {}))
+    if a.design:
+        files = {k: r for k, r in files.items() if any(Path(d).name == Path(r["src"]).name for d in a.design)}
+    if not files:
+        raise ValueError("no checked design to read: run check.py design first" + (" (or fix --design)" if a.design else ""))
+    if len(a.said.strip()) < 8:
+        raise ValueError("write what the reader said the ad means, in their words")
+    seen = receipts(job).get("read", {}).get("designs", {})
+    for k, r in files.items():
+        seen[k] = {"sig": signature(job / r["png"]), "said": a.said, "understood": a.understood == "yes", "by": a.by}
+    save(job, "read", {"designs": seen})
+    print(f"recorded for {len(files)} design(s)" + ("" if a.understood == "yes" else ": not understood, simplify before delivery"))
+
+
+def cmd_review(a):
+    scores = {}
+    for part in a.by.split(","):
+        k, _, v = part.partition("=")
+        if k.strip() not in REVIEWERS or not re.fullmatch(r"\d+(\.\d+)?", v.strip()) or not 1 <= float(v) <= 10:
+            raise ValueError(f"write --by as reviewer=score from 1 to 10, e.g. cd=8,ad=7,audience=9. Reviewers: {', '.join(REVIEWERS)}")
+        scores[k.strip()] = float(v)
+    job = Path(a.job)
+    old = receipts(job).get("review", {}).get("scores", {})
+    save(job, "review", {"scores": {**old, **scores}, "blocker": a.blocker or ""})  # after a fix, only the areas that changed run again
+    print("recorded " + ", ".join(f"{REVIEWERS[k]} {v:g}" for k, v in scores.items()))
 
 
 def cmd_budget(a):
+    if not (a.depth or a.tools or a.tokens):
+        raise ValueError("give --depth fast|professional|advanced, or --tools / --tokens")
     b = dict(DEPTH_BUDGET.get(a.depth, {})) if a.depth else {}
     if a.tools:
         b["tools"] = a.tools
@@ -155,22 +278,61 @@ def cmd_gate(a):
     job = Path(a.job)
     r = receipts(job)
     problems, notes = [], []
-    if "concepts" not in r:
+    c = r.get("concepts")
+    if not c:
         problems.append("concept check not run (check.py concepts)")
-    elif "WORN" in r["concepts"]["verdicts"] and not a.accept_worn:
-        problems.append("a WORN concept is still in the set")
-    d = r.get("design")
-    if not d:
+    else:
+        if "WORN" in c["verdicts"] and not a.accept_worn:
+            problems.append("a WORN concept is still in the set")
+        if c.get("file") and (job / c["file"]).is_file():
+            from concept_check import parse_file
+            if [x for x in parse_file(job / c["file"]) if len(x.strip()) >= 8] != c["texts"]:
+                notes.append("the concepts file changed after its check; if the idea changed, run check.py concepts again")
+    files = r.get("design", {}).get("files", {})
+    now = live(job, files)
+    if not now:
         problems.append("designs not checked (check.py design)")
-    elif d["failed"]:
-        problems.append(f"{d['failed']} design(s) failed validation or slop")
-    rd = r.get("read")
-    if not rd:
-        problems.append("two-second test not recorded (check.py read)")
-    elif not rd["understood"]:
-        problems.append("two-second test: not understood")
-    elif rd["by"] == "self":
-        notes.append("two-second test was done by the maker, not an independent reviewer")
+    reads = r.get("read", {}).get("designs", {})
+    unread, stale = [], []
+    for k, d in now.items():
+        png = job / d["png"]
+        if d["hash"] != digest(job / d["src"], d["deps"]) or not png.is_file() or file_hash(png) != d["png_hash"]:
+            problems.append(f"{k} changed after its check: run check.py design again")
+            continue
+        if d["state"] == "FAIL":
+            problems.append(f"{k} failed validation or slop (fix it, or delete the file if it was dropped)")
+        bf = find_brief(job)
+        for m in claims(png, bf.read_text(encoding="utf-8") if bf else "")["unbacked"]:
+            problems.append(f"{k} claims \"{m}\", which isn't in {'the brief' if bf else 'a brief (save the request as research/brief.md)'}")
+        rd = reads.get(k)
+        if not rd:
+            unread.append(k)
+        elif not looks_same(rd["sig"], signature(png)):
+            stale.append(k)
+        elif not rd["understood"]:
+            problems.append(f"two-second test: {k} not understood")
+        elif rd["by"] == "self":
+            notes.append(f"two-second test of {k} was done by the maker, not an independent reader")
+    if unread:
+        problems.append(f"two-second test not recorded for {', '.join(unread)} (check.py read)")
+    if stale:
+        problems.append(f"{', '.join(stale)} looks different since the two-second test: run it again")
+    checked = {d["src"] for d in now.values()}
+    skipped = [f.name for f in sorted((job / "designs").glob("*.html")) if rel(f, job) not in checked]
+    if skipped:
+        problems.append(f"never checked: {', '.join(skipped)} (check it, or delete or move it if it was dropped)")
+    depth = r.get("budget", {}).get("depth", "")
+    if "budget" not in r:
+        problems.append("no depth or budget set (check.py budget <job> --depth fast)")
+    rv = r.get("review", {})
+    missing = [REVIEWERS[x] for x in NEEDS.get(depth, []) if x not in rv.get("scores", {})]
+    if missing:
+        problems.append(f"{depth} depth needs a review by: {', '.join(missing)} (check.py review)")
+    low = [f"{REVIEWERS[x]} {v:g}" for x, v in rv.get("scores", {}).items() if v < 7]
+    if low:
+        problems.append(f"reviewed below 7: {', '.join(low)}")
+    if rv.get("blocker"):
+        problems.append(f"reviewer blocker: {rv['blocker']}")
     b = r.get("budget")
     u = usage(job)
     if b and u is None and getattr(a, "accept_unmeasured", False):
@@ -201,6 +363,8 @@ def main():
     d.add_argument("--outdir"); d.add_argument("--force", action="store_true")
     r = s.add_parser("read"); r.add_argument("job"); r.add_argument("said"); r.add_argument("--understood", choices=["yes", "no"], required=True)
     r.add_argument("--by", choices=["subagent", "person", "self"], required=True)
+    r.add_argument("--design", action="append", help="only this HTML file (repeatable); default: every checked design")
+    v = s.add_parser("review"); v.add_argument("job"); v.add_argument("--by", required=True, help="cd=8,ad=7,audience=9"); v.add_argument("--blocker")
     b = s.add_parser("budget"); b.add_argument("job"); b.add_argument("--depth", choices=list(DEPTH_BUDGET)); b.add_argument("--tools", type=int); b.add_argument("--tokens", type=int)
     g = s.add_parser("gate"); g.add_argument("job"); g.add_argument("--accept-unmeasured", action="store_true"); g.add_argument("--accept-worn", action="store_true", help="keep a WORN idea on purpose; say why to the user")
     a = ap.parse_args()
