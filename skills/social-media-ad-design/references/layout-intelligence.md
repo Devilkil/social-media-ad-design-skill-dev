@@ -59,6 +59,8 @@ All dimensions in px at 1080 width.
 - **1080×1350 (4:5):** the feed workhorse — 25% more height than square. Use the extra height for a vertical reading path.
 - **1080×1920 (9:16):** design inside the safe zone (see §6). Vertical stacks, tall product, type in the upper-middle third.
 - **1920×1080 (16:9):** cinematic; works for YouTube, LinkedIn, X, display. Lateral reading path.
+- **Other platforms** (any size works: `check.py design … --format 1000x1500`): Pinterest 1000×1500, taller gets cut off in the feed; LinkedIn 1200×1200 or 1200×628, and 4:5 only on phones (both read on the platforms' own pages, 22 December 2026). X 1200×1200 or 1200×628 (its older help page; the current one couldn't be read, so check it).
+- **A phone shows every ad about 390 points wide, whatever its pixels.** 24px type on a 1080-wide ad is 43px on a 1920-wide one. The validator scales its limits with the width; do the same with margins and type.
 
 ## 5. Recomposing across formats (never stretch)
 1. Name the **non-negotiable relationship** (the product cutting the headline) and keep it in every format.

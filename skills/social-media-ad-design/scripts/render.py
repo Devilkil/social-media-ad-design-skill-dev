@@ -15,7 +15,7 @@ or keep one HTML file per format — both work.
 Layout map (`<png>.layout.json`): every visible text block with its box, font
 size/family/weight, colour and text, plus elements marked
 data-role="logo|product|cta|legal|headline" — used by design_validation.py. Contrast is
-measured from the rendered pixels; files and fonts that failed to load are listed under "problems".
+measured from the rendered pixels; files and fonts that failed to load, and signs a font doesn't have, are listed under "problems".
 Mark an intended edge crop with data-bleed and intended text-on-text with data-overlap.
 Mark lettering that is part of a picture (a calendar's dates, a pack label) with data-art: it is not checked as copy.
 
@@ -98,34 +98,6 @@ LAYOUT_JS = r"""
     }
     return n ? +(hit / n).toFixed(3) : 0;
   };
-  const GENERIC = /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-\w+(-\w+)?|-apple-system|blinkmacsystemfont|math|emoji)$/i;
-  const fontSeen = {};
-  // A font that loaded can still lack a script: the browser then borrows another face for those letters, silently.
-  const SCRIPTS = [['Devanagari', /[\u0900-\u097F]/g], ['Bengali', /[\u0980-\u09FF]/g], ['Gurmukhi', /[\u0A00-\u0A7F]/g], ['Gujarati', /[\u0A80-\u0AFF]/g],
-    ['Tamil', /[\u0B80-\u0BFF]/g], ['Telugu', /[\u0C00-\u0C7F]/g], ['Kannada', /[\u0C80-\u0CFF]/g], ['Malayalam', /[\u0D00-\u0D7F]/g], ['Arabic', /[\u0600-\u06FF]/g], ['Cyrillic', /[\u0400-\u04FF]/g], ['Greek', /[\u0370-\u03FF]/g]];
-  // Web fonts declare which letters they cover (unicode-range). If a family has faces but none covers a script used, the browser borrowed another face.
-  const ranges = (fam) => [...document.fonts].filter(f => f.family.replace(/["']/g, '') === fam).map(f => f.unicodeRange.split(',').map(r => {
-    const [a, b] = r.trim().replace(/^U\+/i, '').split('-'); const lo = parseInt(a.replace(/\?/g, '0'), 16); return [lo, b ? parseInt(b, 16) : parseInt(a.replace(/\?/g, 'F'), 16)];
-  })).flat();
-  const noGlyphs = (fam, s, txt) => {
-    if (!fam || GENERIC.test(fam)) return '';
-    const rs = ranges(fam);
-    if (!rs.length) return '';
-    for (const [name, re] of SCRIPTS) {
-      const t = txt.match(re) || [];
-      if (t.length && !t.some(ch => rs.some(([a, b]) => ch.codePointAt(0) >= a && ch.codePointAt(0) <= b))) return name;
-    }
-    return '';
-  };
-  const fontMissing = (fam, s, txt) => {
-    if (!fam || GENERIC.test(fam)) return false;
-    const face = `${s.fontStyle.startsWith('italic') ? 'italic' : 'normal'} ${s.fontWeight} 72px`;
-    // web fonts load per script: a Devanagari-only block never fetches the Latin file, so measure the block's own letters
-    const latin = /[A-Za-z]/.test(txt), sample = latin ? 'mmmwwwiiilll10QRg&@' : txt.slice(0, 40), key = face + fam + (latin ? '' : sample);
-    if (key in fontSeen) return fontSeen[key];
-    const w = (f) => { cx.font = `${face} ${f}`; return cx.measureText(sample).width; };
-    return fontSeen[key] = ['monospace', 'serif', 'sans-serif'].every(g => Math.abs(w(`"${fam}", ${g}`) - w(g)) < .01);
-  };
   const seen = new Set();
   // text blocks: elements that directly own non-empty text nodes
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -148,12 +120,10 @@ LAYOUT_JS = r"""
     const par = el.parentElement.closest('[data-smad-t]');
     textEls.push([el, out.elements.length]);
     out.elements.push({kind: 'text', id: id++, parent: par ? +par.dataset.smadT : null, role: roleEl ? roleEl.dataset.role : '', text: txt.slice(0, 200),
-      box: box(r), font_size: +fs.toFixed(2), font_family: fam, font_weight: s.fontWeight, color: rgba(s.color), opacity: +opacityOf(el).toFixed(3), blur: +(blurOf(el) * scaleOf(el)).toFixed(2),
+      box: box(r), font_size: +fs.toFixed(2), font_family: fam, stack: s.fontFamily, font_weight: s.fontWeight, color: rgba(s.color), opacity: +opacityOf(el).toFixed(3), blur: +(blurOf(el) * scaleOf(el)).toFixed(2),
       align: s.textAlign, bleed, svg, tracking: (parseFloat(s.letterSpacing) || 0) / parseFloat(s.fontSize), line_height: parseFloat(s.lineHeight) * scaleOf(el) || null, lines: r.height / ((parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2) * scaleOf(el)), overlap_ok: !!el.closest('[data-overlap]'), art: !!el.closest('[data-art]'), clipped: clippedBy(el, r, fs),
       chars: charBoxes(el), under_box: svg ? 0 : underBox(el),
       words: txt.split(/\s+/).filter(Boolean).length});
-    if (fontMissing(fam, s, txt)) out.problems.push({kind: 'font', what: fam});
-    else if (noGlyphs(fam, s, txt)) out.problems.push({kind: 'font', what: `${fam} has no ${noGlyphs(fam, s, txt)} letters, so the browser drew them in another typeface`});
   }
   // a child can own text before its parent does (<div><i>3</i>Line 3</div>): link parents once all are marked
   for (const [el, k] of textEls) { const p = el.parentElement && el.parentElement.closest('[data-smad-t]'); out.elements[k].parent = p ? +p.dataset.smadT : null; }
@@ -172,6 +142,75 @@ LAYOUT_JS = r"""
 # Forces only the glyph fill, so borders, icons and shapes that use currentColor stay put.
 FILL_CSS = ("*{transition:none!important;animation-play-state:paused!important;caret-color:transparent!important;text-shadow:none!important;"
             "-webkit-text-stroke-color:transparent!important;text-decoration-color:transparent!important}")
+
+
+GENERIC = re.compile(r"(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-[\w-]+|-apple-system|blinkmacsystemfont|math|emoji)$", re.I)
+# Stand-ins that Linux and macOS draw to the same widths as the typeface that was asked for
+SAME_FACE = ("arial helvetica liberationsans arimo", "timesnewroman times liberationserif tinos", "couriernew courier liberationmono cousine", "georgia gelasio", "calibri carlito", "cambria caladea")
+# The pieces of a line a typeface can lack: each other script as a whole, and every sign on its own (a missing rupee sign is common in display faces)
+PIECES_JS = r"""([id, on]) => {
+  document.getElementById('smad-probe')?.remove();
+  if (!on) return [];
+  const el = document.querySelector(`[data-smad-t="${id}"]`), s = getComputedStyle(el), box = document.createElement('div');
+  box.id = 'smad-probe'; box.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;white-space:nowrap';
+  for (const k of ['fontFamily', 'fontWeight', 'fontStyle', 'fontSize', 'fontStretch', 'fontVariationSettings', 'textTransform']) box.style[k] = s[k];
+  const names = ['Devanagari', 'Bengali', 'Gurmukhi', 'Gujarati', 'Oriya', 'Tamil', 'Telugu', 'Kannada', 'Malayalam', 'Sinhala', 'Arabic', 'Hebrew', 'Thai', 'Cyrillic', 'Greek', 'Han', 'Hiragana', 'Katakana', 'Hangul'];
+  let rest = el.textContent; const out = [];
+  const take = (name, re) => { const m = rest.match(re); if (m) { out.push([name, m.join(' ').slice(0, 60)]); rest = rest.replace(re, ' '); } };
+  for (const n of names) take(`${n} letters`, new RegExp(`\\p{Script=${n}}+`, 'gu'));
+  take('digits', /[0-9]+/g); take('Latin letters', /[A-Za-z]+/g);
+  for (const c of new Set(rest)) if (!/[\s\p{Cf}\p{M}\p{Extended_Pictographic}]/u.test(c)) out.push([c, c]);
+  out.splice(24);
+  for (const [i, [, t]] of out.entries()) { const e = document.createElement('span'); e.dataset.smadP = i; e.textContent = t; box.append(e, ' '); }
+  document.body.append(box);
+  void box.offsetWidth;  // lay it out now, or the browser has no fonts to report yet
+  return out;
+}"""
+
+
+def check_fonts(page, layout: dict) -> None:
+    """Ask the browser which typefaces it really drew each line with. A brand font that isn't there, Hindi in a face
+    without Hindi, or one sign borrowed from another face all look "almost right" and are easy to miss."""
+    def key(s):
+        return re.sub(r"[\W_]+", "", s.lower())
+
+    def is_face(used, name):
+        k, got = key(name), {key(used["familyName"]), key(used.get("postScriptName", ""))}
+        group = next((set(g.split()) for g in SAME_FACE if k in g.split()), {k})
+        return bool(got & group) or key(used.get("postScriptName", "")).startswith(k)
+    cdp = page.context.new_cdp_session(page)
+    cdp.send("DOM.enable")
+    cdp.send("CSS.enable")
+    root = cdp.send("DOM.getDocument", {"depth": 0})["root"]["nodeId"]
+
+    def drawn_with(selector):
+        node = cdp.send("DOM.querySelector", {"nodeId": root, "selector": selector})["nodeId"]
+        return [f for f in cdp.send("CSS.getPlatformFontsForNode", {"nodeId": node})["fonts"] if "emoji" not in f["familyName"].lower()] if node else []
+    loaded = {key(f) for f in page.evaluate("[...document.fonts].filter(f => f.status === 'loaded').map(f => f.family)")}
+    found = {}
+    for e in layout["elements"]:
+        if e["kind"] != "text":
+            continue
+        stack = [f.strip(" \"'") for f in e.pop("stack").split(",")]
+        used = drawn_with(f'[data-smad-t="{e["id"]}"]')
+        named = [f for f in stack if not GENERIC.match(f)]
+        if not used or GENERIC.match(stack[0]):
+            continue
+        strange = [f for f in used if not f["isCustomFont"] and not any(is_face(f, n) for n in named)]
+        there = key(stack[0]) in loaded or any(is_face(f, stack[0]) for f in used)
+        if not there and (strange or re.search(r"[A-Za-z]", e["text"])):
+            found[f"{stack[0]} (drawn in {used[0]['familyName']})"] = None
+        elif strange:
+            lacks = {}
+            for i, (piece, _) in enumerate(page.evaluate(PIECES_JS, [e["id"], True])):
+                other = [f for f in drawn_with(f'[data-smad-p="{i}"]') if f["familyName"] in {x["familyName"] for x in strange}]
+                if other:
+                    lacks.setdefault(other[0]["familyName"], []).append(piece)
+            page.evaluate(PIECES_JS, [e["id"], False])
+            for other, what in lacks.items():
+                found[f"{stack[0]} has no {', '.join(what[:6])}: drawn in {other} instead"] = None
+    layout["problems"] = [{"kind": "font", "what": w} for w in found] + layout["problems"]
+    cdp.detach()
 
 
 def measure_text(page, shoot, layout: dict, scale: float) -> None:
@@ -347,6 +386,7 @@ def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, b
         from PIL import Image
         raw = page.query_selector(sel).screenshot() if sel else page.screenshot(clip={"x": 0, "y": 0, "width": w, "height": h})
         return np.asarray(Image.open(io.BytesIO(raw)).convert("RGB"))
+    check_fonts(page, layout)
     known = {p["what"].split("/")[-1] for p in layout["problems"]}
     for u in dict.fromkeys(failed):
         name = u.split("?")[0].split("/")[-1]
@@ -355,7 +395,7 @@ def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, b
             layout["problems"].append({"kind": kind, "what": u[-120:]})
     measure_text(page, shoot, layout, scale)
     for pr in layout["problems"]:
-        eprint(f"  warning: {pr['kind']} did not load: {pr['what']}")
+        eprint(f"  warning: {pr['what']}" if " has no " in pr["what"] else f"  warning: {pr['kind']} did not load: {pr['what']}")
     layout.update({"format": f"{w}x{h}", "source": str(html_path), "scale": scale,
                    "deps": local_files(used, html_path)})
     png.with_suffix(".layout.json").write_text(json.dumps(layout, indent=1), encoding="utf-8")

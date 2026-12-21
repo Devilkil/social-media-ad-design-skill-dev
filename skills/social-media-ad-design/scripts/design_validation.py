@@ -47,13 +47,14 @@ from visual_analysis import analyze, contrast  # noqa: E402
 #   https://www.facebook.com/business/ads-guide/update/image/instagram-story
 # tiktok: 240px top, 660px bottom, 120px sides, 180px beside the buttons at the lower right; third-party measurement of TikTok's own
 #   templates (manypixels.co). TikTok publishes templates, not numbers, and long captions need more room at the bottom.
+# min_px is for a 1080-wide ad and scales with the width: a phone shows every ad about 390 points wide, whatever its pixels.
 PLACEMENTS = {
     "feed": {"min_px": 24, "margin": 0.04},
     "story": {"top": 0.14, "bottom": 0.35, "right": 0.06, "left": 0.06, "min_px": 30, "margin": 0.05},
     "reel": {"top": 0.14, "bottom": 0.35, "right": 0.06, "left": 0.06, "min_px": 30, "margin": 0.05},
     "tiktok": {"top": 0.125, "bottom": 0.344, "right": 0.111, "left": 0.111, "rail": 0.167, "min_px": 30, "margin": 0.05},
     "reel-cover": {"top": 0.125, "bottom": 0.125, "min_px": 40, "margin": 0.05},
-    "landscape": {"min_px": 28, "margin": 0.04},
+    "landscape": {"min_px": 24, "margin": 0.04},
 }
 IMPORTANT_ROLES = {"logo", "cta", "headline", "product", "legal"}
 
@@ -225,7 +226,7 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
             add("INFO", "typography", f"script partner (non-Latin text only, not counted): {', '.join(script)}")
         for pr in lay.get("problems", []):
             lvl = "ERROR" if pr["kind"] == "image" else "WARN"
-            add(lvl, pr["kind"], (pr["what"] if " has no " in pr["what"] else f"{pr['kind']} did not load: {pr['what']}" + (" — a fallback typeface was used" if pr["kind"] == "font" else "")))
+            add(lvl, pr["kind"], (pr["what"] if " has no " in pr["what"] else f"{pr['kind']} did not load: {pr['what']}" ))
         for o in lay.get("overlaps", []):
             if not o["ok"]:
                 add("ERROR", "overlap", f"\"{o['a']}\" and \"{o['b']}\" touch or overlap")
@@ -239,16 +240,18 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
         if sizes and sizes[0] * s < 0.045 * W:
             add("WARN", "headline size", f"the largest type is {sizes[0]}px: at 200 px wide, where people first see the ad, it is under 9 px and can't be read")
         mx = P["margin"] * W
+        unit = lay["canvas"]["w"] / 1080
+        smallest = P["min_px"] * unit
         if any("measured" not in e for e in texts):
             add("WARN", "old layout map", "the layout map has no letter measurements, so overlap and hidden text were not checked; re-render with render.py")
         for e in texts:
             b = sc(e["box"])
             label = f"\"{e['text'][:40]}\""
-            if e["font_size"] < P["min_px"] and e.get("role") != "legal":
-                add("ERROR", "type size", f"{label} is {e['font_size']:.0f}px (min {P['min_px']}px for {placement})")
-            elif e["font_size"] < P["min_px"] * 0.75:
+            if e["font_size"] < smallest - .5 and e.get("role") != "legal":
+                add("ERROR", "type size", f"{label} is {e['font_size']:.0f}px, about {e['font_size'] / unit * .361:.0f} points on a phone (min {smallest:.0f}px for {placement} at this width)")
+            elif e["font_size"] < smallest * 0.75:
                 add("WARN", "type size", f"legal {label} at {e['font_size']:.0f}px is very small")
-            need = 3.0 if e["font_size"] >= 48 or (e["font_size"] >= 37 and int(e.get("font_weight", 400)) >= 700) else 4.5
+            need = 3.0 if e["font_size"] >= 48 * unit or (e["font_size"] >= 37 * unit and int(e.get("font_weight", 400)) >= 700) else 4.5
             m = e.get("measured")
             if m and not m["visible"]:
                 add("ERROR", "contrast", f"{label} can't be seen: fully transparent or covered by something")

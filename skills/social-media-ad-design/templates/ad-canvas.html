@@ -14,14 +14,16 @@
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;800&family=Instrument+Serif:ital@0;1&display=block" rel="stylesheet">
+<!-- One or two families, chosen from the product, the brand or the moment. This one is only here so the page renders. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;700&display=block" rel="stylesheet">
 <style>
   :root{
     --w:1080px; --h:1350px;              /* render.py overrides per format */
-    --m:64px;                             /* outer margin (6%) */
+    --u:calc(var(--w) / 1080);           /* 1px on a 1080-wide ad, 1.78px on a 1920-wide one: size type and margins in it */
+    --m:calc(64 * var(--u));             /* outer margin (6%) */
     --ink:#000; --paper:#fff; --accent:#000; /* set all three from the product or the brand, never by habit */
-    --sans:"Inter Tight", system-ui, sans-serif;
-    --serif:"Instrument Serif", Georgia, serif;
+    --head:"Inter Tight", system-ui, sans-serif;
+    --text:var(--head);
   }
   html,body{margin:0;background:#777}
   *{box-sizing:border-box;font-kerning:normal;text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
@@ -30,20 +32,19 @@
   /* per-format recomposition hooks (html gets data-format / data-ratio) */
   html[data-ratio="story"]  { --m:72px }
   html[data-ratio="square"] { --m:56px }
-  html[data-ratio="landscape"]{ --m:80px }
 
   /* ---- demo blocks: replace ---- */
   .demo-head{position:absolute;left:var(--m);bottom:calc(var(--m) + 96px);margin:0;
-    font:800 168px/0.88 var(--sans);letter-spacing:-0.045em;max-width:80%}
-  .demo-head em{font-family:var(--serif);font-weight:400;font-style:italic;letter-spacing:-0.02em}
-  .demo-logo{position:absolute;right:var(--m);bottom:var(--m);font:700 30px/1 var(--sans);letter-spacing:-0.01em}
+    font:700 168px/0.9 var(--head);letter-spacing:-0.045em;max-width:80%}
+  .demo-logo{position:absolute;right:var(--m);bottom:var(--m);font:700 calc(32 * var(--u))/1 var(--text);letter-spacing:-0.01em}
+  html[data-ratio="landscape"] .demo-head{font-size:232px}
   html[data-ratio="story"] .demo-head{bottom:auto;top:420px;font-size:150px}  /* Meta: keep top 14%, bottom 35%, sides 6% clear */
   html[data-ratio="story"] .demo-logo{bottom:704px}
 </style>
 </head>
 <body>
   <main data-canvas>
-    <h1 class="demo-head" data-role="headline">Replace <em>me</em></h1>
+    <h1 class="demo-head" data-role="headline">Replace me</h1>
     <div class="demo-logo" data-role="logo">Brand</div>
   </main>
 </body>

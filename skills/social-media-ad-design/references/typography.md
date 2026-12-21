@@ -30,7 +30,7 @@ Type is a visual element with a voice. Choose it like casting an actor.
 ## 3. Scale and hierarchy
 
 At 1080px width (the asset), seen on a ~375pt phone (≈35% scale):
-- **Minimum body/legal:** 26px (feed), 32px (story). The validator fails anything under 24 / 30; that is the floor, not the target.
+- **Minimum body/legal:** 26px (feed), 32px (story). The validator fails anything under 24 / 30 (43px on a 1920-wide ad: the limit grows with the width); that is the floor, not the target.
 - **Secondary line:** 36–48px.
 - **Headline:** 72–160px for normal; oversized type 200–700px+.
 - **Scale ratio between levels:** ≥2× (prefer 3×+). Many levels of similar size = no hierarchy.

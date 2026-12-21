@@ -137,7 +137,7 @@ class Scripts(unittest.TestCase):
         unfilled = SKILL / "templates" / "ad-canvas.html"
         run("render.py", unfilled, "--format", "1080x1350", "--outdir", T / "raw")
         self.assertIn("placeholder", run("design_validation.py", T / "raw" / "ad-canvas-1080x1350.png").stdout)
-        (T / "ad-canvas.html").write_text(unfilled.read_text(encoding="utf-8").replace("Replace <em>me</em>", "Sold out by eleven")
+        (T / "ad-canvas.html").write_text(unfilled.read_text(encoding="utf-8").replace("Replace me", "Sold out by eleven")
                                           .replace(">Brand<", ">Crumb<"), encoding="utf-8")
         for fmt in ("1080x1080", "1080x1350", "1080x1920", "1920x1080"):
             with self.subTest(fmt):
@@ -146,6 +146,29 @@ class Scripts(unittest.TestCase):
                 self.assertTrue(png.exists(), r.stdout + r.stderr)
                 v = run("design_validation.py", png)
                 self.assertEqual(v.returncode, 0, v.stdout + v.stderr)
+
+    def test_fonts_are_checked_by_what_was_drawn(self):
+        f = T / "fonts.html"
+        f.write_text("<!doctype html><meta charset=utf-8><body style='margin:0;font-size:90px'><p style='font-family:sans-serif'>Any face → is fine</p>"
+                     "<p style='font-family:\"Nope Sans\",serif'>Not here</p><p style='font-family:\"Nirmala UI\"'>पुणे ₹99</p>"
+                     "<p style='font-family:Georgia'>ग्यारह तक</p></body>", encoding="utf-8")
+        run("render.py", f, "--outdir", T)
+        said = " | ".join(p["what"] for p in json.loads((T / "fonts-1080x1350.layout.json").read_text(encoding="utf-8"))["problems"])
+        self.assertIn("Nope Sans (drawn in ", said)
+        self.assertNotIn("→", said)
+        if sys.platform == "win32":  # the other systems have neither face
+            self.assertIn("Georgia has no Devanagari letters: drawn in Nirmala UI", said)
+            self.assertNotIn("Nirmala UI (", said)
+
+    def test_small_type_is_judged_by_the_phone_not_the_pixels(self):
+        from PIL import Image
+        for (w, h), px, bad in (((1920, 1080), 28, True), ((1920, 1080), 43, False), ((1080, 1350), 23, True), ((1080, 1350), 24, False), ((1000, 1500), 22, False)):
+            png = T / f"small-{w}-{px}.png"
+            Image.effect_noise((w, h), 90).convert("RGB").save(png)
+            box = {"x": .2 * w, "y": .3 * h, "w": .5 * w, "h": px}
+            png.with_suffix(".layout.json").write_text(json.dumps({"canvas": {"w": w, "h": h}, "problems": [], "elements": [
+                {"kind": "text", "id": 0, "role": "logo", "text": "Crumb, Pune", "box": box, "font_size": px, "font_family": "Georgia", "font_weight": "400", "color": "rgba(0, 0, 0, 1)", "words": 2}]}), encoding="utf-8")
+            self.assertEqual("type size" in run("design_validation.py", png).stdout, bad, (w, h, px))
 
     def test_bad_design_fails(self):
         (T / "bad.html").write_text('<body style="margin:0;background:#fff"><h1 data-role="headline" style="position:absolute;'
