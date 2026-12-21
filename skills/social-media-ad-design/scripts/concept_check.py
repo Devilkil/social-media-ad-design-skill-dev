@@ -24,7 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import KB_DIR, USER_DIR, cli, read_jsonl  # noqa: E402
-from semantic import build_idf, cosine, coverage, damp, related, tokens, vector  # noqa: E402
+from semantic import build_idf, cosine, coverage, damp, related, stem, tokens, vector  # noqa: E402
 
 SAT = KB_DIR / "saturation-map.md"
 
@@ -90,6 +90,17 @@ def comparable(c: str) -> bool:
     return len(tokens(c)) >= 3 and sum(ch.isascii() or "\u00c0" <= ch <= "\u024f" for ch in letters) >= .5 * len(letters)
 
 
+# Words in the studied notes that describe how an ad looks, not what its idea is
+LOOK = {stem(w) for w in "red dark blue white black yellow green pink orange navy beige grey bold huge big small tiny giant type photo poster headline copy text logo minimal series woman man people hand".split()}
+
+
+def share_of(note: dict, own: set) -> float:
+    """How much of a studied ad's idea is inside this concept (rare words count more). Unlike cosine it doesn't fade
+    when the concept is described at length. On the labelled ideas: repeats mostly over .5, unusual ideas never."""
+    hit = own & note.keys()
+    return sum(note[t] for t in hit) / sum(note.values()) if len(hit) >= 2 else 0.0
+
+
 def check(concepts, category, top=5, embed=False):
     lib = library()
     idf = build_idf([r["note"] for r in lib] + concepts)
@@ -98,15 +109,17 @@ def check(concepts, category, top=5, embed=False):
     res = []
     # Words shared by the category or by most of the options describe the product, not the idea: damp them.
     shared = set(tokens(category or ""))
-    shared |= {w for t in shared for w in related(t)} if category else set()
+    # Its wider world ("plate" for food) is muted less: it can be the idea itself.
+    world = {w for t in shared for w in related(t)}
     if len(concepts) > 1:
         cnt = {}
         for c in concepts:
             for t in set(tokens(c)):
                 cnt[t] = cnt.get(t, 0) + 1
         shared |= {t for t, n in cnt.items() if n > len(concepts) / 2}
-    cv = [damp(vector(c, idf), shared) for c in concepts]
-    vecs = [(r, damp(v, shared)) for r, v in vecs]
+    world -= shared
+    cv = [damp(damp(vector(c, idf), shared), world, .45) for c in concepts]
+    vecs = [(r, damp(damp(v, shared), world, .45)) for r, v in vecs]
     E = None
     if embed:
         from semantic import embedder
@@ -117,6 +130,7 @@ def check(concepts, category, top=5, embed=False):
             import numpy as np
             E = enc(concepts) @ np.asarray(cached_lib_vectors(lib, enc)).T
     toks = [set(tokens(r["note"])) - shared for r, _ in vecs]
+    ideas = [{t: idf.get(t, idf[""]) for t in ts - LOOK} for ts in toks]
     for i, c in enumerate(concepts):
         lex = [cosine(cv[i], v) for _, v in vecs]
         if E is not None:  # meaning across languages; embedding cosines run ~.25 higher than word cosines
@@ -124,8 +138,8 @@ def check(concepts, category, top=5, embed=False):
         own = set(tokens(c)) - shared
         # A score built from one shared word or from loosely related ones (hour/clock) isn't the same idea:
         # count a match only when two of the words themselves meet.
-        sims = sorted(((s if E is not None or len(own & ts) >= 2 else min(s, .3), r) for s, (r, _), ts in zip(lex, vecs, toks)),
-                      key=lambda x: -x[0])[:top]
+        sims = sorted(((max(s, .7 * share_of(note, own)) if E is not None or len(own & ts) >= 2 else min(s, .3), r)
+                       for s, (r, _), ts, note in zip(lex, vecs, toks, ideas)), key=lambda x: -x[0])[:top]
         worn = []
         for cat, items, _ in sat:
             for it in items:
@@ -171,8 +185,11 @@ def main():
                 print(f"   worn in {w['category']}: {w['execution']}")
             if r["too_close_to_directions"]:
                 print(f"   too close to direction(s) {r['too_close_to_directions']}: make them differ in idea, not look")
-            for m in r["nearest"][:3]:
+            near = [m for m in r["nearest"][:3] if m["score"] > .3]  # .3 and under share one word at most
+            for m in near:
                 print(f"   {m['score']:.2f}  {m['note'][:110]}  {m['url']}")
+            if not near:
+                print("   nothing close among the studied ads")
             if r["verdict"] != "FRESH" and r["open_space"]:
                 print(f"   open space: {r['open_space'][0][:160]}")
             print()
