@@ -53,6 +53,9 @@ def cli(main):
         sys.exit(_fail(f"file not found: {e.filename or e}"))
     except (ValueError, OSError) as e:  # includes PIL's UnidentifiedImageError and bad JSON
         sys.exit(_fail(str(e).splitlines()[0] if str(e) else e.__class__.__name__))
+    except (KeyError, TypeError, AttributeError, IndexError, ZeroDivisionError) as e:
+        sys.exit(_fail(f"the input isn't in the expected form ({e.__class__.__name__}: {str(e)[:120]}). "
+                       "If the input is right, this is a bug: run again with SMAD_DEBUG=1 and report the traceback"))
 
 
 def _fail(msg) -> int:
@@ -238,7 +241,10 @@ def parse_format(fmt: str) -> tuple[int, int]:
     m = re.match(r"^\s*(\d+)\s*[x×X]\s*(\d+)\s*$", fmt or "")
     if not m:
         raise ValueError(f"format must look like 1080x1350, got {fmt!r}")
-    return int(m.group(1)), int(m.group(2))
+    w, h = int(m.group(1)), int(m.group(2))
+    if not (64 <= w <= 8192 and 64 <= h <= 8192):
+        raise ValueError(f"format {w}x{h} is out of range: each side must be 64 to 8192 px")
+    return w, h
 
 
 def cached(kind: str, key_bytes: bytes, compute):

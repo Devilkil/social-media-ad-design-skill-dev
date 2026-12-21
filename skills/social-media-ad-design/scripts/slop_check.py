@@ -127,6 +127,8 @@ def image_findings(path: Path):
     import numpy as np
     from PIL import Image, ImageFilter
     im = Image.open(path).convert("RGB")
+    if min(im.size) < 64:
+        raise ValueError(f"image is too small to check ({im.width}x{im.height})")
     im.thumbnail((360, 360))
     a = np.asarray(im).astype(float) / 255
     hsv = np.asarray(im.convert("HSV")).astype(float)
@@ -137,7 +139,6 @@ def image_findings(path: Path):
         out.append({"area": "colour", "weight": 2, "found": "violet/indigo dominates", "why": "the default AI-ad palette"})
     g = np.asarray(im.convert("L").filter(ImageFilter.FIND_EDGES)).astype(float) / 255
     flat = g < .02
-    q = a[::-1, :, :]
     corners = [a[:20, :20].mean((0, 1)), a[:20, -20:].mean((0, 1)), a[-20:, :20].mean((0, 1)), a[-20:, -20:].mean((0, 1))]
     spread = max(np.abs(c1 - c2).sum() for c1 in corners for c2 in corners)
     H, W = a.shape[:2]
@@ -157,12 +158,9 @@ def image_findings(path: Path):
     if sym > .9:
         out.append({"area": "layout", "weight": 1, "found": f"mirror-symmetric ({sym:.2f})", "why": "centred template composition"})
     busy = g.mean()
-    if s.mean() > .55 and v.mean() > .55:
-        out.append({"area": "colour", "weight": 1, "found": "everything saturated and bright", "why": "no tonal hierarchy; reads as stock render"})
     glow = ((v > .92) & (s > .25)).mean()
     if glow > .12 and busy < .05:
         out.append({"area": "image", "weight": 1, "found": "large soft glows", "why": "neon-glow look"})
-    del q
     return out
 
 

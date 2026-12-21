@@ -21,6 +21,8 @@ from _common import USER_DIR, cli  # noqa: E402
 
 
 def cmd_log(a):
+    if any(v is not None and v < 0 for v in (a.tin, a.tout, a.tools, a.seconds)):
+        raise ValueError("usage can't be negative")
     f = Path(a.job) / "cost.jsonl"
     f.parent.mkdir(parents=True, exist_ok=True)
     row = {"t": round(time.time()), "step": a.step, "model": a.model or "", "in": a.tin, "out": a.tout,

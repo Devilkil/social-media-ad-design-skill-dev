@@ -20,6 +20,7 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 from datetime import date
 from pathlib import Path
 
@@ -30,7 +31,9 @@ DIR = USER_DIR / "brands"
 
 
 def slug(name: str) -> str:
-    s = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    # letters, digits and the vowel signs that belong to them, in any script: मिट्टी and माटी are different clients
+    name = unicodedata.normalize("NFC", name).lower()
+    s = re.sub(r"-+", "-", "".join(c if unicodedata.category(c)[0] in "LMN" else "-" for c in name)).strip("-")
     if not s:
         raise ValueError("brand name needs letters or digits")
     return s

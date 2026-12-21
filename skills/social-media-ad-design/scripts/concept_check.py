@@ -77,6 +77,12 @@ def cached_lib_vectors(lib, enc):
     return cached("embed-lib", key, lambda: enc(notes).tolist())[0]
 
 
+def comparable(c: str) -> bool:
+    """The library's notes are in English: a sentence mostly in another script has nothing to match, which is not FRESH."""
+    letters = [ch for ch in c if ch.isalpha()]
+    return len(tokens(c)) >= 3 and sum(ch.isascii() or "\u00c0" <= ch <= "\u024f" for ch in letters) >= .5 * len(letters)
+
+
 def check(concepts, category, top=5, embed=False):
     lib = library()
     idf = build_idf([r["note"] for r in lib] + concepts)
@@ -103,22 +109,28 @@ def check(concepts, category, top=5, embed=False):
         else:
             import numpy as np
             E = enc(concepts) @ np.asarray(cached_lib_vectors(lib, enc)).T
+    toks = [set(tokens(r["note"])) - shared for r, _ in vecs]
     for i, c in enumerate(concepts):
         lex = [cosine(cv[i], v) for _, v in vecs]
         if E is not None:  # meaning across languages; embedding cosines run ~.25 higher than word cosines
             lex = [max(a_, float(e) - .25) for a_, e in zip(lex, E[i])]
-        sims = sorted(zip(lex, (r for r, _ in vecs)), key=lambda x: -x[0])[:top]
+        own = set(tokens(c)) - shared
+        # A score built from one shared word or from loosely related ones (hour/clock) isn't the same idea:
+        # count a match only when two of the words themselves meet.
+        sims = sorted(((s if E is not None or len(own & ts) >= 2 else min(s, .3), r) for s, (r, _), ts in zip(lex, vecs, toks)),
+                      key=lambda x: -x[0])[:top]
         worn = []
         for cat, items, _ in sat:
             for it in items:
-                cov = coverage(it, c)
-                if cov >= 0.67 and (len(tokens(it)) >= 2 or (cov == 1 and len(tokens(it)[0]) > 3)):
+                cov = max(coverage(it, c), coverage(it, c, loose=True) if len(set(tokens(it)) & set(tokens(c))) >= 2 else 0)
+                if cov >= 0.66 and (len(tokens(it)) >= 2 or (cov == 1 and len(tokens(it)[0]) > 3 and
+                                                                (len(it.split()) == 1 or it.lower() in c.lower()))):
                     worn.append({"category": cat, "execution": it, "match": round(cov, 2)})
         peers = [j + 1 for j in range(len(concepts)) if j != i and cosine(cv[i], cv[j]) >= 0.45]
         top_sim = sims[0][0] if sims else 0
         close = [s for s, _ in sims if s >= 0.42]
         near = [s for s in close if s >= 0.6]  # a shared audience (parents, office workers) alone lands around 0.5
-        verdict = "WORN" if worn or len(near) >= 2 else "FAMILIAR" if close or top_sim >= 0.35 or peers else "FRESH"
+        verdict = "UNCHECKED" if not comparable(c) else "WORN" if worn or len(near) >= 2 else "FAMILIAR" if close or top_sim >= 0.35 or peers else "FRESH"
         res.append({"concept": c, "verdict": verdict, "worn_executions": worn[:5], "too_close_to_directions": peers,
                     "nearest": [{"score": round(s, 2), "note": r["note"][:160], "url": r.get("url", "")} for s, r in sims],
                     "open_space": [o for cat, _, o in sat if not cat.lower().startswith("trend")][:2]})
@@ -144,6 +156,9 @@ def main():
         print(f"compared with {n} studied ads; saturation rows: {', '.join(cats) or 'none'}\n")
         for i, r in enumerate(res, 1):
             print(f"{i}. {r['verdict']}  {r['concept'][:110]}")
+            if r["verdict"] == "UNCHECKED":
+                print("   nothing to compare: write it as one plain English sentence (what we see, what it means), even if the ad is in another language\n")
+                continue
             for w in r["worn_executions"]:
                 print(f"   worn in {w['category']}: {w['execution']}")
             if r["too_close_to_directions"]:
@@ -153,7 +168,7 @@ def main():
             if r["verdict"] != "FRESH" and r["open_space"]:
                 print(f"   open space: {r['open_space'][0][:160]}")
             print()
-    sys.exit(1 if any(r["verdict"] == "WORN" for r in res) else 0)
+    sys.exit(1 if any(r["verdict"] in ("WORN", "UNCHECKED") for r in res) else 0)
 
 
 if __name__ == "__main__":

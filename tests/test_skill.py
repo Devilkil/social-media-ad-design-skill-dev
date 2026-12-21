@@ -148,6 +148,24 @@ class Intelligence(unittest.TestCase):
         self.assertEqual(res[1]["verdict"], "FRESH")
         self.assertEqual(r.returncode, 1)
 
+    def test_concept_check_accuracy_does_not_regress(self):
+        """Labelled ideas in benchmark/data: catch the worn ones, leave the unusual ones alone."""
+        sys.path.insert(0, str(SCRIPTS))
+        import concept_check
+        d = json.loads((ROOT / "benchmark" / "data" / "concepts-labelled.json").read_text(encoding="utf-8"))
+        def verdicts(rows):
+            return [concept_check.check([s], c)[0][0]["verdict"] for c, s in rows]
+        worn, fresh = (verdicts(d[k] + d["held_out"][k]) for k in ("worn", "fresh"))
+        self.assertGreaterEqual(worn.count("WORN") / len(worn), .7, worn)
+        self.assertLessEqual(fresh.count("WORN") / len(fresh), .06, fresh)
+        self.assertGreaterEqual(fresh.count("FRESH") / len(fresh), .7, fresh)
+        self.assertNotIn("FRESH", verdicts(d["repeat"]))
+
+    def test_other_scripts_are_not_called_fresh(self):
+        r = run("concept_check.py", "रात की आखिरी चाय और एक खाली कप", "--category", "tea")
+        self.assertIn("UNCHECKED", r.stdout, r.stderr)
+        self.assertEqual(r.returncode, 1)
+
     def test_similar_directions_are_flagged(self):
         r = run("concept_check.py", "--json", "A tired runner's shoes asleep in a bed after the marathon",
                 "Running shoes tucked into bed asleep after a marathon", "A receipt listing every excuse not to run")
@@ -196,6 +214,22 @@ class Intelligence(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("banned word", r.stdout)
         self.assertTrue((T / "home" / "brands" / "zebra-co.json").exists())
+
+    def test_brand_names_in_any_script(self):
+        for name in ("मिट्टी", "माटी", "Café Ünal"):
+            self.assertEqual(run("brand_memory.py", "init", name).returncode, 0, name)
+        run("brand_memory.py", "feedback", "मिट्टी", "Too cute", "--verdict", "reject")
+        self.assertIn("Too cute", run("brand_memory.py", "brief", "मिट्टी").stdout)
+        self.assertNotIn("Too cute", run("brand_memory.py", "brief", "माटी").stdout)
+
+    def test_bad_input_gives_one_line_not_a_traceback(self):
+        f = T / "list.json"
+        f.write_text("[]", encoding="utf-8")
+        for args in (("slop_check.py", f), ("layer_spec.py", f), ("ps_plan.py", "plan", f), ("pinterest_ingest.py", f, "--out", T / "x.jsonl"),
+                     ("render.py", SKILL / "templates" / "ad-canvas.html", "--format", "0x0"), ("job_cost.py", "log", T / "neg", "--step", "a", "--tools", -5)):
+            r = run(*args)
+            self.assertEqual(r.returncode, 2, args)
+            self.assertNotIn("Traceback", r.stderr, args)
 
     def test_layer_spec(self):
         p = self._layout("spec", "Fraunces", 80)

@@ -71,6 +71,8 @@ def cmd_concepts(a):
         near = r["nearest"][0] if r["nearest"] else None
         extra = f"  nearest {near['score']}: {near['note'][:70]}" if r["verdict"] != "FRESH" and near else ""
         worn = f"  worn: {r['worn_executions'][0]['execution']}" if r["worn_executions"] else ""
+        if r["verdict"] == "UNCHECKED":
+            worn, extra = "  <- write it as one plain English sentence, so there is something to compare", ""
         print(f"{i}. {r['verdict']:8} {r['concept'][:70]}{worn}{extra}")
     save(Path(a.job), "concepts", {"count": len(cs), "verdicts": [r["verdict"] for r in res], "compared": n,
                                     "file": rel(Path(a.file), Path(a.job)) if a.file else None, "texts": cs if a.file else None})
@@ -282,6 +284,8 @@ def cmd_gate(a):
     if not c:
         problems.append("concept check not run (check.py concepts)")
     else:
+        if "UNCHECKED" in c["verdicts"]:
+            problems.append("a concept couldn't be compared: write it as one plain English sentence and check again")
         if "WORN" in c["verdicts"] and not a.accept_worn:
             problems.append("a WORN concept is still in the set")
         if c.get("file") and (job / c["file"]).is_file():

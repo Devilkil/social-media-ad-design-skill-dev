@@ -94,7 +94,8 @@ def vector(s: str, idf: dict | None = None, expand: float = 0.35) -> dict[str, f
         for r in related(t):
             v[r] += expand
     if idf:
-        return {t: w * idf.get(t, max(idf.values(), default=1.0)) for t, w in v.items()}
+        top = idf.get("", 1.0)  # an unseen word is as rare as it gets; build_idf stores the maximum once
+        return {t: w * idf.get(t, top) for t, w in v.items()}
     return dict(v)
 
 
@@ -103,7 +104,9 @@ def build_idf(docs: list[str]) -> dict[str, float]:
     for d in docs:
         df.update(set(tokens(d)))
     n = max(len(docs), 1)
-    return {t: math.log((n + 1) / (c + 0.5)) for t, c in df.items()}
+    idf = {t: math.log((n + 1) / (c + 0.5)) for t, c in df.items()}
+    idf[""] = max(idf.values(), default=1.0)
+    return idf
 
 
 def cosine(a: dict, b: dict) -> float:

@@ -1,0 +1,383 @@
+{
+ "note": "Worn ideas are paraphrases of rows in saturation-map.md, written as a maker would write them. Fresh ideas are not in the map. Written by the project, not by independent people. Repeats are paraphrases of ads in the studied library, sampled at random (seed 7).",
+ "worn": [
+  [
+   "coffee",
+   "An espresso cup drawn as a phone battery that is filling up"
+  ],
+  [
+   "coffee",
+   "A light bulb whose glass is filled with hot coffee, because ideas start here"
+  ],
+  [
+   "coffee",
+   "Coffee beans arranged in the shape of a human brain"
+  ],
+  [
+   "real estate",
+   "A golden key lying on velvet, with the apartment tower as its teeth"
+  ],
+  [
+   "real estate",
+   "A huge hand puts a miniature house down on an empty plot"
+  ],
+  [
+   "real estate",
+   "A chess king standing among towers: make your best move"
+  ],
+  [
+   "education",
+   "A schoolgirl's shadow on the wall wears a graduation cap"
+  ],
+  [
+   "education",
+   "A boy climbs a staircase made of books to reach the sky"
+  ],
+  [
+   "mattress",
+   "A woman sleeps on a bed floating on white clouds"
+  ],
+  [
+   "mattress",
+   "Sheep jump over the headboard while a man counts them"
+  ],
+  [
+   "perfume",
+   "Butterflies burst out of the perfume bottle"
+  ],
+  [
+   "perfume",
+   "The bottle stands on a stone plinth with a splash of fruit around it"
+  ],
+  [
+   "cyber security",
+   "A hooded man at a laptop behind a glowing padlock"
+  ],
+  [
+   "cyber security",
+   "A fishing hook goes through a credit card"
+  ],
+  [
+   "water purifiers",
+   "The purifier stands on a rock under a waterfall with a blue splash"
+  ],
+  [
+   "hair salon",
+   "Tiny stylists ride down a river of long hair"
+  ],
+  [
+   "pet food",
+   "A dog holds up the bag of kibble with its paws"
+  ],
+  [
+   "running shoes",
+   "The sneaker floats in the air surrounded by smoke"
+  ],
+  [
+   "travel",
+   "A door hanger that says do not disturb, hung on a palm tree"
+  ],
+  [
+   "restaurants",
+   "A waiter lifts a silver cloche to reveal the burger"
+  ],
+  [
+   "charity",
+   "A child carries a backpack full of bricks"
+  ],
+  [
+   "skincare",
+   "Miniature construction workers repair cracks on a woman's cheek"
+  ],
+  [
+   "eyewear",
+   "The city is blurred except for the part seen inside the lens"
+  ],
+  [
+   "jewellery",
+   "A diamond ring threaded on a thorny rose stem"
+  ]
+ ],
+ "fresh": [
+  [
+   "coffee",
+   "The cup's rim is the horizon and the day has not risen above it yet"
+  ],
+  [
+   "coffee",
+   "A thank-you note from a colleague for the meeting you did not ruin"
+  ],
+  [
+   "real estate",
+   "The floor plan is marked with the arguments that will not happen in each room"
+  ],
+  [
+   "real estate",
+   "An agent's advert with every euphemism crossed out and the truth written above"
+  ],
+  [
+   "education",
+   "A graduation certificate dated ten years after the course ends"
+  ],
+  [
+   "education",
+   "Two teachers disagree in red ink in the margin of the same essay"
+  ],
+  [
+   "mattress",
+   "The duvet is a bar chart of who had how much of it, hour by hour"
+  ],
+  [
+   "mattress",
+   "A pillow with two tick boxes, one for each partner, and only one is ticked"
+  ],
+  [
+   "perfume",
+   "The collar of a shirt that nobody wants to put in the wash"
+  ],
+  [
+   "perfume",
+   "An empty lift, and three people outside it looking back"
+  ],
+  [
+   "cyber security",
+   "The most ordinary sentence in the world, with the time it cost someone their savings"
+  ],
+  [
+   "cyber security",
+   "A colleague's sticky note: thanks for asking me twice"
+  ],
+  [
+   "water purifiers",
+   "The service sticker on the machine has a date from four years ago"
+  ],
+  [
+   "hair salon",
+   "What was swept up on Saturday, labelled by who said what"
+  ],
+  [
+   "pet food",
+   "The cat has rearranged your diary around seven o'clock"
+  ],
+  [
+   "running shoes",
+   "A list of excuses, each one crossed out by a tyre-black sole mark"
+  ],
+  [
+   "travel",
+   "A one-star review from someone who hates quiet, printed by the hotel"
+  ],
+  [
+   "restaurants",
+   "A strained shirt button photographed like a crime scene"
+  ],
+  [
+   "charity",
+   "An adult's reason for not giving, read aloud in a child's handwriting"
+  ],
+  [
+   "skincare",
+   "The cream has struck out one word from the mirror"
+  ],
+  [
+   "eyewear",
+   "A photo cut into strips that only line up from where you sit"
+  ],
+  [
+   "jewellery",
+   "The shadow of the necklace is on a wall in another room"
+  ],
+  [
+   "beer",
+   "The word STALE BREAD corrected in red marker to FRESH BEER"
+  ],
+  [
+   "bakery",
+   "Mustard seeds spell not yet because the oil is still cold"
+  ]
+ ],
+ "repeat": [
+  [
+   "whiskey",
+   "We have no theatre district in our town, but we do have nine pubs"
+  ],
+  [
+   "insurance",
+   "A medicine capsule whose top half opens as an umbrella, because the medical cover is complete"
+  ],
+  [
+   "juice",
+   "A juice bottle strapped into the car seat with the seat belt, like a new girlfriend"
+  ],
+  [
+   "beer",
+   "Two beer glasses side by side whose foam makes a heart"
+  ],
+  [
+   "perfume",
+   "The perfume bottle swims in a bowl like a goldfish"
+  ],
+  [
+   "detergent",
+   "Mud on a child's sweater covers most of the headline"
+  ],
+  [
+   "health",
+   "Lungs made of glass work as an hourglass, time is running out"
+  ],
+  [
+   "travel",
+   "The Eiffel Tower is a drawing compass opening its legs"
+  ],
+  [
+   "customer service",
+   "A nearly empty billboard says sorry, we spent the whole budget on customer service"
+  ],
+  [
+   "glue",
+   "A suspension bridge between two cliffs is drawn with a line of glue that will not break"
+  ],
+  [
+   "university",
+   "A single tree with the line this is not a tree, and what each subject sees in it"
+  ],
+  [
+   "dessert",
+   "The law will not let us call this oat dessert ice cream, but you can"
+  ],
+  [
+   "phone",
+   "A sticker on a phone: in case of emergency call mum"
+  ],
+  [
+   "camera",
+   "One instant photo and a handwritten line: remember the night we spent on our phones? me neither"
+  ]
+ ],
+ "held_out": {
+  "worn": [
+   [
+    "food delivery",
+    "A delivery rider bursts out of a billboard with a hot pizza"
+   ],
+   [
+    "fitness",
+    "Before and after photos of the same man, fat to fit"
+   ],
+   [
+    "dentist",
+    "A slider like the phone brightness control goes across a row of teeth"
+   ],
+   [
+    "dentist",
+    "Tiny cleaners with mops scrub a giant tooth"
+   ],
+   [
+    "pickles",
+    "The Mona Lisa holds a jar of mango pickle"
+   ],
+   [
+    "sauces",
+    "Red chillies fly around a jar on fire"
+   ],
+   [
+    "diwali",
+    "A fountain pen whose nib is a diya flame"
+   ],
+   [
+    "paint",
+    "A chameleon sits on a paint brush and takes its colour"
+   ],
+   [
+    "paint",
+    "A paint can pours red over a whole building"
+   ],
+   [
+    "hospital",
+    "A man bent over in pain inside the giant letters PAIN"
+   ],
+   [
+    "hospital",
+    "Hands hold a realistic human heart"
+   ],
+   [
+    "raksha bandhan",
+    "The product is tied with thread like a rakhi"
+   ],
+   [
+    "mother's day",
+    "A mother's shadow on the wall is wearing a cape"
+   ],
+   [
+    "tax",
+    "An accountant buried under a mountain of paper"
+   ],
+   [
+    "toys",
+    "A boy flies a plane made of a cardboard box"
+   ]
+  ],
+  "fresh": [
+   [
+    "food delivery",
+    "The doorbell camera sees only a hand taking the bag back inside, eleven nights in a row"
+   ],
+   [
+    "fitness",
+    "The treadmill in the bedroom with a week of laundry on it"
+   ],
+   [
+    "dentist",
+    "A floss box whose seal is still unbroken since March"
+   ],
+   [
+    "pickles",
+    "The grandmother's recipe with the one ingredient she refuses to tell"
+   ],
+   [
+    "diwali",
+    "The one house on the street that left its lights off for the dog next door"
+   ],
+   [
+    "paint",
+    "The rectangle on the wall where a picture used to hang"
+   ],
+   [
+    "hospital",
+    "The waiting-room chair worn down on its front edge"
+   ],
+   [
+    "raksha bandhan",
+    "A brother's bank transfer screenshot with the note sorry again"
+   ],
+   [
+    "mother's day",
+    "The missed calls list, all from the same name"
+   ],
+   [
+    "tax",
+    "A shoebox labelled do not open until March"
+   ],
+   [
+    "toys",
+    "The parent on the floor long after the child has left the room"
+   ],
+   [
+    "streaming",
+    "The remote control with one button worn smooth"
+   ],
+   [
+    "insurance",
+    "The bucket that has lived under the leak for three years"
+   ],
+   [
+    "bakery",
+    "A queue of footprints in the flour outside the closed door"
+   ],
+   [
+    "bank",
+    "The coin jar with the price of the holiday written on the lid"
+   ]
+  ]
+ }
+}

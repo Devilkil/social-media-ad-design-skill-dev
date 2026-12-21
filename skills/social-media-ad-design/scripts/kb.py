@@ -177,6 +177,8 @@ def cmd_add(a):
         rec["image"] = a.image
     if rec.get("image") and not re.match(r"https?://", str(rec["image"])) and not Path(rec["image"]).exists():
         raise FileNotFoundError(2, "missing", str(rec["image"]))
+    if rec.get("url") and not re.match(r"https?://", rec["url"]):
+        raise ValueError(f"--url must start with http:// or https://, got {rec['url']!r}")
     analyse_image(rec)
     with locked():
         ok, msg = add_record(rec, all_rows(), a.force)
