@@ -92,7 +92,7 @@ def positive(s) -> int:
 
 def is_thumb(path) -> bool:
     """The small copies render.py --thumb and check.py write next to a render."""
-    return str(path).endswith(("-thumb.png", "-200.png"))
+    return str(path).endswith(("-thumb.png", "-200.png", "-strip.png"))
 
 
 def robots_allowed(url: str) -> bool:
@@ -306,24 +306,36 @@ def parse_format(fmt: str) -> tuple[int, int]:
     return w, h
 
 
-def named_size(stem: str) -> str | None:
-    """'launch-1080x1920' was built for 1080x1920: that is the size to render it at."""
-    m = re.search(r"[-_ ](\d{2,4})x(\d{2,4})$", stem)
-    return f"{m[1]}x{m[2]}" if m else None
+SIZE_IN_NAME = re.compile(r"[-_ ](\d{2,4}x\d{2,4})(?:x(\d{1,2}))?$")
+
+
+def slide_of(fmt: str) -> tuple[str, int, int]:
+    """'1080x1350#2/4' is the second of four carousel slides: ('1080x1350', 2, 4)."""
+    size, _, part = fmt.partition("#")
+    k, _, n = part.partition("/")
+    return size, int(k or 1), int(n or 1)
 
 
 def sizes_for(f: Path, files: list[Path], asked: list[str]) -> list[str]:
-    """The sizes to render one design at: the one in its name, else what was asked for, else the feed. A size asked
-    for is left out when another file in the same call was built for it (launch-1080x1350 beside launch-1080x1920)."""
-    own = named_size(f.stem)
-    if not own:
+    """The sizes to render one design at: the one in its name ('launch-1080x1920'; 'launch-1080x1350x4' is one wide
+    design cut into four slides), else what was asked for, else the feed. A size asked for is left out when another
+    file in the same call was built for it (launch-1080x1350 beside launch-1080x1920)."""
+    m = SIZE_IN_NAME.search(f.stem)
+    if not m:
         return asked or ["1080x1350"]
+    own, n = m[1], int(m[2] or 1)
+    if n > 1:
+        return [f"{own}#{k}/{n}" for k in range(1, n + 1)]
     others = {g.stem for g in files if g.parent == f.parent}
     return [s for s in asked if s == own or f.stem[:-len(own)] + s not in others] if asked else [own]
 
 
 def export_stem(stem: str, fmt: str) -> str:
-    return stem if named_size(stem) == fmt else f"{stem}-{fmt}"
+    size, k, n = slide_of(fmt)
+    m = SIZE_IN_NAME.search(stem)
+    if n > 1:
+        return f"{stem[:m.start()]}-{k}-{size}"
+    return stem if m and m[1] == size and not m[2] else f"{stem}-{size}"
 
 
 def cached(kind: str, key_bytes: bytes, compute):

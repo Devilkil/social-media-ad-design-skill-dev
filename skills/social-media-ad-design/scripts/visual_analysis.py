@@ -52,6 +52,36 @@ def rel_lum_array(px):
     return c @ np.array([0.2126, 0.7152, 0.0722])
 
 
+def read_letters(real, bare, cover, size_px: float) -> dict | None:
+    """The contrast a viewer sees at the letters. real: the ad; bare: the ad without its text; cover: how much of each
+    pixel the letters fill (0-255). None when there is nothing to see."""
+    peak = int(cover.max()) if cover.size else 0
+    if peak < 8:
+        return None
+    core = cover >= 0.85 * peak
+    inside = core.astype(np.float64)
+
+    def near(v):  # mean of 5x5 pixels inside the letters: grain is not contrast
+        c = np.pad((v * inside).cumsum(0).cumsum(1), ((3, 2), (3, 2)), "edge")
+        c[:3], c[:, :3] = 0, 0
+        return c[5:, 5:] - c[:-5, 5:] - c[5:, :-5] + c[:-5, :-5]
+    n = np.maximum(near(np.ones_like(inside)), 1)
+    la, lb = (near(rel_lum_array(p.reshape(-1, 3)).reshape(cover.shape)) / n for p in (real, bare))
+    r2 = np.where(core, (np.maximum(la, lb) + .05) / (np.minimum(la, lb) + .05), 0)
+    # Smoothed edge pixels read weaker than the stroke they belong to, so each takes the best value within
+    # about a stroke's width. A whole letter on a bad patch of background still reads as bad.
+    for _ in range(min(8, max(2, round(size_px * .07)))):
+        g = r2.copy()
+        g[1:] = np.maximum(g[1:], r2[:-1]); g[:-1] = np.maximum(g[:-1], r2[1:])
+        g[:, 1:] = np.maximum(g[:, 1:], r2[:, :-1]); g[:, :-1] = np.maximum(g[:, :-1], r2[:, 1:])
+        r2 = g
+    ratio = r2[core]
+    ry, rx = np.flatnonzero(core.any(1)), np.flatnonzero(core.any(0))
+    return {"ink": (int(rx[0]), int(ry[0]), int(rx[-1] - rx[0] + 1), int(ry[-1] - ry[0] + 1)),
+            "contrast": round(float(np.median(ratio)), 2), "contrast_low": round(float(np.percentile(ratio, 10)), 2),
+            "share_below_3": round(float((ratio < 2.95).mean()), 3), "share_below_4_5": round(float((ratio < 4.45).mean()), 3)}
+
+
 def contrast(a, b) -> float:
     la, lb = sorted([rel_lum(a), rel_lum(b)], reverse=True)
     return round(float((la + 0.05) / (lb + 0.05)), 2)

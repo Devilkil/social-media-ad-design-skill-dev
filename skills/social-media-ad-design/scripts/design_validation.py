@@ -141,13 +141,16 @@ def intersects(box, band, tol=0.0):
     return not (bx1 <= x0 or bx0 >= x1 or by1 <= y0 or by0 >= y1)
 
 
+WIDTH = re.compile(r"\s+((ultra|extra|semi)\s*-?)?(condensed|expanded|extended|compressed|narrow|wide)$", re.I)
+
+
 def families(texts: list) -> dict[str, set]:
     """Font families by the script they set. रातांबा in a Hindi face beside a Latin pair is that pair's partner, not a
     third voice, so each script has its own two. Prices and signs count with the ad's main script."""
     by: dict = {}
     for e in texts:
         for s in scripts_in(e.get("text", "")) or {None}:
-            by.setdefault(s, set()).add(e["font_family"])
+            by.setdefault(s, set()).add(WIDTH.sub("", e["font_family"]))  # Mona Sans Condensed is Mona Sans
     signs = by.pop(None, set())
     main = "Latin" if "Latin" in by else max(by, key=lambda s: len(by[s]), default="this")
     if signs:
@@ -241,7 +244,8 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
                 add("ERROR", "overlap", f"\"{o['a']}\" and \"{o['b']}\" touch or overlap")
         if not any(e["role"] == "logo" for e in roles):
             add("WARN", "logo", "no element marked data-role=\"logo\" — mark it so it can be checked, or confirm the ad is meant to run unbranded")
-        sizes = sorted({round(e["font_size"]) for e in texts}, reverse=True)
+        head = max((e["font_size"] for e in texts if e.get("role") == "headline"), default=0)  # its lines may differ in size: one level
+        sizes = sorted({round(head if e.get("role") == "headline" else e["font_size"]) for e in texts}, reverse=True)
         if len(sizes) >= 2 and sizes[0] / max(sizes[1], 1) < 1.8:
             add("WARN", "hierarchy", f"largest type {sizes[0]}px vs next {sizes[1]}px — ratio {sizes[0]/sizes[1]:.1f}, aim ≥2")
         if len(sizes) > 5:

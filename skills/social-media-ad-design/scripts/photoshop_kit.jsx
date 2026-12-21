@@ -1,0 +1,464 @@
+/* Build an ad natively in Photoshop with one script, and export what check.py needs to check it. No HTML involved.
+
+   Write designs/tin-1080x1350.jsx (the size is in the name; tin-1080x1350x4 is one design cut into four carousel slides):
+     $.evalFile(File("<SKILL>/scripts/photoshop_kit.jsx"));
+     ad($.fileName, function () {                                       // makes tin-1080x1350.psd next to this script
+       rect("background | field", 0, 0, 1080, 1350, "#0e7c45");
+       group("product", function () {
+         shape("product | tin", R(240, 420, 600, 640, 40), "#f4c20d");
+         shape("rivets", [O(270, 450, 24, 24), O(786, 450, 24, 24)], "#0b3d26");     // one layer, many parts
+       });
+       var a = text("headline-1 | sold out", "SOLD OUT BY 11", 80, 96, {font: "Anton-Regular", fit: 920, color: "#ffffff"});
+       text("body-1", "Baked once, at 5 am.", 80, a.bottom + 32, {font: "MonaSans-Bold", size: 44, color: "#ffffff"});
+     });
+   and run it with one photoshop_execute_script call (document_id null, timeout_ms 180000):
+     return $.evalFile(File("<job>/designs/tin-1080x1350.jsx"));
+
+   Later calls sit on top. x, y is where the letters or the shape begin, measured, not a line box: no guessing at ascents.
+   Layer names start with a role: headline, body, cta, logo, product, legal, price. Tags at the end of a name do what the
+   data- attributes do in HTML: [bleed] may be cut off, [overlap] may touch, [art] is lettering inside a drawing.
+   Every Photoshop command takes about a tenth of a second, so draw one layer per part a person would name, not per rectangle.
+   Never changes or closes a document it did not make. ExtendScript is ES3 (no JSON, trim, forEach, arrow functions), and it reads a || b && c and
+   a ? b : c ? d : e the wrong way round: put parentheses in both. */
+
+var smad = (function () {
+  var S = stringIDToTypeID, C = charIDToTypeID, PX = charIDToTypeID("#Pxl"), PC = charIDToTypeID("#Prc"), NO = DialogModes.NO;
+  var doc, tree, here;  // here: the layers and groups drawn so far at this level; groups are made at the end
+
+  function hex(c) {
+    var h = String(c).replace("#", "");
+    if (h.length === 3) h = h.replace(/(.)/g, "$1$1");
+    if (!/^[0-9a-f]{6}$/i.test(h)) throw new Error("not a colour: " + c + " (write #rrggbb; a gradient is a list of colours, for shapes only)");
+    return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)];
+  }
+  function rgbc(c) {
+    var v = c instanceof Array ? c : hex(c), d = new ActionDescriptor();
+    d.putDouble(C("Rd  "), v[0]); d.putDouble(C("Grn "), v[1]); d.putDouble(C("Bl  "), v[2]);
+    return d;
+  }
+  function px(v) { return new UnitValue(v, "px"); }
+  function box(l) {
+    var b = l.boundsNoEffects || l.bounds, x = b[0].as("px"), y = b[1].as("px"), r = b[2].as("px"), t = b[3].as("px");
+    return {x: x, y: y, w: r - x, h: t - y, right: r, bottom: t, layer: l};
+  }
+  function target(d, cls) { var r = new ActionReference(); r.putEnumerated(C(cls), C("Ordn"), C("Trgt")); d.putReference(C("null"), r); return d; }
+  function pick(ids) {
+    var r = new ActionReference(), d = new ActionDescriptor();
+    for (var i = 0; i < ids.length; i++) r.putIdentifier(C("Lyr "), ids[i]);
+    d.putReference(C("null"), r); d.putBoolean(C("MkVs"), false); executeAction(C("slct"), d, NO);
+  }
+
+  /* o, for every layer: opacity 0-1, blend ("multiply", "screen", "softlight" ...), rotate (degrees), blur (px, stays editable),
+     shade [dx, dy, colour] (hard painted shadow), stroke [px, colour], clip (only shows inside the layer below) */
+  function settle(l, name, o, keep) {
+    l.name = name;
+    if (o) {
+      if (o.blur) { executeAction(S("newPlacedLayer"), undefined, NO); l = doc.activeLayer; l.applyGaussianBlur(o.blur); l.name = name; }
+      if (o.rotate) l.rotate(o.rotate, AnchorPosition.MIDDLECENTER);
+      if (o.opacity != null) l.opacity = o.opacity * 100;
+      if (o.blend) l.blendMode = BlendMode[o.blend.toUpperCase()];
+      if (o.shade || o.stroke) effects(o);
+      if (o.clip) l.grouped = true;
+    }
+    if (!keep) here.push(l.id);
+    return l;
+  }
+
+  // ---- outlines, in SVG path data: M L H V C Q Z, capital or small letters
+  function R(x, y, w, h, r) {  // rectangle; r: one radius or [top left, top right, bottom right, bottom left]
+    var q = r instanceof Array ? r : [r || 0, r || 0, r || 0, r || 0], k = .4477, X = x + w, Y = y + h, a = q[0], b = q[1], c = q[2], d = q[3];
+    if (!a && !b && !c && !d) return ["M", x, y, "H", X, "V", Y, "H", x, "Z"].join(" ");
+    return ["M", x + a, y, "H", X - b, "C", X - b * k, y, X, y + b * k, X, y + b, "V", Y - c, "C", X, Y - c * k, X - c * k, Y, X - c, Y,
+            "H", x + d, "C", x + d * k, Y, x, Y - d * k, x, Y - d, "V", y + a, "C", x, y + a * k, x + a * k, y, x + a, y, "Z"].join(" ");
+  }
+  function O(x, y, w, h) {  // oval; leave h out for a circle
+    h = h || w;
+    var a = w / 2, b = h / 2, k = .5523, X = x + a, Y = y + b;
+    return ["M", X, y, "C", X + a * k, y, x + w, Y - b * k, x + w, Y, "C", x + w, Y + b * k, X + a * k, y + h, X, y + h,
+            "C", X - a * k, y + h, x, Y + b * k, x, Y, "C", x, Y - b * k, X - a * k, y, X, y, "Z"].join(" ");
+  }
+
+  function subpaths(name, d, o) {
+    var tok = String(d).match(/[a-zA-Z]|-?(?:\d*\.\d+|\d+\.?)(?:e-?\d+)?/g) || [], i = 0, x = 0, y = 0, sx = 0, sy = 0, subs = [], pts = null, cmd = "";
+    var k = (o && o.scale) || 1, ax = o && o.at ? o.at[0] : 0, ay = o && o.at ? o.at[1] : 0;
+    function n() { var v = parseFloat(tok[i++]); if (isNaN(v)) throw new Error("\"" + name + "\": a number is missing after " + cmd); return v; }
+    function P(a, b) { return [a * k + ax, b * k + ay]; }
+    function point(a, b) { pts.push({a: P(a, b), i: null, o: null}); }
+    while (i < tok.length) {
+      if (/[a-zA-Z]/.test(tok[i])) cmd = tok[i++];
+      var c = cmd.toUpperCase(), rel = cmd !== c, bx = rel ? x : 0, by = rel ? y : 0;
+      if (c === "Z") { x = sx; y = sy; pts = null; continue; }
+      if (c === "M") { x = bx + n(); y = by + n(); sx = x; sy = y; pts = []; subs.push(pts); point(x, y); cmd = rel ? "l" : "L"; continue; }
+      if (!pts) { pts = []; subs.push(pts); point(x, y); }
+      var last = pts[pts.length - 1];
+      if (c === "L") { x = bx + n(); y = by + n(); point(x, y); }
+      else if (c === "H") { x = bx + n(); point(x, y); }
+      else if (c === "V") { y = by + n(); point(x, y); }
+      else if (c === "C") {
+        last.o = P(bx + n(), by + n()); var h2 = P(bx + n(), by + n());
+        x = bx + n(); y = by + n(); point(x, y); pts[pts.length - 1].i = h2;
+      } else if (c === "Q") {
+        var qx = bx + n(), qy = by + n(), ex = bx + n(), ey = by + n(); last.o = P(x + (qx - x) * 2 / 3, y + (qy - y) * 2 / 3);
+        point(ex, ey); pts[pts.length - 1].i = P(ex + (qx - ex) * 2 / 3, ey + (qy - ey) * 2 / 3); x = ex; y = ey;
+      } else throw new Error("\"" + name + "\": " + cmd + " is not supported in an outline (M L H V C Q Z)");
+    }
+    for (var s = 0; s < subs.length; s++) {
+      var q = subs[s], a = q[0], z = q[q.length - 1];
+      if (q.length > 2 && Math.abs(a.a[0] - z.a[0]) + Math.abs(a.a[1] - z.a[1]) < .02) { a.i = z.i; q.pop(); }  // closed on its first point
+    }
+    if (!subs.length) throw new Error("\"" + name + "\" has no outline");
+    return subs;
+  }
+
+  /* What fills a shape: "#0e7c45", or a gradient as a list of colours like CSS: ["#d3e0e4", "#f6fafa 80%"], with alpha as
+     ["#00000000", "#000000cc"]. o.angle: 0 left to right (default), 90 upwards, -90 downwards; or o.radial: from the centre out. */
+  function fill(colour, o) {
+    var f = new ActionDescriptor(), g = new ActionDescriptor(), cs = new ActionList(), as = new ActionList(), n = colour.length - 1, i;
+    if (!(colour instanceof Array)) { f.putObject(C("Clr "), C("RGBC"), rgbc(colour)); return {type: S("solidColorLayer"), look: f}; }
+    if (n < 1) throw new Error("a gradient needs two colours or more");
+    for (i = 0; i <= n; i++) {
+      var m = /^\s*(#?[0-9a-f]{3,6})([0-9a-f]{2})?(?:\s+([\d.]+)%)?\s*$/i.exec(colour[i]), s = new ActionDescriptor(), a = new ActionDescriptor();
+      if (!m) throw new Error("not a gradient colour: " + colour[i] + " (write #rrggbb or #rrggbbaa, then maybe a place such as 40%)");
+      var at = Math.round((m[3] ? m[3] / 100 : i / n) * 4096);
+      s.putObject(C("Clr "), C("RGBC"), rgbc(m[1])); s.putEnumerated(C("Type"), C("Clry"), C("UsrS")); s.putInteger(C("Lctn"), at); s.putInteger(C("Mdpn"), 50); cs.putObject(C("Clrt"), s);
+      a.putUnitDouble(C("Opct"), PC, m[2] ? parseInt(m[2], 16) / 2.55 : 100); a.putInteger(C("Lctn"), at); a.putInteger(C("Mdpn"), 50); as.putObject(C("TrnS"), a);
+    }
+    g.putString(C("Nm  "), "Custom"); g.putEnumerated(C("GrdF"), C("GrdF"), C("CstS")); g.putDouble(C("Intr"), 4096); g.putList(C("Clrs"), cs); g.putList(C("Trns"), as);
+    f.putBoolean(C("Dthr"), true); f.putUnitDouble(C("Angl"), C("#Ang"), (o && o.angle) || 0);
+    f.putEnumerated(C("Type"), C("GrdT"), C(o && o.radial ? "Rdl " : "Lnr ")); f.putObject(C("Grad"), C("Grdn"), g);
+    return {type: S("gradientLayer"), look: f};
+  }
+  /* One layer from one outline or a list of them. Inside one string, a second outline cuts a hole. o also takes at [x, y] and scale. */
+  function shape(name, data, colour, o) {
+    var list = new ActionList(), parts = data instanceof Array ? data : [data];
+    function P(v) { var a = new ActionDescriptor(); a.putUnitDouble(C("Hrzn"), PX, v[0]); a.putUnitDouble(C("Vrtc"), PX, v[1]); return a; }
+    for (var i = 0; i < parts.length; i++) {
+      var subs = subpaths(name, parts[i], o);
+      for (var s = 0; s < subs.length; s++) {
+        var c = new ActionDescriptor(), holder = new ActionList(), sub = new ActionDescriptor(), pts = new ActionList();
+        c.putEnumerated(S("shapeOperation"), S("shapeOperation"), S(s ? "xor" : "add")); sub.putBoolean(C("Clsp"), true);
+        for (var j = 0; j < subs[s].length; j++) {
+          var p = new ActionDescriptor(), q = subs[s][j];
+          p.putObject(C("Anch"), C("Pnt "), P(q.a));
+          if (q.i || q.o) { p.putObject(C("Bwd "), C("Pnt "), P(q.i || q.a)); p.putObject(C("Fwd "), C("Pnt "), P(q.o || q.a)); p.putBoolean(C("Smoo"), false); }
+          pts.putObject(C("Pthp"), p);
+        }
+        sub.putList(C("Pts "), pts); holder.putObject(C("Sbpl"), sub); c.putList(C("SbpL"), holder); list.putObject(C("PaCm"), c);
+      }
+    }
+    var ref = new ActionReference(), d = new ActionDescriptor(), l = new ActionDescriptor(), f = fill(colour, o), pc = new ActionDescriptor(), st = new ActionDescriptor();
+    ref.putClass(S("contentLayer")); d.putReference(C("null"), ref);
+    l.putObject(C("Type"), f.type, f.look);
+    pc.putList(S("pathComponents"), list); l.putObject(C("Shp "), S("pathClass"), pc);
+    st.putInteger(S("strokeStyleVersion"), 2); st.putBoolean(S("strokeEnabled"), false); st.putBoolean(S("fillEnabled"), true);
+    l.putObject(S("strokeStyle"), S("strokeStyle"), st);  // or the user's last stroke setting comes along
+    d.putObject(C("Usng"), S("contentLayer"), l); executeAction(C("Mk  "), d, NO);
+    return settle(doc.activeLayer, name, o);
+  }
+  function rect(name, x, y, w, h, colour, o) { return shape(name, R(x, y, w, h, o && o.r), colour, o); }
+  function oval(name, x, y, w, h, colour, o) { return shape(name, O(x, y, w, h), colour, o); }
+
+  // ---- type
+  function fontOf(name) {
+    var f = fontOf.seen || (fontOf.seen = {}), i;
+    if (f[name]) return f[name];
+    try { return f[name] = app.fonts.getByName(name); } catch (e) {}
+    throw new Error("font not installed: " + name + " (photoshop_list_fonts gives PostScript names)");  // Photoshop would silently draw another
+  }
+  /* x, y: top left of the letters themselves (top right with align "right", top middle with "center").
+     str: one string, or parts with their own looks: ["Sold out by ", ["11", {color: "#ff0"}]].
+     o: font (PostScript name), size, or fit (letters exactly this wide), color, tracking (1/1000 em), leading (px), align, caps,
+        box [w, h] (wraps, y is still the top of the letters), arc -100..100, taper -100..100 (lettering on a road), and settle's.
+     Returns {x, y, w, h, right, bottom, size, layer} to place the next line from. */
+  function text(name, str, x, y, o) {
+    o = o || {};
+    if (!o.font) throw new Error("\"" + name + "\": give a font by its PostScript name");
+    var parts = str instanceof Array ? str : [str], all = "", ranges = new ActionList(), size = o.size || 100, t = new ActionDescriptor(), at = new ActionDescriptor(), i;
+    for (i = 0; i < parts.length; i++) {
+      var own = parts[i] instanceof Array ? parts[i][1] : {}, s = String(parts[i] instanceof Array ? parts[i][0] : parts[i]).replace(/\r?\n/g, "\r"), from = all.length;
+      var get = function (k, d) { return own[k] != null ? own[k] : (o[k] != null ? o[k] : d); };
+      all += s;
+      var f = fontOf(get("font")), g = new ActionDescriptor(), st = new ActionDescriptor(), sz = own.size || size;
+      st.putString(S("fontPostScriptName"), f.postScriptName); st.putString(C("FntN"), f.family); st.putString(C("FntS"), f.style);
+      st.putUnitDouble(C("Sz  "), PX, sz); st.putInteger(C("Trck"), get("tracking", 0)); st.putObject(C("Clr "), C("RGBC"), rgbc(get("color", "#000")));
+      st.putBoolean(S("autoLeading"), !get("leading"));
+      if (get("leading")) st.putUnitDouble(C("Ldng"), PX, get("leading"));
+      if (get("caps")) st.putEnumerated(S("fontCaps"), S("fontCaps"), S("allCaps"));
+      g.putInteger(C("From"), from); g.putInteger(C("T   "), all.length); g.putObject(C("TxtS"), C("TxtS"), st); ranges.putObject(C("Txtt"), g);
+    }
+    var ref = new ActionReference(), d = new ActionDescriptor(), pl = new ActionList(), pr = new ActionDescriptor(), pst = new ActionDescriptor();
+    at.putUnitDouble(C("Hrzn"), PC, x / doc.width.as("px") * 100); at.putUnitDouble(C("Vrtc"), PC, (y + size) / doc.height.as("px") * 100);
+    t.putString(C("Txt "), all); t.putObject(C("TxtC"), C("Pnt "), at); t.putEnumerated(C("AntA"), C("Annt"), C("AnSm"));
+    if (o.box) {
+      var sl = new ActionList(), sh = new ActionDescriptor(), b4 = new ActionDescriptor();
+      b4.putDouble(C("Top "), 0); b4.putDouble(C("Left"), 0); b4.putDouble(C("Btom"), o.box[1]); b4.putDouble(C("Rght"), o.box[0]);
+      sh.putEnumerated(C("TEXT"), C("TEXT"), S("box")); sh.putObject(S("bounds"), C("Rctn"), b4); sl.putObject(S("textShape"), sh); t.putList(S("textShape"), sl);
+    }
+    t.putList(C("Txtt"), ranges);
+    pst.putEnumerated(C("Algn"), C("Alg "), C({right: "Rght", center: "Cntr"}[o.align] || "Left"));
+    pr.putInteger(C("From"), 0); pr.putInteger(C("T   "), all.length); pr.putObject(S("paragraphStyle"), S("paragraphStyle"), pst); pl.putObject(S("paragraphStyleRange"), pr); t.putList(S("paragraphStyleRange"), pl);
+    ref.putClass(C("TxLr")); d.putReference(C("null"), ref); d.putObject(C("Usng"), C("TxLr"), t); executeAction(C("Mk  "), d, NO);
+
+    var l = doc.activeLayer, ti = l.textItem, b;
+    if (o.fit) {
+      var k = o.fit / box(l).w; size *= k;
+      if (parts.length > 1 || o.leading) l.resize(k * 100, k * 100, AnchorPosition.TOPLEFT); else ti.size = px(size);
+    }
+    if (o.arc || o.taper) { ti.warpStyle = WarpStyle.ARC; ti.warpBend = o.arc || 0; ti.warpVerticalDistortion = o.taper || 0; }
+    if (o.arc && o.fit) l.resize(o.fit / box(l).w * 100, o.fit / box(l).w * 100, AnchorPosition.TOPLEFT);
+    settle(l, name, o); b = box(l);
+    l.translate(px(x - (o.align === "right" ? b.right : (o.align === "center" ? b.x + b.w / 2 : b.x))), px(y - b.y));
+    b = box(l); b.size = size;
+    return b;
+  }
+  /* Lines that all fill the same width, like painted signs: one text layer each. Returns the last line's box. */
+  function stack(name, lines, x, y, width, gap, o) {
+    var b, k, q = {};
+    for (k in o) q[k] = o[k];
+    q.fit = width;
+    for (var i = 0; i < lines.length; i++) b = text(name + "-" + (i + 1) + " | " + lines[i], lines[i], x, i ? b.bottom + gap : y, q);
+    return b;
+  }
+
+  function effects(o) {  // on the active layer
+    var e = new ActionDescriptor(), set = new ActionDescriptor(), ref = new ActionReference();
+    function on(d) { d.putBoolean(C("enab"), true); d.putBoolean(S("present"), true); d.putBoolean(S("showInDialog"), true); d.putEnumerated(C("Md  "), C("BlnM"), C("Nrml")); d.putUnitDouble(C("Opct"), PC, 100); return d; }
+    e.putUnitDouble(C("Scl "), PC, 100);
+    if (o.shade) {
+      var dx = o.shade[0], dy = o.shade[1], dist = Math.sqrt(dx * dx + dy * dy), n = Math.max(1, Math.min(10, Math.ceil(dist / 2))), list = new ActionList();
+      for (var i = 1; i <= n; i++) {  // several close copies make one solid block shade
+        var d = on(new ActionDescriptor());
+        d.putObject(C("Clr "), C("RGBC"), rgbc(o.shade[2])); d.putBoolean(C("uglg"), false);
+        d.putUnitDouble(C("lagl"), C("#Ang"), Math.atan2(dy, -dx) * 180 / Math.PI); d.putUnitDouble(C("Dstn"), PX, dist * i / n);
+        d.putUnitDouble(C("Ckmt"), PX, 0); d.putUnitDouble(C("blur"), PX, 0); d.putUnitDouble(C("Nose"), PC, 0); d.putBoolean(C("AntA"), true); d.putBoolean(S("layerConceals"), true);
+        list.putObject(C("DrSh"), d);
+      }
+      e.putList(S("dropShadowMulti"), list);
+    }
+    if (o.stroke) {
+      var f = on(new ActionDescriptor());
+      f.putEnumerated(C("Styl"), C("FStl"), C("OutF")); f.putEnumerated(C("PntT"), C("FrFl"), C("SClr"));
+      f.putUnitDouble(C("Sz  "), PX, o.stroke[0]); f.putObject(C("Clr "), C("RGBC"), rgbc(o.stroke[1])); e.putObject(C("FrFX"), C("FrFX"), f);
+    }
+    ref.putProperty(C("Prpr"), C("Lefx")); ref.putEnumerated(C("Lyr "), C("Ordn"), C("Trgt"));
+    set.putReference(C("null"), ref); set.putObject(C("T   "), C("Lefx"), e); executeAction(C("setd"), set, NO);
+  }
+
+  // ---- pictures, groups, copies
+  /* A picture as an embedded smart object, w px wide with its top left at x, y. Give h too and it is cropped to fill the box. */
+  function image(name, file, x, y, w, h, o) {
+    var f = new File(file), d = new ActionDescriptor(), l, b, k;
+    if (!f.exists) throw new Error("image not found: " + file);
+    d.putPath(C("null"), f); d.putEnumerated(C("FTcs"), C("QCSt"), C("Qcsa")); executeAction(C("Plc "), d, NO);
+    l = doc.activeLayer; b = box(l); k = h ? Math.max(w / b.w, h / b.h) : w / b.w;
+    l.resize(k * 100, k * 100, AnchorPosition.TOPLEFT); b = box(l);
+    l.translate(px(h ? x - (b.w - w) / 2 - b.x : x - b.x), px(h ? y - (b.h - h) / 2 - b.y : y - b.y));
+    if (h) {
+      doc.selection.select([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
+      var m = new ActionDescriptor(), at = new ActionReference();
+      m.putClass(C("Nw  "), C("Chnl")); at.putEnumerated(C("Chnl"), C("Chnl"), C("Msk ")); m.putReference(C("At  "), at); m.putEnumerated(C("Usng"), C("UsrM"), C("RvlS")); executeAction(C("Mk  "), m, NO);
+    }
+    return settle(l, name, o);
+  }
+  function idsOf(list) { var a = [], i; for (i = 0; i < list.length; i++) if (typeof list[i] === "number") a.push(list[i]); else a = a.concat(idsOf(list[i].kids)); return a; }
+  function group(name, fn) {
+    var up = here, g = {name: name, kids: []}; here = g.kids;
+    try { fn(); } finally { here = up; }
+    if (g.kids.length) here.push(g);
+    return g;
+  }
+  function makeGroups(list) {
+    for (var i = 0; i < list.length; i++) if (typeof list[i] !== "number") {
+      makeGroups(list[i].kids); pick(list[i].kids);
+      var r = new ActionReference(), f = new ActionReference(), d = new ActionDescriptor(), u = new ActionDescriptor();
+      r.putClass(S("layerSection")); d.putReference(C("null"), r); f.putEnumerated(C("Lyr "), C("Ordn"), C("Trgt")); d.putReference(C("From"), f);
+      u.putString(C("Nm  "), list[i].name); d.putObject(C("Usng"), S("layerSection"), u); executeAction(C("Mk  "), d, NO);
+      list[i] = doc.activeLayer.id;
+    }
+  }
+  /* A group (or layer) as one smart object. Its copies all change together when it is edited. */
+  function smart(g) {
+    for (var i = here.length - 1; i >= 0; i--) if (here[i] === g || here[i] === g.id) here.splice(i, 1);
+    pick(g.kids ? idsOf(g.kids) : [g.id]); executeAction(S("newPlacedLayer"), undefined, NO);
+    var l = settle(doc.activeLayer, g.name); top();
+    return l;
+  }
+  function top() { doc.activeLayer = doc.layers[0]; }  // new layers land above the active one, so the last one drawn must be active
+  /* A copy on top of everything drawn so far, its top left at x, y, k times the size. */
+  function copy(l, name, x, y, k, o) {
+    var c = l.duplicate(doc, ElementPlacement.PLACEATBEGINNING), b; doc.activeLayer = c;
+    if (k && k !== 1) c.resize(k * 100, k * 100, AnchorPosition.TOPLEFT);
+    b = box(c); c.translate(px(x - b.x), px(y - b.y));
+    return settle(c, name, o);
+  }
+  function drop(l) { for (var i = here.length - 1; i >= 0; i--) if (here[i] === l.id) here.splice(i, 1); pick([l.id]); executeAction(C("Dlt "), target(new ActionDescriptor(), "Lyr "), NO); top(); }
+  /* Fine grain over everything below: takes the plastic look off flat colour. 3 to 6 is plenty. */
+  function grain(amount, o) {
+    var l = doc.artLayers.add(), k = new SolidColor(); k.rgb.red = k.rgb.green = k.rgb.blue = 128;
+    doc.selection.selectAll(); doc.selection.fill(k); doc.selection.deselect();
+    l.applyAddNoise(amount, NoiseDistribution.GAUSSIAN, true); l.blendMode = BlendMode.SOFTLIGHT;
+    return settle(l, "texture | grain", o);
+  }
+
+  // ---- what check.py reads
+  function quote(s) {
+    for (var o = "\"", i = 0, c; i < s.length; i++) {
+      c = s.charCodeAt(i);
+      if (c === 34 || c === 92) o += "\\" + s.charAt(i);
+      else if (c < 32 || c > 126) o += "\\u" + ("0000" + c.toString(16)).slice(-4);
+      else o += s.charAt(i);
+    }
+    return o + "\"";
+  }
+  function json(v) {
+    var a = [], k;
+    if (v === null || v === undefined || (typeof v === "number" && !isFinite(v))) return "null";
+    if (typeof v === "string") return quote(v);
+    if (typeof v !== "object") return String(v);
+    if (v instanceof Array) { for (k = 0; k < v.length; k++) a.push(json(v[k])); return "[" + a.join(", ") + "]"; }
+    for (k in v) a.push(quote(k) + ": " + json(v[k]));
+    return "{" + a.join(", ") + "}";
+  }
+  // every size, face and colour in a text layer, with the scale a free transform added
+  function runsOf(l) {
+    var r = new ActionReference(); r.putIdentifier(C("Lyr "), l.id);
+    var key = executeActionGet(r).getObjectValue(S("textKey")), k = 1, runs = [], i;
+    if (key.hasKey(S("transform"))) {
+      var m = key.getObjectValue(S("transform")), v = function (n) { return m.hasKey(S(n)) ? m.getDouble(S(n)) : 0; };
+      k = Math.sqrt(Math.abs(v("xx") * v("yy") - v("xy") * v("yx"))) || 1;
+    }
+    var L = key.getList(S("textStyleRange"));
+    for (i = 0; i < L.count; i++) {
+      var q = L.getObjectValue(i), s = q.getObjectValue(S("textStyle")), base = s.hasKey(S("baseParentStyle")) ? s.getObjectValue(S("baseParentStyle")) : s;
+      var has = function (n) { return s.hasKey(S(n)) ? s : (base.hasKey(S(n)) ? base : null); }, g = function (n, type, d) { var w = has(n); return w ? w[type](S(n)) : d; };
+      var c = has("color") ? has("color").getObjectValue(S("color")) : null, auto = g("autoLeading", "getBoolean", true);
+      runs.push({from: q.getInteger(S("from")), to: q.getInteger(S("to")), size: g("size", "getUnitDoubleValue", 12) * k,
+        family: g("fontName", "getString", ""), style: g("fontStyleName", "getString", ""), found: g("fontAvailable", "getBoolean", true),
+        tracking: g("tracking", "getInteger", 0) / 1000, leading: auto ? null : g("leading", "getUnitDoubleValue", 0) * k,
+        caps: has("fontCaps") ? g("fontCaps", "getEnumerationValue") === S("allCaps") : false,
+        color: c && c.hasKey(C("Rd  ")) ? [Math.round(c.getDouble(C("Rd  "))), Math.round(c.getDouble(C("Grn "))), Math.round(c.getDouble(C("Bl  ")))] : null});
+    }
+    return runs;
+  }
+  function walk(set, fn, opacity, path) {
+    for (var i = set.layers.length - 1; i >= 0; i--) {  // bottom to top
+      var l = set.layers[i];
+      if (!l.visible) continue;
+      fn(l, opacity * l.opacity / 100, path);
+      if (l.typename === "LayerSet") walk(l, fn, opacity * l.opacity / 100, path.concat([l.name]));
+    }
+  }
+  function textColour(c) {  // of all selected text layers at once
+    var r = new ActionReference(), d = new ActionDescriptor(), st = new ActionDescriptor();
+    r.putProperty(C("Prpr"), C("TxtS")); r.putEnumerated(C("TxLr"), C("Ordn"), C("Trgt")); d.putReference(C("null"), r);
+    st.putObject(C("Clr "), C("RGBC"), rgbc(c)); d.putObject(C("T   "), C("TxtS"), st); executeAction(C("setd"), d, NO);
+  }
+  function save(d, dir, stem, end) {
+    var o = new PNGSaveOptions(); o.compression = 1; o.interlaced = false;
+    d.saveAs(new File(dir.fsName + "/" + stem + end + ".png"), o, true, Extension.LOWERCASE);
+  }
+  /* Save the PSD, then write three pictures and a list of layers for check.py: the ad, the ad without its live text, and the
+     text alone. Works on a copy, so the document keeps its state. */
+  function out(d, built) {
+    var file; try { file = d.fullName; } catch (e) { throw new Error("save the document in the job's designs folder first"); }
+    var edited = !built && changed(new File(file.fsName), d);
+    var opt = new PhotoshopSaveOptions(); opt.embedColorProfile = true; opt.layers = true; d.saveAs(file, opt, false, Extension.LOWERCASE);
+    file = new File(file.fsName);
+    var stem = decodeURI(file.name).replace(/\.[^.]+$/, ""), dir = new Folder(file.parent.parent.fsName + "/exports/photoshop"), list = [], ids = [], boxes = [], problems = [], i, j;
+    if (!dir.parent.exists) dir.parent.create();
+    if (!dir.exists) dir.create();
+    if (!dir.exists) throw new Error("can't write to " + dir.fsName);
+    var tmp = d.duplicate(stem + " (export copy)", false);
+    try {
+      walk(tmp, function (l, opacity, path) {
+        var b = box(l), item = {name: l.name, groups: path, opacity: opacity, box: [b.x, b.y, b.w, b.h]};
+        if (l.typename === "LayerSet") item.kind = "group";
+        else if (l.kind === LayerKind.TEXT) {
+          var ti = l.textItem;
+          item.kind = "text"; item.id = ids.length; item.text = ti.contents.replace(/[\r\u0003]/g, "\n"); item.runs = runsOf(l);
+          try { item.align = String(ti.justification).replace("Justification.", "").toLowerCase(); } catch (e) { item.align = "left"; }
+          for (i = 0; i < item.runs.length; i++) if (!item.runs[i].found) problems.push({kind: "font", what: item.runs[i].family + " has no font file in Photoshop, so another face is drawn"});
+          if (ti.kind === TextType.PARAGRAPHTEXT) {  // words that don't fit a text box disappear: give a copy of it room and compare
+            var q = l.duplicate(); q.textItem.height = px(q.textItem.height.as("px") * 3 + 200); item.cut = box(q).h > b.h + 2; q.remove();
+          }
+          ids.push(l.id); boxes.push([b.x, b.y, b.right, b.bottom, item.runs[0].size]);
+        } else item.kind = l.kind === LayerKind.SMARTOBJECT ? "image" : (l.kind === LayerKind.SOLIDFILL || l.kind === LayerKind.GRADIENTFILL ? "shape" : "layer");
+        list.push(item);
+      }, 1, []);
+      save(tmp, dir, stem, "");
+      if (ids.length) {
+        pick(ids); executeAction(C("Hd  "), target(new ActionDescriptor(), "Lyr "), NO);
+        save(tmp, dir, stem, "-bare");
+        var ground = tmp.artLayers.add(), black = new SolidColor(); black.rgb.red = black.rgb.green = black.rgb.blue = 0;
+        tmp.selection.selectAll(); tmp.selection.fill(black); tmp.selection.deselect(); ground.move(tmp, ElementPlacement.PLACEATBEGINNING);
+        pick(ids); executeAction(C("Shw "), target(new ActionDescriptor(), "Lyr "), NO);
+        var mv = target(new ActionDescriptor(), "Lyr "), to = new ActionReference(); to.putEnumerated(C("Lyr "), C("Ordn"), C("Frnt")); mv.putReference(C("T   "), to); executeAction(C("move"), mv, NO);
+        try { executeAction(S("disableLayerStyle"), target(new ActionDescriptor(), "Lyr "), NO); } catch (e) {}
+        textColour([255, 255, 255]);
+        for (i = 0; i < ids.length; i++) {  // neighbours get another colour, so that touching letters can be told apart
+          var used = {}, n = 0;
+          for (j = 0; j < i; j++) { var a = boxes[i], z = boxes[j], g = Math.min(a[4], z[4]) * .08; if (a[0] - g < z[2] && z[0] - g < a[2] && a[1] - g < z[3] && z[1] - g < a[3]) used[boxes[j][5]] = true; }
+          while (used[n]) n++;
+          boxes[i][5] = n;
+          if (n) { pick([ids[i]]); textColour([255 - 40 * Math.min(n, 6), 255, 255]); }
+        }
+        save(tmp, dir, stem, "-text");
+      }
+    } finally { tmp.close(SaveOptions.DONOTSAVECHANGES); app.activeDocument = d; }
+    for (i = 0, j = 0; i < list.length; i++) if (list[i].kind === "text") list[i].mark = 255 - 40 * Math.min(boxes[j++][5] || 0, 6);
+    var info = new File(dir.fsName + "/" + stem + ".json");
+    info.encoding = "UTF-8"; info.lineFeed = "Unix"; info.open("w");
+    info.write(json({psd: file.fsName, bytes: file.length, edited: edited, w: d.width.as("px"), h: d.height.as("px"), layers: list, problems: problems})); info.close();
+    return ids.length;
+  }
+
+  function quietly(fn) {  // pixels as units and no dialogs while the script runs; the user's own settings come back after it
+    var p = app.preferences, old = [p.rulerUnits, p.typeUnits, app.displayDialogs];
+    p.rulerUnits = Units.PIXELS; p.typeUnits = TypeUnits.PIXELS; app.displayDialogs = NO;
+    try { return fn(); } finally { p.rulerUnits = old[0]; p.typeUnits = old[1]; app.displayDialogs = old[2]; }
+  }
+  // true when someone changed the PSD after the kit built it: by hand, or with other tools
+  function changed(file, open) {
+    if (open && !open.saved) return true;
+    if (!file.exists) return false;
+    var info = new File(file.parent.parent.fsName + "/exports/photoshop/" + decodeURI(file.name).replace(/\.[^.]+$/, ".json")), t = "";
+    if (info.exists) { info.encoding = "UTF-8"; info.open("r"); t = info.read(); info.close(); }
+    var b = /"bytes": (\d+)/.exec(t);
+    return !b || +b[1] !== file.length || /"edited": true/.test(t);
+  }
+  /* Make the document its name describes, draw, save the PSD and export. Building again replaces that one PSD, but not when it
+     was changed since: work done by hand would be lost. ad(path, fn, {replace: true}) does it anyway. */
+  function ad(psd, fn, o) {
+    var f = new File(String(psd).replace(/\.jsx$/i, ".psd")), m = /[-_ ](\d{2,4})x(\d{2,4})(?:x(\d{1,2}))?\.psd$/i.exec(decodeURI(f.name)), t0 = new Date();
+    if (!m) throw new Error("name the file by its size: designs/<direction>-1080x1350.psd");
+    var w = +m[1], h = +m[2], n = +(m[3] || 1), i, texts, name = decodeURI(f.name).replace(/\.psd$/i, "");
+    return quietly(function () {
+      if (!f.parent.exists) f.parent.create();
+      var mine = null;
+      for (i = 0; i < app.documents.length; i++) try { if (app.documents[i].fullName.fsName === f.fsName) mine = app.documents[i]; } catch (e) {}  // never saved: no path, not ours
+      if (!(o && o.replace) && changed(f, mine)) throw new Error(decodeURI(f.name) + " was changed after it was built, by hand or with other tools, and building again would erase that. Change the open "
+        + "document and run smad.again(), build under another name, or pass {replace: true} if those changes may go.");
+      if (mine) mine.close(SaveOptions.DONOTSAVECHANGES);
+      doc = null; tree = here = [];
+      try {
+        doc = app.documents.add(px(w * n), px(h), 72, name, NewDocumentMode.RGB, DocumentFill.WHITE, 1, BitsPerChannelType.EIGHT, "sRGB IEC61966-2.1");
+        for (i = 1; i < n; i++) doc.guides.add(Direction.VERTICAL, px(w * i));
+        $.global.smadDraw = function () { fn(); makeGroups(tree); };
+        doc.suspendHistory("Build the ad", "$.global.smadDraw()");
+        var o = new PhotoshopSaveOptions(); o.embedColorProfile = true; o.layers = true; doc.saveAs(f, o, false, Extension.LOWERCASE);
+        var t1 = new Date(); texts = out(doc, true);
+        return "built " + name + ".psd (" + w * n + "x" + h + ", document id " + doc.id + "): " + idsOf(tree).length + " top-level layers, " + texts + " text layers, drawn in "
+          + ((t1 - t0) / 1000).toFixed(1) + " s, exported in " + ((new Date() - t1) / 1000).toFixed(1) + " s. Next: check.py design <job> <job>/designs/*.psd";
+      } catch (e) {
+        if (doc) try { doc.close(SaveOptions.DONOTSAVECHANGES); } catch (x) {}
+        throw new Error(String(e.message || e).replace(/^General Photoshop error[^\n]*\n- /, "Photoshop: ") + (e.line ? " (line " + e.line + (e.fileName ? " of " + decodeURI(File(e.fileName).name) : "") + ")" : ""));
+      }
+    });
+  }
+  /* After changing the open PSD with other tools or by hand: save it and export again. */
+  function again() { return quietly(function () { var d = app.activeDocument; return "exported " + d.name + ", " + out(d) + " text layers. Next: check.py design <job> <job>/designs/*.psd"; }); }
+
+  return {ad: ad, again: again, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, drop: drop, grain: grain};
+})();
+var ad = smad.ad, R = smad.R, O = smad.O, shape = smad.shape, rect = smad.rect, oval = smad.oval, text = smad.text, stack = smad.stack,
+    image = smad.image, group = smad.group, smart = smad.smart, copy = smad.copy, drop = smad.drop, grain = smad.grain;

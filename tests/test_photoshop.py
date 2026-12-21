@@ -1,0 +1,128 @@
+"""Ads built in Photoshop: the reader that turns its exports into what the checks need, and the rules ExtendScript sets.
+Photoshop itself isn't needed: the exports are drawn here, with answers known beforehand."""
+import json
+import re
+import unittest
+
+from tests.test_skill import SCRIPTS, T, run
+
+FIELD, INK = (255, 194, 14), (11, 61, 38)  # 7.59:1
+
+
+def psd(job, name, size, texts, field=FIELD, covered=(), scale=1, **info):
+    """A PSD's worth of files. texts: (layer name, words, x, y, w, h, colour, mark); the letters are upright bars."""
+    from PIL import Image, ImageDraw
+    d, out = T / job / "designs", T / job / "exports" / "photoshop"
+    d.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
+    (d / f"{name}.psd").write_bytes(b"8BPS" + b"0" * 500)
+    W, H = (v * scale for v in size)
+    real, bare, mask = Image.new("RGB", (W, H), field), Image.new("RGB", (W, H), field), Image.new("RGB", (W, H))
+    # the picture behind the text; the validator calls one flat colour blank
+    for im in (real, bare):
+        ImageDraw.Draw(im).rectangle([0, H * .75, W, H * .8], fill=(20, 60, 120))
+    layers = [{"name": "background | field", "groups": [], "opacity": 1, "box": [0, 0, W, H], "kind": "shape"}]
+    for n, (layer, words, x, y, w, h, colour, mark) in enumerate(texts):
+        x, y, w, h = (v * scale for v in (x, y, w, h))
+        bar = max(4, h // 5)
+        for bx in range(x, x + w - bar + 1, bar * 2):
+            box = [bx, y, bx + bar - 1, y + h - 1]
+            if layer not in covered:
+                ImageDraw.Draw(real).rectangle(box, fill=colour)
+            ImageDraw.Draw(mask).rectangle(box, fill=(mark, 255, 255))
+        run_ = {"from": 0, "to": len(words), "size": h * 1.4, "family": "Anton", "style": "Regular", "found": True, "tracking": 0, "leading": None, "caps": False, "color": list(colour)}
+        layers.append({"name": layer, "groups": [], "opacity": 1, "box": [x, y, w, h], "kind": "text", "id": n, "text": words, "runs": [run_], "align": "left", "mark": mark})
+    for im, end in ((real, ""), (bare, "-bare"), (mask, "-text")):
+        im.save(out / f"{name}{end}.png")
+    (out / f"{name}.json").write_text(json.dumps({"psd": name, "bytes": 504, "w": W, "h": H, "layers": layers, "problems": [], **info}), encoding="utf-8")
+    return T / job, d / f"{name}.psd"
+
+
+HEAD = ("headline | sold out", "Sold out by noon", 80, 120, 800, 170, INK, 255)
+LOGO = ("logo | crumb", "Crumb", 80, 900, 200, 60, INK, 255)
+
+
+class Photoshop(unittest.TestCase):
+    def layout(self, job, stem):
+        return json.loads((job / "exports" / f"{stem}.layout.json").read_text(encoding="utf-8"))
+
+    def test_a_psd_is_checked_without_html(self):
+        job, f = psd("ps1", "tin-1080x1350", (1080, 1350), [HEAD, LOGO])
+        r = run("check.py", "design", job, f)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        L = self.layout(job, "tin-1080x1350")
+        head = next(e for e in L["elements"] if e["kind"] == "text")
+        self.assertAlmostEqual(head["measured"]["contrast"], 7.59, delta=.05)  # the colours' own ratio
+        self.assertEqual((head["role"], head["measured"]["ink"]["y"], head["measured"]["hidden_letters"]), ("headline", 120, 0))
+        self.assertIn("logo", {e["role"] for e in L["elements"] if e["kind"] == "role"})
+        self.assertIn("reused", run("check.py", "design", job, f).stdout)
+
+    def test_flaws_in_a_psd_are_found(self):
+        pale = ("body | small", "Baked once", 80, 400, 500, 60, (240, 214, 120), 255)
+        near = ("body | near", "at five", 80, 460, 500, 60, INK, 215)
+        job, f = psd("ps2", "bad-1080x1350", (1080, 1350), [HEAD, pale, near, LOGO], covered=("logo | crumb",))
+        out = run("check.py", "design", job, f).stdout
+        for flaw in ('contrast: "Baked once"', '"Baked once" and "at five" touch', 'letters in "Crumb" can\'t be seen'):
+            self.assertIn(flaw, out)
+
+    def test_one_wide_psd_becomes_slides(self):
+        on2 = ("logo | crumb", "Crumb", 1160, 900, 200, 60, INK, 255)
+        job, f = psd("ps3", "roll-1080x1350x2", (2160, 1350), [HEAD, ("headline | two", "Come early", 1160, 120, 800, 170, INK, 255), on2])
+        r = run("check.py", "design", job, f)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        one, two = self.layout(job, "roll-1-1080x1350"), self.layout(job, "roll-2-1080x1350")
+        self.assertEqual([[e["text"] for e in L["elements"] if e["kind"] == "text"] for L in (one, two)], [["Sold out by noon"], ["Come early", "Crumb"]])
+        self.assertEqual(two["elements"][0]["box"]["x"], 80)
+        self.assertNotIn("logo:", r.stdout)  # the set carries it once
+        self.assertTrue((job / "exports" / "roll-strip.png").is_file())
+
+    def test_double_size_and_nameless_documents(self):
+        job, f = psd("ps4", "tin-1080x1350", (1080, 1350), [HEAD, LOGO], scale=2)
+        r = run("check.py", "design", job, f)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.layout(job, "tin-1080x1350")["elements"][0]["box"]["x"], 80)
+        job, f = psd("ps5", "poster", (1200, 1500), [HEAD, LOGO])
+        r = run("check.py", "design", job, f)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("poster.psd@1200x1500", r.stdout)
+
+    def test_an_old_export_is_refused_with_the_line_to_run(self):
+        job, f = psd("ps6", "tin-1080x1350", (1080, 1350), [HEAD, LOGO], bytes=9)
+        r = run("check.py", "design", job, f)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("smad.again()", r.stderr)
+        (job / "exports" / "photoshop" / "tin-1080x1350.json").unlink()
+        self.assertIn("no export", run("check.py", "design", job, f).stderr)
+
+    def test_the_gate_watches_psds(self):
+        job, f = psd("ps7", "tin-1080x1350", (1080, 1350), [HEAD, LOGO])
+        self.assertIn("designs not checked", run("check.py", "gate", job).stdout)
+        run("check.py", "design", job, f)
+        psd("ps7", "other-1080x1350", (1080, 1350), [HEAD, LOGO])
+        self.assertIn("never checked: other-1080x1350.psd", run("check.py", "gate", job).stdout)
+        f.write_bytes(f.read_bytes() + b"1")
+        self.assertIn("changed after its check", run("check.py", "gate", job).stdout)
+
+    def test_the_kit_keeps_to_what_extendscript_reads_right(self):
+        src = (SCRIPTS / "photoshop_kit.jsx").read_text(encoding="utf-8")
+        code = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+        code = re.sub(r'"(?:\\.|[^"\\\n])*"|/(?![/*\s])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])+/[gim]*(?=[.,;)\]])', '""', code)
+        code = re.sub(r"//[^\n]*", "", code)
+        self.assertIsNone(re.search(r"=>|`|\b(let|const|class)\s|\bJSON\.|\.(trim|forEach|map|filter|includes|padStart)\(|,\s*[\]}]", code))
+        # it reads a || b && c and a ? b : c ? d : e the wrong way round, so each needs parentheses
+        stack, bad, line = [set()], [], 1
+        for tok in re.findall(r"\n|&&|\|\||[?;,(){}\[\]]", code):
+            line += tok == "\n"
+            if tok in "([{":
+                stack.append(set())
+            elif tok in ")]}":
+                stack.pop()
+                if tok == "}":
+                    stack[-1].clear()
+            elif tok in ";,":
+                stack[-1].clear()
+            elif tok != "\n":
+                if (tok == "?" and "?" in stack[-1]) or (tok != "?" and stack[-1] & {"&&", "||"} - {tok}):
+                    bad.append(line)
+                stack[-1].add(tok)
+        self.assertEqual(bad, [], "mixed || and &&, or ? inside ?, without parentheses near these lines (comments removed)")

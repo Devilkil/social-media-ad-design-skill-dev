@@ -30,7 +30,7 @@ def jsonl(p):
 def text_files():
     skip = {".git", "__pycache__", ".venv"}
     return [p for p in ROOT.rglob("*") if p.is_file() and not skip & set(p.parts)
-            and p.suffix in {".md", ".py", ".js", ".json", ".jsonl", ".html", ".yml", ".yaml", ".txt"}]
+            and p.suffix in {".md", ".py", ".js", ".jsx", ".json", ".jsonl", ".html", ".yml", ".yaml", ".txt"}]
 
 
 class Package(unittest.TestCase):

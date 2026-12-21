@@ -22,7 +22,8 @@ Mark lettering that is part of a picture (a calendar's dates, a pack label) with
 Meta recommends 1440px-wide uploads: add --scale 1.3334 (1080x1350 -> 1440x1800).
 
 Examples:
-  py render.py designs/d1.html --format 1080x1350
+  py render.py designs/d1-1080x1350.html
+  py render.py designs/d1-1080x1350x4.html      # one design four slides wide, cut into d1-1 … d1-4
   py render.py designs/d1.html --format 1080x1350 --format 1080x1920 --format 1080x1080 --thumb
   py render.py designs/*.html --outdir exports --scale 2
 Requires: pip install playwright && python -m playwright install chromium
@@ -36,7 +37,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, eprint, expand, export_stem, parse_format, sizes_for  # noqa: E402
+from _common import cli, eprint, expand, export_stem, parse_format, sizes_for, slide_of  # noqa: E402
 
 LAYOUT_JS = r"""
 (canvasSel) => {
@@ -44,6 +45,7 @@ LAYOUT_JS = r"""
   const root = canvas || document.body;
   const cb = canvas ? canvas.getBoundingClientRect() : {left:0, top:0, width: innerWidth, height: innerHeight, right: innerWidth, bottom: innerHeight};
   const out = {canvas: {w: cb.width, h: cb.height}, elements: [], problems: []};
+  const elsewhere = (r) => root.hasAttribute('data-smad-slide') && (r.right <= cb.left || r.left >= cb.right);  // on another slide
   const vis = (el) => { const s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none'; };
   const box = (r) => ({x: Math.round(r.left - cb.left), y: Math.round(r.top - cb.top), w: Math.round(r.width), h: Math.round(r.height)});
   // type size as drawn: CSS size times every transform / SVG viewBox scale above it
@@ -146,7 +148,7 @@ LAYOUT_JS = r"""
     const range = document.createRange(); range.selectNodeContents(el);
     const svg = el instanceof SVGElement;
     const r = svg ? el.getBoundingClientRect() : range.getBoundingClientRect();
-    if (r.width < 1 || r.height < 1) continue;
+    if (r.width < 1 || r.height < 1 || elsewhere(r)) continue;
     const s = getComputedStyle(el), txt = (svg ? el.textContent : el.innerText).replace(/\s+/g, ' ').trim();
     const roleEl = el.closest('[data-role]'), fam = s.fontFamily.split(',')[0].replace(/["']/g, '').trim();
     const fs = parseFloat(s.fontSize) * scaleOf(el), bleed = !!el.closest('[data-bleed]'), reach = reachOf(el);
@@ -165,9 +167,10 @@ LAYOUT_JS = r"""
   for (const el of root.querySelectorAll('[data-role]')) {
     if (!vis(el)) continue;
     const r = el.getBoundingClientRect();
+    if (elsewhere(r)) continue;
     out.elements.push({kind: 'role', role: el.dataset.role, box: box(r), bleed: !!el.closest('[data-bleed]')});
   }
-  out.images = [...root.querySelectorAll('img')].filter(i => vis(i) && i.naturalWidth).slice(0, 12).map(i => ({src: (i.getAttribute('src') || '').slice(-60), box: box(i.getBoundingClientRect())}));
+  out.images = [...root.querySelectorAll('img')].filter(i => vis(i) && i.naturalWidth && !elsewhere(i.getBoundingClientRect())).slice(0, 12).map(i => ({src: (i.getAttribute('src') || '').slice(-60), box: box(i.getBoundingClientRect())}));
   for (const i of root.querySelectorAll('img')) if (vis(i) && i.complete && !i.naturalWidth) out.problems.push({kind: 'image', what: (i.getAttribute('src') || '(no src)').slice(0, 120)});
   out.problems = [...new Map(out.problems.map(p => [p.kind + p.what, p])).values()];
   return out;
@@ -260,7 +263,7 @@ def measure_text(page, shoot, layout: dict, scale: float) -> None:
     those pixels gives the contrast a viewer sees, whatever mix of opacity, gradients, colour formats or
     overlays produced it. Also finds text blocks whose letters touch."""
     import numpy as np
-    from visual_analysis import rel_lum_array
+    from visual_analysis import read_letters
     texts = [e for e in layout["elements"] if e["kind"] == "text"]
     if not texts:
         return
@@ -312,27 +315,14 @@ def measure_text(page, shoot, layout: dict, scale: float) -> None:
         letters = e.pop("chars", [])
         mine = alone.get(e["id"], cover)
         c = mine[ys, xs]
-        peak = int(c.max()) if c.size else 0
-        if peak < 8:
+        got = read_letters(real[ys, xs], bare[ys, xs], c, e["font_size"] * scale)
+        if not got:
             e["measured"] = {"visible": False}
             continue
-        core = c >= 0.85 * peak
-        gone = sum(1 for b in letters if not mine[window(b)].size or mine[window(b)].max() < 0.25 * peak)
-        la, lb = rel_lum_array(real[ys, xs].reshape(-1, 3)), rel_lum_array(bare[ys, xs].reshape(-1, 3))
-        r2 = np.where(core, ((np.maximum(la, lb) + .05) / (np.minimum(la, lb) + .05)).reshape(c.shape), 0)
-        # Smoothed edge pixels read weaker than the stroke they belong to, so each takes the best value within
-        # about a stroke's width. A whole letter on a bad patch of background still reads as bad.
-        for _ in range(min(8, max(2, round(e["font_size"] * scale * .07)))):
-            g = r2.copy()
-            g[1:] = np.maximum(g[1:], r2[:-1]); g[:-1] = np.maximum(g[:-1], r2[1:])
-            g[:, 1:] = np.maximum(g[:, 1:], r2[:, :-1]); g[:, :-1] = np.maximum(g[:, :-1], r2[:, 1:])
-            r2 = g
-        ratio = r2[core]
-        ry, rx = np.flatnonzero(core.any(1)), np.flatnonzero(core.any(0))
-        ink = {"x": round((xs.start + int(rx[0])) / scale, 1), "y": round((ys.start + int(ry[0])) / scale, 1),
-               "w": round(int(rx[-1] - rx[0] + 1) / scale, 1), "h": round(int(ry[-1] - ry[0] + 1) / scale, 1)}
-        e["measured"] = {"visible": True, "ink": ink, "hidden_letters": round(gone / max(1, len(letters)), 3), "contrast": round(float(np.median(ratio)), 2), "contrast_low": round(float(np.percentile(ratio, 10)), 2),
-                         "share_below_3": round(float((ratio < 2.95).mean()), 3), "share_below_4_5": round(float((ratio < 4.45).mean()), 3)}
+        x, y, w, h = got.pop("ink")
+        gone = sum(1 for b in letters if not mine[window(b)].size or mine[window(b)].max() < 0.25 * c.max())
+        e["measured"] = {"visible": True, "ink": {"x": round((xs.start + x) / scale, 1), "y": round((ys.start + y) / scale, 1), "w": round(w / scale, 1), "h": round(h / scale, 1)},
+                         "hidden_letters": round(gone / max(1, len(letters)), 3), **got}
 
     # letters touching letters
     hits = []
@@ -396,7 +386,8 @@ def local_files(urls: list[str], html_path: Path) -> list[str]:
 
 
 def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, browser, art: bool = False) -> Path:
-    w, h = parse_format(fmt)
+    size, slide, slides = slide_of(fmt)
+    w, h = parse_format(size)
     ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=scale)
     page = ctx.new_page()
     failed: list[str] = []
@@ -406,7 +397,7 @@ def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, b
     page.on("response", lambda r: failed.append(r.url) if r.status >= 400 else None)
     set_fmt = (f"(()=>{{const d=document.documentElement; if(!d) return;"
                f"d.dataset.format='{w}x{h}'; d.dataset.ratio='{ratio_name(w, h)}';"
-               f"d.style.setProperty('--w','{w}px'); d.style.setProperty('--h','{h}px');}})()")
+               f"d.style.setProperty('--w','{w}px'); d.style.setProperty('--h','{h}px'); d.style.setProperty('--slides','{slides}');}})()")
     # set early for page scripts that read it, and again after parse (the <html> element doesn't exist yet at init)
     page.add_init_script(f"document.addEventListener('DOMContentLoaded',()=>{set_fmt});")
     page.goto(html_path.resolve().as_uri(), wait_until="networkidle")
@@ -419,14 +410,19 @@ def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, b
         if page.query_selector(cand):
             sel = cand
             break
-    stem = export_stem(html_path.stem, f"{w}x{h}")
-    png = outdir / f"{stem}.png"
+    if slides > 1 and not sel:
+        raise ValueError(f"{html_path.name}: a carousel needs one data-canvas element, {slides} slides wide")
+    png = outdir / f"{export_stem(html_path.stem, fmt)}.png"
     if sel:
-        el = page.query_selector(sel)
-        bb = el.bounding_box()
-        if abs(bb["width"] - w) > 1 or abs(bb["height"] - h) > 1:
-            eprint(f"  warning: canvas is {bb['width']:.0f}x{bb['height']:.0f}, expected {w}x{h} — size it with var(--w)/var(--h) or fixed px")
-        el.screenshot(path=str(png))
+        bb = page.query_selector(sel).bounding_box()
+        if abs(bb["width"] - w * slides) > 1 or abs(bb["height"] - h) > 1:
+            eprint(f"  warning: canvas is {bb['width']:.0f}x{bb['height']:.0f}, expected {w * slides}x{h} — size it with var(--w)/var(--h) or fixed px")
+        if slides > 1:  # a window one slide wide over the wide design
+            page.evaluate("""([sel, x, w, h]) => { const c = document.querySelector(sel), box = document.createElement('div');
+              box.dataset.smadSlide = ''; box.style.cssText = `position:relative;width:${w}px;height:${h}px;overflow:hidden`;
+              c.before(box); box.append(c); Object.assign(c.style, {position: 'absolute', left: -x + 'px', top: '0', margin: '0'}); }""", [sel, (slide - 1) * w, w, h])
+            sel = "[data-smad-slide]"
+        page.query_selector(sel).screenshot(path=str(png))
     else:
         page.screenshot(path=str(png), clip={"x": 0, "y": 0, "width": w, "height": h})
     layout = page.evaluate(LAYOUT_JS, sel)
@@ -447,7 +443,7 @@ def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, b
     measure_text(page, shoot, layout, scale)
     for pr in layout["problems"]:
         eprint(f"  warning: {pr['what']}" if " has no " in pr["what"] else f"  warning: {pr['kind']} did not load: {pr['what']}")
-    layout.update({"format": f"{w}x{h}", "source": str(html_path), "scale": scale,
+    layout.update({"format": size, **({"slide": [slide, slides]} if slides > 1 else {}), "source": str(html_path), "scale": scale,
                    "deps": local_files(used, html_path)})
     png.with_suffix(".layout.json").write_text(json.dumps(layout, indent=1), encoding="utf-8")
     if art:  # everything except live text, for the artwork layer under editable type in Photoshop or Figma
@@ -456,7 +452,7 @@ def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, b
                                    "-webkit-text-stroke:0!important;caret-color:transparent!important}"
                                    "text:not([data-art] text){fill:transparent!important;stroke:none!important}")
         page.wait_for_timeout(50)
-        artp = outdir / f"{stem}-art.png"
+        artp = png.with_name(png.stem + "-art.png")
         (page.query_selector(sel).screenshot(path=str(artp)) if sel
          else page.screenshot(path=str(artp), clip={"x": 0, "y": 0, "width": w, "height": h}))
     if thumb:

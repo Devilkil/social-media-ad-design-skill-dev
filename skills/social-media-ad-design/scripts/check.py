@@ -3,7 +3,7 @@
 
   py check.py budget   <job> --depth fast            (or --tools 15 --tokens 120000)
   py check.py concepts <job> --category coffee --file <job>/concepts/concepts.md
-  py check.py design   <job> <job>/designs/*.html      # each file at the size in its name; or --format 1080x1920
+  py check.py design   <job> <job>/designs/*.html      # or *.psd; each file at the size in its name, or --format 1080x1920
   py check.py read     <job> "what the reader said the ad means" --understood yes --by subagent [--design a.html]
   py check.py review   <job> --by cd=8,ad=7,audience=9 [--blocker "claim needs proof"]
   py check.py gate     <job>
@@ -157,19 +157,24 @@ def find_brief(job: Path) -> Path | None:
 
 
 def live(job: Path, files: dict) -> dict:
-    """Design receipts whose HTML still exists."""
+    """Design receipts whose source file still exists."""
     return {k: r for k, r in files.items() if r.get("src") and (job / r["src"]).is_file()}
+
+
+def psd(f: Path) -> bool:
+    return f.suffix.lower() in (".psd", ".psb")
 
 
 def cmd_design(a):
     import design_validation
     import slop_check
     from PIL import Image
-    from _common import export_stem, parse_format, sizes_for
+    from _common import export_stem, parse_format, sizes_for, slide_of
+    from photoshop_layout import page, sizes
     job = Path(a.job)
     out = Path(a.outdir) if a.outdir else job / "exports"
     asked = ["x".join(map(str, parse_format(f))) for f in a.format or []]
-    files = [Path(p) for p in expand(a.html)]
+    files = [Path(p) for p in expand(a.designs)]
     out.mkdir(parents=True, exist_ok=True)
     old = live(job, receipts(job).get("design", {}).get("files", {}))
     bf = find_brief(job)
@@ -177,7 +182,7 @@ def cmd_design(a):
     todo, results = [], {}
     taken = {r["png"]: r["src"] for r in old.values()}
     for f in files:
-        for fmt in sizes_for(f, files, asked):
+        for fmt in sizes(f) if psd(f) else sizes_for(f, files, asked):
             src = rel(f, job)
             key, target = f"{src}@{fmt}", rel(out / f"{export_stem(f.stem, fmt)}.png", job)
             if taken.setdefault(target, src) != src:
@@ -188,6 +193,10 @@ def cmd_design(a):
                 results[key] = {**prev, "reused": True}  # unchanged since the last render: no browser
             else:
                 todo.append((f, fmt, key, src))
+    for f, fmt, key, src in [t for t in todo if psd(t[0])]:  # Photoshop already drew these
+        png = page(f.resolve(), fmt, out)
+        results[key] = {"src": src, "png": rel(png, job), "deps": [], "hash": digest(f), "png_hash": file_hash(png)}
+    todo = [t for t in todo if not psd(t[0])]
     if todo:
         import render as R
         from playwright.sync_api import sync_playwright
@@ -209,14 +218,31 @@ def cmd_design(a):
                 th = im.copy()
             th.thumbnail((200, 400))
             th.save(png.with_name(png.stem + "-200.png"))
-            v = design_validation.validate(png, key.rsplit("@", 1)[1], "story" if ratio < .6 else "landscape" if ratio > 1.3 else "feed", None)
-            s, sh = slop_check.check(png), slop_check.check(job / r["src"])
+            v = design_validation.validate(png, slide_of(key.rsplit("@", 1)[1])[0], "story" if ratio < .6 else "landscape" if ratio > 1.3 else "feed", None)
+            s = slop_check.check(png)
+            sh = {"score": 0, "findings": []} if psd(Path(r["src"])) else slop_check.check(job / r["src"])
             order = {"ERROR": 0, "WARN": 1}
             r.update(errors=v["errors"], warnings=v["warnings"], slop=max(s["score"], sh["score"]),
                      issues=[f"{i['level']} {i['check']}: {i['msg']}" for i in sorted(v["issues"], key=lambda i: order.get(i["level"], 2))][:8],
-                     slop_notes=list(dict.fromkeys(f"{x['found']}: {x['why']}" for x in sorted(s["findings"] + sh["findings"], key=lambda x: -x["weight"])))[:4])
+                     logo=not any(i["check"] == "logo" for i in v["issues"]), slop_notes=list(dict.fromkeys(f"{x['found']}: {x['why']}" for x in sorted(s["findings"] + sh["findings"], key=lambda x: -x["weight"])))[:4])
             r["state"] = "FAIL" if r["errors"] or r["slop"] >= 6 else "PASS"
-        c = r["claims"] = claims(png, brief)
+        r["claims"] = claims(png, brief)
+    for src in {r["src"] for k, r in results.items() if "#" in k}:  # slides of one carousel carry the logo once, and are looked at together
+        slides = [r for k, r in results.items() if r["src"] == src]
+        if any(r.get("logo") for r in slides):
+            for r in slides:
+                r["warnings"] -= sum(i.startswith("WARN logo:") for i in r["issues"])
+                r["issues"] = [i for i in r["issues"] if not i.startswith("WARN logo:")]
+        ims = [Image.open(job / r["png"]).convert("RGB") for r in slides]
+        w, h = 480, round(480 * ims[0].height / ims[0].width)
+        strip = Image.new("RGB", (len(ims) * (w + 6) - 6, h), "#ff00ff")
+        for n, im in enumerate(ims):
+            strip.paste(im.resize((w, h), Image.LANCZOS), (n * (w + 6), 0))
+        f = (job / slides[0]["png"]).with_name(re.sub(r"-1-\d+x\d+$", "", Path(slides[0]["png"]).stem) + "-strip.png")
+        strip.save(f)
+        print(f"all slides side by side: {rel(f, job)}")
+    for key, r in results.items():
+        png, c = job / r["png"], r["claims"]
         reused = r.pop("reused", False)
         fail = r["state"] == "FAIL" or bool(c["unbacked"])
         bad += fail
@@ -337,7 +363,8 @@ def cmd_gate(a):
     if stale:
         problems.append(f"{', '.join(stale)} looks different since the two-second test: run it again")
     checked = {d["src"] for d in now.values()}
-    skipped = [f.name for f in sorted((job / "designs").glob("*.html")) if rel(f, job) not in checked]
+    made = [f for f in sorted((job / "designs").glob("*")) if f.suffix == ".html" or (psd(f) and not f.with_suffix(".html").exists())]
+    skipped = [f.name for f in made if rel(f, job) not in checked]
     if skipped:
         problems.append(f"never checked: {', '.join(skipped)} (check it, or delete or move it if it was dropped)")
     depth = r.get("budget", {}).get("depth", "")
@@ -387,11 +414,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = ap.add_subparsers(dest="cmd", required=True)
     c = s.add_parser("concepts"); c.add_argument("job"); c.add_argument("concepts", nargs="*"); c.add_argument("--file"); c.add_argument("--category")
-    d = s.add_parser("design"); d.add_argument("job"); d.add_argument("html", nargs="+"); d.add_argument("--format", action="append")
+    d = s.add_parser("design"); d.add_argument("job"); d.add_argument("designs", nargs="+", help=".html or .psd files"); d.add_argument("--format", action="append")
     d.add_argument("--outdir"); d.add_argument("--force", action="store_true")
     r = s.add_parser("read"); r.add_argument("job"); r.add_argument("said"); r.add_argument("--understood", choices=["yes", "no"], required=True)
     r.add_argument("--by", choices=["subagent", "person", "self"], required=True)
-    r.add_argument("--design", action="append", help="only this HTML file (repeatable); default: every checked design")
+    r.add_argument("--design", action="append", help="only this file (repeatable); default: every checked design")
     v = s.add_parser("review"); v.add_argument("job"); v.add_argument("--by", required=True, help="cd=8,ad=7,audience=9"); v.add_argument("--blocker")
     b = s.add_parser("budget"); b.add_argument("job"); b.add_argument("--depth", choices=list(DEPTH_BUDGET)); b.add_argument("--tools", type=int); b.add_argument("--tokens", type=int)
     g = s.add_parser("gate"); g.add_argument("job"); g.add_argument("--accept-unmeasured", action="store_true"); g.add_argument("--accept-worn", action="store_true", help="keep a WORN idea on purpose; say why to the user")
