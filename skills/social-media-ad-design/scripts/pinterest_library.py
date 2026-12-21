@@ -83,6 +83,8 @@ def cmd_ingest(a):
         last[r["board"]] = max(last[r["board"]], r["order"])
     for f in sorted(Path(a.captures).glob("*.json")):
         d = read_json(f)
+        if not isinstance(d, dict) or not isinstance(d.get("rows"), list):
+            raise ValueError(f"{f} is not a capture from pinterest_board_capture.js")
         board_path = d.get("board", "").strip("/")
         parts = board_path.split("/")
         profile, board = ("" if set(x) <= {"."} or "\\" in x or ":" in x else x for x in (parts + ["", ""])[:2])  # they become folder names

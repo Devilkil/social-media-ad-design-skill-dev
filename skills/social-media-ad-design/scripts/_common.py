@@ -191,8 +191,10 @@ def read_json(path):
 def read_layout(path) -> dict:
     """The layout map render.py writes next to each PNG."""
     L = read_json(path)
-    if not isinstance(L, dict) or not isinstance(L.get("elements"), list) or not isinstance(L.get("canvas"), dict):
-        raise ValueError(f"{path} is not a layout map from render.py (render again)")
+    nums = lambda d, keys: isinstance(d, dict) and all(isinstance(d.get(k), (int, float)) for k in keys)  # noqa: E731
+    if not (isinstance(L, dict) and isinstance(L.get("elements"), list) and nums(L.get("canvas"), "wh")
+            and all(nums(e, ()) and nums(e.get("box"), "xywh") and "kind" in e for e in L["elements"])):
+        raise ValueError(f"{path} is not a layout map from render.py, or only part of one (render again)")
     return L
 
 

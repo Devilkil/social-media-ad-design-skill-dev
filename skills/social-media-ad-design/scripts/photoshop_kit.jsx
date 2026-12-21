@@ -24,6 +24,7 @@
 var smad = (function () {
   var S = stringIDToTypeID, C = charIDToTypeID, PX = charIDToTypeID("#Pxl"), PC = charIDToTypeID("#Prc"), NO = DialogModes.NO;
   var doc, tree, here;  // here: the layers and groups drawn so far at this level; groups are made at the end
+  var held = {};  // the words inside smart objects the kit made, by the id of their contents
   var strange = [];  // letters a face doesn't have, which Photoshop silently drew in another one
 
   function hex(c) {
@@ -54,7 +55,10 @@ var smad = (function () {
   function settle(l, name, o, keep) {
     l.name = name;
     if (o) {
-      if (o.blur) { executeAction(S("newPlacedLayer"), undefined, NO); l = doc.activeLayer; l.applyGaussianBlur(o.blur); l.name = name; }
+      if (o.blur) {
+        var said = wordsOf([l.id]); executeAction(S("newPlacedLayer"), undefined, NO); l = doc.activeLayer; held[contentsOf(l).id] = said;
+        l.applyGaussianBlur(o.blur); l.name = name;
+      }
       if (o.rotate) l.rotate(o.rotate, AnchorPosition.MIDDLECENTER);
       if (o.opacity != null) l.opacity = o.opacity * 100;
       if (o.blend) l.blendMode = BlendMode[o.blend.toUpperCase()];
@@ -209,7 +213,7 @@ var smad = (function () {
     }
     if (o.arc || o.taper) { ti.warpStyle = WarpStyle.ARC; ti.warpBend = o.arc || 0; ti.warpVerticalDistortion = o.taper || 0; }
     if (o.arc && o.fit) l.resize(o.fit / box(l).w * 100, o.fit / box(l).w * 100, AnchorPosition.TOPLEFT);
-    settle(l, name, o); b = box(l);
+    l = settle(l, name, o); b = box(l);
     l.translate(px(x - (o.align === "right" ? b.right : (o.align === "center" ? b.x + b.w / 2 : b.x))), px(y - b.y));
     b = box(l); b.size = size;
     return b;
@@ -287,9 +291,10 @@ var smad = (function () {
   /* A group (or layer) as one smart object. Its copies all change together when it is edited. */
   function smart(g) {
     if (!g || !g.kids) g = layerOf(g, "smart");
-    var name = g.name;  // the layer itself is gone after this
+    var name = g.name, ids = g.kids ? idsOf(g.kids) : [g.id], said = wordsOf(ids);  // the layer itself is gone after this
     for (var i = here.length - 1; i >= 0; i--) if (here[i] === g || here[i] === g.id) here.splice(i, 1);
-    pick(g.kids ? idsOf(g.kids) : [g.id]); executeAction(S("newPlacedLayer"), undefined, NO);
+    pick(ids); executeAction(S("newPlacedLayer"), undefined, NO);
+    held[contentsOf(doc.activeLayer).id] = said;
     var l = settle(doc.activeLayer, name); top();
     return l;
   }
@@ -325,6 +330,7 @@ var smad = (function () {
     if (v === null || v === undefined || (typeof v === "number" && !isFinite(v))) return "null";
     if (typeof v === "string") return quote(v);
     if (typeof v !== "object") return String(v);
+    if (v.raw) return v.raw;
     if (v instanceof Array) { for (k = 0; k < v.length; k++) a.push(json(v[k])); return "[" + a.join(", ") + "]"; }
     for (k in v) a.push(quote(k) + ": " + json(v[k]));
     return "{" + a.join(", ") + "}";
@@ -380,6 +386,42 @@ var smad = (function () {
       return [Math.sqrt(Math.pow(p[2] - p[0], 2) + Math.pow(p[3] - p[1], 2)) / z.getDouble(S("width")), Math.sqrt(Math.pow(p[6] - p[0], 2) + Math.pow(p[7] - p[1], 2)) / z.getDouble(S("height"))];
     } catch (e) { return null; }
   }
+  /* Words inside a smart object look like a picture from outside, so the checks would never read them. The kit notes those it
+     wraps itself (held), finds the rest in its last export by the id of the contents, or opens the object (about 2 s each). */
+  function contentsOf(l, d) {
+    var r = new ActionReference(), a; r.putIdentifier(C("Lyr "), l.id); if (d) r.putIdentifier(C("Dcmn"), d.id);
+    a = executeActionGet(r);
+    return {id: a.getObjectValue(S("smartObjectMore")).getString(S("ID")), file: a.getObjectValue(S("smartObject")).getString(S("fileReference"))};
+  }
+  function lineOf(words, runs) {  // the smallest size in it, a tab, the words
+    var size = 1e6, i; for (i = 0; i < runs.length; i++) size = Math.min(size, runs[i].size);
+    return size.toFixed(1) + "\t" + words.replace(/[\s\u0003]+/g, " ") + "\n";
+  }
+  function wordsOf(ids) {
+    var all = "", i, a, r, k;
+    for (i = 0; i < ids.length; i++) {
+      r = new ActionReference(); r.putIdentifier(C("Lyr "), ids[i]); a = executeActionGet(r);
+      if (a.hasKey(S("textKey"))) all += lineOf(a.getObjectValue(S("textKey")).getString(S("textKey")), runsOf({id: ids[i]}));
+      else if (a.hasKey(S("smartObjectMore"))) {
+        all += scaled(held[contentsOf({id: ids[i]}).id] || "", enlarged({id: ids[i]}));
+      }
+    }
+    return all;
+  }
+  function scaled(lines, k) { return lines.replace(/^[\d.]+/gm, function (n) { return (n * (k ? k[0] : 1)).toFixed(1); }); }
+  function lookInside(id) {
+    var was = app.activeDocument, n = app.documents.length, all = "", more = [], x, i;
+    try {
+      pick([id]); executeAction(S("placedLayerEditContents"), new ActionDescriptor(), NO); x = app.activeDocument;
+      if (x !== was) walk(x, function (l) {
+        if (l.kind === LayerKind.TEXT && l.textItem.contents) all += lineOf(l.textItem.contents, runsOf(l));
+        else if (l.kind === LayerKind.SMARTOBJECT && /\.ps[bd]$/i.test(contentsOf(l).file)) more.push([l.id, enlarged(l)]);
+      }, 1, []);
+      for (i = 0; i < more.length; i++) all += scaled(lookInside(more[i][0]) || "", more[i][1]);
+    } catch (e) { all = null; }  // its file is missing
+    finally { if (app.documents.length > n) app.activeDocument.close(SaveOptions.DONOTSAVECHANGES); app.activeDocument = was; }
+    return all;
+  }
   function walk(set, fn, opacity, path) {
     for (var i = set.layers.length - 1; i >= 0; i--) {  // bottom to top
       var l = set.layers[i];
@@ -401,7 +443,7 @@ var smad = (function () {
      text alone. Works on a copy, so the document keeps its state. */
   function out(d, built) {
     var file; try { file = d.fullName; } catch (e) { throw new Error("save the document in the job's designs folder first"); }
-    var edited = !built && changed(new File(file.fsName), d);
+    var edited = !built && changed(new File(file.fsName), d), last = exported(new File(file.fsName)), shut = [];
     var opt = new PhotoshopSaveOptions(); opt.embedColorProfile = true; opt.layers = true; d.saveAs(file, opt, false, Extension.LOWERCASE);
     file = new File(file.fsName);
     var stem = decodeURI(file.name).replace(/\.[^.]+$/, ""), dir = new Folder(file.parent.parent.fsName + "/exports/photoshop"), list = [], ids = [], boxes = [], problems = built ? strange.slice(0) : [], i, j;
@@ -425,10 +467,16 @@ var smad = (function () {
             var q = l.duplicate(); q.textItem.height = px(q.textItem.height.as("px") * 3 + 200); item.cut = box(q).h > b.h + 2; q.remove();
           }
           ids.push(l.id); boxes.push([b.x, b.y, b.right, b.bottom, item.runs[0].size]);
-        } else if (l.kind === LayerKind.SMARTOBJECT) { item.kind = "image"; item.scale = enlarged(l); }
+        } else if (l.kind === LayerKind.SMARTOBJECT) {
+          var c = contentsOf(l, d), seen = held[c.id] !== undefined ? null : new RegExp("\"contents\": \"" + c.id + "\", \"words\": (\"(?:[^\"\\\\]|\\\\.)*\")").exec(last);
+          item.kind = "image"; item.scale = enlarged(l); item.contents = c.id;
+          item.words = held[c.id] !== undefined ? held[c.id] : (seen ? {raw: seen[1]} : "");
+          if (held[c.id] === undefined && !seen && /\.ps[bd]$/i.test(c.file)) shut.push([l.id, item]);
+        }
         else item.kind = l.kind === LayerKind.SOLIDFILL || l.kind === LayerKind.GRADIENTFILL ? "shape" : "layer";
         list.push(item);
       }, 1, []);
+      for (i = 0; i < shut.length; i++) shut[i][1].words = lookInside(shut[i][0]);
       save(tmp, dir, stem, "");
       if (locked.length) {  // only in the copy: a locked layer can't be hidden or recoloured
         var free = target(new ActionDescriptor(), "Lyr "), none = new ActionDescriptor();
@@ -465,13 +513,16 @@ var smad = (function () {
     p.rulerUnits = Units.PIXELS; p.typeUnits = TypeUnits.PIXELS; app.displayDialogs = NO;
     try { return fn(); } finally { p.rulerUnits = old[0]; p.typeUnits = old[1]; app.displayDialogs = old[2]; }
   }
+  function exported(file) {  // the layer list its last export left, or ""
+    var info = new File(file.parent.parent.fsName + "/exports/photoshop/" + decodeURI(file.name).replace(/\.[^.]+$/, ".json")), t = "";
+    if (info.exists) { info.encoding = "UTF-8"; info.open("r"); t = info.read(); info.close(); }
+    return t;
+  }
   // true when someone changed the PSD after the kit built it: by hand, or with other tools
   function changed(file, open) {
     if (open && !open.saved) return true;
     if (!file.exists) return false;
-    var info = new File(file.parent.parent.fsName + "/exports/photoshop/" + decodeURI(file.name).replace(/\.[^.]+$/, ".json")), t = "";
-    if (info.exists) { info.encoding = "UTF-8"; info.open("r"); t = info.read(); info.close(); }
-    var b = /"bytes": (\d+)/.exec(t);
+    var t = exported(file), b = /"bytes": (\d+)/.exec(t);
     return !b || +b[1] !== file.length || /"edited": true/.test(t);
   }
   /* Make the document its name describes, draw, save the PSD and export. Building again replaces that one PSD, but not when it
@@ -507,7 +558,7 @@ var smad = (function () {
   /* After changing the open PSD with other tools or by hand: save it and export again. */
   function again() { return quietly(function () { var d = app.activeDocument; return "exported " + d.name + ", " + out(d) + " text layers. Next: check.py design <job> <job>/designs/*.psd"; }); }
 
-  return {ad: ad, again: again, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, drop: drop, grain: grain, tested: {lacking: lacking, mixed: mixed}};
+  return {ad: ad, again: again, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, drop: drop, grain: grain, tested: {lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled}};
 })();
 var ad = smad.ad, R = smad.R, O = smad.O, shape = smad.shape, rect = smad.rect, oval = smad.oval, text = smad.text, stack = smad.stack,
     image = smad.image, group = smad.group, smart = smad.smart, copy = smad.copy, drop = smad.drop, grain = smad.grain;

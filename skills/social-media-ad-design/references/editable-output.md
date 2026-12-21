@@ -44,7 +44,7 @@ ad($.fileName, function () {                       // makes <direction>-1080x135
 ## 2. Naming and structure (both tools)
 - Layer names start with the role: `headline | …`, `body | …`, `cta | …`, `logo | …`, `product | …`, `legal | …`, `price | …`. The checks read it. Tags at the end do what the `data-` attributes do in HTML: `[bleed]` may be cut off, `[overlap]` may touch, `[art]` is lettering inside a drawing.
 - One document or frame per format; recompose, don't scale. In Figma name it `<campaign> / <direction> / <format>`.
-- Text stays live text, never outlined or rasterised. Images go in as smart objects (Photoshop) or image fills in named frames (Figma), not flattened.
+- Text stays live text, never outlined or rasterised. Words inside a smart object are read as copy, but their contrast and cropping can't be measured: keep copy out of them, and tag lettering that belongs to a drawing `[art]`. Images go in as smart objects (Photoshop) or image fills in named frames (Figma), not flattened.
 - In Figma, colours are variables named by role (`ink`, `field`, `accent`), not raw hex scattered across layers.
 
 ## 3. Figma

@@ -173,12 +173,13 @@ def css_findings(html: str):
 def layout_findings(d: dict):
     out = []
     els = [e for e in d.get("elements", []) if e.get("kind") == "text" and not e.get("art")]
+    said, els = els, [e for e in els if not e.get("inside")]  # words inside a smart object: their look isn't known
     fams = {(e.get("font_family") or "").lower() for e in els}
     if fams and fams <= DEFAULT_FONTS:
         out.append({"area": "type", "weight": 2, "found": ", ".join(sorted(fams)), "why": "only default UI fonts"})
     if els and sum(e.get("align") == "center" for e in els) / len(els) > 0.8 and len(els) >= 3:
         out.append({"area": "layout", "weight": 1, "found": "all text centred", "why": "default layout"})
-    return out, " \n".join(e.get("text", "") for e in els)
+    return out, " \n".join(e.get("text", "") for e in said)
 
 
 def field(im) -> tuple[str, str]:
@@ -272,7 +273,7 @@ def check(path=None, text=None):
         if raw is None:
             pass
         elif p.suffix == ".json":
-            lf, txt = layout_findings(json.loads(raw))
+            lf, txt = layout_findings(read_layout(p))
             f += lf + copy_findings(txt)
         elif p.suffix in (".html", ".htm", ".svg"):
             f += css_findings(raw) + copy_findings(visible_text(raw))

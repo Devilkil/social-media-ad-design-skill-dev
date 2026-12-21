@@ -218,6 +218,11 @@ class Scripts(unittest.TestCase):
         self.assertEqual((r.returncode, "not ad.png" in r.stderr), (2, True), r.stderr)
         r = run("ps_plan.py", "fidelity", d / "ad.png", d / "line.png")  # used to run for minutes
         self.assertIn("different shapes: 400x500 vs 1x5000", r.stdout + r.stderr)
+        for name, text in (("other.json", '{"hello": 1}'), ("half.layout.json", '{"canvas": {"w": 1080, "h": 1350}, "elements": [{"kind": "text", "text": "Hi", "box": null}]}')):
+            (d / name).write_text(text, encoding="utf-8")
+            for args in (("slop_check.py", d / name), ("layer_spec.py", d / name, "--out", d / "a.json"), ("design_validation.py", d / "ad.png", "--layout", d / name)):
+                r = run(*args)  # slop_check called any JSON file clean
+                self.assertEqual((r.returncode, "is not a layout map" in r.stderr), (2, True), (args[0], name, r.stdout + r.stderr))
         sys.path.insert(0, str(SCRIPTS))
         from reference_board import parse_nums
         self.assertEqual(parse_nums("1-3, 7,9 - 8"), {1, 2, 3, 7, 8, 9})
@@ -360,7 +365,7 @@ class Intelligence(unittest.TestCase):
         run("brand_memory.py", "init", "Tel", "--avoid", "सस्ता,cheap")
         f = T / "tel.layout.json"
         for text, code in (("सबसे सस्ता तेल", 1), ("महंगा तेल", 0), ("Not cheap", 1), ("Cheapest", 0)):
-            f.write_text(json.dumps({"canvas": {"w": 1080, "h": 1350}, "elements": [{"kind": "text", "text": text, "role": "logo"}]}), encoding="utf-8")
+            f.write_text(json.dumps({"canvas": {"w": 1080, "h": 1350}, "elements": [{"kind": "text", "text": text, "role": "logo", "box": dict.fromkeys("xywh", 9)}]}), encoding="utf-8")
             self.assertEqual(run("brand_memory.py", "check", "Tel", f).returncode, code, text)
 
     def test_stock_copy_is_caught_in_english_and_hindi(self):

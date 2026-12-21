@@ -180,7 +180,7 @@ def look(png: Path) -> dict:
     with Image.open(png) as im:
         name, hexed = field(im)
     lay = png.with_suffix(".layout.json")
-    text = [e for e in json.loads(lay.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text"] if lay.exists() else []
+    text = [e for e in json.loads(lay.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text" and not e.get("inside")] if lay.exists() else []
     top = max(text, key=lambda e: e.get("font_size") or 0, default={})
     return {"field": name, "hex": hexed, "font": top.get("font_family") or ""}
 

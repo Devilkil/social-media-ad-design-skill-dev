@@ -49,7 +49,7 @@ def corner_bg(png: Path):
 def summary(p: Path):
     L = read_layout(p)
     W, H = L["canvas"]["w"], L["canvas"]["h"]
-    t = [e for e in L["elements"] if e.get("kind") == "text" and e.get("text") and not e.get("art")]
+    t = [e for e in L["elements"] if e.get("kind") == "text" and e.get("text") and not e.get("art") and not e.get("inside")]
     head = [e for e in t if e.get("role") == "headline"] or sorted(t, key=lambda e: -e.get("font_size", 0))[:1]
     logo = [e for e in L["elements"] if e.get("role") == "logo"]
     body = [e for e in t if e not in head and e.get("role") != "logo"]

@@ -38,6 +38,8 @@ def main():
     rows, seen = [], set(existing)
     for f in expand(a.captures):
         data = read_json(f)
+        if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+            raise ValueError(f"{f} is not a capture from pinterest_capture.js")
         page = data.get("page", "")
         q = a.query or (re.search(r"[?&]q=([^&]+)", page) or [None, ""])[1]
         q = unquote_plus(q)  # चाय arrives as %E0%A4%9A...

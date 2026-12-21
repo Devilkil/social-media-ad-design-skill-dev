@@ -162,6 +162,27 @@ class Photoshop(unittest.TestCase):
         self.assertIn('ERROR image: "product | lid" is stretched, 20% too wide', out)
         self.assertEqual((out.count("is stretched"), out.count("is enlarged")), (1, 1), out)
 
+    def test_words_inside_smart_objects_are_read(self):
+        """From outside they are a picture, so an invented offer in there used to pass."""
+        job, f = psd("ps10", "tin-1080x1350", (1080, 1350), [HEAD, LOGO], scale=2)
+        info = job / "exports" / "photoshop" / "tin-1080x1350.json"
+        d = json.loads(info.read_text(encoding="utf-8"))
+        for name, words in (("body | offer", "80.0\t50% off all bread today\n36.0\tends on on Friday\n"), ("product | tin [art]", "20.0\tNet 750 g\n"), ("photo | shelf", None), ("shadow | tin", "")):
+            d["layers"].insert(1, {"name": name, "groups": [], "opacity": 1, "box": [200, 1000, 800, 600], "kind": "image", "scale": [1, 1], "contents": name, "words": words})
+        info.write_text(json.dumps(d), encoding="utf-8")
+        out = run("check.py", "design", job, f).stdout
+        self.assertIn('WARN smart object: "50% off all bread today", "ends on on Friday" inside body | offer: read as copy, but contrast', out)
+        self.assertIn('ERROR type size: "ends on on Friday" is 18px', out)
+        self.assertIn('WARN typo: "ends on on Friday"', out)
+        self.assertIn('WARN smart object: "photo | shelf" can\'t be opened', out)
+        self.assertIn("CLAIM not in the brief: 50%", out)
+        self.assertNotIn("750", out)
+        js = "const stringIDToTypeID = s => s, charIDToTypeID = s => s, DialogModes = {NO: 0};\n" + (SCRIPTS / "photoshop_kit.jsx").read_text(encoding="utf-8") + """
+          const {lineOf, scaled} = smad.tested, two = lineOf("Sold\\rout  by 11", [{size: 40}, {size: 25.04}]) + lineOf("9 am", [{size: 10}]);
+          console.log(JSON.stringify([two, scaled(two, [2, 2]), scaled(two, null)]));"""
+        got = subprocess.run(["node", "-"], input=js, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(json.loads(got.stdout or got.stderr), ["25.0\tSold out by 11\n10.0\t9 am\n", "50.0\tSold out by 11\n20.0\t9 am\n", "25.0\tSold out by 11\n10.0\t9 am\n"])
+
     def test_the_gate_watches_psds(self):
         job, f = psd("ps7", "tin-1080x1350", (1080, 1350), [HEAD, LOGO])
         self.assertIn("designs not checked", run("check.py", "gate", job).stdout)

@@ -230,6 +230,8 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
         if away:
             texts = [e for e in texts if not elsewhere(e)]
             add("INFO", "panorama", f"{len(away)} lettering items lie wholly off this slide and were skipped")
+        inner = [e for e in texts if e.get("inside")]  # words inside a smart object: read, but their letters can't be measured
+        texts, inner = [e for e in texts if not e.get("inside")], [e for e in inner if not e.get("art")]
         art = [e for e in texts if e.get("art") and not e.get("role")]
         if art:
             texts = [e for e in texts if e not in art]
@@ -244,7 +246,7 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
                 add("WARN", "typography", f"{len(fams)} font families for {script} text ({', '.join(sorted(fams))}) — keep to 2")
         for pr in lay.get("problems", []):
             lvl = "ERROR" if pr["kind"] == "image" else "WARN"
-            add(lvl, pr["kind"], (pr["what"] if re.search(" has no | is drawn in ", pr["what"]) else f"{pr['kind']} did not load: {pr['what']}" ))
+            add(lvl, pr["kind"], (pr["what"] if re.search(" has no | is drawn in | can't be opened ", pr["what"]) else f"{pr['kind']} did not load: {pr['what']}" ))
         for o in lay.get("overlaps", []):
             if not o["ok"]:
                 add("ERROR", "overlap", f"\"{o['a']}\" and \"{o['b']}\" touch or overlap")
@@ -263,13 +265,27 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
         smallest = P["min_px"] * unit
         if any("measured" not in e for e in texts):
             add("WARN", "old layout map", "the layout map has no letter measurements, so overlap and hidden text were not checked; re-render with render.py")
-        for e in texts:
-            b = sc(e["box"])
-            label = f"\"{e['text'][:40]}\""
+        def words_of(e, label):  # what the words alone can tell
             if e["font_size"] < smallest - .5 and e.get("role") != "legal":
                 add("ERROR", "type size", f"{label} is {e['font_size']:.0f}px, about {e['font_size'] / unit * .361:.0f} points on a phone (min {smallest:.0f}px for {placement} at this width)")
             elif e["font_size"] < smallest * 0.75:
                 add("WARN", "type size", f"legal {label} at {e['font_size']:.0f}px is very small")
+            if PLACEHOLDER.search(e["text"]):
+                add("ERROR", "placeholder", f"{label} looks like leftover placeholder copy")
+            for pat, what in BROKEN:
+                if pat.search(e["text"]):
+                    add("ERROR", "broken copy", f"{label} contains {what}")
+            if DOUBLED.search(e["text"]):
+                add("WARN", "typo", f"{label} repeats a word: \"{DOUBLED.search(e['text']).group(0)}\"")
+        for e in inner:
+            words_of(e, f"\"{e['text'][:40]}\"")
+        if inner:
+            more = f" and {len(inner) - 2} more" if len(inner) > 2 else ""
+            add("WARN", "smart object", ", ".join(f"\"{e['text'][:40]}\"" for e in inner[:2]) + more + f" inside {inner[0]['inside']}: read as copy, but contrast and cropping can't be measured there; look, or keep it live text ([art] in the layer's name if it is lettering in a drawing)")
+        for e in texts:
+            b = sc(e["box"])
+            label = f"\"{e['text'][:40]}\""
+            words_of(e, label)
             need = 3.0 if e["font_size"] >= 48 * unit or (e["font_size"] >= 37 * unit and int(e.get("font_weight", 400)) >= 700) else 4.5
             m = e.get("measured")
             if m and not m["visible"]:
@@ -310,13 +326,6 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
                     add("ERROR" if lh < 1.1 else "WARN", "leading", f"{label} is set at {lh:.2f} line height; Indic vowel marks of one line touch the next below about 1.2 (more for Martel, Eczar, Gotu, Poppins)")
             if INDIC.search(e["text"]) and abs(e.get("tracking") or 0) > .01:
                 add("ERROR", "tracking", f"{label} has letter-spacing {e['tracking']:+.2f}em; in Indic scripts it breaks the joined headline bar into pieces (use 0)")
-            if PLACEHOLDER.search(e["text"]):
-                add("ERROR", "placeholder", f"{label} looks like leftover placeholder copy")
-            for pat, what in BROKEN:
-                if pat.search(e["text"]):
-                    add("ERROR", "broken copy", f"{label} contains {what}")
-            if DOUBLED.search(e["text"]):
-                add("WARN", "typo", f"{label} repeats a word: \"{DOUBLED.search(e['text']).group(0)}\"")
             if e.get("clipped") and not e.get("bleed"):
                 add("ERROR", "clip", f"{label} is cut off by its own container")
             off = max(-b["x"], b["x"] + b["w"] - W)
@@ -396,7 +405,7 @@ def main():
         fmt = a.format
         lay_file = lp or png.with_suffix(".layout.json")
         if not fmt and lay_file.exists():
-            fmt = json.loads(lay_file.read_text(encoding="utf-8")).get("format")
+            fmt = read_layout(lay_file).get("format")
         from PIL import Image
         with Image.open(png) as im:
             r = im.width / im.height

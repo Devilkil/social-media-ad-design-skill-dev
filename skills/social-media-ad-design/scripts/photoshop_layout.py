@@ -130,7 +130,7 @@ def page(psd: Path, fmt: str, out: Path) -> Path:
         raise ValueError(f"{psd.name} is {d['w']:.0f}x{d['h']:.0f}, but its name says {slides if slides > 1 else 'one'} of {size}")
     x0, W, H = round((slide - 1) * w * k), round(w * k), round(h * k)
     view = {n: a[:, x0:x0 + W] for n, a in pics.items()}
-    elements, images, pictures, texts, marked = [], [], [], [], set()
+    elements, images, pictures, texts, problems = [], [], [], [], list(d["problems"])
 
     def local(b):
         return {"x": round(b[0] / k - (slide - 1) * w, 1), "y": round(b[1] / k, 1), "w": round(b[2] / k, 1), "h": round(b[3] / k, 1)}
@@ -172,6 +172,13 @@ def page(psd: Path, fmt: str, out: Path) -> Path:
             images.append({"src": l["name"], "box": b})
             if isinstance(l.get("scale"), list):
                 pictures.append({"name": f'"{l["name"]}"', "scale": [round(v / k, 3) for v in l["scale"]], "art": "art" in tags})
+            if l.get("words", "") is None:
+                problems.append({"kind": "smart object", "what": f'"{l["name"]}" can\'t be opened (its file is missing?), so words inside it were not read'})
+            for n, line in enumerate((l.get("words") or "").splitlines()):  # what it says is copy too, but its letters can't be measured here
+                size_in, _, say = line.partition("\t")
+                if say.strip() and not any(e.get("inside") and e["text"] == say.strip() for e in elements):
+                    elements.append({"kind": "text", "id": f"{i}.in{n}", "parent": None, "role": role, "text": say.strip()[:200], "box": b, "art": "art" in tags, "inside": l["name"],
+                                     "font_size": round(float(size_in) * max(l.get("scale") or [1]) / k, 2), "words": 0})
         if role and not any(role_of(g, []) == role for g in groups):  # the group stands for its parts
             elements.append({"kind": "role", "role": role, "box": b, "bleed": "bleed" in tags})
     hits = []
@@ -193,7 +200,7 @@ def page(psd: Path, fmt: str, out: Path) -> Path:
     import json
     write_whole(png.with_suffix(".layout.json"), json.dumps({
         "app": "photoshop", "canvas": {"w": w, "h": h}, "elements": elements, "images": images, "pictures": pictures, "overlaps": hits,
-        "problems": [p for n, p in enumerate(d["problems"]) if p not in d["problems"][:n]], "format": size, **({"slide": [slide, slides]} if slides > 1 else {}),
+        "problems": [p for n, p in enumerate(problems) if p not in problems[:n]], "format": size, **({"slide": [slide, slides]} if slides > 1 else {}),
         "source": str(psd), "scale": k, "deps": []}, ensure_ascii=False, indent=1))
     return png
 

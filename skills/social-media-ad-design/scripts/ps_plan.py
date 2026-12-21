@@ -302,6 +302,8 @@ def cmd_fidelity(a):
 
 def cmd_verify(a):
     plan = read_json(a.plan)
+    if not isinstance(plan, dict) or not isinstance(plan.get("layers"), list):
+        sys.exit(f"error: {a.plan} is not a plan; ps_plan.py plan writes <name>.ps-plan.json")
     got = read_json(a.layers)
     names = set(re.findall(r'"name"\s*:\s*"([^"]+)"', json.dumps(got, ensure_ascii=False)))
     ids = {n.split(" | ")[0] for n in names}
