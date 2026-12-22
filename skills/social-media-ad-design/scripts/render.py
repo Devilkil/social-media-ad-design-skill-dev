@@ -162,6 +162,19 @@ async (canvasSel) => {
       chars: charBoxes(el), under_box: svg ? 0 : underBox(el),
       words: txt.split(/\s+/).filter(Boolean).length});
   }
+  // words that aren't text in the page: CSS content and form buttons. Read as copy, not measured (see "inside" in design_validation.py)
+  out.drawn = [];
+  for (const el of root.querySelectorAll('*')) {
+    if (el instanceof SVGElement || !vis(el) || elsewhere(el.getBoundingClientRect())) continue;
+    const say = (t, s, inside) => { if (/[\p{L}\p{N}]/u.test(t)) out.drawn.push({kind: 'text', id: `drawn${out.drawn.length}`, parent: null, role: el.closest('[data-role]')?.dataset.role || '',
+      text: t.replace(/\s+/g, ' ').trim(), box: box(el.getBoundingClientRect()), art: !!el.closest('[data-art]'), inside, font_size: +(parseFloat(s.fontSize) * scaleOf(el)).toFixed(2),
+      font_family: s.fontFamily.split(',')[0].replace(/["']/g, '').trim(), font_weight: s.fontWeight, color: rgba(s.color), align: s.textAlign, words: 0}); };
+    for (const at of ['::before', '::after']) {
+      const s = getComputedStyle(el, at), t = /^"((?:[^"\\]|\\.)*)"/.exec(s.content);
+      if (t && s.display !== 'none' && s.visibility !== 'hidden') say(t[1].replace(/\\(.)/g, '$1'), s, `CSS ${at}`);
+    }
+    if (/^(input|textarea)$/i.test(el.tagName) && !/^(hidden|checkbox|radio|range|color|file|image)$/i.test(el.type)) say(el.value || el.placeholder || '', getComputedStyle(el), 'a form field');
+  }
   // a child can own text before its parent does (<div><i>3</i>Line 3</div>): link parents once all are marked
   for (const [el, k] of textEls) { const p = el.parentElement && el.parentElement.closest('[data-smad-t]'); out.elements[k].parent = p ? +p.dataset.smadT : null; }
   for (const el of root.querySelectorAll('[data-role]')) {
@@ -466,6 +479,7 @@ def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, b
         if name not in known and not name.startswith("favicon"):
             layout["problems"].append({"kind": kind, "what": u[-120:]})
     measure_text(page, shoot, layout, scale)
+    layout["elements"] += layout.pop("drawn")
     for pr in layout["problems"]:
         eprint(f"  warning: {pr['what']}" if " has no " in pr["what"] else f"  warning: {pr['kind']} did not load: {pr['what']}")
     layout.update({"format": size, **({"slide": [slide, slides]} if slides > 1 else {}), "source": str(html_path), "scale": scale,

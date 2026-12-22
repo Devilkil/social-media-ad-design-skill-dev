@@ -65,6 +65,12 @@ class Rendered(unittest.TestCase):
         self.assertIn("CLAIM not in the brief: 50%", out)
         self.assertTrue(any(e.get("text", "").endswith("Now 50% off.") for e in L["elements"]))
 
+    def test_words_drawn_by_css_and_buttons_are_read(self):
+        out, L = self.layout("css", ".tag::after{content:'50% OFF'} .q::before{content:'\\201C'} .no::after{content:'Half price';display:none}",
+                             "<p class=tag>Bread</p><p class=q>Fresh</p><p class=no>Warm</p><input type=button value='Cashback today'>")
+        self.assertRegex(out, "CLAIM not in the brief: (50%, Cashback|Cashback, 50%)")
+        self.assertEqual({e["text"] for e in L["elements"] if e.get("inside")}, {"50% OFF", "Cashback today"})
+
 
 if __name__ == "__main__":
     unittest.main()

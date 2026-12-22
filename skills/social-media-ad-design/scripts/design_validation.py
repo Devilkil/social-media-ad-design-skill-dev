@@ -230,7 +230,7 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
         if away:
             texts = [e for e in texts if not elsewhere(e)]
             add("INFO", "panorama", f"{len(away)} lettering items lie wholly off this slide and were skipped")
-        inner = [e for e in texts if e.get("inside")]  # words inside a smart object: read, but their letters can't be measured
+        inner = [e for e in texts if e.get("inside")]  # words inside a smart object, CSS content or a form button: read, but their letters can't be measured
         texts, inner = [e for e in texts if not e.get("inside")], [e for e in inner if not e.get("art")]
         art = [e for e in texts if e.get("art") and not e.get("role")]
         if art:
@@ -281,7 +281,8 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
             words_of(e, f"\"{e['text'][:40]}\"")
         if inner:
             more = f" and {len(inner) - 2} more" if len(inner) > 2 else ""
-            add("WARN", "smart object", ", ".join(f"\"{e['text'][:40]}\"" for e in inner[:2]) + more + f" inside {inner[0]['inside']}: read as copy, but contrast and cropping can't be measured there; look, or keep it live text ([art] in the layer's name if it is lettering in a drawing)")
+            hint = "([art] in the layer's name if it is lettering in a drawing)" if lay.get("app") == "photoshop" else "(data-art if it is lettering in a drawing)"
+            add("WARN", "smart object" if lay.get("app") == "photoshop" else "drawn text", ", ".join(f"\"{e['text'][:40]}\"" for e in inner[:2]) + more + f" inside {inner[0]['inside']}: read as copy, but contrast and cropping can't be measured there; look, or keep it live text {hint}")
         for e in texts:
             b = sc(e["box"])
             label = f"\"{e['text'][:40]}\""
