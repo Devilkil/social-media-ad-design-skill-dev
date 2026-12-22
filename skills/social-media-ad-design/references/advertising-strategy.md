@@ -11,17 +11,14 @@
 | **Promotional / sale** | communicate offer clearly and urgently | offer is the headline | explicit | oversized numbers, type-led, modular product grid | 1:1, 4:5, story |
 | **Festival / seasonal** | brand in a cultural moment without cliché | short | rarely | cultural insight, product transformation, visual metaphor | 4:5, story |
 | **Topical / reactive** | speed + wit | a line | no | type-led, minimal metaphor | 1:1, 4:5 |
-| **Lifestyle** | belonging, aspiration | very low | no | photography, editorial | 4:5, carousel |
 | **Product feature** | one feature, made vivid | headline + spec | optional | exaggeration, macro, split screen, demonstration | 4:5, carousel |
 | **Carousel story** | earn swipes | per slide ≤10 words | last slide | sequential, panoramic, reveal | 1080×1350 × 3–10 |
 | **Instagram Story** | thumb-stopping in 1–2s, vertical | large, short | swipe/link sticker area clear | vertical type stacks, full-bleed | 1080×1920 |
 | **Reel cover** | promise the video | 2–5 word title | no | type-led on frame | 1080×1920 (centre-safe) |
-| **Campaign key visual** | the master image the system grows from | headline + line | depends | the strongest concept | master + adaptations |
-| **OOH-to-social** | keep billboard simplicity, gain platform context | very low | no | type-led, metaphor | recomposed per format |
 | **E-commerce** | product, price, reason to buy | product name + price + benefit | explicit | product-centric, modular | 1:1, 4:5, catalog |
 
 ## 2. The scroll-stop
-The feed decision takes well under a second, so something must break the pattern. Besides the tension moves in `premium-minimal.md` §2: a line that speaks to *me* in my words, a face or hands doing something, something unfinished (a crop, a reveal, a question), or stillness in a noisy feed. The idea must then resolve within 2–3 seconds, ending on the brand.
+The feed decision takes well under a second, so something must break the pattern. Besides the tension moves in `styles.md`: a line that speaks to *me* in my words, a face or hands doing something, something unfinished (a crop, a reveal, a question), or stillness in a noisy feed. The idea must then resolve within 2–3 seconds, ending on the brand.
 
 ## 3. Message discipline
 
@@ -31,7 +28,7 @@ The feed decision takes well under a second, so something must break the pattern
 
 ## 4. Performance specifics
 
-- Design 3–5 variants per concept testing *one variable each* (hook visual, headline, offer framing, format) — label them for the media team.
+- 3–5 variants per concept, *one difference each* (picture, headline, offer, format), named by that difference. Never predict a result: `brand_memory.py result` says whether a real one is luck.
 - Native-feeling creative (lo-fi, UGC-style, text-on-photo) often outperforms polished in performance; keep brand craft in type and colour even when "lo-fi".
 - Offer clarity beats cleverness at the bottom of the funnel. Cleverness wins attention at the top.
 
@@ -52,5 +49,19 @@ About 8 in 10 of 646 festival pins (16 Dec 2026) turn the product into the festi
 4. Nothing to add? Don't post. Never joke with a deity, a national symbol, partition or mourning.
 Rows per festival: `knowledge-base/saturation-map.md`.
 
-## 7. Platform behaviour notes
+## 7. Campaigns
+**One idea in one sentence**; everything is an expression of it. Plan by what people already know:
+
+| Phase | They know | The ad |
+|---|---|---|
+| Teaser, 3 to 5 | nothing | the odd thing without its explanation, a date |
+| Launch | something is coming | the whole idea, product and sender plain: key visual, carousel, Story |
+| Sustain | the idea | new subjects under the same rule, each clear to somebody who saw none before |
+| Topical | the idea and the day | only when that day fits the idea |
+| Conversion | the product | the same look, the offer first |
+
+**Fixed:** idea, language, type pair, margin, sender's place. **Free:** subject, word, field, format. Two audiences: change the situation and the words, not the system. A series fixes one rule and changes one thing; the third piece must surprise again. `campaign_check.py` finds drift.
+**The loop:** ask for real weekly numbers. `brand_memory.py trend` tells wear from chance: worn means a new execution, seldom a new idea.
+
+## 8. Platform behaviour notes
 Instagram feed: 4:5 takes the most screen; the grid shows the centre 3:4. Stories and Reels: designed for sound off, 9:16, UI over top and bottom. TikTok: creator-led, hook at the top; a static ad should look like a frame worth screenshotting. LinkedIn: 1:1 or 4:5, data-led. Facebook: older audience, clearer message. X: 16:9 or 1:1, wit. Pinterest: 2:3 (1000×1500), with text that names the idea.

@@ -1,59 +1,51 @@
-# Brand Intelligence
+# Brand intelligence
 
-Every output must feel like it belongs to that brand — and like the best thing that brand has done lately.
+Every ad must feel like it belongs to that brand, and like the best thing it has done lately.
 
-## 1. What to collect (in this order)
+## 1. What to collect, in this order
+1. The user's own files. They override everything public: ask for them at Professional and Advanced depth. Product pictures go into `assets/client/`.
+2. **Guidelines:** `<brand> brand guidelines pdf`, press kit: logo files, clear space, colours, typefaces.
+3. **Site:** real fonts (`getComputedStyle(el).fontFamily`), colours, photography, tone.
+4. **Social grid:** the last 30 posts: layouts that recur, what gets comments and saves, how the logo is used.
+5. **Campaigns** (case studies, Ads of the World): the line, the device, the agency. What runs now: Meta Ad Library.
+6. **3 to 5 competitors** through the same lens: what they all do is the category's code.
 
-1. **Brand guidelines** — search `<brand> brand guidelines pdf`, `<brand> brand book`, press/media kit pages. Logo files, clear space, minimum size, colour codes, typefaces.
-2. **Official site** — typography (inspect computed fonts in the browser: `getComputedStyle(el).fontFamily`), colour values, photography style, tone of copy.
-3. **Social grid** — last 30 posts on Instagram/TikTok/LinkedIn: recurring layouts, what performs (comments, saves), how they use the logo.
-4. **Previous campaigns** — agency case studies, Ads of the World, press coverage. Note the campaign line, the visual device, the agency.
-5. **Meta Ad Library / TikTok Creative Center** — what they run as performance ads right now.
-6. **Competitive landscape** — 3–5 competitors through the same lens. Map the category codes (everyone in skincare uses pastel + droplet; everyone in fintech uses purple gradient + phone mockup).
-7. **Audience** — who they talk to, their cultural references, the platforms they live on.
-8. **Positioning** — the brand's claimed difference in one sentence; the proof.
+## 2. The brand's DNA: fixed and free
+Write it to `research/brand.md`, and into the memory once the client has approved an ad (`brand_memory.py init`, one file per client, never mixed):
 
-The user's own brand files override everything public; ask for them at Professional and Advanced depth.
-
-## 2. The fixed-vs-flexible sheet
-
-Write this into `research/brand.md`:
-
-| Element | Fixed (non-negotiable) | Flexible (room to push) | Evidence |
-|---|---|---|---|
-| Logo & lockup | | | |
-| Colour | | | |
-| Typography | | | |
-| Tone of voice | | | |
-| Photography | | | |
-| Graphic language | | | |
-| Product representation | | | |
-| Legal / mandatory | | | |
-
-Then three lines:
-- **Brand codes to keep** (the 2–3 assets that make it recognisable without the logo — distinctive brand assets).
-- **Category codes to break** (what every competitor does that this brand can avoid).
-- **The stretch** (the one thing this campaign does that the brand hasn't done, still on-brand).
-
-New brand with no codes? Make the code something it leaves behind in real life: a service brand's sticker or tag, a delivery brand's tape, a clinic's card. It becomes the logo device and proof at once (Saaf test, 16 Dec: brand presence 6 to 8).
-
-## 3. Brand archetypes → creative register (heuristic, not a rule)
-
-| Brand register | Typical moves | Fresh moves to try |
+| Part | Ask | Option |
 |---|---|---|
-| Heritage luxury | serif, gold, black, symmetry | brutal crop, humour, documentary light |
-| Modern luxury | negative space, tonal | oversized type, extreme macro, unusual colour |
-| Mass challenger | loud colour, big claims | deadpan minimalism, intelligent humour |
-| Tech premium | dark, edge light, product hero | editorial serif, human hands, analogue texture |
-| Wellness | pastels, soft light | hard sun, graphic shadows, typographic honesty |
-| Fintech | purple gradient, phone mockup | type-led wit, everyday-object metaphor |
-| Sportswear | athlete, diagonal, grit | stillness, graphic abstraction, poetry |
-| FMCG food | hero pack, splash | macro texture, product transformation, typographic menu |
+| Position | what it stands for, against what | `--position` |
+| Audience | whose life, which references | `--audience` |
+| Feeling | the state it leaves people in, one word | `--feeling` |
+| Voice | how it speaks, words it never says | `--voice`, `--avoid` |
+| Photographs | light, distance, people or none, what never appears | `--photos` |
+| Letters | faces, sizes, how they behave | `--fonts`, `--type` |
+| Composition | where things sit, how much air | `--layout` |
+| Colour | values, and which one leads | `--colours` |
+| Culture | places, languages, what is close to them | `--culture` |
+| Limits | law, contract, taste | `--limits`, `rule` |
+| **Free** | what may change from ad to ad | `--free` |
 
-## 4. When the brand has weak or no identity
+Only what their material or an approval shows, with its source; guesses are marked as guesses. Then three lines: **codes to keep** (2 or 3 things that name the brand without its logo), **category codes to break**, **the stretch** (one thing it hasn't done, still itself).
 
-Propose a campaign system: one typeface pairing, a 3–4 colour palette drawn from the product, a logo placement rule, a photographic rule. Keep it simple enough to scale. Present it as a recommendation, not as their identity.
+No codes yet? Take one from what it leaves behind in real life: a service's sticker or tag, a delivery brand's tape, a clinic's card. It becomes the sender and the proof at once (Saaf test, 16 Dec: brand presence 6 to 8). Weak identity: propose one type pair, 3 or 4 colours from the product, one rule for the logo and one for pictures, as a recommendation.
 
-## 5. Brand-fit test before delivery
+## 3. Habits of a kind of brand, and a way out
 
-Cover the logo. Would someone who follows the brand recognise it? Would someone who follows the competitor think it's theirs? If yes to the second — fail.
+| Brand | Everybody does | Try |
+|---|---|---|
+| Old luxury | serif, gold, black, symmetry | a brutal crop, humour, documentary light |
+| New luxury | empty space, tone on tone | oversized letters, extreme macro, an odd colour |
+| Challenger | loud colour, big claims | deadpan quiet, intelligence |
+| Tech | dark, edge light, product hero | an editorial serif, hands, analogue texture |
+| Wellness | pastels, soft light | hard sun, graphic shadows, honesty in type |
+| Fintech | purple gradient, phone | type-led wit, everyday objects |
+| Sport | athlete, diagonal, grit | stillness, abstraction, poetry |
+| Food | pack and splash | macro texture, a menu in type, the hand that cooks |
+
+## 4. Learning, without learning nonsense
+Save what the client said in their words (`feedback --verdict reject --tags sender`), approvals, corrections made by hand, and numbers (`result`, `trend`). **One remark is one person on one day** and stays with that job. Said twice: ask whether it is their rule (`rule`). `brand_memory.py lessons` shows what several clients said; it becomes a rule for everybody only with 3 jobs of 2 clients **and** a blind comparison that proved it (`promote`; `--retire` takes it back). Never carry one client's taste, numbers or secrets into another's work.
+
+## 5. Before delivery
+Cover the logo. A follower of the brand should still name it. If a rival's follower thinks it is theirs, it fails.
