@@ -17,6 +17,7 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -124,6 +125,7 @@ DEFAULT_FONTS = {"inter", "poppins", "montserrat", "roboto", "open sans", "lato"
 
 def copy_findings(text: str):
     out = []
+    text = unicodedata.normalize("NFC", text)  # some keyboards type ज़ as one character; the lists here have two
     low = text.lower()
     for pat, w, why in COPY:
         for m in re.finditer(pat, low):

@@ -100,6 +100,15 @@ class Brand(unittest.TestCase):
         self.assertIn('banned word "rusk"', r.stdout)
         self.assertNotIn("isn't a brand font", r.stdout)
 
+    def test_hindi_typed_with_ready_made_letters_is_the_same_word(self):
+        """Some keyboards type ज़ as one character, others as two. Both look the same and must be found."""
+        import slop_check
+        one, two = "\u095bिंदगी", "ज\u093cिंदगी"
+        for n, (banned, said) in enumerate(((one, two), (two, one))):
+            self.assertEqual(self.check(f"review-form{n}", {"text": f"{said} आसान", "font_family": "Mukta", "font_size": 90}, avoid=banned).returncode, 1)
+        line = "ज\u093cिंदगी का नया स्वाद"
+        self.assertEqual([len(slop_check.copy_findings(x)) for x in (line, line.replace("ज\u093c", "\u095b"))], [1, 1])
+
 
 if __name__ == "__main__":
     unittest.main()
