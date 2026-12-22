@@ -332,6 +332,20 @@ class Comparison(unittest.TestCase):
         self.assertIn("left out, not a full ranking", out)
         self.assertIn("| new | 2 | 1,000 | 10 | 1.0 |", out)
 
+    def test_five_makers_stand_in_two_rows_and_each_is_whole(self):
+        run, colours = T / "comparison5", {"a": (250, 0, 0), "b": (0, 250, 0), "c": (0, 0, 250), "d": (250, 250, 0), "e": (0, 250, 250)}
+        (run / "001").mkdir(parents=True)
+        for m, c in colours.items():
+            Image.new("RGB", (800, 1000), c).save(run / "001" / f"{m}.png")
+        subprocess.run([sys.executable, str(ROOT / "benchmark" / "compare.py"), "make", str(run), "--sheets", "1"], check=True, capture_output=True)
+        order = json.loads((run / "key.json").read_text(encoding="utf-8"))["001"]["1"]
+        sheet = Image.open(run / "001" / "sheet-1.jpg").convert("RGB")
+        self.assertEqual(sheet.size, (3 * 840 + 40, 2 * 1110))
+        for i, m in enumerate(order):
+            x, y = 40 + i % 3 * 840, 80 + i // 3 * 1110
+            for spot in ((x + 5, y + 5), (x + 794, y + 994)):
+                self.assertLess(max(abs(a - b) for a, b in zip(sheet.getpixel(spot), colours[m])), 12)
+
 
 class LostLetter(unittest.TestCase):
     def test_one_letter_on_the_light_is_named_however_long_the_line_is(self):

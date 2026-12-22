@@ -142,10 +142,13 @@ def main():
         if not hits:
             sys.exit(f"no installed style of \"{a.family}\" has all of: {a.letters}")
         return
-    good = {k: v for k, v in families.items() if max(s["weight"] for s in v) >= a.weight and not k.startswith(".")}
-    trial = [k for k in good if TRIAL.search(k)]
-    good = {k: v for k, v in good.items() if k not in trial}
-    print(f"{len(good)} families have all of \"{a.letters}\" ({read} font files read{f', {len(trial)} trial versions left out' if trial else ''}). Weights, then the PostScript names of the lightest and heaviest:")
+    good, trial = {}, 0
+    for k, v in families.items():  # Mont is a trial version that says so only in its styles: "Heavy DEMO"
+        real = [s for s in v if not TRIAL.search(f"{k} {s['style']}")]
+        trial += not real
+        if real and max(s["weight"] for s in real) >= a.weight and not k.startswith("."):
+            good[k] = real
+    print(f"{len(good)} families have all of \"{a.letters}\" ({read} font files read{f', {trial} trial versions left out' if trial else ''}). Weights, then the PostScript names of the lightest and heaviest:")
     ranked = sorted(good.items(), key=lambda kv: (-len({s["weight"] for s in kv[1]}), kv[0].lower()))
     for k, v in ranked[:a.limit]:
         v = sorted(v, key=lambda s: (s["weight"], "italic" in s["style"].lower() or "oblique" in s["style"].lower()))

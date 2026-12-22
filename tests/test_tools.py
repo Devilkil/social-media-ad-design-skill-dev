@@ -71,7 +71,7 @@ class Fonts(unittest.TestCase):
         real, find_fonts.files = find_fonts.files, lambda: [T / "broken.ttf", T / "gone.ttf", f, v]
         try:
             self.assertEqual(sorted(find_fonts.find("₹")[0]), ["Price Sans", "Vary"])  # a damaged file doesn't stop the rest
-            self.assertTrue(all(find_fonts.TRIAL.search(n) for n in ("Transforma Sans_Trial", "Aeonik TRIAL", "Test Söhne", "Foo Personal Use")))
+            self.assertTrue(all(find_fonts.TRIAL.search(n) for n in ("Transforma Sans_Trial", "Aeonik TRIAL", "Test Söhne", "Foo Personal Use", "Mont Heavy DEMO")))
             self.assertFalse(any(find_fonts.TRIAL.search(n) for n in ("Industrial Gothic", "Demos", "Attestation", "Democratica")))
         finally:
             find_fonts.files = real

@@ -46,12 +46,17 @@ def make(run: Path, sheets: int, height: int = 1000) -> None:
                 if tuple(order) not in used or len(used) >= math.factorial(len(makers)):
                     break
             used.add(tuple(order))
-            sheet = Image.new("RGB", (sum(ims[m].width for m in order) + 40 * (len(order) + 1), height + 110), "white")
-            d, x = ImageDraw.Draw(sheet), 40
-            for i, m in enumerate(order, 1):
-                d.text((x, 20), str(i), fill="black", font=font)
-                sheet.paste(ims[m], (x, 80))
-                x += ims[m].width + 40
+            row = len(order) if len(order) < 5 else math.ceil(len(order) / 2)  # five in one line get too small to judge
+            rows = [order[i:i + row] for i in range(0, len(order), row)]
+            wide = max(sum(ims[m].width + 40 for m in r) for r in rows) + 40
+            sheet = Image.new("RGB", (wide, len(rows) * (height + 110)), "white")
+            d = ImageDraw.Draw(sheet)
+            for j, r in enumerate(rows):
+                x, y = 40, j * (height + 110)
+                for i, m in enumerate(r, j * row + 1):
+                    d.text((x, y + 20), str(i), fill="black", font=font)
+                    sheet.paste(ims[m], (x, y + 80))
+                    x += ims[m].width + 40
             sheet.save(run / b / f"sheet-{n}.jpg", quality=92)
             key[b][str(n)] = order
     (run / "key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
