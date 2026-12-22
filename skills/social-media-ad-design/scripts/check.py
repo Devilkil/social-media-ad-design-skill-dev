@@ -257,18 +257,21 @@ def cmd_photo(a):
     import photoshop_layout
     src = Path(a.picture)
     out = Path(a.job) / "assets" / f"{a.name or src.stem}.png"
-    said, seen = photoshop_layout.photo(src, out, a.fill or [], a.grow, a.at)
+    said, seen = photoshop_layout.photo(src, out, a.fill or [], a.grow, a.at, a.plain)
     print(f"{said}\nsaved {out.as_posix()}. Look at {seen.as_posix()} (before left, after right).\n"
           "If a generator made this picture, say so in the delivery note, and set the platform's AI label when it is posted.")
 
 
 def undrawn(job: Path) -> list[Path]:
-    """Photoshop scripts that changed since they last drew: newer than their PSD, or than every PSD when one script draws several."""
+    """Photoshop scripts to draw: newer than their PSD (or than every PSD, when one script draws several), or a picture or shared script they name is."""
     d = job / "designs"
-    out = []
-    for f in sorted(d.glob("*.jsx")):
+    parts = [p for folder in (d, job / "assets") if folder.is_dir() for p in folder.iterdir() if p.is_file() and p.suffix != ".psd"]
+    out, code = [], {f: f.read_text(encoding="utf-8", errors="replace") for f in sorted(d.glob("*.jsx"))}
+    for f in code:
+        if any(f.name in c for other, c in code.items() if other != f):
+            continue  # shared by the others; draws nothing itself
         made = [f.with_suffix(".psd")] if f.with_suffix(".psd").exists() else list(d.glob("*.psd"))
-        if not made or f.stat().st_mtime > max(p.stat().st_mtime for p in made):
+        if not made or max(p.stat().st_mtime for p in parts if p == f or p.name in code[f]) > max(p.stat().st_mtime for p in made):
             out.append(f)
     return out
 
@@ -597,8 +600,9 @@ def main():
     c = s.add_parser("concepts"); c.add_argument("job"); c.add_argument("concepts", nargs="*"); c.add_argument("--file"); c.add_argument("--category")
     d = s.add_parser("design"); d.add_argument("job"); d.add_argument("designs", nargs="*", help=".html or .psd files; default: all in <job>/designs"); d.add_argument("--format", action="append")
     d.add_argument("--outdir"); d.add_argument("--force", action="store_true")
-    f = s.add_parser("photo"); f.add_argument("job"); f.add_argument("picture"); f.add_argument("--fill", action="append", help="x,y,width,height in pixels or per cent; 'x,y,w,h: words' puts something new there")
+    f = s.add_parser("photo"); f.add_argument("job"); f.add_argument("picture"); f.add_argument("--fill", action="append", help="x,y,width,height in pixels or per cent, or 'corner' for a generator's logo; 'x,y,w,h: words' puts something new there")
     f.add_argument("--grow", help="another shape, 1080x1920: Photoshop generates what is missing"); f.add_argument("--at", type=float, default=.5, help="where the old picture sits: 0 top or left, 1 bottom or right"); f.add_argument("--name")
+    f.add_argument("--plain", action="store_true", help="fill the spots without AI: instant and free, for small marks on an even surface")
     r = s.add_parser("read"); r.add_argument("job"); r.add_argument("said"); r.add_argument("--understood", choices=["yes", "no"], required=True)
     r.add_argument("--by", choices=["subagent", "person", "self"], required=True)
     r.add_argument("--design", action="append", help="only this file (repeatable); default: every checked design")

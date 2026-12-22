@@ -82,6 +82,21 @@ class Photoshop(unittest.TestCase):
         self.assertNotIn("logo:", r.stdout)  # the set carries it once
         self.assertTrue((job / "exports" / "roll-strip.png").is_file())
 
+    def test_a_group_across_slides_counts_where_its_parts_are(self):
+        marks = [("mark a", "udo", 1000, 600, 60, 30, INK, 255), ("mark b", "udo", 1180, 600, 60, 30, INK, 255), HEAD]
+        job, f = psd("ps3g", "jam-1080x1350x3", (3240, 1350), marks)
+        info = job / "exports" / "photoshop" / "jam-1080x1350x3.json"
+        d = json.loads(info.read_text(encoding="utf-8"))
+        d["layers"][1]["groups"] = d["layers"][2]["groups"] = ["logo | on the helmets"]
+        d["layers"].append({"name": "logo | on the helmets", "groups": [], "opacity": 1, "box": [1000, 600, 240, 30], "kind": "group"})
+        info.write_text(json.dumps(d), encoding="utf-8")
+        said = run("check.py", "design", job, f).stdout
+        logos = [[e["box"] for e in self.layout(job, f"jam-{n}-1080x1350")["elements"] if e["role"] == "logo" and e["kind"] == "role"] for n in (1, 2, 3)]
+        self.assertEqual([[b["x"], b["w"]] for b in logos[0] + logos[1]], [[1000, 60], [100, 60]])
+        self.assertEqual(logos[2], [])  # it used to be one box right across every slide
+        self.assertEqual(said.count("WARN profile grid"), 1, said)  # the logo once, not its words and its group
+        self.assertNotIn("profile grid", said.split("#2/3")[1])  # the grid shows the first slide only
+
     def test_double_size_and_nameless_documents(self):
         job, f = psd("ps4", "tin-1080x1350", (1080, 1350), [HEAD, LOGO], scale=2)
         r = run("check.py", "design", job, f)
@@ -242,8 +257,8 @@ class Pictures(unittest.TestCase):
     def played(self, change=True):
         """Does what the kit's photo() does, and keeps the call for the test to read."""
         def run_(js, seconds=0):
-            src, out, spots, grow = json.loads("[" + js.split("smad.photo(")[1][:-1] + "]")
-            self.call = (src, out, spots, grow)
+            src, out, spots, grow, plain = json.loads("[" + js.split("smad.photo(")[1][:-1] + "]")
+            self.call = (src, out, spots, grow, plain)
             im = Image.open(src).convert("RGB")
             if grow:
                 big = Image.new("RGB", grow[:2], (1, 2, 3))
@@ -262,6 +277,9 @@ class Pictures(unittest.TestCase):
         self.assertEqual(spot("100,200,30,40", 1000, 1250), [100, 200, 30, 40, ""])
         self.assertEqual(spot("80%, 80%, 6%, 5%", 1000, 1250), [800, 1000, 60, 62, ""])
         self.assertEqual(spot("-10,1200,60,100: a steel tiffin box", 1000, 1250), [0, 1200, 50, 50, "a steel tiffin box"])  # cut to the picture
+        for w, h, x, y in ((1817, 2272, 1514, 1969), (1530, 2720, 1275, 2465), (4096, 1024, 3925, 853)):  # where Flow drew its star, by eye
+            left, top, wide, high, words = spot("corner", w, h)
+            self.assertEqual((words, left < x < left + wide, top < y < top + high, wide < .1 * min(w, h)), ("", True, True, True))
         for wrong in ("100,200,30", "a,b,c,d", "2000,0,50,50", "10,10,0,0", ""):
             with self.assertRaises(ValueError):
                 spot(wrong, 1000, 1250)
@@ -270,7 +288,9 @@ class Pictures(unittest.TestCase):
         src, out = self.picture("ph/a.png"), T / "ph/assets/a-clean.png"
         self.played()
         said, seen = self.P.photo(src, out, ["80%,80%,6%,5%"])
-        self.assertEqual(self.call[2:], ([[800, 1000, 60, 62, ""]], None))  # no words: continue what is around it
+        self.assertEqual(self.call[2:], ([[800, 1000, 60, 62, ""]], None, False))  # no words: continue what is around it
+        self.P.photo(src, out, ["80%,80%,6%,5%"], plain=True)
+        self.assertTrue(self.call[4])
         self.assertIn("filled 800,1000 60x62: generative 9 s", said)
         self.assertNotIn("NOTHING", said)
         self.assertEqual(Image.open(seen).width, 900)
@@ -296,11 +316,48 @@ class Pictures(unittest.TestCase):
         d = T / "drawn/designs"
         d.mkdir(parents=True)
         for n, t in (("cup-1080x1350.jsx", 100), ("cup-1080x1350.psd", 200), ("old-1080x1350.jsx", 300), ("old-1080x1350.psd", 200), ("both.jsx", 150)):
-            (d / n).write_text("x", encoding="utf-8")
+            (d / n).write_text("ad($.fileName, function () {});", encoding="utf-8")
             os.utime(d / n, (t, t))
         self.assertEqual([f.name for f in check.undrawn(T / "drawn")], ["old-1080x1350.jsx"])  # both.jsx draws several, and nothing is older than it
         os.utime(d / "both.jsx", (900, 900))
         self.assertEqual([f.name for f in check.undrawn(T / "drawn")], ["both.jsx", "old-1080x1350.jsx"])
+
+    def test_a_new_picture_or_shared_script_redraws_the_ads_that_use_it(self):
+        import check
+        d, a = T / "drawn2/designs", T / "drawn2/assets"
+        d.mkdir(parents=True)
+        a.mkdir()
+        for n in ("one-1080x1350", "two-1080x1920"):
+            (d / f"{n}.jsx").write_text(f'$.evalFile("words.jsx"); ad($.fileName, function () {{ image("photo", "{n[:3]}.png"); }});', encoding="utf-8")
+            (d / f"{n}.psd").write_bytes(b"8BPS")
+        for f in (d / "words.jsx", a / "one.png", a / "two.png", a / "spare.png"):
+            f.write_text("function headline() {}", encoding="utf-8")
+        due = lambda: [f.name for f in check.undrawn(T / "drawn2")]  # noqa: E731
+        for f in [*d.iterdir(), *a.iterdir()]:
+            os.utime(f, (200, 200) if f.suffix == ".psd" else (100, 100))
+        self.assertEqual(due(), [])
+        for touched, want in ((a / "spare.png", []), (a / "two.png", ["two-1080x1920.jsx"]), (d / "words.jsx", ["one-1080x1350.jsx", "two-1080x1920.jsx"])):
+            os.utime(touched, (900, 900))
+            self.assertEqual(due(), want)  # and words.jsx, which draws nothing itself, is never run on its own
+
+    def test_a_build_whose_export_failed_is_exported_again(self):
+        job, f = psd("ph3", "tin-1080x1350", (1080, 1350), [HEAD, LOGO])
+        self.assertFalse(self.P.behind(f))
+        (job / "exports/photoshop/tin-1080x1350.json").write_text('{"bytes": 504, "built": true}', encoding="utf-8")  # what the kit leaves before it exports
+        self.assertTrue(self.P.behind(f))
+
+    def test_a_wrong_font_name_gets_the_nearest_installed_ones(self):
+        import find_fonts
+        real, find_fonts.find = find_fonts.find, lambda letters: ({"Rockwell": [{"postscript": "Rockwell-CondensedBold"}, {"postscript": "Rockwell"}], "Inter": [{"postscript": "Inter-Black"}]}, 3)
+
+        def refuse(js, seconds=0):
+            raise ValueError("Photoshop: font not installed: RockwellCondensed-Bold (line 7 of sign.jsx, last layer begun: headline)")
+        self.P.in_photoshop = refuse
+        try:
+            with self.assertRaisesRegex(ValueError, r"last layer begun: headline\)\. Closest: Rockwell-CondensedBold"):
+                self.P.build(T / "sign.jsx")
+        finally:
+            find_fonts.find = real
 
     def test_without_photoshop_it_says_what_to_do(self):
         d = T / "nops/designs"

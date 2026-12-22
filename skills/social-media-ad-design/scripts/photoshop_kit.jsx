@@ -26,6 +26,7 @@ var smad = (function () {
   var doc, tree, here;  // here: the layers and groups drawn so far at this level; groups are made at the end
   var held = {};  // the words inside smart objects the kit made, by the id of their contents
   var strange = [];  // letters a face doesn't have, which Photoshop silently drew in another one
+  var wears = false, now = "";  // whether any paint was worn; the layer being drawn, for error messages
 
   function hex(c) {
     var h = String(c).replace("#", "");
@@ -51,9 +52,16 @@ var smad = (function () {
   }
 
   /* o, for every layer: opacity 0-1 (or per cent: 46), blend ("multiply", "screen", "softlight" ...), rotate (degrees), blur (px, stays editable),
-     shade [dx, dy, colour] (hard painted shadow), stroke [px, colour], clip (only shows inside the layer below) */
+     shade [dx, dy, colour] (hard painted shadow), stroke [px, colour], clip (only shows inside the layer below),
+     worn (paint on a real surface: 40 = gone where the photo below is darker than grey level 40, whole again 40 levels up; [40, 120] sets
+     both; [235, 200] = dark paint, gone on the light scratches) */
+  function shift(l, dx, dy) {  // l must be the active layer
+    if (!dx && !dy) return;
+    var d = target(new ActionDescriptor(), "Lyr "), o = new ActionDescriptor();
+    o.putUnitDouble(C("Hrzn"), PX, dx); o.putUnitDouble(C("Vrtc"), PX, dy); d.putObject(C("T   "), C("Ofst"), o); executeAction(C("move"), d, NO);
+  }
   function settle(l, name, o, keep) {
-    l.name = name;
+    if (l.name !== name) l.name = name;
     if (o) {
       if (o.blur) {
         var said = wordsOf([l.id]); executeAction(S("newPlacedLayer"), undefined, NO); l = doc.activeLayer; held[contentsOf(l).id] = said;
@@ -63,10 +71,19 @@ var smad = (function () {
       if (o.opacity != null) l.opacity = o.opacity > 1 ? o.opacity : o.opacity * 100;
       if (o.blend) l.blendMode = BlendMode[o.blend.toUpperCase()];
       if (o.shade || o.stroke) effects(o);
+      if (o.worn) { worn(o.worn instanceof Array ? o.worn : [o.worn, o.worn + 40]); wears = true; }
       if (o.clip) l.grouped = true;
     }
     if (!keep) here.push(l.id);
     return l;
+  }
+
+  function worn(v) {  // "Blend If" of the active layer, on the grey of what lies below it
+    var d = target(new ActionDescriptor(), "Lyr "), at = new ActionDescriptor(), list = new ActionList(), r = new ActionDescriptor(), ch = new ActionReference();
+    var light = v[0] > v[1], to = light ? [0, 0, v[1], v[0]] : [v[0], v[1], 255, 255], keys = ["SrcB", "Srcl", "SrcW", "Srcm", "DstB", "Dstl", "DstW", "Dstt"];
+    ch.putEnumerated(C("Chnl"), C("Chnl"), C("Gry ")); r.putReference(C("Chnl"), ch);
+    for (var i = 0; i < 8; i++) r.putInteger(C(keys[i]), i < 4 ? (i < 2 ? 0 : 255) : to[i - 4]);
+    list.putObject(C("Blnd"), r); at.putList(C("Blnd"), list); d.putObject(C("T   "), C("Lyr "), at); executeAction(C("setd"), d, NO);
   }
 
   // ---- outlines, in SVG path data: M L H V C Q Z, capital or small letters
@@ -135,7 +152,7 @@ var smad = (function () {
   }
   /* One layer from one outline or a list of them. Inside one string, a second outline cuts a hole. o also takes at [x, y] and scale. */
   function shape(name, data, colour, o) {
-    var list = new ActionList(), parts = data instanceof Array ? data : [data];
+    var list = new ActionList(), parts = data instanceof Array ? data : [data]; now = name;
     function P(v) { var a = new ActionDescriptor(); a.putUnitDouble(C("Hrzn"), PX, v[0]); a.putUnitDouble(C("Vrtc"), PX, v[1]); return a; }
     for (var i = 0; i < parts.length; i++) {
       var subs = subpaths(name, parts[i], o);
@@ -153,7 +170,7 @@ var smad = (function () {
     }
     var ref = new ActionReference(), d = new ActionDescriptor(), l = new ActionDescriptor(), f = fill(colour, o), pc = new ActionDescriptor(), st = new ActionDescriptor();
     ref.putClass(S("contentLayer")); d.putReference(C("null"), ref);
-    l.putObject(C("Type"), f.type, f.look);
+    l.putString(C("Nm  "), name); l.putObject(C("Type"), f.type, f.look);
     pc.putList(S("pathComponents"), list); l.putObject(C("Shp "), S("pathClass"), pc);
     st.putInteger(S("strokeStyleVersion"), 2); st.putBoolean(S("strokeEnabled"), false); st.putBoolean(S("fillEnabled"), true);
     l.putObject(S("strokeStyle"), S("strokeStyle"), st);  // or the user's last stroke setting comes along
@@ -168,15 +185,17 @@ var smad = (function () {
     var f = fontOf.seen || (fontOf.seen = {}), i;
     if (f[name]) return f[name];
     try { return f[name] = app.fonts.getByName(name); } catch (e) {}
-    throw new Error("font not installed: " + name + " (photoshop_list_fonts gives PostScript names)");  // Photoshop would silently draw another
+    throw new Error("font not installed: " + name);  // Photoshop would silently draw another
   }
   /* x, y: top left of the letters themselves (top right with align "right", top middle with "center").
      str: one string, or parts with their own looks: ["Sold out by ", ["11", {color: "#ff0"}]].
      o: font (PostScript name), size, or fit (letters exactly this wide), color, tracking (1/1000 em), leading (px), align, caps,
-        box [w, h] (wraps, y is still the top of the letters), arc -100..100, taper -100..100 (lettering on a road), and settle's.
-     Returns {x, y, w, h, right, bottom, size, layer} to place the next line from. */
+        box [w, h] (wraps, y is still the top of the letters), arc -100..100, taper -100..100 (lettering on a road), and settle's;
+        base: true makes y the line the letters stand on, so that a logo and small print of different sizes sit level.
+     Returns {x, y, w, h, right, bottom, base, size, layer} to place the next line from. */
   function text(name, str, x, y, o) {
     o = o || {};
+    now = name;
     if (!o.font) throw new Error("\"" + name + "\": give a font by its PostScript name");
     var parts = str instanceof Array ? str : [str], all = "", asked = [], ranges = new ActionList(), size = o.size || 100, t = new ActionDescriptor(), at = new ActionDescriptor(), i;
     for (i = 0; i < parts.length; i++) {
@@ -194,7 +213,7 @@ var smad = (function () {
     }
     var ref = new ActionReference(), d = new ActionDescriptor(), pl = new ActionList(), pr = new ActionDescriptor(), pst = new ActionDescriptor();
     at.putUnitDouble(C("Hrzn"), PC, x / doc.width.as("px") * 100); at.putUnitDouble(C("Vrtc"), PC, (y + size) / doc.height.as("px") * 100);
-    t.putString(C("Txt "), all); t.putObject(C("TxtC"), C("Pnt "), at); t.putEnumerated(C("AntA"), C("Annt"), C("AnSm"));
+    t.putString(C("Nm  "), name); t.putString(C("Txt "), all); t.putObject(C("TxtC"), C("Pnt "), at); t.putEnumerated(C("AntA"), C("Annt"), C("AnSm"));
     if (o.box) {
       var sl = new ActionList(), sh = new ActionDescriptor(), b4 = new ActionDescriptor();
       b4.putDouble(C("Top "), 0); b4.putDouble(C("Left"), 0); b4.putDouble(C("Btom"), o.box[1]); b4.putDouble(C("Rght"), o.box[0]);
@@ -213,9 +232,10 @@ var smad = (function () {
     }
     if (o.arc || o.taper) { ti.warpStyle = WarpStyle.ARC; ti.warpBend = o.arc || 0; ti.warpVerticalDistortion = o.taper || 0; }
     if (o.arc && o.fit) l.resize(o.fit / box(l).w * 100, o.fit / box(l).w * 100, AnchorPosition.TOPLEFT);
+    var foot = o.box ? null : ti.position[1].as("px"), top_ = box(l).y;  // before it is turned or blurred
     l = settle(l, name, o); b = box(l);
-    l.translate(px(x - (o.align === "right" ? b.right : (o.align === "center" ? b.x + b.w / 2 : b.x))), px(y - b.y));
-    b = box(l); b.size = size;
+    shift(l, x - (o.align === "right" ? b.right : (o.align === "center" ? b.x + b.w / 2 : b.x)), y - (o.base && foot != null ? b.y + foot - top_ : b.y));
+    b = box(l); b.size = size; b.base = foot == null ? b.bottom : b.y + foot - top_;
     return b;
   }
   /* Lines that all fill the same width, like painted signs: one text layer each. Returns the last line's box. */
@@ -223,7 +243,7 @@ var smad = (function () {
     var b, k, q = {};
     for (k in o) q[k] = o[k];
     q.fit = width;
-    for (var i = 0; i < lines.length; i++) b = text(name + "-" + (i + 1) + " | " + lines[i], lines[i], x, i ? b.bottom + gap : y, q);
+    for (var i = 0; i < lines.length; i++) b = text(name + "-" + (i + 1) + " | " + lines[i], lines[i], x, i ? (/[^\u0000-\u024f\u2000-\u20cf]/.test(lines[i - 1]) || (!q.caps && /[gjpqy]/.test(lines[i - 1])) ? b.bottom : b.base) + gap : y, q);  // the tail of a comma is no reason for a wider gap
     return b;
   }
 
@@ -254,12 +274,12 @@ var smad = (function () {
   // ---- pictures, groups, copies
   /* A picture as an embedded smart object, w px wide with its top left at x, y. Give h too and it is cropped to fill the box. */
   function image(name, file, x, y, w, h, o) {
-    var f = new File(file), d = new ActionDescriptor(), l, b, k;
+    var f = new File(file), d = new ActionDescriptor(), l, b, k; now = name;
     if (!f.exists) throw new Error("image not found: " + file);
     d.putPath(C("null"), f); d.putEnumerated(C("FTcs"), C("QCSt"), C("Qcsa")); executeAction(C("Plc "), d, NO);
     l = doc.activeLayer; b = box(l); k = h ? Math.max(w / b.w, h / b.h) : w / b.w;
     l.resize(k * 100, k * 100, AnchorPosition.TOPLEFT); b = box(l);
-    l.translate(px(h ? x - (b.w - w) / 2 - b.x : x - b.x), px(h ? y - (b.h - h) / 2 - b.y : y - b.y));
+    shift(l, h ? x - (b.w - w) / 2 - b.x : x - b.x, h ? y - (b.h - h) / 2 - b.y : y - b.y);
     if (h) {
       doc.selection.select([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
       var m = new ActionDescriptor(), at = new ActionReference();
@@ -303,7 +323,7 @@ var smad = (function () {
   function copy(l, name, x, y, k, o) {
     var c = layerOf(l, "copy").duplicate(doc, ElementPlacement.PLACEATBEGINNING), b; doc.activeLayer = c;
     if (k && k !== 1) c.resize(k * 100, k * 100, AnchorPosition.TOPLEFT);
-    b = box(c); c.translate(px(x - b.x), px(y - b.y));
+    b = box(c); shift(c, x - b.x, y - b.y);
     return settle(c, name, o);
   }
   /* Print on a card, page or sign that stands at an angle: draw it straight, with its top left corner at x, y; everything
@@ -443,16 +463,18 @@ var smad = (function () {
     r.putProperty(C("Prpr"), C("TxtS")); r.putEnumerated(C("TxLr"), C("Ordn"), C("Trgt")); d.putReference(C("null"), r);
     st.putObject(C("Clr "), C("RGBC"), rgbc(c)); d.putObject(C("T   "), C("TxtS"), st); executeAction(C("setd"), d, NO);
   }
+  function keep(d, file) { var o = new PhotoshopSaveOptions(); o.embedColorProfile = true; o.layers = true; d.saveAs(file, o, false, Extension.LOWERCASE); }
   function save(d, dir, stem, end) {
-    var o = new PNGSaveOptions(); o.compression = 1; o.interlaced = false;
-    d.saveAs(new File(dir.fsName + "/" + stem + end + ".png"), o, true, Extension.LOWERCASE);
+    var o = new PNGSaveOptions(), flat = d.duplicate(stem + end, true); o.compression = 1; o.interlaced = false;  // flat: a third of the time a layered document takes
+    try { flat.saveAs(new File(dir.fsName + "/" + stem + end + ".png"), o, true, Extension.LOWERCASE); }
+    finally { flat.close(SaveOptions.DONOTSAVECHANGES); app.activeDocument = d; }
   }
   /* Save the PSD, then write three pictures and a list of layers for check.py: the ad, the ad without its live text, and the
      text alone. Works on a copy, so the document keeps its state. */
   function out(d, built) {
     var file; try { file = d.fullName; } catch (e) { throw new Error("save the document in the job's designs folder first"); }
     var edited = !built && changed(new File(file.fsName), d), last = exported(new File(file.fsName)), shut = [];
-    var opt = new PhotoshopSaveOptions(); opt.embedColorProfile = true; opt.layers = true; d.saveAs(file, opt, false, Extension.LOWERCASE);
+    if (!built) keep(d, file);
     file = new File(file.fsName);
     var stem = decodeURI(file.name).replace(/\.[^.]+$/, ""), dir = new Folder(file.parent.parent.fsName + "/exports/photoshop"), list = [], ids = [], boxes = [], problems = built ? strange.slice(0) : [], i, j;
     if (!dir.parent.exists) dir.parent.create();
@@ -497,6 +519,7 @@ var smad = (function () {
         var ground = tmp.artLayers.add(), black = new SolidColor(); black.rgb.red = black.rgb.green = black.rgb.blue = 0;
         tmp.selection.selectAll(); tmp.selection.fill(black); tmp.selection.deselect(); ground.move(tmp, ElementPlacement.PLACEATBEGINNING);
         for (i = 0; i < faint.length; i++) { faint[i].blendMode = BlendMode.NORMAL; faint[i].opacity = 100; }  // multiplied letters would vanish on black
+        if (!built || wears) for (i = 0; i < ids.length; i++) { pick([ids[i]]); worn([0, 0]); }  // and so would worn paint; Photoshop won't say which layers have it
         pick(ids); executeAction(C("Shw "), target(new ActionDescriptor(), "Lyr "), NO);
         var mv = target(new ActionDescriptor(), "Lyr "), to = new ActionReference(); to.putEnumerated(C("Lyr "), C("Ordn"), C("Frnt")); mv.putReference(C("T   "), to); executeAction(C("move"), mv, NO);
         try { executeAction(S("disableLayerStyle"), target(new ActionDescriptor(), "Lyr "), NO); } catch (e) {}
@@ -512,9 +535,7 @@ var smad = (function () {
       }
     } finally { tmp.close(SaveOptions.DONOTSAVECHANGES); app.activeDocument = d; }
     for (i = 0, j = 0; i < list.length; i++) if (list[i].kind === "text") list[i].mark = 255 - 40 * Math.min(boxes[j++][5] || 0, 6);
-    var info = new File(dir.fsName + "/" + stem + ".json");
-    info.encoding = "UTF-8"; info.lineFeed = "Unix"; info.open("w");
-    info.write(json({psd: file.fsName, bytes: file.length, edited: edited, w: d.width.as("px"), h: d.height.as("px"), layers: list, problems: problems})); info.close();
+    note(file, {psd: file.fsName, bytes: file.length, edited: edited, w: d.width.as("px"), h: d.height.as("px"), layers: list, problems: problems});
     return ids.length;
   }
 
@@ -527,6 +548,13 @@ var smad = (function () {
     var info = new File(file.parent.parent.fsName + "/exports/photoshop/" + decodeURI(file.name).replace(/\.[^.]+$/, ".json")), t = "";
     if (info.exists) { info.encoding = "UTF-8"; info.open("r"); t = info.read(); info.close(); }
     return t;
+  }
+  function note(file, what) {
+    var dir = new Folder(file.parent.parent.fsName + "/exports/photoshop"), info = new File(dir.fsName + "/" + decodeURI(file.name).replace(/\.[^.]+$/, ".json"));
+    if (!dir.parent.exists) dir.parent.create();
+    if (!dir.exists) dir.create();
+    if (!dir.exists) throw new Error("can't write to " + dir.fsName);
+    info.encoding = "UTF-8"; info.lineFeed = "Unix"; info.open("w"); info.write(json(what)); info.close();
   }
   // true when someone changed the PSD after the kit built it: by hand, or with other tools
   function changed(file, open) {
@@ -548,20 +576,21 @@ var smad = (function () {
       if (!(o && o.replace) && changed(f, mine)) throw new Error(decodeURI(f.name) + " was changed after it was built, by hand or with other tools, and building again would erase that. Change the open "
         + "document and run smad.again(), build under another name, or pass {replace: true} if those changes may go.");
       if (mine) mine.close(SaveOptions.DONOTSAVECHANGES);
-      doc = null; tree = here = []; strange = [];
+      doc = null; tree = here = []; strange = []; wears = false; now = "";
       try {
         doc = app.documents.add(px(w * n), px(h), 72, name, NewDocumentMode.RGB, DocumentFill.WHITE, 1, BitsPerChannelType.EIGHT, "sRGB IEC61966-2.1");
         for (i = 1; i < n; i++) doc.guides.add(Direction.VERTICAL, px(w * i));
         $.global.smadDraw = function () { fn(); makeGroups(tree); };
         doc.suspendHistory("Build the ad", "$.global.smadDraw()");
-        var psdOptions = new PhotoshopSaveOptions(); psdOptions.embedColorProfile = true; psdOptions.layers = true; doc.saveAs(f, psdOptions, false, Extension.LOWERCASE);
+        keep(doc, f);
+        note(new File(f.fsName), {bytes: new File(f.fsName).length, built: true});  // if the export below fails, the next build knows that nobody changed the file
         var t1 = new Date(), look = []; texts = out(doc, true);
         for (i = 0; i < strange.length; i++) look.push(strange[i].what);
         return "built " + name + ".psd (" + w * n + "x" + h + ", document id " + doc.id + "): " + idsOf(tree).length + " top-level layers, " + texts + " text layers, drawn in "
           + ((t1 - t0) / 1000).toFixed(1) + " s, exported in " + ((new Date() - t1) / 1000).toFixed(1) + " s. " + (look.length ? "FONT: " + look.join("; ") + ". " : "") + "Next: check.py design <job>";
       } catch (e) {
         if (doc) try { doc.close(SaveOptions.DONOTSAVECHANGES); } catch (x) {}
-        throw new Error(String(e.message || e).replace(/^General Photoshop error[^\n]*\n- /, "Photoshop: ") + (e.line ? " (line " + e.line + (e.fileName ? " of " + decodeURI(File(e.fileName).name) : "") + ")" : ""));
+        throw new Error(String(e.message || e).replace(/^General Photoshop error[^\n]*\n- /, "Photoshop: ") + (e.line || now ? " (" + (e.line ? "line " + e.line + (e.fileName ? " of " + decodeURI(File(e.fileName).name) : "") : "") + (now ? (e.line ? ", " : "") + "last layer begun: " + now : "") + ")" : ""));
       }
     });
   }
@@ -593,8 +622,9 @@ var smad = (function () {
     d.putUnitDouble(S("opacity"), S("percentUnit"), 100); d.putEnumerated(S("mode"), S("blendMode"), S("normal")); executeAction(S("fill"), d, NO);
   }
   /* Fills spots [x, y, w, h, words or ""] of a picture and saves a copy as PNG; the original stays as it is.
-     grow [w, h, left, top]: a larger canvas with the picture at left, top; the new strips are generated. */
-  function photo(from, to, spots, grow) {
+     grow [w, h, left, top]: a larger canvas with the picture at left, top; the new strips are generated.
+     plain: spots without words by Content-Aware Fill, which is instant, free and enough on an even surface. */
+  function photo(from, to, spots, grow, plain) {
     return quietly(function () {
       var d = app.open(new File(from)), said = [], todo = [], i, t, s, x, y, w = d.width.as("px"), h = d.height.as("px"), lap = 24;
       try {
@@ -613,7 +643,8 @@ var smad = (function () {
         }
         for (i = 0; i < todo.length; i++) {
           s = todo[i]; t = new Date(); d.selection.select([[s[0], s[1]], [s[0] + s[2], s[1]], [s[0] + s[2], s[1] + s[3]], [s[0], s[1] + s[3]]]);
-          try { generate(s[4]); said.push("generative"); }
+          if (plain && i < spots.length && !s[4]) { contentAware(); said.push("content-aware"); }
+          else try { generate(s[4]); said.push("generative"); }
           catch (e) {
             if (grow || s[4]) throw new Error("Generative Fill didn't run (" + e.message + "): use it once by hand in Photoshop, signed in to Adobe, then try again");
             contentAware(); said.push("content-aware, because Generative Fill didn't run (" + e.message + ")");

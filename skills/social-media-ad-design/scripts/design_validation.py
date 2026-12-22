@@ -352,13 +352,13 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
                         add("ERROR", "safe zone", f"{e['role']} overlaps {placement} {name}")
             elif e["role"] == "product" and not e.get("bleed") and covered(sc(e["box"]), bands) > 0.3:
                 add("WARN", "safe zone", f"{covered(sc(e['box']), bands):.0%} of the product sits under {placement} UI — move it, or mark data-bleed if intended")
-        # Instagram's profile grid shows the centre 3:4 of every post (seen on live profiles, December 2026)
-        if placement in ("feed", "story", "reel", "reel-cover") and abs(W / H - 0.75) > 0.005:
+        # Instagram's profile grid shows the centre 3:4 of every post, of a carousel its first slide (seen on live profiles, December 2026)
+        if placement in ("feed", "story", "reel", "reel-cover") and abs(W / H - 0.75) > 0.005 and (lay.get("slide") or [1])[0] == 1:
             gw, gh = (H * 0.75, H) if W / H > 0.75 else (W, W / 0.75)
             x0, y0 = (W - gw) / 2, (H - gh) / 2
             biggest = max(texts, key=lambda e: e["font_size"], default=None)
             for e in texts + [r for r in roles if r["role"] == "logo"]:
-                if e.get("bleed") or not (e is biggest or e.get("role") in ("headline", "logo")):
+                if e.get("bleed") or not (e is biggest or e.get("role") in ("headline", "logo")) or (e.get("text") and e.get("role") == "logo" and any(r["role"] == "logo" for r in roles)):
                     continue
                 m = e.get("measured")
                 k = {n: v * s for n, v in m["ink"].items()} if m and m.get("ink") else sc(e["box"])

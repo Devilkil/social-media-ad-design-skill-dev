@@ -64,9 +64,23 @@ def in_photoshop(js: str, seconds: int = 900) -> str:
     return said
 
 
+def like(name: str) -> str:
+    """The installed typefaces whose PostScript names come closest: Rockwell-CondensedBold for RockwellCondensed-Bold."""
+    from difflib import get_close_matches
+    from find_fonts import find
+    bare = lambda n: re.sub(r"[^a-z0-9]", "", n.lower())  # noqa: E731
+    names = {bare(s["postscript"]): s["postscript"] for styles in find("a")[0].values() for s in styles}
+    return ", ".join(names[n] for n in get_close_matches(bare(name), names, 4, .7))
+
+
 def build(script: Path) -> str:
     """Draw the PSD a .jsx describes."""
-    return in_photoshop(f"$.evalFile(File({json.dumps(script.resolve().as_posix())}))").split(" Next: ")[0] or f"ran {script.name}"
+    try:
+        return in_photoshop(f"$.evalFile(File({json.dumps(script.resolve().as_posix())}))").split(" Next: ")[0] or f"ran {script.name}"
+    except ValueError as e:
+        m = re.search(r"font not installed: (.+?)(?= \(|$)", str(e))
+        near = like(m[1]) if m else ""
+        raise ValueError(f"{e}. Closest: {near}" if near else str(e)) from None
 
 
 def export_again(psd: Path) -> str:
@@ -75,7 +89,12 @@ def export_again(psd: Path) -> str:
 
 
 def spot(text: str, w: int, h: int) -> list:
-    """'1430,1880,160,160' or '79%,83%,9%,7%', with ': words' at the end to put something new there."""
+    """'1430,1880,160,160' or '79%,83%,9%,7%', with ': words' at the end to put something new there. 'corner' is where Flow and Gemini
+    put their logo: its middle lies a sixth of the short side in from the right and from the bottom, whatever the shape."""
+    if text.strip().lower() == "corner":
+        short = min(w, h)
+        r = short * .044
+        return [round(w - short / 6 - r), round(h - short / 6 - r), round(2 * r), round(2 * r), ""]
     where, _, words = text.partition(":")
     parts = [p.strip() for p in where.split(",")]
     try:
@@ -90,7 +109,7 @@ def spot(text: str, w: int, h: int) -> list:
     return [round(x0), round(y0), round(x1 - x0), round(y1 - y0), words.strip()]
 
 
-def photo(src: Path, out: Path, fills: list[str], shape: str | None = None, at: float = .5) -> tuple[str, Path]:
+def photo(src: Path, out: Path, fills: list[str], shape: str | None = None, at: float = .5, plain: bool = False) -> tuple[str, Path]:
     """Clean a photograph in Photoshop: fill spots (a generator's logo, a stray object, broken lettering) and grow it to another shape.
     Returns what was done and a picture that shows every spot before and after."""
     from PIL import Image
@@ -106,8 +125,8 @@ def photo(src: Path, out: Path, fills: list[str], shape: str | None = None, at: 
         W, H = (w, round(w * b / a)) if w * b >= h * a else (round(h * a / b), h)
         grow = [W, H, round((W - w) * at), round((H - h) * at)] if (W, H) != (w, h) else None
     if not spots and not grow:
-        raise ValueError("nothing to do: name a spot with --fill x,y,width,height, or another shape with --grow 1080x1920")
-    args = ", ".join(json.dumps(v) for v in (src.resolve().as_posix(), out.resolve().as_posix(), spots, grow))
+        raise ValueError("nothing to do: name a spot with --fill x,y,width,height (or --fill corner), or another shape with --grow 1080x1920")
+    args = ", ".join(json.dumps(v) for v in (src.resolve().as_posix(), out.resolve().as_posix(), spots, grow, plain))
     said = in_photoshop(f"$.evalFile(File({json.dumps(KIT.as_posix())})); smad.photo({args})").splitlines()
     after = Image.open(out).convert("RGB")
     dx, dy = (grow[2], grow[3]) if grow else (0, 0)
@@ -146,7 +165,8 @@ def behind(psd: Path) -> bool:
     """No export for the checks yet, or the PSD was saved since."""
     info = psd.resolve().parent.parent / "exports" / "photoshop" / f"{psd.stem}.json"
     try:
-        return info.stat().st_mtime < psd.stat().st_mtime - 2 or read_json(info)["bytes"] != psd.stat().st_size
+        d = read_json(info)
+        return info.stat().st_mtime < psd.stat().st_mtime - 2 or d["bytes"] != psd.stat().st_size or "layers" not in d  # no layers: built, but its export failed
     except (OSError, ValueError, KeyError, TypeError):
         return True
 
@@ -252,10 +272,19 @@ def page(psd: Path, fmt: str, out: Path) -> Path:
 
     def local(b):
         return {"x": round(b[0] / k - (slide - 1) * w, 1), "y": round(b[1] / k, 1), "w": round(b[2] / k, 1), "h": round(b[3] / k, 1)}
+
+    def here(b):
+        return b["x"] < w and b["x"] + b["w"] > 0 and b["w"] and b["h"]
     for i, l in enumerate(d["layers"]):
         b, groups = local(l["box"]), l.get("groups", [])
+        if l["kind"] == "group" and slides > 1:  # a group can reach across slides: only its parts on this one count
+            parts = [p for p in (local(p["box"]) for p in d["layers"] if p["kind"] != "group" and l["name"] in p.get("groups", [])) if here(p)]
+            if not parts:
+                continue
+            x, y = min(p["x"] for p in parts), min(p["y"] for p in parts)
+            b = {"x": x, "y": y, "w": round(max(p["x"] + p["w"] for p in parts) - x, 1), "h": round(max(p["y"] + p["h"] for p in parts) - y, 1)}
         lost = l["kind"] == "text" and slide == 1 and (l["box"][0] >= d["w"] or l["box"][0] + l["box"][2] <= 0)  # beside the whole picture: say so once
-        if not lost and (b["x"] >= w or b["x"] + b["w"] <= 0) or not b["w"] or not b["h"]:
+        if not lost and not here(b) or not b["w"] or not b["h"]:
             continue  # on another slide
         tags = {t.lower() for t in TAG.findall(" ".join([l["name"], *groups]))}
         role = role_of(l["name"], groups)
