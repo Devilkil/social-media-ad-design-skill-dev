@@ -31,6 +31,7 @@ Every test, with its data and the numbers that didn't improve, is in [docs/roadm
 ### Changed
 - One guide to visual languages replaces `aesthetic-registers.md` and `premium-minimal.md`. The guides are shorter than in 1.4.0, and a test keeps them so.
 - Prices and offers need 32 px or more, and lowercase letters set too loosely are named.
+- One letter that sinks into the picture is named with its place, however long the line is. Before, a letter was 2% of the ink and nobody heard of it.
 - The review sheet asks six questions instead of adding up ten scores.
 - The benchmark briefs are split by brand into development, validation and held-out.
 

@@ -413,6 +413,7 @@ def page(psd: Path, fmt: str, out: Path) -> Path:
             got = read_letters(view["real"][ys, xs], view["bare"][ys, xs], cover, big["size"]) if inside else None
             if got:
                 ix, iy, iw, ih = got.pop("ink")
+                got["lost_at"] = [round((xs.start + got["lost_at"][0]) / k), round((ys.start + got["lost_at"][1]) / k)]
                 e["measured"] = {"visible": True, "ink": {"x": round((xs.start + ix) / k, 1), "y": round((ys.start + iy) / k, 1), "w": round(iw / k, 1), "h": round(ih / k, 1)},
                                  "hidden_letters": hidden(view["real"][ys, xs], view["bare"][ys, xs], cover, big["size"]), **got}
             else:

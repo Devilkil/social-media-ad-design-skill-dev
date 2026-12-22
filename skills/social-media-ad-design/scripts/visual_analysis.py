@@ -77,9 +77,19 @@ def read_letters(real, bare, cover, size_px: float) -> dict | None:
         r2 = g
     ratio = r2[core]
     ry, rx = np.flatnonzero(core.any(1)), np.flatnonzero(core.any(0))
+    # The last letter of a long line is 2% of its ink and still a hole in the word, so the worst letter counts by itself.
+    lost, at, w = 0.0, (int(rx[0]), int(ry[0])), max(6, round(size_px * .45))
+    for line in np.split(ry, np.flatnonzero(np.diff(ry) > 1) + 1):
+        rows = slice(line[0], line[-1] + 1)
+        ink, low = (np.convolve(a[rows].sum(0), np.ones(w), "valid") for a in (core, core & (r2 < 2.95)))
+        if len(line) >= size_px * .3 and ink.size and ink.max():
+            share = np.where(ink >= .6 * np.median(ink[ink > 0]), low / np.maximum(ink, 1), 0)
+            if share.max() > lost:
+                lost, at = float(share.max()), (int(share.argmax()), int(line[0]))
     return {"ink": (int(rx[0]), int(ry[0]), int(rx[-1] - rx[0] + 1), int(ry[-1] - ry[0] + 1)),
             "contrast": round(float(np.median(ratio)), 2), "contrast_low": round(float(np.percentile(ratio, 10)), 2),
-            "share_below_3": round(float((ratio < 2.95).mean()), 3), "share_below_4_5": round(float((ratio < 4.45).mean()), 3)}
+            "share_below_3": round(float((ratio < 2.95).mean()), 3), "share_below_4_5": round(float((ratio < 4.45).mean()), 3),
+            "lost_letter": round(lost, 2), "lost_at": at}
 
 
 def contrast(a, b) -> float:

@@ -316,6 +316,8 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
                     add("ERROR", "contrast", f"{under:.0%} of {label} is under {need}:1 (drops to {m['contrast_low']}:1)")
                 elif under > 0.05:
                     add("WARN", "contrast", f"{under:.0%} of {label} is under {need}:1 (drops to {m['contrast_low']}:1)")
+                elif m.get("lost_letter", 0) >= .5 and not e.get("overlap_ok"):
+                    add("WARN", "contrast", f"a letter of {label} at {m['lost_at'][0]},{m['lost_at'][1]} can't be read: the ground there has nearly its colour. Move or shorten the line")
             else:  # layout map made by hand or by an older render.py: estimate from CSS colour and the pixels around it
                 rgb, alpha = parse_css_color(e.get("color", ""))
                 med, worst = bg_behind(arr, b, rgb) if rgb else (None, None)

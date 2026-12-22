@@ -356,6 +356,7 @@ def measure_text(page, shoot, layout: dict, scale: float) -> None:
             e["measured"] = {"visible": False}
             continue
         x, y, w, h = got.pop("ink")
+        got["lost_at"] = [round((xs.start + got["lost_at"][0]) / scale), round((ys.start + got["lost_at"][1]) / scale)]
         gone = sum(1 for b in letters if not mine[window(b)].size or mine[window(b)].max() < 0.25 * c.max())
         e["measured"] = {"visible": True, "ink": {"x": round((xs.start + x) / scale, 1), "y": round((ys.start + y) / scale, 1), "w": round(w / scale, 1), "h": round(h / scale, 1)},
                          "hidden_letters": round(gone / max(1, len(letters)), 3), **got}

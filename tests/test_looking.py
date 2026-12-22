@@ -331,3 +331,19 @@ class Comparison(unittest.TestCase):
         self.assertIn("new 2 : 0 old", ai)
         self.assertIn("left out, not a full ranking", out)
         self.assertIn("| new | 2 | 1,000 | 10 | 1.0 |", out)
+
+
+class LostLetter(unittest.TestCase):
+    def test_one_letter_on_the_light_is_named_however_long_the_line_is(self):
+        """The last letter of "stitched to your window" ran into the strip of light: 1.6% of the ink, so the check said nothing."""
+        line = "Blackout curtains, stitched to your window"
+        for name, light, lost in (("slit", "left:758px;width:60px", True), ("clear", "left:900px;width:60px", False)):
+            job = T / f"lost-{name}"
+            job.mkdir(parents=True)
+            (job / "a-1080x1350.html").write_text(f"""<!doctype html><meta charset="utf-8"><body style="margin:0;width:1080px;height:1350px;background:#15110f">
+<div style="position:absolute;top:0;height:1350px;background:#fff6e4;{light}"></div>
+<p id="p" data-role="body" style="position:absolute;left:220px;top:1200px;margin:0;white-space:nowrap;font:34px Arial;color:#f6e8cf">{line}</p>
+<script>const p=document.getElementById('p');p.style.letterSpacing=(560-p.getBoundingClientRect().width)/{len(line)}+'px'</script></body>""", encoding="utf-8")
+            run("render.py", job / "a-1080x1350.html", "--format", "1080x1350", "--outdir", job)
+            said = run("design_validation.py", job / "a-1080x1350.png", "--format", "1080x1350").stdout
+            self.assertEqual("can't be read: the ground there" in said, lost, said)
