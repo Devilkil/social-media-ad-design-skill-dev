@@ -235,7 +235,7 @@ class Pictures(unittest.TestCase):
         self.assertEqual(said(spans, "<span>Frohen Mai.</span>", "<span><mark>Frohen Juni.</mark></span>"), [])  # nothing hangs down
         self.assertEqual(said("", "<mark>Frohen August.</mark><br>", "Frohen September."), [])  # the highlight is painted first
 
-    def test_small_print_on_grey_stone_drowns_although_its_ratio_passes(self):
+    def test_small_print_on_grey_stone_is_named_although_its_ratio_passes(self):
         """Judges called 5.9:1 faint three times: dark letters on paving. The same ratio on one calm colour reads well and stays free."""
         import numpy as np
         import design_validation as V
@@ -250,7 +250,7 @@ class Pictures(unittest.TestCase):
         run("render.py", f, "--outdir", T / "lk-print")
         found = [i for i in V.validate(T / "lk-print" / "lk-print-1080x1350.png", "1080x1350", "feed", None)["issues"] if i["check"] in ("small print", "contrast")]
         self.assertEqual(len(found), 1, found)
-        self.assertRegex(found[0]["msg"], r'"Candid wedding photography\.".* still drowns')
+        self.assertRegex(found[0]["msg"], r'"Candid wedding photography\.".* may still drown')
 
     def test_what_the_ad_sells_is_not_its_smallest_line(self):
         """Four of four blind judges: the offer, the actual job, is the smallest line."""

@@ -89,7 +89,7 @@ From run 4 it looked as if the winner of every brief had a page that took its fo
 
 - **The rule failed and is out again.** It won one brief clearly (a phishing report with nothing to report). It lost where eight small lines stood before the point, and where a tilted polaroid with script letters looked like a stock card. A pattern found in four results was mostly chance.
 - Every maker built only one of its ideas, whatever the instructions said.
-- The most frequent complaint, about all makers: small print that drowns in the photograph. Dark letters on grey stone at 5.9:1 pass the usual contrast formula. The check now also counts the steps of grey, on restless ground only: it stops four of the 36 ads (three that the judges had named, one more with the same fault) and none of 49 older ones.
+- The most frequent complaint, about all makers: small print that drowns in the photograph. Dark letters on grey stone at 5.9:1 pass the usual contrast formula. The check now also counts the steps of grey, on restless ground only: it warns about four of the 36 ads, three of them named by the judges, and about one of 97 older pages, wrongly: soft folds of a pink cloth measure the same as paving. That is why it warns and doesn't stop.
 
 **Both runs together, eight briefs:** 1.5 against no skill 6 won, 0 lost, 2 tied (chance 0.03; single judgements 25 to 7). Against the other skill 5 won, 1 lost, 2 tied (chance 0.22; 24 to 8). The other skill against no skill: 1 won, 2 lost, 5 tied.
 

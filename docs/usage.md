@@ -29,7 +29,7 @@ It picks the task from your request. Name one if you want to be sure.
 ## A typical campaign
 
 1. **Brief:** "Launch campaign for a kokum sherbet from Devgad. Three posts and a Story. Here are the logo and a bottle photo."
-2. **Choose a direction:** it shows its shortlist and its pick. Choose one, or ask for more. Say "just do it" to skip this.
+2. **Choose a direction:** it shows its shortlist and its pick. Choose one, or ask for more. Say "just do it" and it builds its two best ideas roughly and picks one by looking.
 3. **Design:** it builds the posts and shows the PNGs.
 4. **Feedback:** "Make the headline bigger and lose the second line."
 5. **Formats:** "Now the Story and a landscape version."
@@ -152,7 +152,7 @@ The skill runs these itself. You can run them too, from your project folder; put
 |---|---|
 | `python3 scripts/check.py start my-job --depth fast --category coffee --like "a night nurse on her third cup"` | Makes the job folders, sets the budget and prints one page to read before any idea: worn and rare ideas in the trade, ads that exist, its ad rules and your last looks. Add `--brand "Name"` for a returning client |
 | `python3 scripts/check.py concepts my-job` | Marks each idea in `concepts/concepts.md` as FRESH, FAMILIAR, WORN or UNCHECKED |
-| `python3 scripts/check.py design my-job` | Checks every HTML or PSD design and its claims, writes small thumbnails and names one picture that shows every format |
+| `python3 scripts/check.py design my-job` | Checks every HTML or PSD design and its claims, writes small thumbnails and names one picture that shows every format. Stops while only one of several ideas is built; when you chose the idea yourself: `--one "the client chose it"` |
 | `python3 scripts/check.py read my-job "what the reader said" --understood yes --by person` | Records the two-second test |
 | `python3 scripts/check.py review my-job --by cd=8,photo=8,audience=9` | Records reviewers' scores, at Professional and Advanced. The keys are in [creative-review.md](../skills/social-media-ad-design/references/creative-review.md) |
 | `python3 scripts/check.py gate my-job --tools 12` | Says PASS or FAIL. `--tools` is the number of tool calls made in the job so far |

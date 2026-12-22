@@ -21,7 +21,7 @@ Every test, with its data and the numbers that didn't improve, is in [docs/roadm
 - **Ideas compared by meaning.** Each direction also says itself in 20 to 40 other plain words. `check.py concepts` then shows the studied ads that may work the same way.
 - **A close-up of every ad.** `check.py design` writes one sheet: whole, phone size, squinted at, and its letters, edges and joins at full size.
 - **`check.py pick`** waits for a generator's new pictures and lays them side by side with what to look for. It also finds pictures that arrived before it began to wait.
-- **Three faults the judges saw and no check did:** a letter whose tail is cut off by the box of the next line (web pages and Photoshop files), dark small print on grey stone that passes the contrast formula and still drowns, and an offer set as the smallest line of an ad that sells an offer.
+- **Three faults the judges saw and no check did:** a letter whose tail is cut off by the box of the next line (web pages and Photoshop files), dark small print on grey stone that passes the contrast formula and may still drown (a warning), and an offer set as the smallest line of an ad that sells an offer.
 - **Two ideas built, then one chosen by looking.** In a blind test every maker kept the idea it had written first. `check.py design` now stops until a second one is built and shows both on one sheet (`--one "why"` when the client chose the idea).
 - **`guide.py "<question>"`** answers with the one rule or table row that fits.
 - **Eighteen visual languages**, from Swiss and quiet Japanese to neo-brutalist, modern Indian, data-driven and loud retail: what each believes, how to build it, what it is wrong for and how the fake looks.

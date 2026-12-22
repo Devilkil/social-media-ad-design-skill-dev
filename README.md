@@ -67,8 +67,8 @@ A picture with a line on it is only one way to make a post. The skill knows ten,
 </tr>
 <tr>
 <td width="20%" valign="top"><img src="assets/approaches/experimental.jpg" alt="Khali, percussion festival: experimental post"><br><b>Experimental</b><br>Khali, percussion festival. A sixteen-beat rhythm drawn as a score; for four beats the left hand is silent, and so is the page.</td>
-<td width="20%" valign="top"><img src="assets/approaches/mixed-media.jpg" alt="Chhajja, balcony garden kit: mixed media post"><br><b>Mixed media</b><br>Chhajja, balcony garden kit. A real tomato vine has grown down a block of flats printed in one ink.</td>
-<td width="20%" valign="top"><img src="assets/approaches/visual-treatment.jpg" alt="Yaad, recorded life stories: visual treatment post"><br><b>Visual treatment</b><br>Yaad, recorded life stories. A 1974 portrait, each strip a photocopy of the last.</td>
+<td width="20%" valign="top"><img src="assets/approaches/mixed-media.jpg" alt="Chhajja, balcony garden kit: mixed media post"><br><b>Mixed media</b><br>Chhajja, balcony garden kit. A real tomato plant hangs five floors down a block of flats printed in one ink.</td>
+<td width="20%" valign="top"><img src="assets/approaches/visual-treatment.jpg" alt="Yaad, recorded life stories: visual treatment post"><br><b>Visual treatment</b><br>Yaad, recorded life stories. A grandmother's portrait, each strip a photocopy of the last.</td>
 <td width="20%" valign="top"><img src="assets/approaches/product-photograph.jpg" alt="Surahi, clay water bottle: product photograph post"><br><b>Product photograph</b><br>Surahi, clay water bottle. It stands beside a socket it doesn't need.</td>
 <td width="20%" valign="top"><img src="assets/approaches/design-system.jpg" alt="Bol, spoken English: design system post"><br><b>Design system</b><br>Bol, spoken English. The dot of the i shows what the word means. Any preposition makes the next post.</td>
 </tr>
@@ -85,6 +85,12 @@ Does it work for somebody who didn't build it? A new session got the skill and o
 </table>
 
 [More practice pieces and the thinking behind them](docs/examples.md)
+
+## Does it help?
+
+On eight briefs the skill had never seen, the same model made each ad once with it and once without. Four AI judges ranked the ads without knowing which was which. With the skill the ad was better on six briefs, level on two and worse on none, for about 10% more tokens and 40 seconds more. Versions 1.3.0 and 1.4.0 were no better than no skill at all.
+
+Eight briefs are few, and no people have judged them yet. [All results, losses included](benchmark/results.md)
 
 ## What it does
 
@@ -117,7 +123,7 @@ Does it work for somebody who didn't build it? A new session got the skill and o
 1. **Brief:** objective, audience, placement and the one message.
 2. **Start page:** what is worn out, what exists and which rules apply.
 3. **Ideas:** different concepts, checked against overused ones.
-4. **Design:** the best direction, built in Photoshop or HTML.
+4. **Design:** the two best ideas built roughly, one chosen by looking and finished, in Photoshop or HTML.
 5. **Check:** automatic checks, a two-second test, and reviewers for bigger jobs.
 6. **Delivery:** the gate, then PNGs, editable sources and a short rationale.
 

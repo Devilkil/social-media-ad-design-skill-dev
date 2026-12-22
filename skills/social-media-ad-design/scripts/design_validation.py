@@ -314,8 +314,8 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
                     add("ERROR", "contrast", f"{label} contrast {m['contrast']}:1 vs background (needs {need}:1)")
                 elif under > 0.25:
                     add("ERROR", "contrast", f"{under:.0%} of {label} is under {need}:1 (drops to {m['contrast_low']}:1)")
-                elif need == 4.5 and m.get("grey_steps", 255) < 125 and m.get("uneven", 0) >= 2.5:  # the ratio passes dark letters on grey stone; blind judges called exactly these faint
-                    add("ERROR", "small print", f"{label} is {m['contrast']}:1 and still drowns on a phone: letters and ground are {m['grey_steps']} of 255 grey steps apart, on a restless ground (125 or more there). Use light letters, a brighter or calmer place, or larger type")
+                elif need == 4.5 and m.get("grey_steps", 255) < 125 and m.get("uneven", 0) >= 2.5:  # dark letters on paving pass the ratio, and blind judges called them faint. Only a warning: soft folds of a pink cloth measure the same and read well
+                    add("WARN", "small print", f"{label} is {m['contrast']}:1 and may still drown on a phone: letters and ground are {m['grey_steps']} of 255 grey steps apart, on a restless ground. Look at it at phone size; if it sinks, use light letters, a calmer place or larger type")
                 elif under > 0.05:
                     add("WARN", "contrast", f"{under:.0%} of {label} is under {need}:1 (drops to {m['contrast_low']}:1)")
                 elif m.get("lost_letter", 0) >= .5 and not e.get("overlap_ok"):

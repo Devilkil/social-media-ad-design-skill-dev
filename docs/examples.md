@@ -4,7 +4,7 @@ Practice pieces made while building the skill. All brands are invented. Nothing 
 
 ## Ten ways to make a post
 
-Made on 22 December 2026, one for each approach in [design-approaches.md](../skills/social-media-ad-design/references/design-approaches.md), in Photoshop with live text. The photographs are AI-made with Google Flow and have to be declared when posted; the typography-led, experimental and design system posts contain none. Measured like the 120 admired posts in our study, 62% of a typical one is calm (our seven earlier ads: 17%, the studied posts 30 to 70%).
+Made on 22 December 2026, one for each approach in [design-approaches.md](../skills/social-media-ad-design/references/design-approaches.md), in Photoshop with live text. The photographs are AI-made with Google Flow and have to be declared when posted; the typography-led, experimental and design system posts contain none. Measured like the 120 admired posts in our study, 53% of a typical one is calm (our seven earlier ads: 17%, the studied posts 30 to 70%).
 
 <table>
 <tr>
@@ -16,12 +16,20 @@ Made on 22 December 2026, one for each approach in [design-approaches.md](../ski
 </tr>
 <tr>
 <td width="20%" valign="top"><img src="../assets/approaches/experimental.jpg" alt="Khali, percussion festival: experimental post"><br><b>Experimental</b><br>Khali, percussion festival. A sixteen-beat rhythm drawn as a score; for four beats the left hand is silent, and so is the page.</td>
-<td width="20%" valign="top"><img src="../assets/approaches/mixed-media.jpg" alt="Chhajja, balcony garden kit: mixed media post"><br><b>Mixed media</b><br>Chhajja, balcony garden kit. A real tomato vine has grown down a block of flats printed in one ink.</td>
-<td width="20%" valign="top"><img src="../assets/approaches/visual-treatment.jpg" alt="Yaad, recorded life stories: visual treatment post"><br><b>Visual treatment</b><br>Yaad, recorded life stories. A 1974 portrait, each strip a photocopy of the last.</td>
+<td width="20%" valign="top"><img src="../assets/approaches/mixed-media.jpg" alt="Chhajja, balcony garden kit: mixed media post"><br><b>Mixed media</b><br>Chhajja, balcony garden kit. A real tomato plant hangs five floors down a block of flats printed in one ink.</td>
+<td width="20%" valign="top"><img src="../assets/approaches/visual-treatment.jpg" alt="Yaad, recorded life stories: visual treatment post"><br><b>Visual treatment</b><br>Yaad, recorded life stories. A grandmother's portrait, each strip a photocopy of the last.</td>
 <td width="20%" valign="top"><img src="../assets/approaches/product-photograph.jpg" alt="Surahi, clay water bottle: product photograph post"><br><b>Product photograph</b><br>Surahi, clay water bottle. It stands beside a socket it doesn't need.</td>
 <td width="20%" valign="top"><img src="../assets/approaches/design-system.jpg" alt="Bol, spoken English: design system post"><br><b>Design system</b><br>Bol, spoken English. The dot of the i shows what the word means. Any preposition makes the next post.</td>
 </tr>
 </table>
+
+## Before and after
+
+The first versions of four posts and what became of them after two reviews. The remarks were plain ones: a vine without a pot can't be bought, a young woman has no stories to lose yet, a printed dot says nothing about speaking, a joke with three actors hides the bottle.
+
+<img src="../assets/before-after.jpg" alt="Four posts, the first version above and the reworked one below: Chhajja, Yaad, Bol, Surahi" width="100%">
+
+Two AI judges saw seven posts in both versions without knowing which was new, and gave the reworked one 13 of 14 votes. Small corrections after that were not judged again.
 
 ## One brief, three approaches
 
