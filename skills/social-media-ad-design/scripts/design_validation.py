@@ -344,6 +344,9 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
                 lh = e["line_height"] / e["font_size"]
                 if lh < 1.2:
                     add("ERROR" if lh < 1.1 else "WARN", "leading", f"{label} is set at {lh:.2f} line height; Indic vowel marks of one line touch the next below about 1.2 (more for Martel, Eczar, Gotu, Poppins)")
+            elif e.get("line_height") and e.get("font_size") and (e.get("lines") or 1) >= 1.6 and e["line_height"] < .7 * e["font_size"] and not e.get("overlap_ok"):
+                # capitals are .7 of the size high; the tightest of 346 finished texts is set at .8
+                add("ERROR", "leading", f"the lines of {label} are printed over each other: line height {e['line_height'] / e['font_size']:.2f} of the type size")
             if INDIC.search(e["text"]) and abs(e.get("tracking") or 0) > .01:
                 add("ERROR", "tracking", f"{label} has letter-spacing {e['tracking']:+.2f}em; in Indic scripts it breaks the joined headline bar into pieces (use 0)")
             if e.get("clipped") and not e.get("bleed"):

@@ -91,13 +91,17 @@ class Photoshop(unittest.TestCase):
         script.write_text("//", encoding="utf-8")
         again = []
 
+        info = letters.with_name("late-1080x1350.json")
+
         def drawn(js):
             f.write_bytes(f.read_bytes())
+            info.write_bytes(info.read_bytes())  # Photoshop saves, then exports
             return "drawn"
 
         def export(p):
             again.append(p.name)
             letters.write_bytes(healthy)
+            info.write_bytes(info.read_bytes())
             return "exported again"
         with mock.patch.dict(os.environ, {"SMAD_PHOTOSHOP": "on"}), mock.patch.object(photoshop_layout, "build", drawn), mock.patch.object(photoshop_layout, "export_again", export), mock.patch("builtins.print"), self.assertRaises(SystemExit) as end:
             check.cmd_design(argparse.Namespace(job=str(job), designs=[str(script)], outdir=None, format=None, force=False))
@@ -187,6 +191,43 @@ class Photoshop(unittest.TestCase):
         info.write_text(json.dumps(d), encoding="utf-8")
         out = run("check.py", "design", job, f)
         self.assertEqual((out.returncode, out.stdout.count('"Come at five" can\'t be seen')), (1, 1), out.stdout + out.stderr)
+
+    @unittest.skipUnless(shutil.which("node"), "runs the kit's own code in Node")
+    def test_fitting_words_to_a_width_keeps_the_line_spacing(self):
+        """fit: 439 with leading: 52 gave a leading of 20: the whole layer was scaled, and three lines stood on top of each other."""
+        js = "const stringIDToTypeID = s => s, charIDToTypeID = s => s, DialogModes = {NO: 0};\n" + (SCRIPTS / "photoshop_kit.jsx").read_text(encoding="utf-8") + """
+          const own = {size: 50, leading: 40, color: "#f00"}, o = {font: "Gill", fit: 439, leading: 52};
+          console.log(JSON.stringify([smad.tested.fitted(["Kites\\n", ["get tape", own], ["!", {color: "#0f0"}]], o, 100, .5), own.size, o.fit]));"""
+        got = subprocess.run(["node", "-"], input=js, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(json.loads(got.stdout or got.stderr), [[["Kites\n", ["get tape", {"size": 25, "leading": 40, "color": "#f00"}], ["!", {"color": "#0f0"}]],
+                                                                 {"font": "Gill", "fit": None, "leading": 52, "size": 50}], 50, 439])
+
+    def test_a_design_finds_the_kit_after_the_skill_has_moved(self):
+        """It stopped with "File or folder does not exist": every older design after an update."""
+        from unittest import mock
+        sys.path.insert(0, str(SCRIPTS))
+        import photoshop_layout
+        d = T / "moved" / "designs"
+        d.mkdir(parents=True)
+        gone, here = "F:/skills/1.4.0/scripts/photoshop_kit.jsx", (SCRIPTS / "photoshop_kit.jsx").as_posix()
+        line = '\ufeff$.evalFile(File("{}"));\r\ntext("body", "\u20b9150", 1, 2);'
+        for name, kit in (("old.jsx", gone), ("new.jsx", here)):
+            (d / name).write_bytes(line.format(kit).encode("utf-8"))
+            os.utime(d / name, (1000, 1000))
+        with mock.patch.object(photoshop_layout, "in_photoshop", lambda js: "built"):
+            photoshop_layout.build(d / "old.jsx")
+        for name in ("old.jsx", "new.jsx"):
+            self.assertEqual(((d / name).read_bytes(), (d / name).stat().st_mtime), (line.format(here).encode("utf-8"), 1000))
+
+    def test_lines_printed_over_each_other_are_an_error(self):
+        """The damaged ad had passed."""
+        for n, (words, leading, high, wrong) in enumerate((("Kites get tape\nGood clothes get Rafu\nfrom 150", 20, 80, True), ("Kites get tape\nGood clothes get Rafu", 34, 74, False), ("One line only", 12, 34, False))):
+            job, f = psd(f"ps-lines{n}", "kite-1080x1350", (1080, 1350), [HEAD, ("body | tape", words, 80, 500, 600, high, INK, 200), LOGO])
+            info = job / "exports" / "photoshop" / "kite-1080x1350.json"
+            d = json.loads(info.read_text(encoding="utf-8"))
+            next(l for l in d["layers"] if l["name"] == "body | tape")["runs"][0].update(size=38, leading=leading)
+            info.write_text(json.dumps(d), encoding="utf-8")
+            self.assertEqual("printed over each other" in run("check.py", "design", job, f).stdout, wrong, words)
 
     @unittest.skipUnless(shutil.which("node"), "runs the kit's own code in Node")
     def test_letters_borrowed_from_another_face_are_named(self):

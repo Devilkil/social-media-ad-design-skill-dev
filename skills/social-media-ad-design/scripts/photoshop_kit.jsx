@@ -214,11 +214,25 @@ var smad = (function () {
         onto: [[x, y], [x, y], [x, y], [x, y]] paints the words on a road, a wall or a van seen at an angle: where the corners of the words go
         in the picture, from the top left clockwise. Text stays live, x and y are not used.
      Returns {x, y, w, h, right, bottom, base, size, layer} to place the next line from. */
+  /* The same words at the size that fits: letters grow or shrink by k, the line spacing stays as it was asked for. */
+  function fitted(parts, o, size, k) {
+    var q = [], n = {}, own, i, j;
+    for (i = 0; i < parts.length; i++) {
+      if (!(parts[i] instanceof Array) || !parts[i][1]) { q.push(parts[i]); continue; }
+      own = {};
+      for (j in parts[i][1]) own[j] = parts[i][1][j];
+      if (own.size) own.size *= k;
+      q.push([parts[i][0], own]);
+    }
+    for (j in o) n[j] = o[j];
+    n.fit = null; n.size = size * k;
+    return [q, n];
+  }
   function text(name, str, x, y, o) {
     o = o || {};
     now = name;
     if (!o.font) throw new Error("\"" + name + "\": give a font by its PostScript name");
-    var parts = str instanceof Array ? str : [str], all = "", asked = [], ranges = new ActionList(), size = o.size || 100, t = new ActionDescriptor(), at = new ActionDescriptor(), i;
+    var parts = str instanceof Array ? str : [str], all = "", asked = [], ranges = new ActionList(), size = o.size || 100, t = new ActionDescriptor(), at = new ActionDescriptor(), spaced = false, i;
     for (i = 0; i < parts.length; i++) {
       var own = parts[i] instanceof Array ? parts[i][1] : {}, s = String(parts[i] instanceof Array ? parts[i][0] : parts[i]).replace(/\r?\n/g, "\r"), from = all.length;
       var get = function (k, d) { return own[k] != null ? own[k] : (o[k] != null ? o[k] : d); };
@@ -227,7 +241,7 @@ var smad = (function () {
       st.putString(S("fontPostScriptName"), f.postScriptName); st.putString(C("FntN"), f.family); st.putString(C("FntS"), f.style);
       st.putUnitDouble(C("Sz  "), PX, sz); st.putInteger(C("Trck"), get("tracking", 0)); st.putObject(C("Clr "), C("RGBC"), rgbc(get("color", "#000")));
       st.putBoolean(S("autoLeading"), !get("leading"));
-      if (get("leading")) st.putUnitDouble(C("Ldng"), PX, get("leading"));
+      if (get("leading")) { spaced = true; st.putUnitDouble(C("Ldng"), PX, get("leading")); }
       if (get("caps")) st.putEnumerated(S("fontCaps"), S("fontCaps"), S("allCaps"));
       g.putInteger(C("From"), from); g.putInteger(C("T   "), all.length); g.putObject(C("TxtS"), C("TxtS"), st); ranges.putObject(C("Txtt"), g);
       asked.push({from: from, to: all.length, ps: f.postScriptName, family: f.family});
@@ -246,6 +260,11 @@ var smad = (function () {
     ref.putClass(C("TxLr")); d.putReference(C("null"), ref); d.putObject(C("Usng"), C("TxLr"), t); executeAction(C("Mk  "), d, NO);
 
     var l = doc.activeLayer, ti = l.textItem, b;
+    if (o.fit && spaced && !o.arc) {  // scaling the layer would scale the line spacing with it: three lines ended up on top of each other
+      var q = fitted(parts, o, size, o.fit / box(l).w);
+      l.remove();
+      return text(name, q[0], x, y, q[1]);
+    }
     lacking(runsOf(l), all, asked, strange);
     if (o.fit) {
       var k = o.fit / box(l).w; size *= k;
@@ -834,7 +853,7 @@ var smad = (function () {
     });
   }
 
-  return {ad: ad, again: again, photo: photo, cut: cut, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, turned: turned, drop: drop, grain: grain, grade: grade, flecks: flecks, snip: snip, tested: {tones: tones, marked: marked, lay: lay, lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled}};
+  return {ad: ad, again: again, photo: photo, cut: cut, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, turned: turned, drop: drop, grain: grain, grade: grade, flecks: flecks, snip: snip, tested: {tones: tones, marked: marked, lay: lay, lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled, fitted: fitted}};
 })();
 var ad = smad.ad, R = smad.R, O = smad.O, shape = smad.shape, rect = smad.rect, oval = smad.oval, text = smad.text, stack = smad.stack,
     image = smad.image, group = smad.group, smart = smad.smart, copy = smad.copy, turned = smad.turned, drop = smad.drop, grain = smad.grain, grade = smad.grade, flecks = smad.flecks, snip = smad.snip;

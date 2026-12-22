@@ -81,8 +81,20 @@ def like(name: str) -> str:
     return ", ".join(names[n] for n in get_close_matches(bare(name), names, 4, .7))
 
 
+def own_kit(script: Path) -> None:
+    """A design names the kit by its full path. After an update or a move of the skill that path is gone: write today's in."""
+    for f in script.parent.glob("*.jsx"):
+        words = f.read_bytes()
+        for old in set(re.findall(rb'File\("([^"]*/photoshop_kit\.jsx)"\)', words)):
+            if not Path(old.decode("utf-8", "replace")).is_file():
+                was = f.stat()
+                f.write_bytes(words := words.replace(old, KIT.as_posix().encode("utf-8")))
+                os.utime(f, ns=(was.st_atime_ns, was.st_mtime_ns))  # nothing in the design changed
+
+
 def build(script: Path) -> str:
     """Draw the PSD a .jsx describes."""
+    own_kit(script)
     try:
         return in_photoshop(f"$.evalFile(File({json.dumps(script.resolve().as_posix())}))").split(" Next: ")[0] or f"ran {script.name}"
     except ValueError as e:
@@ -417,7 +429,7 @@ def page(psd: Path, fmt: str, out: Path) -> Path:
             e = {"kind": "text", "id": i, "parent": None, "role": role, "text": say, "box": b, "font_size": round(px, 2), "font_family": big["family"],
                  "stack": big["family"], "font_weight": str(weight_of(big["style"])), "color": f"rgba({c[0]}, {c[1]}, {c[2]}, 1)", "opacity": l["opacity"], "blur": 0,
                  "align": l.get("align", "left"), "bleed": "bleed" in tags, "svg": False, "tracking": big["tracking"], "line_height": round(line, 2),
-                 "lines": max(l["text"].strip().count("\n") + 1, round(b["h"] / line)), "overlap_ok": "overlap" in tags, "faint": "faint" in tags, "art": "art" in tags, "clipped": bool(l.get("cut")),
+                 "lines": max(l["text"].strip().count("\n") + 1, round(b["h"] / line) if line > .7 * px else 1 + round(max(0, b["h"] - 1.25 * px) / line)), "overlap_ok": "overlap" in tags, "faint": "faint" in tags, "art": "art" in tags, "clipped": bool(l.get("cut")),
                  "reach": [b["y"], b["y"] + b["h"]], "under_box": 0, "words": len(say.split())}
             ys = slice(max(0, int(b["y"] * k) - 2), min(H, int((b["y"] + b["h"]) * k) + 3))
             xs = slice(max(0, int(b["x"] * k) - 2), min(W, int((b["x"] + b["w"]) * k) + 3))
