@@ -18,7 +18,8 @@ Every test, with its data and the numbers that didn't improve, is in [docs/roadm
 - **`check.py product`.** Put the client's product photo into `assets/client/`. Every check compares the ad with it and stops when the pack was stretched, recoloured, covered or redrawn.
 - **Ideas compared by meaning.** Each direction also says itself in 20 to 40 other plain words. `check.py concepts` then shows the studied ads that may work the same way.
 - **A close-up of every ad.** `check.py design` writes one sheet: whole, phone size, squinted at, and its letters, edges and joins at full size.
-- **`check.py pick`** waits for a generator's new pictures and lays them side by side with what to look for.
+- **`check.py pick`** waits for a generator's new pictures and lays them side by side with what to look for. It also finds pictures that arrived before it began to wait.
+- **Two ideas built, then one chosen by looking.** In a blind test every maker kept the idea it had written first. `check.py design` now asks once for a second one and shows both on one sheet.
 - **`guide.py "<question>"`** answers with the one rule or table row that fits.
 - **Eighteen visual languages**, from Swiss and quiet Japanese to neo-brutalist, modern Indian, data-driven and loud retail: what each believes, how to build it, what it is wrong for and how the fake looks.
 - **Nine reviewers, chosen by what the ad depends on,** with twelve strong, halfway and weak examples on one picture to compare with.
@@ -37,6 +38,7 @@ Every test, with its data and the numbers that didn't improve, is in [docs/roadm
 - Older Photoshop designs find the drawing kit again after the skill was updated or moved.
 - A design script you changed but didn't draw again is named. Before, its old PSD passed as "unchanged".
 - `find_fonts.py` leaves out trial versions that only say so in their style, such as Mont Heavy DEMO.
+- `check.py start` refuses a placeholder instead of a trade, and `render.py` says that a rendered ad isn't a checked one.
 - The review sheet asks six questions instead of adding up ten scores.
 - The benchmark briefs are split by brand into development, validation and held-out.
 

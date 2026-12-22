@@ -1,5 +1,6 @@
 """What version 1.5 looks at: the product, the joins and letters close up, new pictures, ideas in other words, what clients said before."""
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -129,6 +130,7 @@ class Pictures(unittest.TestCase):
         came.mkdir()
         noise = Image.effect_noise((900, 1200), 90).convert("RGB")
         noise.save(came / "old.png")
+        os.utime(came / "old.png", (time.time() - 900,) * 2)
         quiet = Image.new("RGB", (900, 1200), "#b9a58c")
         ImageDraw.Draw(quiet).ellipse([350, 800, 550, 1000], fill="#7a2f22")
 
@@ -146,6 +148,68 @@ class Pictures(unittest.TestCase):
         self.assertIn("restless", rough)
         self.assertRegex(calm, r"room for words 0% to 100% across")
         self.assertIn("Next: check.py photo", out)
+        # the next one is there before anybody waits: it is found at once, and the first two aren't shown again
+        quiet.save(came / "c.png")
+        t0 = time.time()
+        out = run("check.py", "pick", job, "--from", came, "--new", 1).stdout
+        self.assertLess(time.time() - t0, 60, out)
+        with Image.open(job / "assets" / "pick.jpg") as im:
+            one = im.width
+        out = run("check.py", "pick", job, came / "a.png", came / "b.png").stdout
+        with Image.open(job / "assets" / "pick.jpg") as im:
+            self.assertLess(one, im.width, out)
+        with self.assertRaisesRegex(ValueError, r"the newest there is c\.png"):
+            pick_picture.arrivals(came, 1, seen=time.time(), wait=0)
+
+    def test_a_hurried_maker_is_led_back(self):
+        """In a blind test one gave the trade as "see brief" and kept five lines of the page; three of twelve used the renderer and never saw a check."""
+        job = T / "lk-hurry"
+        for words in ("see brief", "As in the client's brief", "TBD", "n/a", " "):
+            r = run("check.py", "start", job, "--depth", "fast", "--category", words)
+            self.assertIn("names no trade", r.stdout + r.stderr, words)
+        self.assertFalse(job.exists())
+        for words in ("ad agency", "in-ear headphones", "\u0938\u093e\u092c\u0941\u0928"):
+            self.assertIn("to its end", run("check.py", "start", job, "--depth", "fast", "--category", words).stdout.splitlines()[0], words)
+        page = '<!doctype html><body style="margin:0;width:1080px;height:1350px;background:#0b3d26"></body>'
+        (job / "designs" / "a-1080x1350.html").write_text(page, encoding="utf-8")
+        (T / "lk-alone.html").write_text(page, encoding="utf-8")
+        self.assertIn(f"Next: check.py design {job.resolve().as_posix()}", run("render.py", job / "designs" / "a-1080x1350.html", "--outdir", job / "exports").stdout)
+        self.assertIn("starts with check.py start", run("render.py", T / "lk-alone.html", "--outdir", T / "lk-out").stdout)
+
+    def test_ideas_are_compared_by_looking(self):
+        """In a blind test 7 of 7 makers kept the idea they had written first. The second one is asked for once, and both come on one sheet."""
+        job = T / "lk-two"
+        run("check.py", "start", job, "--depth", "fast", "--category", "bakery", "--like", "The bread is gone when you arrive")
+        (job / "research" / "brief.md").write_text("Bakery. The bread is sold out by nine.", encoding="utf-8")
+        ideas = job / "concepts" / "concepts.md"
+        ideas.write_text("First thought: a loaf.\n- We see an empty shelf with one loaf's floury outline. Odd: the loaf is missing. Approach: minimal.\n"
+                         "- The word GONE with a bite out of the O. Odd: one letter is eaten. Approach: typography-led.\n", encoding="utf-8")
+        run("check.py", "concepts", job)
+        def page(name, words):
+            f = job / "designs" / f"{name}-1080x1350.html"
+            f.write_text(f'<!doctype html><body style="margin:0;width:1080px;height:1350px;background:#f3e2c0;color:#20130a;font:bold 150px Georgia">'
+                         f'<h1 data-role="headline" style="position:absolute;left:80px;top:120px;margin:0;font:inherit">{words}</h1>'
+                         '<p data-role="logo" style="position:absolute;left:80px;top:1180px;margin:0;font-size:60px">Loaf</p></body>', encoding="utf-8")
+            return f
+        design = lambda *a: run("check.py", "design", job, *a).stdout  # noqa: E731
+        page("shelf", "Sold out<br>by nine.")
+        self.assertIn("ONLY ONE of your 2 ideas", design())
+        self.assertNotIn("ONLY ONE", design("--force"))
+        self.assertIn("nobody compared two of them", run("check.py", "gate", job, "--tools", 9).stdout)
+        out = design(page("gone", "Gone."))
+        self.assertIn("choose there, not in your list", out)
+        with Image.open(job / "look.png") as im:
+            self.assertGreater(im.width, 1400)
+        page("shelf", "All sold<br>by nine.")
+        self.assertNotIn("choose there", design())
+        (job / "designs" / "gone-1080x1350.html").unlink()
+        self.assertNotIn("ONLY ONE", design("--force"))
+        self.assertNotIn("nobody compared", run("check.py", "gate", job, "--tools", 9).stdout)
+        # three posts for one client are no rivals, and neither is a new format of an approved ad
+        (job / "checks.json").unlink()
+        ideas.write_text(ideas.read_text(encoding="utf-8") + "\nChosen: 1, 2 for two posts\n", encoding="utf-8")
+        run("check.py", "concepts", job)
+        self.assertNotIn("ONLY ONE", design())
 
     def test_small_prices_and_loose_letters_are_named(self):
         """Five of ten posts had their price under 32 px; no reviewer saw letters set too far apart in a blind test."""

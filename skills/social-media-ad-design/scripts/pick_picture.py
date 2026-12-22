@@ -120,9 +120,10 @@ def sheet(files: list[Path], out: Path) -> Path:
     return out
 
 
-def arrivals(folder: Path, n: int, since: float, wait: float = 240) -> list[Path]:
-    """The pictures saved in the folder since then, as soon as there are n and none is still being written."""
-    end = time.time() + wait
+def arrivals(folder: Path, n: int, seen: float = 0, wait: float = 240) -> list[Path]:
+    """The pictures nobody has looked at yet, as soon as there are n and none is still being written. A fast generator is done
+    before anybody waits for it, so those of the last five minutes count too: this once waited four minutes for pictures that were there."""
+    since, end = max(seen, time.time() - 300), time.time() + wait
     while True:
         new = sorted((f for f in folder.rglob("*") if f.suffix.lower() in KINDS and f.stat().st_mtime > since), key=lambda f: f.stat().st_mtime)
         if len(new) >= n and time.time() - new[-1].stat().st_mtime > 1.5:
@@ -130,7 +131,9 @@ def arrivals(folder: Path, n: int, since: float, wait: float = 240) -> list[Path
         if time.time() > end:
             if new:
                 return new
-            raise ValueError(f"no new picture in {folder.as_posix()} after {wait:.0f} s: look at the generator, or name the pictures")
+            old = max((f for f in folder.rglob("*") if f.suffix.lower() in KINDS), key=lambda f: f.stat().st_mtime, default=None)
+            raise ValueError(f"no new picture in {folder.as_posix()} after {wait:.0f} s: look at the generator, or name the pictures"
+                             + (f" (the newest there is {old.name}, {time.strftime('%d %b %H:%M', time.localtime(old.stat().st_mtime))})" if old else ""))
         time.sleep(1)
 
 
@@ -141,7 +144,7 @@ def main():
     ap.add_argument("--new", type=int, default=2)
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
-    files = [Path(p) for p in expand(a.pictures)] if a.pictures else arrivals(a.folder, a.new, time.time()) if a.folder else []
+    files = [Path(p) for p in expand(a.pictures)] if a.pictures else arrivals(a.folder, a.new) if a.folder else []
     if not files:
         raise ValueError("name the pictures, or --from <folder>")
     print(f"Look at {sheet(files[-4:], a.out or files[0].with_name('pick.jpg')).as_posix()}\n{QUESTIONS}")

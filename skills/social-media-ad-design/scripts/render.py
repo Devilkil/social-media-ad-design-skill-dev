@@ -579,6 +579,10 @@ def main():
         for f, fmt in jobs:
             print(render(f, fmt, outdir, a.scale, a.thumb, browser, a.art))
         browser.close()
+    # an agent that was handed this command made its ads with it, and never saw a check (3 of 12 in the benchmark of 22 December 2026)
+    job = next((d.parent for d in {f.resolve().parent for f in files} if d.name == "designs"), None)
+    print(f"Only rendered, not checked. Next: check.py design {job.as_posix()}" if job else
+          "Only rendered, not checked. An ad starts with check.py start <job>, its page goes to <job>/designs/, and check.py design <job> renders and checks it in one call.")
 
 
 if __name__ == "__main__":

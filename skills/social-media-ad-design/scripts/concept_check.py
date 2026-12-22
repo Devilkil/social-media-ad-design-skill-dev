@@ -153,11 +153,16 @@ def approach_of(concept: str) -> str | None:
     return next((k for k, p in APPROACHES.items() if re.search(p, m[1], re.I)), "?") if m else None
 
 
-def built(p: Path, concepts: list[str]) -> list[str]:
-    """The approaches that were built: of the directions a "Chosen: 2" line names (several posts: "Chosen: 1, 3"), or the one all share."""
-    ways = [approach_of(c) for c in concepts]
+def chosen(p: Path) -> list[int]:
+    """The numbers on the "Chosen: 2" line; several posts: "Chosen: 1, 3"."""
     m = re.search(r"^\W*(?:chosen|built|pick(?:ed)?)\b[^\d\n]{0,20}(\d+(?:[ ,&+]+(?:and )?\d+)*)", read_words(p), re.I | re.M)
-    named = [ways[int(n) - 1] for n in re.findall(r"\d+", m[1]) if 0 < int(n) <= len(ways)] if m else ways[:1] if len(set(ways)) == 1 else []
+    return [int(n) for n in re.findall(r"\d+", m[1])] if m else []
+
+
+def built(p: Path, concepts: list[str]) -> list[str]:
+    """The approaches that were built: of the chosen directions, or the one all share."""
+    ways, picked = [approach_of(c) for c in concepts], chosen(p)
+    named = [ways[n - 1] for n in picked if 0 < n <= len(ways)] if picked else ways[:1] if len(set(ways)) == 1 else []
     return [w for w in dict.fromkeys(named) if w and w != "?"]
 
 

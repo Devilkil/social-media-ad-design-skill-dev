@@ -354,6 +354,15 @@ def board(pictures: list[Path], out: Path) -> Path:
     return out
 
 
+def rivals(job: Path) -> int:
+    """How many ideas compete for this ad: none in a revision, or when the client gets several of them ("Chosen: 1, 2, 3")."""
+    from concept_check import chosen
+    r = receipts(job)
+    c = r.get("concepts", {})
+    f = job / (c.get("file") or "-")
+    return 0 if r.get("budget", {}).get("revision") or f.is_file() and len(set(chosen(f))) > 1 else c.get("count", 0)
+
+
 def drawn(job: Path) -> list[Path]:
     """The designs of a job: every .html, and every .psd that wasn't built from one."""
     return [f for f in sorted((job / "designs").glob("*")) if f.suffix.lower() in (".html", ".htm") or (psd(f) and not f.with_suffix(".html").exists())]
@@ -401,9 +410,11 @@ def cmd_photo(a):
 def cmd_pick(a):
     """New pictures side by side on one sheet, with their measured weak points, before one is chosen."""
     import pick_picture
-    files = [Path(p) for p in a.pictures] or (pick_picture.arrivals(Path(a.folder), a.new, time.time()) if a.folder else [])
+    job = Path(a.job)
+    files = [Path(p) for p in a.pictures] or (pick_picture.arrivals(Path(a.folder), a.new, receipts(job).get("pick", {}).get("seen", 0)) if a.folder else [])
     if not files:
         raise ValueError("name the pictures, or --from <the folder the generator saves in>: then it waits for them")
+    save(job, "pick", {"seen": max(f.stat().st_mtime for f in files)})
     print(f"Look at {pick_picture.sheet(files[-4:], Path(a.job) / 'assets' / 'pick.jpg').as_posix()}\n{pick_picture.QUESTIONS}\nNext: check.py photo {a.job} <the one> --fill corner --name scene")
 
 
@@ -438,7 +449,7 @@ def cmd_design(a):
         began = time.time()
         print(photoshop_layout.build(f))
         for p in [f.with_suffix(".psd")] if f.with_suffix(".psd").exists() else [p for p in f.parent.glob("*.psd") if not p.with_suffix(".jsx").exists()]:
-            if p.stat().st_mtime > began:  # as old as the script it was drawn from: one edited while Photoshop was drawing is newer, and drawn again
+            if p.stat().st_mtime > began - .1:  # Windows' clock ticks every 16 ms. As old as the script it was drawn from: one edited while Photoshop was drawing is newer, and drawn again
                 os.utime(p, (began, began))
                 fresh.add(p.resolve())
     files = [f for f in given if f.suffix.lower() != ".jsx"] or drawn(job)
@@ -553,11 +564,23 @@ def cmd_design(a):
                     for e in json.loads(f.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text"]):  # also the ones printed in a picture
         print(f"date: {'; '.join(when)}. As meant? And does anybody who will see it mourn on that day?")
     sheets = [f.with_name(f.stem + "-close.png") for f in looks]
-    if len(looks) > 1:
+    r, files = receipts(job), live(job, receipts(job).get("design", {}).get("files", {}))
+    ways = {SIZE_IN_NAME.sub("", Path(d["src"]).stem): job / d["png"] for k, d in files.items() if "#" not in k}
+    was, ideas = r.get("choice", {}).get("built", []), rivals(job)
+    if ideas > 1 and len(ways) > len(was):
+        save(job, "choice", {"built": sorted(ways)})
+    if ideas > 1 and len(ways) > max(1, len(was)) and not bad:
+        print(f"Look at {board(list(ways.values()), job / 'look.png').as_posix()} and choose there, not in your list: which one would a stranger still describe tomorrow, and which could carry a "
+              "competitor's name? Write \"Chosen: ...\" and why, delete the files of the others, then look at its -close.png: letters, edges and joins at full size.")
+    elif len(looks) > 1:
         print(f"Look at {board(looks, job / 'look.png').as_posix()} (all {len(looks)} at once), then at the -close.png of each: its letters, edges and joins at full size.")
     else:
         print(f"Look at {(sheets[0] if sheets[0].is_file() else looks[0]).as_posix()}: the whole, as small as on a phone, and its letters, edges and joins at full size. No other crop is needed.")
-    print("Then run the two-second test on the -200 thumbnails.")
+    if ideas > 1 and len(ways) == 1 and not was:
+        print(f"ONLY ONE of your {ideas} ideas is built, and a list favours what was written first: in a blind test 7 of 7 makers kept their number 1, five times a photograph with a line on it. "
+              "Build the best of the others too, roughly, same size, made another way, and run this again: both come on one sheet and you choose by looking. (Not if the client fixed the idea.)")
+    else:
+        print("Then run the two-second test on the -200 thumbnails.")
     sys.exit(1 if bad else 0)
 
 
@@ -642,9 +665,15 @@ def photoshop_here() -> str:
     return "open"
 
 
+NO_TRADE = re.compile(r"\W*(?:(?:see|read|from|in|per|the|a|an|my|your|this|as|clients?|s|briefs?|unknown|none|n/?a|tbd|todo|category|trade|later|ads?|x+)\W*)*", re.I)
+
+
 def cmd_start(a):
     import concept_check
+    if NO_TRADE.fullmatch(a.category):
+        raise ValueError(f"--category {a.category!r} names no trade. Read the brief first, then say it in plain words, such as \"sunscreen\" or \"dentist\": the page is made for that trade")
     job = Path(a.job)
+    print("Read this page to its end before you think of an idea, don't cut it off: its last part is how to find one that isn't everybody's.")
     for d in ("research", "concepts", "designs", "exports"):
         (job / d).mkdir(parents=True, exist_ok=True)
     cmd_budget(a)
@@ -727,6 +756,8 @@ def cmd_gate(a):
     now = live(job, files)
     if not now:
         problems.append("designs not checked (check.py design)")
+    if len(r.get("choice", {}).get("built", [])) == 1 and rivals(job) > 1:
+        notes.append(f"only one of {rivals(job)} ideas was ever built, so nobody compared two of them by looking")
     reads = r.get("read", {}).get("designs", {})
     unread, stale, own, brief = [], [], [], brief_of(job)
     for k, d in now.items():
