@@ -37,6 +37,18 @@ class Claims(unittest.TestCase):
         self.assertEqual(unbacked("Open since 1985, bread ₹499", "Since 1985", "₹", "499", "Open till 11"), [])
         self.assertEqual(unbacked("Bread", "Open till 11", "Fresh at 5", "We bake once"), [])
 
+    def test_what_the_client_forbids_does_not_back_a_claim(self):
+        for brief, ad in (("No free delivery. Bread sells out.", "Free delivery"), ("Don't mention any discount or guarantee", "Money-back guarantee"),
+                          ("Never say organic", "Organic flour"), ("Avoid words like award-winning, bestseller", "Our bestseller"), ("We are not certified yet", "Certified bakers"),
+                          ("Discount nahi dena hai", "Big discount"), ("मुफ़्त डिलीवरी नहीं है", "मुफ़्त डिलीवरी")):
+            with self.subTest(brief):
+                self.assertEqual(len(unbacked(brief, ad)), 1)
+        for brief, ad in (("Delivery at no charge", "Free delivery"), ("No minimum order, free delivery", "Free delivery"), ("Don't use photos. Free delivery over 300.", "Free delivery"),
+                          ("Don't shout.\nFree delivery", "Free delivery"), ("Not only organic but vegan", "Organic. Vegan."), ("There is no catch: free delivery", "Free delivery"),
+                          ("No. 1 bakery in Pune", "Pune's No. 1 bakery"), ("No animal products", "Vegan bread"), ("Don't forget to mention free delivery", "Free delivery"), ("Offer: free delivery, no discount", "Free delivery")):
+            with self.subTest(brief):
+                self.assertEqual(unbacked(brief, ad), [])
+
 
 if __name__ == "__main__":
     unittest.main()

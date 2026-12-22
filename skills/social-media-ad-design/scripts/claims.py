@@ -81,6 +81,17 @@ def amounts(rx, text) -> list[tuple[str, float]]:
     return out
 
 
+# What the client rules out backs nothing: "Never say organic", "no free delivery", "discount nahi"
+FORBIDDEN = re.compile(r"\b(?:avoid|(?:don'?t|do not|never|must not|mustn'?t|can'?t|cannot|should not|shouldn'?t) (?!forget|fail|miss|hesitate|just|only)(?:\w+ ){0,2}?"
+                       r"(?:say|mention|claim|promise|use|write|call|offer|advertise|talk|show|include))\b[^.;!?\n]*", re.I)
+DENIED = re.compile(r"\b(?:no|not|never|without|zero|isn't|aren't) (?!only |just )(?:\w+ )?$", re.I)
+DENIED_AFTER = re.compile(r" (?:[\w\u0900-\u097f]+ ){0,2}(?:nahin?|mat|नहीं|मत)(?![\w\u0900-\u097f])", re.I)
+
+
+def backed(rx, said: str) -> bool:
+    return any(not DENIED.search(said[:m.start()]) and not DENIED_AFTER.match(said, m.end()) for m in rx.finditer(said))
+
+
 def whole(lines: list[str]) -> list[str]:
     """Lines as a reader sees them: a small ₹ or % set as its own piece belongs to the number beside it."""
     t = "\n".join(plain(x).strip() for x in lines)
@@ -90,6 +101,7 @@ def whole(lines: list[str]) -> list[str]:
 
 def compare(lines: list[str], brief: str) -> dict:
     """{"unbacked": promises the brief doesn't contain, "numbers": other numbers it doesn't contain (only worth a look)}."""
+    said = plain(FORBIDDEN.sub(" ", (brief or "").replace("\u2019", "'")).replace("\n", " . "))
     brief, bad, nums = plain(brief), [], []
     percents = {v for _, v in amounts(PERCENT, brief)}
     if re.search(r"\bhalf\b", brief, re.I):
@@ -108,7 +120,7 @@ def compare(lines: list[str], brief: str) -> dict:
             if not re.search(rf"\b{re.escape(what)}", brief, re.I):
                 bad.append(m[0])
         rest = FREE_OF.sub(" ", rest)
-        bad += [m[0] for _, says, backs in CLAIMS if (m := says.search(rest)) and not backs.search(brief)]
+        bad += [m[0] for _, says, backs in CLAIMS if (m := says.search(rest)) and not backed(backs, said)]
         bad += [m[0] for m in ENDS.finditer(t) if not re.search(rf"\b{m[1]}\b", brief, re.I)]
         seen = []
         for rx, have in ((PERCENT, percents), (MONEY, prices), (RATING, known), (CROWD, known)):
@@ -117,7 +129,7 @@ def compare(lines: list[str], brief: str) -> dict:
                 if v not in have and not (rx is CROWD and v < 100):
                     bad.append(words)
         nums += [w for w, v in amounts(NUMBER, t) if v not in everything and v not in seen]
-    bad += [m[0] for _, says, backs in CLAIMS if not any(says.search(t) for t in lines) and (m := says.search(stacked)) and not backs.search(brief)]  # "Buy one / get one"
+    bad += [m[0] for _, says, backs in CLAIMS if not any(says.search(t) for t in lines) and (m := says.search(stacked)) and not backed(backs, said)]  # "Buy one / get one"
     for words, v in amounts(PERCENT, ad):  # "up to 40% off" must not become "40% off"
         if re.search(rf"\b(?:up ?to|upto|max(?:imum)?) (?:flat )?{v:g} ?(?:%|percent)", brief, re.I) and not re.search(r"\b(?:up ?to|upto|max|tak)\b|तक", ad, re.I):
             bad.append(f"{words} without \"up to\"")
