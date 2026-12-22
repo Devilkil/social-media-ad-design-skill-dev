@@ -224,7 +224,10 @@ class NextPage(unittest.TestCase):
     def test_the_page_names_photoshop_when_it_is_open(self):
         import check
         with mock.patch.object(check, "photoshop_here", lambda: "open"):
-            page = check.picture_and_build()
+            page = check.picture_and_build(["minimal"])
+        self.assertIn("**Kit:** `grade(", page)
+        with mock.patch.object(check, "photoshop_here", lambda: None):
+            self.assertNotIn("Kit:", check.picture_and_build(["minimal"]))
         self.assertIn(f'File("{(SCRIPTS / "photoshop_kit.jsx").as_posix()}")', page)
         self.assertNotIn("BUILD in HTML", page)
 

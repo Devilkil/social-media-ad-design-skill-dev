@@ -142,8 +142,9 @@ def picture_and_build(ways=()) -> str:
     said = [f"{w.upper()}\n{about[w].strip()}" for w in dict.fromkeys(ways) if w in about]
     t = t.replace("<APPROACHES>", "\n".join(said) if said else "Keep the approach the ad has (all ten: references/design-approaches.md).")
     t = t.replace("<FINISH>", about["Before you call it finished"].strip())
-    t = re.sub(r"\[photoshop\]\n(.*?)\[html\]\n(.*?)\[end\]\n", lambda m: m[1 if photoshop_here() == "open" else 2], t, flags=re.S)
-    return t.replace("<SKILL>", skill.as_posix())
+    ps = photoshop_here() == "open"
+    t = re.sub(r"\[photoshop\]\n(.*?)\[html\]\n(.*?)\[end\]\n", lambda m: m[1 if ps else 2], t, flags=re.S)
+    return (t if ps else re.sub(r"^\*\*Kit:\*\*.*\n?", "", t, flags=re.M)).replace("<SKILL>", skill.as_posix())
 
 
 def rel(p: Path, job: Path) -> str:
@@ -462,7 +463,7 @@ def cmd_design(a):
         print(f"{'FAIL' if fail else 'PASS'} {key}  {r['errors']}E {r['warnings']}W slop {r['slop']}  thumb {png.stem}-200.png"
               + ("  (unchanged, reused)" if reused else ""))
         for i in r["issues"]:  # a layer carries its mark in its name
-            print("   " + (re.sub(r"\bdata-(bleed|overlap|art)\b", r"[\1] in the layer's name", i.replace('no element marked data-role="logo"', 'no layer called "logo | ..."')) if psd(Path(r["src"])) else i))
+            print("   " + (re.sub(r"\bdata-(bleed|overlap|faint|art)\b", r"[\1] in the layer's name", i.replace('no element marked data-role="logo"', 'no layer called "logo | ..."')) if psd(Path(r["src"])) else i))
         for n in r["slop_notes"]:
             print(f"   slop: {n}")
         if c["unbacked"]:
