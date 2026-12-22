@@ -2,6 +2,38 @@
 
 Versions follow [Semantic Versioning](https://semver.org). A major version changes how you install or call the skill, a minor version adds something, and a patch fixes something.
 
+## [1.5.0] - 2026-12-23
+
+Finds ideas that already exist in other words, compares your product with your own photo, builds campaigns in Figma and looks at ads close up. No new dependencies.
+
+### Measured
+Every test, with its data and the numbers that didn't improve, is in [docs/roadmap-1.5.md](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/docs/roadmap-1.5.md).
+- **The same idea in other words:** 60 studied ads were retold with other words, another picture or in another language. The original was among the first eight suggestions 93% of the time, before 3%.
+- **A changed product:** 49 of 50 stretched, recoloured, covered or redrawn packs are stopped, and 48 of 48 harmless changes pass. There was no check before.
+- **Reading less:** a question to the guides returns about 280 words instead of a whole guide, and had the right rule for 30 of 30 questions.
+- **Figma:** 14 of 14 older HTML ads arrive as editable frames with one call each. Six lose nothing; for the others the script names what is missing.
+- **Not better:** reviewers found 17 of 20 planted faults, before 16. They also list more small faults on good ads, and cost as much as before.
+
+### Added
+- **`check.py product`.** Put the client's product photo into `assets/client/`. Every check compares the ad with it and stops when the pack was stretched, recoloured, covered or redrawn.
+- **Ideas compared by meaning.** Each direction also says itself in 20 to 40 other plain words. `check.py concepts` then shows the studied ads that may work the same way.
+- **A close-up of every ad.** `check.py design` writes one sheet: whole, phone size, squinted at, and its letters, edges and joins at full size.
+- **`check.py pick`** waits for a generator's new pictures and lays them side by side with what to look for.
+- **`guide.py "<question>"`** answers with the one rule or table row that fits.
+- **Eighteen visual languages**, from Swiss and quiet Japanese to neo-brutalist, modern Indian, data-driven and loud retail: what each believes, how to build it, what it is wrong for and how the fake looks.
+- **Nine reviewers, chosen by what the ad depends on,** with twelve strong, halfway and weak examples on one picture to compare with.
+- **Figma from one script.** `layer_spec.py --script figma` builds every format of a campaign: live text, colour variables, text styles, the sign-off as a component with a variant per format. Then it reads the file back and reports what differs.
+- **A profile per client:** position, audience, photographs, type, layout, culture, limits, and what may change.
+- **Learning with proof.** `brand_memory.py lessons` groups what clients said. A remark becomes a rule for everybody only after three jobs of two clients and a test, and can be retired.
+- **Wear from real numbers.** `brand_memory.py trend` says whether an ad is wearing out, has no trend, or has too few clicks to tell.
+- **Campaign planning:** teaser, launch and sustain, what stays and what changes, and what to do with results.
+
+### Changed
+- One guide to visual languages replaces `aesthetic-registers.md` and `premium-minimal.md`. The guides are shorter than in 1.4.0, and a test keeps them so.
+- Prices and offers need 32 px or more, and lowercase letters set too loosely are named.
+- The review sheet asks six questions instead of adding up ten scores.
+- The benchmark briefs are split by brand into development, validation and held-out.
+
 ## [1.4.0] - 2026-12-22
 
 Ten ways to make a post instead of one, ads with photographs built in Photoshop, and a final check that holds. **Update if you use v1.3.0:** its gate could be passed without doing the checks (below).
@@ -125,6 +157,7 @@ First stable release.
 ### Changed
 - References you add, your job log and extra feeds now live in `~/.social-media-ad-design/`, so updates don't erase them.
 
+[1.5.0]: https://github.com/Devilkil/social-media-ad-design-skill/releases/tag/v1.5.0
 [1.4.0]: https://github.com/Devilkil/social-media-ad-design-skill/releases/tag/v1.4.0
 [1.3.0]: https://github.com/Devilkil/social-media-ad-design-skill/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Devilkil/social-media-ad-design-skill/releases/tag/v1.2.0

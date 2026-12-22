@@ -32,6 +32,20 @@ Written on 22 December 2026, before the work began. The rule for everything here
 | 14 Benchmark | 100 briefs, three runs, blind AI judges | No split, development briefs reused | Held-out briefs, human votes, alternatives | Split 40 / 30 / 30, a voting page for people | Published with losses |
 | 15 Reliability | 153 tests on three systems, audit of 19 rounds | | | A test for every new part | Suite on three systems |
 
+## What came out
+| Area | Before | After | How it was measured |
+|---|---|---|---|
+| 1 Judgement | 16 of 20 planted faults | 17 of 20; with the close-up sheet in the check 20 of 20, before 18 | Twenty ads with one hidden fault each, blind reviewers. **No real gain in the reviewers themselves**, and 2.6 to 3.9 small faults listed on ads without a planted one, before 2.2 to 2.4 |
+| 2 Originality | 3% | 93% | 60 studied ads retold in other words, with another picture or in another language: is the original among the first eight? |
+| 2 The last step, by the agent | | 26 of 27 recognised, 2 of 30 wrongly called taken | Claude Sonnet, blind, half of the ideas only share their things with an ad. A small model (Claude Haiku): 27 of 27, but 12 of 30 wrongly |
+| 3 References | 28%, 40% | 45%, 87% | A fitting ad among the first five for an idea, for plain words |
+| 5 Photographs | several looks per round | one sheet per round, made in 1.4 s | `check.py pick` |
+| 6 Product | no check | 49 of 50 faults stopped, 0 of 48 false alarms | Packs stretched, recoloured, covered, redrawn; harmless: smaller, turned a little, in shade |
+| 7, 8 Brand, learning | | a rule for everybody is refused without three jobs of two clients and a test | Automatic tests |
+| 10 Figma | none | 14 of 14 older ads arrive in one call, 6 without losses; a second run changes nothing | Real file in Figma, compared with the approved picture |
+| 13 Guides | about 24,000 words to search | about 280 words per question, 30 of 30 right | 30 questions somebody would ask while working |
+| 13 Guide length | 27,875 words | 27,790 words | A test stops the guides from growing |
+
 ## Order
 1. Judgement, originality, product: they decide what gets approved.
 2. Range, photographs, cost: they decide what gets made, and for how much.
