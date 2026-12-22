@@ -48,7 +48,8 @@ UNIT = {"k": 1e3, "thousand": 1e3, "hazaa?r": 1e3, "हज़ार": 1e3, "ह�
 _N = r"(\d[\d,]*(?:\.\d+)?) ?(" + "|".join(UNIT) + rf")?{R}"
 _CUR = r"[$€£₹¥₦₩]|\b(?:rs\.?|inr|usd|eur|idr|rp)"
 _COIN = r"rupees?|rupaye|rupay|rs|dollars?|euros?|pounds?|रुपये|रुपए|रुपया|रु\.?|[₹€£]"
-MONEY = re.compile(rf"(?:{_CUR}) ?{_N}|{_N}(?:/-| ?(?:{_COIN}){R})", re.I)
+SHORT = {"l": 1e5, "m": 1e6}  # only after a currency sign: ₹85 L is 85 lakh, 5 L of oil is litres
+MONEY = re.compile(rf"(?:{_CUR}) ?(\d[\d,]*(?:\.\d+)?)(?: ?({'|'.join((*UNIT, *SHORT))}){R})?|{_N}(?:/-| ?(?:{_COIN}){R})", re.I)
 PERCENT = re.compile(r"(\d[\d,]*(?:\.\d+)?) ?(?:%|percent|per cent|प्रतिशत|फ़ीसदी|फीसदी)", re.I)
 RATING = re.compile(r"(\d(?:\.\d)?) ?(?:-?stars?\b|★|/ ?5\b|out of 5\b)", re.I)
 CROWD = re.compile(rf"{_N}\+? (?:\w+ )?(?:customers|families|people|users|homes|patients|students|downloads|reviews|doctors|परिवार\S*|ग्राहक\S*|लोग\S*)", re.I)
@@ -66,7 +67,7 @@ def plain(s: str) -> str:
 
 def value(num: str, unit: str | None) -> float:
     n = float(num.replace(",", "") or 0)
-    return n * next((v for k, v in UNIT.items() if unit and re.fullmatch(k, unit, re.I)), 1)
+    return n * next((v for k, v in {**UNIT, **SHORT}.items() if unit and re.fullmatch(k, unit, re.I)), 1)
 
 
 def amounts(rx, text) -> list[tuple[str, float]]:
@@ -88,7 +89,7 @@ def compare(lines: list[str], brief: str) -> dict:
         percents.add(50.0)
     loose = PERCENT.sub(" ", brief)  # a percentage in the brief never backs a price
     known = {v for _, v in amounts(NUMBER, loose)}
-    prices = {v for _, v in amounts(NUMBER, MEASURE.sub(" ", loose))}
+    prices = {v for _, v in amounts(MONEY, loose) + amounts(NUMBER, MEASURE.sub(" ", loose))}
     everything = known | percents | {v for v, w in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)
                                      if re.search(rf"\b{w}\b", brief, re.I)}  # "One litre" in the brief, "1 litre" in the ad
     ad = plain(" \n ".join(lines))
