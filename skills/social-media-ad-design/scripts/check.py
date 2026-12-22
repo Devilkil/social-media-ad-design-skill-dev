@@ -95,8 +95,9 @@ def cmd_concepts(a):
     if not cs:
         raise ValueError("no concepts: give --file or the concepts as arguments, one plain sentence each")
     first = concept_check.first_thoughts(file)[0] if file else []
-    res, n, cats = concept_check.check(cs, category, first=first)
-    ready, shown = not {"WORN", "UNCHECKED"} & {r["verdict"] for r in res}, receipts(job).get("concepts", {}).get("page", False)
+    res, n, cats = concept_check.check([concept_check.picture_of(c) for c in cs], category, first=first)
+    plain = [str(i) for i, c in enumerate(cs, 1) if file and not concept_check.has_odd(c)]
+    ready, shown = not plain and not {"WORN", "UNCHECKED"} & {r["verdict"] for r in res}, receipts(job).get("concepts", {}).get("page", False)
     for i, r in enumerate(res, 1):
         near = r["nearest"][0] if r["nearest"] else None
         extra = f"  nearest {near['score']}: {near['note'][:110]}" if r["verdict"] != "FRESH" and near and near["score"] > .3 else ""
@@ -109,6 +110,9 @@ def cmd_concepts(a):
                            "file": rel(file, job) if file else None, "texts": cs if file else None, "page": shown or ready})
     print(f"compared with {n} ads{f' and {len(first)} first thought(s)' if first else ''}." + (" Replace WORN." if any(r["verdict"] == "WORN" for r in res) else "")
           + (" FAMILIAR: if the ad after \"nearest\" works the same way, change the mechanism; if it only shares words, keep the idea." if any(r["verdict"] == "FAMILIAR" for r in res) else ""))
+    if plain:
+        print(f"{', '.join(plain)}: nothing in the picture is odd. A normal scene with a good line is a stock photo, and it gets scrolled past. Add \"Odd: ...\", the one thing in it "
+              "that is wrong, missing or out of place, how many and how big (\"Odd: none, type only\" for an ad without a picture), then run this again for the page on picture and build.")
     if concept_check.no_row(category, cats):
         print("note: " + concept_check.no_row(category, cats))
     if began and file and file.stat().st_mtime < began["began"] + 2:

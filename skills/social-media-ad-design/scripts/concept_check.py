@@ -139,6 +139,21 @@ def first_thoughts(p: Path):
     return first, "\n".join(rest)
 
 
+# "- what we see. Odd: what is wrong in it. Line: the words. Why: what it means"
+PART = r"(?:odd|line|headline|why|means|we see)"
+
+
+def has_odd(concept: str) -> bool:
+    return bool(re.search(r"\bodd\W{0,3}:\W{0,3}\w", concept, re.I))
+
+
+def picture_of(concept: str) -> str:
+    """A direction without its labels and its headline: the words of a line look like other ads' subjects."""
+    t = re.sub(rf"\b(?:head)?line\W{{0,3}}:.*?(?=\b{PART}\W{{0,3}}:|\(E\d|$)", " ", concept, flags=re.I | re.S)
+    t = re.sub(rf"\b{PART}\W{{0,3}}:", " ", t, flags=re.I)
+    return t if len(t.strip()) >= 8 else concept
+
+
 def parse_file(p: Path):
     t = first_thoughts(p)[1]
     if p.suffix == ".json":
@@ -147,7 +162,17 @@ def parse_file(p: Path):
     heads = re.split(r"^#{2,3} ", t, flags=re.M)
     if len(heads) > 2:
         return [" ".join(h.split("\n")[:6]) for h in heads[1:]]
-    lines = [re.sub(r"^\s*(?:[-*•]|\d+[.)])\s+", "", l) for l in t.splitlines() if re.match(r"^\s*(?:[-*•]|\d+[.)])\s+\S", l)]
+    lines, base = [], None
+    for l in t.splitlines():  # one point per direction; "Odd: ..." and "Line: ..." may stand on lines of their own below it
+        m = re.match(r"^(\s*)(?:[-*•]|\d+[.)])\s+(?=\S)", l)
+        base = len(m[1]) if m and base is None else base
+        if m and len(m[1]) <= base:
+            lines.append(l[m.end():])
+        elif lines and lines[-1] is not None and (l[:1].isspace() and l.strip() or re.match(rf"\W*{PART}\W{{0,3}}:", l, re.I)):
+            lines[-1] += " " + (l[m.end():] if m else l.strip())
+        elif lines:
+            lines.append(None)  # a gap: what follows isn't part of the point above
+    lines = [l for l in lines if l]
     return lines or [l.strip() for l in t.splitlines() if len(l.split()) >= 4 and not l.startswith("#")]
 
 

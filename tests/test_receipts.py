@@ -194,6 +194,23 @@ class NextPage(unittest.TestCase):
         self.assertNotIn("BUILD in", run("check.py", "concepts", job, idea, "--category", "coffee").stdout)
         self.assertIn("BUILD in", run("check.py", "budget", T / "rv-page2", "--depth", "fast", "--revision").stdout)
 
+    def test_an_idea_without_anything_odd_in_the_picture_is_sent_back(self):
+        """A fresh agent's idea was a daughter calling while her father reads on: a good line over a stock photo."""
+        import concept_check
+        job, f = T / "rv-odd", T / "rv-odd" / "concepts" / "concepts.md"
+        f.parent.mkdir(parents=True)
+        f.write_text("First thought: a sofa in a bright room\n\n- A grey umbrella stand in a dry desert petrol station. Line: Any day now.\n"
+                     "- A lift with a ladder in it.\n  Odd: the ladder goes through the roof\n  Line: Ninth floor\n\nChosen: the first\n", encoding="utf-8")
+        said = run("check.py", "concepts", job, "--category", "coffee").stdout
+        self.assertIn("1: nothing in the picture is odd", said)
+        self.assertNotIn("BUILD in", said)
+        f.write_text(f.read_text(encoding="utf-8").replace("Line: Any", "**Odd:** it is bolted down, waist high. Line: Any"), encoding="utf-8")
+        said = run("check.py", "concepts", job, "--category", "coffee").stdout
+        self.assertNotIn("nothing in the picture", said)
+        self.assertIn("BUILD in", said)
+        self.assertEqual(concept_check.parse_file(f)[1], "A lift with a ladder in it. Odd: the ladder goes through the roof Line: Ninth floor")
+        self.assertNotRegex(concept_check.picture_of(concept_check.parse_file(f)[1]), "Odd|Ninth")
+
     def test_the_page_names_photoshop_when_it_is_open(self):
         import check
         with mock.patch.object(check, "photoshop_here", lambda: "open"):
