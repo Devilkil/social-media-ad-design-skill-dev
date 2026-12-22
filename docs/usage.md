@@ -29,7 +29,7 @@ It picks the task from your request. Name one if you want to be sure.
 ## A typical campaign
 
 1. **Brief:** "Launch campaign for a kokum sherbet from Devgad. Three posts and a Story. Here are the logo and a bottle photo."
-2. **Choose a direction:** it shows a shortlist of three with reasons. Pick one, or ask for more.
+2. **Choose a direction:** it shows its shortlist and its pick. Choose one, or ask for more. Say "just do it" to skip this.
 3. **Design:** it builds the posts and shows the PNGs.
 4. **Feedback:** "Make the headline bigger and lose the second line."
 5. **Formats:** "Now the Story and a landscape version."
@@ -39,10 +39,13 @@ It picks the task from your request. Name one if you want to be sure.
 ```text
 <brand>-<campaign>/
 ├── research/    brief, references, report
-├── concepts/    directions and the concept check
+├── concepts/    directions
 ├── designs/     editable PSD or HTML (or a link to the Figma file)
-└── exports/     final PNGs
+├── exports/     final PNGs
+└── checks.json  what was checked, and on which version of each file
 ```
+
+It saves your request as `research/brief.md`. The ad may only claim what is in it.
 
 ## Remember a client
 
@@ -51,6 +54,8 @@ python3 scripts/brand_memory.py init "Mitti Nursery" --colours "#e8643a,#24120b"
 python3 scripts/brand_memory.py feedback "Mitti Nursery" "Too cute. They want honesty." --verdict reject --tags tone
 python3 scripts/brand_memory.py brief "Mitti Nursery"
 ```
+
+Run these in the skill's folder. On Windows use `py` instead of `python3`.
 
 The skill reads the brief at the start of every job for that client and records new feedback at the end.
 
@@ -74,9 +79,15 @@ python3 scripts/concept_check.py --category coffee "A cup of coffee drawn as a b
 claude mcp add photoshop -- npx -y @alisaitteke/photoshop-mcp
 ```
 
-For Codex or Cursor, add the same command (`npx -y @alisaitteke/photoshop-mcp`) to the agent's MCP config. Then say "build it in Photoshop". The skill writes one script that draws the ad in a new document as live text, vector shapes and smart objects, with no HTML step. It saves the PSD, exports the PNGs and runs the same checks on them as on an HTML ad. A carousel is one wide PSD, so a picture can run across the slides.
+For Codex or Cursor, add the same command (`npx -y @alisaitteke/photoshop-mcp`) to the agent's MCP config. Then say "build it in Photoshop", or ask for layered files. The skill writes one script that draws the ad in a new document as live text, vector shapes and smart objects, with no HTML step. It saves the PSD, exports the PNGs and runs the same checks on them as on an HTML ad. The route has been tested on Windows, not on a Mac. A carousel is one wide PSD, so a picture can run across the slides.
 
-It never touches the documents you have open. Once you have changed the PSD yourself, it won't build over it: it edits the open document instead.
+It builds in a new document and leaves your other open documents alone. Once you have changed the PSD yourself, it won't build over it: it edits the open document instead.
+
+Before choosing a typeface, it can list the installed ones that have every letter the ad needs. This also works on its own:
+
+```bash
+python3 scripts/find_fonts.py "₹349"
+```
 
 Already have the ad in HTML? Say "turn it into a PSD".
 
@@ -88,17 +99,22 @@ Say "fast", "professional" or "advanced" in your request, or let the skill choos
 
 ## Checks before delivery
 
-At every depth the skill checks that the idea isn't worn out, validates the design, compares its prices and offers with your brief, and asks someone who hasn't seen the reasoning what the ad says. Professional and Advanced add independent reviewers. You can see the result yourself:
+The skill runs these itself. You can run them too, from your project folder; put the path of the skill's folder before `scripts`. On Windows use `py` instead of `python3`.
 
-```bash
-python3 scripts/check.py gate my-job
-```
+| Command | What it does |
+|---|---|
+| `python3 scripts/check.py start my-job --depth fast --category coffee --like "a night nurse on her third cup"` | Makes the job folders, sets the budget and prints one page to read before any idea: worn and rare ideas in the trade, ads that exist, its ad rules and your last looks. Add `--brand "Name"` for a returning client |
+| `python3 scripts/check.py concepts my-job` | Marks each idea in `concepts/concepts.md` as FRESH, FAMILIAR, WORN or UNCHECKED |
+| `python3 scripts/check.py design my-job` | Checks every HTML or PSD design and its claims, writes small thumbnails and names one picture that shows every format |
+| `python3 scripts/check.py read my-job "what the reader said" --understood yes --by person` | Records the two-second test |
+| `python3 scripts/check.py review my-job --by cd=8,ad=8,audience=9` | Records reviewers' scores, at Professional and Advanced |
+| `python3 scripts/check.py gate my-job --tools 12` | Says PASS or FAIL. `--tools` is the number of tool calls made in the job so far |
 
-It says FAIL and lists what is missing if a check was skipped, a design changed after its check, or no usage was logged. A job that went over its budget still passes, with a note that you should be told. If you drop a design, delete its file.
+A `rule:` line from `design` or `gate` means Meta or the law may stop the ad. It is a warning, not a failure: read it and decide. The rules are in [ad-rules.md](../skills/social-media-ad-design/references/ad-rules.md).
+
+The gate says FAIL and lists what is missing if a required check was skipped, a design changed after its check, the ad claims something the brief doesn't, `exports/` holds a picture that no check has seen, or no usage was logged. A job over its budget still passes, with a note. If you drop a design, delete its file.
 
 ## Search the reference library
-
-Add `--like "a sentence about the situation"` to search by meaning.
 
 Run these in the skill's folder. On Windows use `py` instead of `python3`.
 
@@ -106,14 +122,17 @@ Run these in the skill's folder. On Windows use `py` instead of `python3`.
 python3 scripts/pin_search.py "coffee"
 python3 scripts/pin_search.py "food" --engine E19
 python3 scripts/pin_search.py --engines
+python3 scripts/pin_search.py --like "a night nurse on her third cup"
 ```
+
+`--like` searches with a sentence about the situation instead of keywords.
 
 ## Check any ad
 
 ```bash
 python3 scripts/render.py my-ad.html --format 1080x1350 --outdir exports
 python3 scripts/design_validation.py exports/my-ad-1080x1350.png
-python3 scripts/originality_check.py exports/my-ad-1080x1350.png --refs references/*.jpg
+python3 scripts/originality_check.py exports/my-ad-1080x1350.png --refs "references/*.jpg"
 ```
 
 A pass means only that these checks passed. Look at the ad too.

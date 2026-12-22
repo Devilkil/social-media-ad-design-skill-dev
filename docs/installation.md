@@ -5,6 +5,7 @@
 - An agent that supports Agent Skills, such as Claude Code or Codex.
 - Python 3.10 or newer for the scripts.
 - Edge, Chrome or Playwright's Chromium, to turn HTML into PNG.
+- Optional, for layered files: Photoshop with Node 18+ and [photoshop-mcp](usage.md#figma-and-photoshop), or a Figma connector.
 
 Without Python the guides and workflow still work, but rendering and the automatic checks don't.
 
@@ -45,7 +46,7 @@ Download the zip from the [latest release](https://github.com/Devilkil/social-me
 
 ## Install the Python packages
 
-Run this in the skill's folder:
+The packages are Pillow, numpy and Playwright. Run this in the skill's folder:
 
 ```bash
 python3 -m pip install -r requirements.txt     # Windows: py -m pip install -r requirements.txt
@@ -58,7 +59,7 @@ Start a new chat and ask: "Use the social-media-ad-design skill to find three st
 
 ## Your own data
 
-References you add, the job log and extra RSS feeds are kept in `~/.social-media-ad-design/`, apart from the skill. Updating or removing the skill leaves them alone.
+References you add, client memory, the job log and extra RSS feeds are kept in `~/.social-media-ad-design/`, apart from the skill. Updating or removing the skill leaves them alone.
 
 | Variable | Use |
 |---|---|
