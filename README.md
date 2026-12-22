@@ -44,6 +44,7 @@ Start a new chat and describe the job in plain words:
 |---|---|
 | A full campaign | "Plan a launch campaign for our new cold brew, with three posts and a Story" |
 | Ideas only | "Give me six different directions for this brief. Don't design yet" |
+| Posts that don't look alike | "Three posts, each made in a different way. One only with type" |
 | A critique | "Why does this ad feel generic? Fix it" |
 | Other formats | "Turn this post into a Story and a landscape ad" |
 | References | "Find ads that solved the same problem as ours in other industries" |

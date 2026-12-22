@@ -34,6 +34,14 @@ It picks the task from your request. Name one if you want to be sure.
 4. **Feedback:** "Make the headline bigger and lose the second line."
 5. **Formats:** "Now the Story and a landscape version."
 
+## Choose how a post is made
+
+Each idea picks one of ten [approaches](examples.md): typography-led, editorial, conceptual, minimal, storytelling, experimental, mixed media, visual treatment, product photograph or design system. You can name one:
+
+> Three posts for our repair shop, each made in a different way. One of them only with type.
+
+It remembers which ones your last posts used and suggests others.
+
 ## What you get
 
 ```text
