@@ -26,6 +26,17 @@ class Claims(unittest.TestCase):
         self.assertEqual(unbacked("A price of our own", "₹499only"), ["₹499"])
         self.assertEqual(unbacked("5 L of oil", "₹5 only"), ["₹5"])  # litres still don't back a price
 
+    def test_a_price_or_offer_in_pieces_is_still_one(self):
+        """A small ₹ beside a large 499 is two pieces of text, and "Buy one / get one" two lines. Neither was seen."""
+        self.assertEqual(unbacked("Bread", "Fresh today", "₹", "499"), ["₹499"])
+        self.assertEqual(unbacked("Bread", "Rs.", "499", "only"), ["Rs.499"])
+        self.assertEqual(unbacked("Bread", "Flat", "50", "%"), ["50%"])
+        self.assertEqual(unbacked("Bread", "BUY ONE", "GET ONE"), ["BUY ONE GET ONE"])
+        self.assertEqual(unbacked("Bread", "Limited", "seats"), ["Limited seats"])
+        self.assertEqual(unbacked("Bread at ₹499, 50% off, buy one get one", "₹", "499", "50", "%", "off", "Buy one", "get one"), [])
+        self.assertEqual(unbacked("Open since 1985, bread ₹499", "Since 1985", "₹", "499", "Open till 11"), [])
+        self.assertEqual(unbacked("Bread", "Open till 11", "Fresh at 5", "We bake once"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

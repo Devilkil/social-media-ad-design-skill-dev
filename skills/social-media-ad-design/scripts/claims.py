@@ -81,6 +81,13 @@ def amounts(rx, text) -> list[tuple[str, float]]:
     return out
 
 
+def whole(lines: list[str]) -> list[str]:
+    """Lines as a reader sees them: a small ₹ or % set as its own piece belongs to the number beside it."""
+    t = "\n".join(plain(x).strip() for x in lines)
+    t = re.sub(rf"(?im)(^|[^\d\s] ?)({_CUR})\n(?=\d)", r"\1\2", t)
+    return re.sub(r"(?i)(?<=\d)\n(?=%|/-|(?:percent|rupees?|रुपये|रुपए)(?![\w\u0900-\u097f]))", "", t).split("\n")
+
+
 def compare(lines: list[str], brief: str) -> dict:
     """{"unbacked": promises the brief doesn't contain, "numbers": other numbers it doesn't contain (only worth a look)}."""
     brief, bad, nums = plain(brief), [], []
@@ -92,18 +99,16 @@ def compare(lines: list[str], brief: str) -> dict:
     prices = {v for _, v in amounts(MONEY, loose) + amounts(NUMBER, MEASURE.sub(" ", loose))}
     everything = known | percents | {v for v, w in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)
                                      if re.search(rf"\b{w}\b", brief, re.I)}  # "One litre" in the brief, "1 litre" in the ad
-    ad = plain(" \n ".join(lines))
-    for t in dict.fromkeys(plain(x) for x in lines):
+    lines, ad = whole(lines), plain(" \n ".join(lines))
+    stacked = FREE_OF.sub(" ", NOT_AN_OFFER.sub(" ", " ".join(lines)))
+    for t in dict.fromkeys(lines):
         rest = NOT_AN_OFFER.sub(" ", t)
         for m in FREE_OF.finditer(rest):
             what = (m[1] or m[2]).lower()
             if not re.search(rf"\b{re.escape(what)}", brief, re.I):
                 bad.append(m[0])
         rest = FREE_OF.sub(" ", rest)
-        for _, says, backs in CLAIMS:
-            m = says.search(rest)
-            if m and not backs.search(brief):
-                bad.append(m[0])
+        bad += [m[0] for _, says, backs in CLAIMS if (m := says.search(rest)) and not backs.search(brief)]
         bad += [m[0] for m in ENDS.finditer(t) if not re.search(rf"\b{m[1]}\b", brief, re.I)]
         seen = []
         for rx, have in ((PERCENT, percents), (MONEY, prices), (RATING, known), (CROWD, known)):
@@ -112,6 +117,7 @@ def compare(lines: list[str], brief: str) -> dict:
                 if v not in have and not (rx is CROWD and v < 100):
                     bad.append(words)
         nums += [w for w, v in amounts(NUMBER, t) if v not in everything and v not in seen]
+    bad += [m[0] for _, says, backs in CLAIMS if not any(says.search(t) for t in lines) and (m := says.search(stacked)) and not backs.search(brief)]  # "Buy one / get one"
     for words, v in amounts(PERCENT, ad):  # "up to 40% off" must not become "40% off"
         if re.search(rf"\b(?:up ?to|upto|max(?:imum)?) (?:flat )?{v:g} ?(?:%|percent)", brief, re.I) and not re.search(r"\b(?:up ?to|upto|max|tak)\b|तक", ad, re.I):
             bad.append(f"{words} without \"up to\"")
