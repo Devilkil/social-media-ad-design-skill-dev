@@ -104,7 +104,7 @@ class Photoshop(unittest.TestCase):
             info.write_bytes(info.read_bytes())
             return "exported again"
         with mock.patch.dict(os.environ, {"SMAD_PHOTOSHOP": "on"}), mock.patch.object(photoshop_layout, "build", drawn), mock.patch.object(photoshop_layout, "export_again", export), mock.patch("builtins.print"), self.assertRaises(SystemExit) as end:
-            check.cmd_design(argparse.Namespace(job=str(job), designs=[str(script)], outdir=None, format=None, force=False))
+            check.cmd_design(argparse.Namespace(job=str(job), designs=[str(script)], outdir=None, format=None, force=False, one=None))
         self.assertEqual(end.exception.code, 0)
         self.assertEqual(again, [f.name])
         self.assertTrue(self.layout(job, "late-1080x1350")["elements"])
@@ -384,6 +384,36 @@ class Photoshop(unittest.TestCase):
 
 class Pictures(unittest.TestCase):
     """check.py photo and the direct line to Photoshop, with Photoshop itself played by a function."""
+    def test_a_letter_cut_by_a_box_over_it_is_found(self):
+        """The highlight of one line painted over the tail of the g above it: 2% of the ink, so no share of it says so."""
+        import numpy as np
+        from PIL import Image, ImageDraw, ImageFont
+        from photoshop_layout import cut_at
+        face = next((ImageFont.truetype(f, 84) for f in ("arialbd.ttf", "DejaVuSans-Bold.ttf", "/System/Library/Fonts/Helvetica.ttc", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf") if self.has_font(f)), None)
+        if not face:
+            self.skipTest("no font to draw with")
+        def found(words, box, ink="#1f4634", ground="#cecfcf"):
+            cover = Image.new("L", (760, 130), 0)
+            ImageDraw.Draw(cover).text((10, 90), words, font=face, fill=255, anchor="ls")
+            bare = Image.new("RGB", cover.size, ground)
+            real = bare.copy()
+            real.paste(Image.new("RGB", cover.size, ink), mask=cover)
+            for im in (bare, real):
+                ImageDraw.Draw(im).rectangle(box, fill="#eef09a")
+            return cut_at(np.asarray(real), np.asarray(bare), np.asarray(cover).astype(np.int16), 84)
+        x, y = found("Frohen August.", (0, 96, 760, 130))
+        self.assertTrue(400 < x < 620 and y > 92, (x, y))
+        self.assertIsNone(found("Frohen August.", (0, 118, 760, 130)))  # below every tail
+        self.assertIsNone(found("Frohen Mai.", (0, 96, 760, 130)))  # nothing hangs down
+
+    @staticmethod
+    def has_font(f):
+        from PIL import ImageFont
+        try:
+            return bool(ImageFont.truetype(f, 20))
+        except OSError:
+            return False
+
     def setUp(self):
         sys.path.insert(0, str(SCRIPTS))
         import photoshop_layout
@@ -508,7 +538,7 @@ class Pictures(unittest.TestCase):
             f.write_text("ad($.fileName);", encoding="utf-8")
             time.sleep(.05)
             with mock.patch.object(photoshop_layout, "build", build), mock.patch.object(check, "drawn", lambda job: []), contextlib.redirect_stdout(io.StringIO()):
-                self.assertRaises(ValueError, check.cmd_design, argparse.Namespace(job=str(job), outdir=None, format=None, designs=[]))  # nothing to check yet
+                self.assertRaises(ValueError, check.cmd_design, argparse.Namespace(job=str(job), outdir=None, format=None, designs=[], one=None))  # nothing to check yet
             return [p.name for p in check.undrawn(job)]
         self.assertEqual(draw(edit=False), [])
         self.assertEqual(draw(edit=True), [f.name])  # its PSD was saved after the change, but shows the ad as it was before

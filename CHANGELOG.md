@@ -8,10 +8,12 @@ Finds ideas that already exist in other words, compares your product with your o
 
 ### Measured
 Every test, with its data and the numbers that didn't improve, is in [docs/roadmap-1.5.md](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/docs/roadmap-1.5.md).
+- **The ads:** on eight briefs nobody had worked with, four blind AI judges put 1.5 above the same model without a skill six times and never below it. v1.3.0 and 1.4.0 were no better than no skill. [All results](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/benchmark/results.md), no human votes yet.
 - **The same idea in other words:** 60 studied ads were retold with other words, another picture or in another language. The original was among the first eight suggestions 93% of the time, before 3%.
 - **A changed product:** 49 of 50 stretched, recoloured, covered or redrawn packs are stopped, and 48 of 48 harmless changes pass. There was no check before.
 - **Reading less:** a question to the guides returns about 280 words instead of a whole guide, and had the right rule for 30 of 30 questions.
 - **Figma:** 14 of 14 older HTML ads arrive as editable frames with one call each. Six lose nothing; for the others the script names what is missing.
+- **Tried and taken out:** a rule that every page takes its form from the idea. It looked right after the first blind test and did nothing in the second.
 - **Not better:** reviewers found 17 of 20 planted faults, before 16. They also list more small faults on good ads, and cost as much as before.
 
 ### Added
@@ -19,9 +21,8 @@ Every test, with its data and the numbers that didn't improve, is in [docs/roadm
 - **Ideas compared by meaning.** Each direction also says itself in 20 to 40 other plain words. `check.py concepts` then shows the studied ads that may work the same way.
 - **A close-up of every ad.** `check.py design` writes one sheet: whole, phone size, squinted at, and its letters, edges and joins at full size.
 - **`check.py pick`** waits for a generator's new pictures and lays them side by side with what to look for. It also finds pictures that arrived before it began to wait.
-- **The page takes its form from the idea.** Each direction says what the page itself becomes: a train indicator, a front page, a list of wishes. When all of them are a photograph with a line on it, the idea check asks for another.
-- **Two faults the judges saw and no check did:** a letter whose tail is cut off by the highlight of the next line, and an offer set as the smallest line of an ad that sells an offer.
-- **Two ideas built, then one chosen by looking.** In a blind test every maker kept the idea it had written first. `check.py design` now asks once for a second one and shows both on one sheet.
+- **Three faults the judges saw and no check did:** a letter whose tail is cut off by the box of the next line (web pages and Photoshop files), dark small print on grey stone that passes the contrast formula and still drowns, and an offer set as the smallest line of an ad that sells an offer.
+- **Two ideas built, then one chosen by looking.** In a blind test every maker kept the idea it had written first. `check.py design` now stops until a second one is built and shows both on one sheet (`--one "why"` when the client chose the idea).
 - **`guide.py "<question>"`** answers with the one rule or table row that fits.
 - **Eighteen visual languages**, from Swiss and quiet Japanese to neo-brutalist, modern Indian, data-driven and loud retail: what each believes, how to build it, what it is wrong for and how the fake looks.
 - **Nine reviewers, chosen by what the ad depends on,** with twelve strong, halfway and weak examples on one picture to compare with.

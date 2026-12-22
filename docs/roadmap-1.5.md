@@ -44,13 +44,16 @@ Written on 22 December 2026, before the work began. The rule for everything here
 | 7, 8 Brand, learning | | a rule for everybody is refused without three jobs of two clients and a test | Automatic tests |
 | 10 Figma | none | 14 of 14 older ads arrive in one call, 6 without losses; a second run changes nothing | Real file in Figma, compared with the approved picture |
 | 13 Guides | about 24,000 words to search | about 280 words per question, 30 of 30 right | 30 questions somebody would ask while working |
-| 13 Guide length | 27,875 words | 27,790 words | A test stops the guides from growing |
+| 14 The ads themselves | v1.3.0 and 1.4.0: no better than the same model without a skill | 1.5: above it on 6 of 8 briefs, below it on none, 2 tied | Briefs nobody had worked with, four blind AI judges each ([runs 4 and 5](../benchmark/results.md)). No people have voted yet |
+| 4, 12 A form for every page | first in 4 of 4 briefs, by hindsight | **no better: taken out again** | The rule was tested on four new briefs before it was kept |
+| 9, 12 Faults the judges named | passed every check | cut-off letters, buried offers and drowned small print are stopped | 36 benchmark ads; none of 49 older ads is stopped wrongly by the last one |
+| 13 Guide length | 27,875 words | 27,860 words | A test stops the guides from growing |
 
 ## Order
 1. Judgement, originality, product: they decide what gets approved.
 2. Range, photographs, cost: they decide what gets made, and for how much.
 3. Brand, learning, campaigns, Figma.
-4. Benchmark on briefs nobody used during the work, then the report.
+4. Benchmark on briefs nobody used during the work, then the report. The first run changed the skill, so a second one on new briefs decided what stays.
 
 ## Not planned
 - A language or image model to download: it costs every user hundreds of megabytes. The agent that uses the skill already understands both; it gets the right ten candidates to judge.

@@ -106,8 +106,7 @@ def cmd_concepts(a):
     plain = [str(i) for i, (c, w) in enumerate(zip(cs, ways), 1) if not concept_check.has_odd(c) and w not in concept_check.NO_PICTURE]
     nameless, alike = [str(i) for i, w in enumerate(ways, 1) if w in (None, "?")], len(ways) > 1 and len(set(ways)) == 1
     untold = [str(i) for i, s in enumerate(said, 1) if len(s.split()) < 8] if file else []
-    flat = len(cs) > 1 and bool(file) and not any(concept_check.form_of(c) or w in concept_check.NO_PICTURE for c, w in zip(cs, ways))
-    ready = not plain and not nameless and not alike and not untold and not flat and not {"WORN", "UNCHECKED"} & {r["verdict"] for r in res}
+    ready = not plain and not nameless and not alike and not untold and not {"WORN", "UNCHECKED"} & {r["verdict"] for r in res}
     shown = receipts(job).get("concepts", {}).get("page", False)
     for i, r in enumerate(res, 1):
         near = r["nearest"][0] if r["nearest"] else None
@@ -132,9 +131,6 @@ def cmd_concepts(a):
     if plain:
         print(f"{', '.join(plain)}: nothing in the picture is odd. A normal scene with a good line is a stock photo, and it gets scrolled past. Add \"Odd: ...\", the one thing in it "
               "that is wrong, missing or out of place, how many and how big (\"Odd: none, type only\" for an ad without a picture), then run this again for the page on picture and build.")
-    if flat:
-        print("Every direction is a photograph with a line on it. In a blind test of 20 ads the one whose page took its form from the idea came first in all four briefs: a train indicator, "
-              "a front page, a list of wishes, a diagram with pointers. Give at least one \"Form: ...\", what the page itself becomes, then run this again.")
     if nameless:
         print(f"{', '.join(nameless)}: no approach named. A picture with a line on it is one of ten ways to make a post: add \"Approach: ...\", the one the idea asks for "
               f"({', '.join(concept_check.APPROACHES)}; when to use which: references/design-approaches.md), then run this again.")
@@ -592,11 +588,13 @@ def cmd_design(a):
                     for e in json.loads(f.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text"]):  # also the ones printed in a picture
         print(f"date: {'; '.join(when)}. As meant? And does anybody who will see it mourn on that day?")
     sheets = [f.with_name(f.stem + "-close.png") for f in looks]
+    if a.one:
+        save(job, "choice", lambda c: {**c, "one": a.one})
     r, files = receipts(job), live(job, receipts(job).get("design", {}).get("files", {}))
     ways = {SIZE_IN_NAME.sub("", Path(d["src"]).stem): job / d["png"] for k, d in files.items() if "#" not in k}
     was, ideas = r.get("choice", {}).get("built", []), rivals(job)
     if ideas > 1 and len(ways) > len(was):
-        save(job, "choice", {"built": sorted(ways)})
+        save(job, "choice", lambda c: {**c, "built": sorted(ways)})
     if ideas > 1 and len(ways) > max(1, len(was)) and not bad:
         print(f"Look at {board(list(ways.values()), job / 'look.png').as_posix()} and choose there, not in your list: which one would a stranger still describe tomorrow, and which could carry a "
               "competitor's name? Write \"Chosen: ...\" and why, delete the files of the others, then look at its -close.png: letters, edges and joins at full size.")
@@ -604,9 +602,10 @@ def cmd_design(a):
         print(f"Look at {board(looks, job / 'look.png').as_posix()} (all {len(looks)} at once), then at the -close.png of each: its letters, edges and joins at full size.")
     else:
         print(f"Look at {(sheets[0] if sheets[0].is_file() else looks[0]).as_posix()}: the whole, as small as on a phone, and its letters, edges and joins at full size. No other crop is needed.")
-    if ideas > 1 and len(ways) == 1 and not was:
-        print(f"ONLY ONE of your {ideas} ideas is built, and a list favours what was written first: in a blind test 7 of 7 makers kept their number 1, five times a photograph with a line on it. "
-              "Build the best of the others too, roughly, same size, made another way, and run this again: both come on one sheet and you choose by looking. (Not if the client fixed the idea.)")
+    if ideas > 1 and max(len(ways), len(was)) < 2 and not r.get("choice", {}).get("one"):
+        bad += 1
+        print(f"NOT YET: one of your {ideas} ideas is built. In blind tests every maker kept the idea written first, and a list can't show which one works. Write the best of the others "
+              "too, rough, same size, made its own way, as a second file in designs/, and run this again: both come on one sheet. (If the client fixed the idea: --one \"why\".)")
     else:
         print("Then run the two-second test on the -200 thumbnails.")
     sys.exit(1 if bad else 0)
@@ -784,7 +783,8 @@ def cmd_gate(a):
     if not now:
         problems.append("designs not checked (check.py design)")
     if len(r.get("choice", {}).get("built", [])) == 1 and rivals(job) > 1:
-        notes.append(f"only one of {rivals(job)} ideas was ever built, so nobody compared two of them by looking")
+        one = r["choice"].get("one")
+        (notes if one else problems).append(f"one of {rivals(job)} ideas was built, so nobody compared two by looking: " + (one or "build the best of the others roughly and run check.py design again"))
     reads = r.get("read", {}).get("designs", {})
     unread, stale, own, brief = [], [], [], brief_of(job)
     for k, d in now.items():
@@ -894,7 +894,7 @@ def main():
     s = ap.add_subparsers(dest="cmd", required=True)
     c = s.add_parser("concepts"); c.add_argument("job"); c.add_argument("concepts", nargs="*"); c.add_argument("--file"); c.add_argument("--category")
     d = s.add_parser("design"); d.add_argument("job"); d.add_argument("designs", nargs="*", help=".html or .psd files; default: all in <job>/designs"); d.add_argument("--format", action="append")
-    d.add_argument("--outdir"); d.add_argument("--force", action="store_true")
+    d.add_argument("--outdir"); d.add_argument("--force", action="store_true"); d.add_argument("--one", metavar="WHY", help="only one of the ideas gets built, and why: the client chose it")
     f = s.add_parser("photo"); f.add_argument("job"); f.add_argument("picture", nargs="?"); f.add_argument("--make", metavar="PROMPT", help="two new pictures from words, by Photoshop alone, in the shape of --grow (1080x1350)"); f.add_argument("--fill", action="append", help="x,y,width,height in pixels or per cent, or 'corner' for a generator's logo; 'x,y,w,h: words' puts something new there")
     f.add_argument("--grow", help="another shape, 1080x1920: Photoshop generates what is missing"); f.add_argument("--at", type=float, default=.5, help="where the old picture sits: 0 top or left, 1 bottom or right"); f.add_argument("--name")
     f.add_argument("--cut", action="append", help="x,y,width,height=name or all=name: that object on a clear ground, as assets/name.png (repeatable)")

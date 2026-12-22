@@ -193,9 +193,10 @@ class Pictures(unittest.TestCase):
             return f
         design = lambda *a: run("check.py", "design", job, *a).stdout  # noqa: E731
         page("shelf", "Sold out<br>by nine.")
-        self.assertIn("ONLY ONE of your 2 ideas", design())
-        self.assertNotIn("ONLY ONE", design("--force"))
-        self.assertIn("nobody compared two of them", run("check.py", "gate", job, "--tools", 9).stdout)
+        self.assertIn("NOT YET: one of your 2 ideas", design())
+        self.assertIn("NOT YET", design("--force"))  # until there is a second one, or a reason
+        self.assertEqual(run("check.py", "design", job).returncode, 1)
+        self.assertRegex(run("check.py", "gate", job, "--tools", 9).stdout, r"(?s)FAIL.*nobody compared two by looking")
         out = design(page("gone", "Gone."))
         self.assertIn("choose there, not in your list", out)
         with Image.open(job / "look.png") as im:
@@ -203,13 +204,20 @@ class Pictures(unittest.TestCase):
         page("shelf", "All sold<br>by nine.")
         self.assertNotIn("choose there", design())
         (job / "designs" / "gone-1080x1350.html").unlink()
-        self.assertNotIn("ONLY ONE", design("--force"))
+        self.assertNotIn("NOT YET", design("--force"))
         self.assertNotIn("nobody compared", run("check.py", "gate", job, "--tools", 9).stdout)
+        # the client chose the idea: said once, and passed on
+        r = json.loads((job / "checks.json").read_text(encoding="utf-8"))
+        r["choice"] = {"built": ["shelf"]}
+        (job / "checks.json").write_text(json.dumps(r), encoding="utf-8")
+        self.assertNotIn("NOT YET", design("--one", "the baker wants the shelf"))
+        self.assertNotIn("NOT YET", design("--force"))
+        self.assertIn("compared two by looking: the baker wants the shelf", run("check.py", "gate", job, "--tools", 9).stdout)
         # three posts for one client are no rivals, and neither is a new format of an approved ad
         (job / "checks.json").unlink()
         ideas.write_text(ideas.read_text(encoding="utf-8") + "\nChosen: 1, 2 for two posts\n", encoding="utf-8")
         run("check.py", "concepts", job)
-        self.assertNotIn("ONLY ONE", design())
+        self.assertNotIn("NOT YET", design())
 
     def test_the_tail_of_a_letter_under_the_next_line_is_an_error(self):
         """The winner of a blind test had the g of August cut by the highlight of the line below it; two of four judges saw it, no check did."""
@@ -226,6 +234,23 @@ class Pictures(unittest.TestCase):
         self.assertEqual(said(spans + "span+span{margin-top:30px}", "<span>Frohen August.</span>", "<span><mark>Frohen September.</mark></span>"), [])
         self.assertEqual(said(spans, "<span>Frohen Mai.</span>", "<span><mark>Frohen Juni.</mark></span>"), [])  # nothing hangs down
         self.assertEqual(said("", "<mark>Frohen August.</mark><br>", "Frohen September."), [])  # the highlight is painted first
+
+    def test_small_print_on_grey_stone_drowns_although_its_ratio_passes(self):
+        """Judges called 5.9:1 faint three times: dark letters on paving. The same ratio on one calm colour reads well and stays free."""
+        import numpy as np
+        import design_validation as V
+        rng = np.random.default_rng(1)
+        coarse = Image.fromarray(np.clip(rng.normal(146, 26, (68, 54)), 0, 255).astype("uint8")).resize((1080, 1350), Image.BICUBIC)
+        coarse.save(T / "lk-stone.png")
+        line = '<p style="position:absolute;left:64px;top:{}px;margin:0;font:30px Arial;color:{}">{}</p>'
+        f = T / "lk-print-1080x1350.html"
+        f.write_text('<!doctype html><body style="margin:0;width:1080px;height:1350px;background:url(lk-stone.png)"><div style="position:absolute;left:0;top:0;width:1080px;height:600px;background:#d8683c"></div>'
+                     + line.format(300, "#22100a", "Bring us the dead one.") + line.format(1200, "#1a1412", "Candid wedding photography.")
+                     + "</body>", encoding="utf-8")
+        run("render.py", f, "--outdir", T / "lk-print")
+        found = [i for i in V.validate(T / "lk-print" / "lk-print-1080x1350.png", "1080x1350", "feed", None)["issues"] if i["check"] in ("small print", "contrast")]
+        self.assertEqual(len(found), 1, found)
+        self.assertRegex(found[0]["msg"], r'"Candid wedding photography\.".* still drowns')
 
     def test_what_the_ad_sells_is_not_its_smallest_line(self):
         """Four of four blind judges: the offer, the actual job, is the smallest line."""

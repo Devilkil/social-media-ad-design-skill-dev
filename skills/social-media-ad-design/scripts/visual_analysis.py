@@ -76,6 +76,8 @@ def read_letters(real, bare, cover, size_px: float) -> dict | None:
         g[:, 1:] = np.maximum(g[:, 1:], r2[:, :-1]); g[:, :-1] = np.maximum(g[:, :-1], r2[:, 1:])
         r2 = g
     ratio = r2[core]
+    # Steps of grey between letter and ground on a screen, 0 to 255. The ratio flatters dark letters on a middling ground.
+    ga, gb = (np.where(v <= .0031308, 12.92 * v, 1.055 * np.maximum(v, 0) ** (1 / 2.4) - .055) * 255 for v in (la[core], lb[core]))
     ry, rx = np.flatnonzero(core.any(1)), np.flatnonzero(core.any(0))
     # The last letter of a long line is 2% of its ink and still a hole in the word, so the worst letter counts by itself.
     lost, at, w = 0.0, (int(rx[0]), int(ry[0])), max(6, round(size_px * .45))
@@ -89,7 +91,8 @@ def read_letters(real, bare, cover, size_px: float) -> dict | None:
     return {"ink": (int(rx[0]), int(ry[0]), int(rx[-1] - rx[0] + 1), int(ry[-1] - ry[0] + 1)),
             "contrast": round(float(np.median(ratio)), 2), "contrast_low": round(float(np.percentile(ratio, 10)), 2),
             "share_below_3": round(float((ratio < 2.95).mean()), 3), "share_below_4_5": round(float((ratio < 4.45).mean()), 3),
-            "lost_letter": round(lost, 2), "lost_at": at}
+            "lost_letter": round(lost, 2), "lost_at": at, "grey_steps": round(float(np.median(np.abs(ga - gb)))),
+            "uneven": round(float(np.cbrt(lb[core]).std()) * 100, 1)}  # 0 on one colour, 3 and more on stone, leaves or cloth
 
 
 def contrast(a, b) -> float:

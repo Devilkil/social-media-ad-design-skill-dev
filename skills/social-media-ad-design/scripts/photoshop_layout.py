@@ -390,6 +390,20 @@ def hidden(real, bare, cover, size: float) -> float:
     return round(gone / n, 3) if n else 0.0
 
 
+def cut_at(real, bare, cover, size: float):
+    """Where a box painted over the line takes the foot (or the head) off a letter: above a straight edge its ink shows, below it none does."""
+    core = cover > 215
+    gone = core & (np.abs(real.astype(np.int16) - bare.astype(np.int16)).max(axis=2) < 6)
+    w, ry = max(4, round(size * .22)), np.flatnonzero(core.any(1))
+    for line in np.split(ry, np.flatnonzero(np.diff(ry) > 1) + 1) if len(ry) else ():
+        for x in range(0, core.shape[1], w):
+            ink, off = core[line[0]:line[-1] + 1, x:x + w], gone[line[0]:line[-1] + 1, x:x + w]
+            y0, y1 = np.flatnonzero((ink & ~off).any(1)), np.flatnonzero(off.any(1))
+            if len(y0) and len(y1) and .05 * size * size * .22 < off.sum() < .6 * ink.sum() and (y1[0] >= y0[-1] - 1 or y1[-1] <= y0[0] + 1):
+                return x + w // 2, int(line[0] + y1[len(y1) // 2])
+    return None
+
+
 def page(psd: Path, fmt: str, out: Path) -> Path:
     """One slide (or the whole ad): its PNG and its layout map."""
     from PIL import Image
@@ -441,6 +455,8 @@ def page(psd: Path, fmt: str, out: Path) -> Path:
                 got["lost_at"] = [round((xs.start + got["lost_at"][0]) / k), round((ys.start + got["lost_at"][1]) / k)]
                 e["measured"] = {"visible": True, "ink": {"x": round((xs.start + ix) / k, 1), "y": round((ys.start + iy) / k, 1), "w": round(iw / k, 1), "h": round(ih / k, 1)},
                                  "hidden_letters": hidden(view["real"][ys, xs], view["bare"][ys, xs], cover, big["size"]), **got}
+                if at := cut_at(view["real"][ys, xs], view["bare"][ys, xs], cover, big["size"]):
+                    e["cut_at"] = [round((xs.start + at[0]) / k), round((ys.start + at[1]) / k)]
             else:
                 e["measured"] = {"visible": False}
             elements.append(e)

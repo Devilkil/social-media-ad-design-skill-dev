@@ -61,3 +61,36 @@ Same model makes each arm. v1.2 and no-skill outputs come from run 2; v1.3 was m
 - **Clarity** is the gain: makers fix what check.py names, and an outsider reads the thumbnail before the gate passes.
 - **Idea scores are flat** against no skill. The reader preferred the no-skill ads on 013 and 039.
 - **Limits:** only four briefs, all judged by models. No human judges yet.
+
+## Run 4, 22 Dec 2026: five makers, held-out briefs
+Briefs nobody had worked with (031 running shoe, 023 sunscreen, 055 oat milk, 084 dentist), one post each, two client photographs per brief. Every maker was a fresh Claude Sonnet with the same task sheet, photographs and renderer, and at most 30 calls. Four blind judges (two Claude Sonnet, two Claude Opus) saw the five ads of a brief on one sheet, numbered in a new random order per judge, and ranked them. Counted with `compare.py`.
+
+| Maker | Mean place | First of 16 | Last of 16 | Mean mark | "Looks generated" | Tokens | Calls | Minutes |
+|---|---|---|---|---|---|---|---|---|
+| **1.5** | **1.50** | **10** | 0 | **7.4** | **0** | 114,735 | 13 | 2.1 |
+| no skill | 2.81 | 2 | 0 | 6.1 | 3 | 104,475 | 12 | 1.7 |
+| v1.3.0 | 3.50 | 1 | 5 | 5.7 | 3 | 112,604 | 14 | 2.1 |
+| 1.4.0 | 3.56 | 3 | 7 | 5.6 | 9 | 110,214 | 14 | 1.8 |
+| another art-direction skill | 3.62 | 0 | 4 | 5.6 | 5 | 120,149 | 14 | 1.6 |
+
+- **v1.3.0 and 1.4.0 were no better than no skill at all.** 1.4.0 was even called generated most often.
+- One of the four 1.5 makers read the start page, wrote no idea list and worked from its own head. Its ad counts all the same.
+- What the judges found in the 1.5 ads: a highlight cut the tail off a g, the product fact was a footnote, the offer was the smallest line. The first and the last are errors in `check.py` now.
+
+## Run 5, 22 Dec 2026: is the improved version better?
+From run 4 it looked as if the winner of every brief had a page that took its form from the idea (a list of wishes, a train indicator, a front page, a diagram). That became a rule for every direction, and four new held-out briefs tested it (019 and 044 wedding photographer, 045 mental-health app, 093 security firm). Same rules, four makers, four judges.
+
+| Maker | Mean place | First of 16 | Last of 16 | Mean mark | "Looks generated" | Tokens | Calls | Minutes |
+|---|---|---|---|---|---|---|---|---|
+| **1.5 before the rule** | **2.19** | 5 | 2 | **6.9** | **0** | 116,893 | 14 | 2.2 |
+| another art-direction skill | 2.31 | 4 | 3 | 6.8 | 4 | 116,074 | 12 | 1.4 |
+| 1.5 with the rule | 2.62 | 5 | 6 | 6.4 | 4 | 115,620 | 13 | 2.0 |
+| no skill | 2.88 | 2 | 5 | 6.4 | 3 | 107,304 | 13 | 1.3 |
+
+- **The rule failed and is out again.** It won one brief clearly (a phishing report with nothing to report). It lost where eight small lines stood before the point, and where a tilted polaroid with script letters looked like a stock card. A pattern found in four results was mostly chance.
+- Every maker built only one of its ideas, whatever the instructions said.
+- The most frequent complaint, about all makers: small print that drowns in the photograph. Dark letters on grey stone at 5.9:1 pass the usual contrast formula. The check now also counts the steps of grey, on restless ground only: it stops four of the 36 ads (three that the judges had named, one more with the same fault) and none of 49 older ones.
+
+**Both runs together, eight briefs:** 1.5 against no skill 6 won, 0 lost, 2 tied (chance 0.03; single judgements 25 to 7). Against the other skill 5 won, 1 lost, 2 tied (chance 0.22; 24 to 8). The other skill against no skill: 1 won, 2 lost, 5 tied.
+
+**Limits:** the judges are models, two of them the model that made the ads. Eight briefs, one ad each. The brands are invented and the photographs AI-made. No people have voted yet. The makers had no image generator, so kites and pack labels were drawn, and judges saw that.

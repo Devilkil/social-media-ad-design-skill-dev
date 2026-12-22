@@ -140,7 +140,7 @@ def first_thoughts(p: Path):
 
 
 # "- what we see. Odd: what is wrong in it. Line: the words. Why: what it means"
-PART = r"(?:odd|line|headline|why|means|we see|form|approach|said differently|in other words)"
+PART = r"(?:odd|line|headline|why|means|we see|approach|said differently|in other words)"
 # The ten ways to make a post, in the order of references/design-approaches.md, with what else people call them
 APPROACHES = {"typography-led": r"typo|\btype\b|lettering", "editorial": r"editorial|magazine", "conceptual": r"concept", "minimal": r"minimal", "storytelling": r"story",
               "experimental": r"experiment", "mixed media": r"mixed|collage", "visual treatment": r"treatment", "product photograph": r"product|still.?life", "design system": r"system|series"}
@@ -170,12 +170,6 @@ def has_odd(concept: str) -> bool:
     return bool(re.search(r"\bodd\W{0,3}:\W{0,3}\w", concept, re.I))
 
 
-def form_of(concept: str) -> str | None:
-    """What the page itself becomes: "a train indicator", "a list of wishes"; "" when it stays a photograph with a line on it, None when it isn't said."""
-    m = re.search(rf"\bform\W{{0,3}}:\W{{0,3}}(.*?)(?=\b{PART}\W{{0,3}}:|\(E\d|[.;\n]|$)", concept, re.I | re.S)
-    return None if not m else "" if re.match(r"\W*(?:an? |the |one |full[- ]\w+ )*(?:photo\w*|picture|image|normal|usual|none|no|same|standard|classic|full[- ]\w+)\b", m[1], re.I) else m[1].strip(" *_")
-
-
 RETOLD = re.compile(rf"\b(?:said differently|in other words)\W{{0,3}}:\W{{0,3}}(.*?)(?=\b{PART}\W{{0,3}}:|\(E\d|$)", re.I | re.S)
 
 
@@ -195,7 +189,7 @@ def picture_of(concept: str) -> str:
 
 # "- What it means: ..." describes the idea above it; "- **The roster**: a cup in line ..." is an idea of its own
 ABOUT = re.compile(r"^\W*(?:what|why|how|idea(?! ?\d)|insight|meaning|means|headline|copy|line|cta|visual|picture|image|lane|layout|type|typography|colou?r|medium|viewpoint|mechanism|engine"
-                   r"|odd|form|approach|said|scroll|brand|product|format|risk|verdict|nearest|concept check|audience|source)\w*\b[^:?.]{0,50}[:?]", re.I)
+                   r"|odd|approach|said|scroll|brand|product|format|risk|verdict|nearest|concept check|audience|source)\w*\b[^:?.]{0,50}[:?]", re.I)
 
 
 def points(t: str) -> list[str]:

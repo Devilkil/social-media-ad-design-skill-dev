@@ -218,16 +218,8 @@ class NextPage(unittest.TestCase):
         f.write_text(f.read_text(encoding="utf-8").replace("Line: Any", "**Odd:** it is bolted down, waist high. Said differently: umbrella holder rack, gas station forecourt, sand heat drought, waiting for rain that never comes, being ready too early, patience, hope, weather. Line: Any"), encoding="utf-8")
         said = run("check.py", "concepts", job, "--category", "coffee").stdout
         self.assertNotIn("nothing in the picture", said)
-        self.assertIn("Every direction is a photograph with a line on it", said)
-        self.assertNotIn("BUILD in", said)
-        f.write_text(f.read_text(encoding="utf-8").replace("  Line: Ninth floor\n", "  Line: Ninth floor\n  Form: the lift's own column of buttons\n"), encoding="utf-8")
-        said = run("check.py", "concepts", job, "--category", "coffee").stdout
-        self.assertNotIn("Every direction is", said)
         self.assertIn("BUILD in", said)
-        for words, form in {"Odd: none. Form: a train indicator. Approach: x": "a train indicator", "Form: a photograph with a line on it": "", "Form: full-bleed photo. Line: x": "",
-                            "**Form:** list of wishes, one per month\n": "list of wishes, one per month", "Form: the usual": "", "Form: a photo booth strip": "", "Why: reform: no": None, "Line: x": None}.items():
-            self.assertEqual(concept_check.form_of(words), form, words)
-        self.assertTrue(concept_check.parse_file(f)[1].startswith("A lift with a ladder in it. Odd: the ladder goes through the roof Line: Ninth floor Form: the lift's own column of buttons Approach: conceptual Said"))
+        self.assertTrue(concept_check.parse_file(f)[1].startswith("A lift with a ladder in it. Odd: the ladder goes through the roof Line: Ninth floor Approach: conceptual Said"))
         self.assertNotRegex(concept_check.picture_of(concept_check.parse_file(f)[1]), "Odd|Ninth|elevator")
 
     def test_the_page_names_photoshop_when_it_is_open(self):
