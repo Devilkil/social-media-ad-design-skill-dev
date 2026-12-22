@@ -89,6 +89,8 @@ The main picture of an ad is a photograph. Give the skill your own, or connect a
 ```bash
 python3 scripts/check.py photo my-job scene.png --fill corner --name scene
 python3 scripts/check.py photo my-job my-job/assets/scene.png --grow 1080x1920 --at 0.35 --name scene-story
+python3 scripts/check.py photo my-job market.png --cut 120,300,600,900=tomato --cut 760,280,400,820=gourd
+python3 scripts/check.py photo my-job --make "A clay bottle on a pale stone shelf, soft light from the left" --name bottle
 ```
 
 The first line takes the generator's logo out, the second makes a Story picture out of a post. Both use Generative Fill, which needs an Adobe account and may use its credits. The picture is still AI-made: say so, and set the platform's AI label when you post it.

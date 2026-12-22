@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/social-preview.png" alt="Social Media Ad Design Skill: five example ads made with the skill" width="100%"></p>
+<p align="center"><img src="assets/social-preview.jpg" alt="Ten posts made with the Social Media Ad Design Skill, each in another design approach" width="100%"></p>
 
 # Social Media Ad Design Skill
 
@@ -52,20 +52,22 @@ More in the [usage guide](docs/usage.md).
 
 ## Examples
 
-Practice ads made with this skill. The brands are invented. The first six use AI-made photographs (Google Flow), cleaned in Photoshop, with live type in a layered PSD. The last two are type and texture only. Under each is the idea, then the type of idea ("engine") behind it.
+A picture with a line on it is only one way to make a post. The skill knows ten, picks one for each idea and remembers which ones your last posts used. All ten were built in Photoshop with live text; the brands, prices and dates are invented. The photographs are AI-made (Google Flow) and have to be declared as such when posted; the typography-led, experimental and design system posts contain none.
 
 <table>
 <tr>
-<td width="25%" valign="top"><img src="assets/examples/present.jpg" alt="Present, blood drive ad"><br><b>Present, blood drive</b><br>Students answer roll call for absent friends. One raised arm, three people's shadows.<br><sub>E20 Shadow reveals</sub></td>
-<td width="25%" valign="top"><img src="assets/examples/aaj.jpg" alt="Aaj Life, term insurance ad"><br><b>Aaj Life, term insurance</b><br>In Hindi one word, कल, means tomorrow and yesterday. Every postponed day is a paper boat.<br><sub>E21 Double read</sub></td>
-<td width="25%" valign="top"><img src="assets/examples/rype.jpg" alt="Rype, electric car ad"><br><b>Rype, electric car</b><br>Weeks of snow show which of the two cars the family really drives.<br><sub>E5 Problem caught in the act</sub></td>
-<td width="25%" valign="top"><img src="assets/examples/surahi.jpg" alt="Surahi, clay bottle ad"><br><b>Surahi, clay bottle</b><br>Three candidates sweat. For one of them it's the job: sweating clay keeps water cool.<br><sub>E28 Deliberate flaw</sub></td>
+<td width="20%" valign="top"><img src="assets/approaches/typography-led.jpg" alt="Kaan, hearing clinic: typography-led post"><br><b>Typography-led</b><br>Kaan, hearing clinic. "Papa, chai." as he hears it: age takes the consonants first.</td>
+<td width="20%" valign="top"><img src="assets/approaches/editorial.jpg" alt="Baarish, mitti attar: editorial post"><br><b>Editorial</b><br>Baarish, mitti attar. The honest recipe for bottling the smell of rain. Or open theirs.</td>
+<td width="20%" valign="top"><img src="assets/approaches/conceptual.jpg" alt="Hush, earplugs: conceptual post"><br><b>Conceptual</b><br>Hush, earplugs. The plug goes into the neighbour's trumpet, not into the ear.</td>
+<td width="20%" valign="top"><img src="assets/approaches/minimal.jpg" alt="Raat, blackout curtains: minimal post"><br><b>Minimal</b><br>Raat, blackout curtains. One line of sun in a dark room: it's 11:40 in the morning.</td>
+<td width="20%" valign="top"><img src="assets/approaches/storytelling.jpg" alt="Café Ittefaq: storytelling post"><br><b>Storytelling</b><br>Café Ittefaq. Three receipts from one table, 2016 to 2026. The last has warm milk and a crayon.</td>
 </tr>
 <tr>
-<td width="25%" valign="top"><img src="assets/examples/udo.jpg" alt="Udo, bike taxi ad"><br><b>Udo, bike taxi</b><br>A five-slide jam. The only thing that gets through is the swipe.<br><sub>E9 The medium does the work</sub></td>
-<td width="25%" valign="top"><img src="assets/examples/sidha.jpg" alt="Sidha Studio, wedding photographer ad"><br><b>Sidha Studio, wedding photographer</b><br>The old portrait lost its couple: they are outside it, laughing.<br><sub>E9 The medium does the work</sub></td>
-<td width="25%" valign="top"><img src="assets/examples/ratamba.jpg" alt="Ratamba, kokum sherbet ad"><br><b>Ratamba, kokum sherbet</b><br>The stain is the proof that the fruit is real.<br><sub>E28 Deliberate flaw</sub></td>
-<td width="25%" valign="top"><img src="assets/examples/nukkad.jpg" alt="Nukkad Chai, Republic Day ad"><br><b>Nukkad Chai, Republic Day</b><br>Free speech, served at the tea stall.<br><sub>E8 Witty headline</sub></td>
+<td width="20%" valign="top"><img src="assets/approaches/experimental.jpg" alt="Khali, percussion festival: experimental post"><br><b>Experimental</b><br>Khali, percussion festival. A sixteen-beat rhythm drawn as a score; for four beats the left hand is silent.</td>
+<td width="20%" valign="top"><img src="assets/approaches/mixed-media.jpg" alt="Kyari, balcony garden kit: mixed media post"><br><b>Mixed media</b><br>Kyari, balcony garden kit. Vegetables hang off a block of flats printed in one ink.</td>
+<td width="20%" valign="top"><img src="assets/approaches/visual-treatment.jpg" alt="Yaad, recorded life stories: visual treatment post"><br><b>Visual treatment</b><br>Yaad, recorded life stories. A 1974 portrait, each strip a photocopy of the last.</td>
+<td width="20%" valign="top"><img src="assets/approaches/product-photograph.jpg" alt="Surahi, clay water bottle: product photograph post"><br><b>Product photograph</b><br>Surahi, clay water bottle. It stands beside a socket it doesn't need.</td>
+<td width="20%" valign="top"><img src="assets/approaches/design-system.jpg" alt="Bol, spoken English: design system post"><br><b>Design system</b><br>Bol, spoken English. The dot of the i shows what the word means. Any preposition makes the next post.</td>
 </tr>
 </table>
 
@@ -75,6 +77,7 @@ Practice ads made with this skill. The brands are invented. The first six use AI
 
 - **Starts from an idea.** It names the human truth, then writes directions that each use a different one of 29 idea engines.
 - **Checks ideas, not just pictures.** It tells you when a concept is already common in your category, even if it would look different.
+- **Chooses how a post is made.** Typography, magazine page, concept, minimal, story, experiment, mixed media, treatment, product photograph or system: a different one per idea, and not the one you used last.
 - **Spots AI slop.** It flags generic copy and template styling before you see them.
 - **Fits the brand's style.** It chooses from ten registers, from premium minimal to loud retail, meme-native and festive.
 - **Gets an independent review.** A panel of specialist reviewer agents judges the work without seeing the maker's reasoning.

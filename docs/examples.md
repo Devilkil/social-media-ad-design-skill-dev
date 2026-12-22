@@ -2,7 +2,31 @@
 
 Practice pieces made while building the skill. All brands are invented. Nothing here is client work.
 
-## With photographs
+## Ten ways to make a post
+
+Made on 22 December 2026, one for each approach in [design-approaches.md](../skills/social-media-ad-design/references/design-approaches.md), in Photoshop with live text. The photographs are AI-made with Google Flow and have to be declared when posted; the typography-led, experimental and design system posts contain none. Measured like the 120 admired posts in our study, 62% of a typical one is calm (our seven earlier ads: 17%, the studied posts 30 to 70%).
+
+<table>
+<tr>
+<td width="20%" valign="top"><img src="../assets/approaches/typography-led.jpg" alt="Kaan, hearing clinic: typography-led post"><br><b>Typography-led</b><br>Kaan, hearing clinic. "Papa, chai." as he hears it: age takes the consonants first.</td>
+<td width="20%" valign="top"><img src="../assets/approaches/editorial.jpg" alt="Baarish, mitti attar: editorial post"><br><b>Editorial</b><br>Baarish, mitti attar. The honest recipe for bottling the smell of rain. Or open theirs.</td>
+<td width="20%" valign="top"><img src="../assets/approaches/conceptual.jpg" alt="Hush, earplugs: conceptual post"><br><b>Conceptual</b><br>Hush, earplugs. The plug goes into the neighbour's trumpet, not into the ear.</td>
+<td width="20%" valign="top"><img src="../assets/approaches/minimal.jpg" alt="Raat, blackout curtains: minimal post"><br><b>Minimal</b><br>Raat, blackout curtains. One line of sun in a dark room: it's 11:40 in the morning.</td>
+<td width="20%" valign="top"><img src="../assets/approaches/storytelling.jpg" alt="Café Ittefaq: storytelling post"><br><b>Storytelling</b><br>Café Ittefaq. Three receipts from one table, 2016 to 2026. The last has warm milk and a crayon.</td>
+</tr>
+<tr>
+<td width="20%" valign="top"><img src="../assets/approaches/experimental.jpg" alt="Khali, percussion festival: experimental post"><br><b>Experimental</b><br>Khali, percussion festival. A sixteen-beat rhythm drawn as a score; for four beats the left hand is silent.</td>
+<td width="20%" valign="top"><img src="../assets/approaches/mixed-media.jpg" alt="Kyari, balcony garden kit: mixed media post"><br><b>Mixed media</b><br>Kyari, balcony garden kit. Vegetables hang off a block of flats printed in one ink.</td>
+<td width="20%" valign="top"><img src="../assets/approaches/visual-treatment.jpg" alt="Yaad, recorded life stories: visual treatment post"><br><b>Visual treatment</b><br>Yaad, recorded life stories. A 1974 portrait, each strip a photocopy of the last.</td>
+<td width="20%" valign="top"><img src="../assets/approaches/product-photograph.jpg" alt="Surahi, clay water bottle: product photograph post"><br><b>Product photograph</b><br>Surahi, clay water bottle. It stands beside a socket it doesn't need.</td>
+<td width="20%" valign="top"><img src="../assets/approaches/design-system.jpg" alt="Bol, spoken English: design system post"><br><b>Design system</b><br>Bol, spoken English. The dot of the i shows what the word means. Any preposition makes the next post.</td>
+</tr>
+</table>
+
+## Earlier, with photographs
+
+These share one recipe, a scene from edge to edge with a bold line on it, and most share the same worn walls. Seeing them side by side is why the ten approaches exist.
+
 
 The photographs are AI-made with Google Flow. Photoshop took the generator's logo out, made the taller formats and set the type as live layers. Anyone who posts such a picture has to declare it as AI-made ([ad rules](../skills/social-media-ad-design/references/ad-rules.md)). Sidha Studio was made in a fresh session that had only the written instructions.
 
