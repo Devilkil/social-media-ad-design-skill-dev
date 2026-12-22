@@ -119,6 +119,13 @@ class Copy(unittest.TestCase):
         for bad in ("CafÃ© at five", "Itâ€™s warm", "à¤°à¥‹à¤Ÿà¥€", "Â£5 a loaf", "Â\u00a05", "caf\ufffd"):
             self.assertEqual(len(said(bad)), 1, bad)
 
+    def test_clothes_sizes_are_not_placeholders(self):
+        from design_validation import PLACEHOLDER
+        for good in ("Sizes S to XXL", "XXXL too", "Super Bowl XXX"):
+            self.assertIsNone(PLACEHOLDER.search(good), good)
+        for bad in ("Save XX%", "XX% off", "₹XX", "Only XXX left", "₹XXX", "TBC"):
+            self.assertIsNotNone(PLACEHOLDER.search(bad), bad)
+
 
 if __name__ == "__main__":
     unittest.main()

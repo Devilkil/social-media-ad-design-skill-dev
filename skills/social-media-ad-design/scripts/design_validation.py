@@ -60,7 +60,7 @@ IMPORTANT_ROLES = {"logo", "cta", "headline", "product", "legal"}
 
 
 INDIC = re.compile(r"[\u0900-\u0DFF]")  # Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam, Sinhala
-PLACEHOLDER = re.compile(r"lorem ipsum|dolor sit|your (text|headline|logo|copy|brand) here|headline (goes )?here|^replace me$|\bTBC\b|\bXX+%?", re.I)
+PLACEHOLDER = re.compile(r"lorem ipsum|dolor sit|your (text|headline|logo|copy|brand) here|headline (goes )?here|^replace me$|\bTBC\b|\bXX\b|[₹$€£] ?XX+\b|(?-i:\bXXX+(?= ?%| [a-z]))", re.I)  # not the size XXL or Super Bowl XXX
 
 # Copy that broke on its way into the design. (pattern, what it is)
 BROKEN = [(re.compile(r"\{\{.*?\}\}|\$\{.*?\}|\{[a-z_]{2,}\}|%[sd]\b|<%"), "an unfilled template variable"),
