@@ -105,6 +105,16 @@ class Photoshop(unittest.TestCase):
         self.assertEqual(again, [f.name])
         self.assertTrue(self.layout(job, "late-1080x1350")["elements"])
 
+    def test_a_script_changed_and_not_drawn_is_named(self):
+        """With one file named, the others passed as "unchanged" although their scripts had been rewritten."""
+        job, a = psd("ps-late", "one-1080x1350", (1080, 1350), [HEAD, LOGO])
+        _, b = psd("ps-late", "two-1080x1350", (1080, 1350), [HEAD, LOGO])
+        b.with_suffix(".jsx").write_text("//", encoding="utf-8")
+        os.utime(b, (1, 1))
+        self.assertIn("not drawn again: two-1080x1350.", run("check.py", "design", job, a).stdout)
+        os.utime(b)
+        self.assertNotIn("not drawn", run("check.py", "design", job, a).stdout)
+
     def test_one_wide_psd_becomes_slides(self):
         on2 = ("logo | crumb", "Crumb", 1160, 900, 200, 60, INK, 255)
         job, f = psd("ps3", "roll-1080x1350x2", (2160, 1350), [HEAD, ("headline | two", "Come early", 1160, 120, 800, 170, INK, 255), on2])

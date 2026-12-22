@@ -33,6 +33,8 @@ Every test, with its data and the numbers that didn't improve, is in [docs/roadm
 - Prices and offers need 32 px or more, and lowercase letters set too loosely are named.
 - One letter that sinks into the picture is named with its place, however long the line is. Before, a letter was 2% of the ink and nobody heard of it.
 - When Photoshop runs short of memory and writes noise instead of an export, the ad is exported again. Before, the design got the blame.
+- A design script you changed but didn't draw again is named. Before, its old PSD passed as "unchanged".
+- `find_fonts.py` leaves out trial versions that only say so in their style, such as Mont Heavy DEMO.
 - The review sheet asks six questions instead of adding up ten scores.
 - The benchmark briefs are split by brand into development, validation and held-out.
 

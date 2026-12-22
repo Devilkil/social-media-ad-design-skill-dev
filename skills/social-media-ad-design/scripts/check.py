@@ -442,6 +442,8 @@ def cmd_design(a):
                 os.utime(p, (began, began))
                 fresh.add(p.resolve())
     files = [f for f in given if f.suffix.lower() != ".jsx"] or drawn(job)
+    if given and (late := [f.stem for f in undrawn(job)]):  # their old PSD would pass as "unchanged"
+        print(f"Changed but not drawn again: {', '.join(late)}. Draw them with: check.py design {a.job}")
     if not files:
         raise ValueError(f"no .html, .psd or .jsx in {(job / 'designs').as_posix()}")
     for f in files:
