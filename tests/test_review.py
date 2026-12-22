@@ -94,6 +94,12 @@ class Brand(unittest.TestCase):
         run("brand_memory.py", "init", name, *(x for k, v in memory.items() for x in (f"--{k}", v)))
         return run("brand_memory.py", "check", name, f)
 
+    def test_words_inside_a_smart_object_have_no_font_to_check(self):
+        r = self.check("review-inside", {"text": "Rusk", "inside": "product | tin", "font_size": 40}, {"text": "Baked", "font_family": "Anton", "font_size": 90}, fonts="Anton", avoid="rusk")
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn('banned word "rusk"', r.stdout)
+        self.assertNotIn("isn't a brand font", r.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
