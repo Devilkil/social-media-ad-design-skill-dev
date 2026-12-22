@@ -429,7 +429,8 @@ def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, b
     if remote:  # half a second of silence on the network; a page with only local files doesn't need it
         page.wait_for_load_state("networkidle")
     page.evaluate("document.fonts.ready")
-    page.evaluate("Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => {i.onload=i.onerror=r})))")
+    # a picture set to load late (loading="lazy") and lying off the canvas never starts by itself: waiting for it hung for ever
+    page.evaluate("Promise.race([new Promise(r => setTimeout(r, 15000)), Promise.all([...document.images].map(i => {i.loading = 'eager'; return i.complete ? 0 : new Promise(r => {i.onload=i.onerror=r})}))])")
     page.wait_for_timeout(150)
     sel = None
     for cand in ("[data-canvas]", ".canvas"):

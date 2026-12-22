@@ -108,6 +108,16 @@ class Receipts(unittest.TestCase):
 
 
 class Files(unittest.TestCase):
+    def test_a_picture_set_to_load_late_is_not_waited_for_without_end(self):
+        """loading="lazy" off the canvas never starts by itself: the renderer hung on such a page."""
+        d = T / "rv-lazy"
+        d.mkdir()
+        Image.new("RGB", (60, 60), "#aa3333").save(d / "a.png")
+        (d / "x.html").write_text('<body style="margin:0;height:1350px;overflow:hidden"><h1 data-role="headline">Hello</h1><img src="a.png" loading="lazy" style="position:absolute;top:9000px">', encoding="utf-8")
+        began = time.time()
+        self.assertTrue(run("render.py", d / "x.html", "--format", "1080x1350", "--out", d).stdout.strip().endswith("x-1080x1350.png"))
+        self.assertLess(time.time() - began, 14)
+
     def test_every_page_is_checked_whatever_its_ending(self):
         job, _ = psd("rv-htm", "tin-1080x1350", (1080, 1350), [HEAD, LOGO])
         ready(job)
