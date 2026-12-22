@@ -50,7 +50,7 @@ var smad = (function () {
     d.putReference(C("null"), r); d.putBoolean(C("MkVs"), false); executeAction(C("slct"), d, NO);
   }
 
-  /* o, for every layer: opacity 0-1, blend ("multiply", "screen", "softlight" ...), rotate (degrees), blur (px, stays editable),
+  /* o, for every layer: opacity 0-1 (or per cent: 46), blend ("multiply", "screen", "softlight" ...), rotate (degrees), blur (px, stays editable),
      shade [dx, dy, colour] (hard painted shadow), stroke [px, colour], clip (only shows inside the layer below) */
   function settle(l, name, o, keep) {
     l.name = name;
@@ -60,7 +60,7 @@ var smad = (function () {
         l.applyGaussianBlur(o.blur); l.name = name;
       }
       if (o.rotate) l.rotate(o.rotate, AnchorPosition.MIDDLECENTER);
-      if (o.opacity != null) l.opacity = o.opacity * 100;
+      if (o.opacity != null) l.opacity = o.opacity > 1 ? o.opacity : o.opacity * 100;
       if (o.blend) l.blendMode = BlendMode[o.blend.toUpperCase()];
       if (o.shade || o.stroke) effects(o);
       if (o.clip) l.grouped = true;
@@ -558,17 +558,78 @@ var smad = (function () {
         var t1 = new Date(), look = []; texts = out(doc, true);
         for (i = 0; i < strange.length; i++) look.push(strange[i].what);
         return "built " + name + ".psd (" + w * n + "x" + h + ", document id " + doc.id + "): " + idsOf(tree).length + " top-level layers, " + texts + " text layers, drawn in "
-          + ((t1 - t0) / 1000).toFixed(1) + " s, exported in " + ((new Date() - t1) / 1000).toFixed(1) + " s. " + (look.length ? "FONT: " + look.join("; ") + ". " : "") + "Next: check.py design <job> <job>/designs/*.psd";
+          + ((t1 - t0) / 1000).toFixed(1) + " s, exported in " + ((new Date() - t1) / 1000).toFixed(1) + " s. " + (look.length ? "FONT: " + look.join("; ") + ". " : "") + "Next: check.py design <job>";
       } catch (e) {
         if (doc) try { doc.close(SaveOptions.DONOTSAVECHANGES); } catch (x) {}
         throw new Error(String(e.message || e).replace(/^General Photoshop error[^\n]*\n- /, "Photoshop: ") + (e.line ? " (line " + e.line + (e.fileName ? " of " + decodeURI(File(e.fileName).name) : "") + ")" : ""));
       }
     });
   }
-  /* After changing the open PSD with other tools or by hand: save it and export again. */
-  function again() { return quietly(function () { var d = app.activeDocument; return "exported " + d.name + ", " + out(d) + " text layers. Next: check.py design <job> <job>/designs/*.psd"; }); }
+  /* After changing a PSD with other tools or by hand: save it and export again. Without a path: the document in front. */
+  function again(path) {
+    return quietly(function () {
+      var d = path ? null : app.activeDocument, f = path && new File(path), i, closed = false;
+      for (i = 0; path && i < app.documents.length; i++) try { if (app.documents[i].fullName.fsName === f.fsName) d = app.documents[i]; } catch (e) {}
+      if (!d) { d = app.open(f); closed = true; }
+      app.activeDocument = d;
+      var said = "exported " + d.name + ", " + out(d) + " text layers. Next: check.py design <job>";
+      if (closed) d.close(SaveOptions.DONOTSAVECHANGES);  // it wasn't open before
+      return said;
+    });
+  }
 
-  return {ad: ad, again: again, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, turned: turned, drop: drop, grain: grain, tested: {lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled}};
+  /* ---- pictures, before they go into an ad ---- */
+  function generate(words) {  // Generative Fill on the selection. Without words it continues what is around it; words put a new object there
+    var d = new ActionDescriptor(), r = new ActionReference(), o = new ActionDescriptor(), all = new ActionDescriptor(), n = [["gi_SEED", -1], ["gi_NUM_STEPS", -1], ["gi_GUIDANCE", 6], ["gi_SIMILARITY", 0], ["gi_CONTENT_PRESERVE", 0]], i;
+    r.putEnumerated(S("document"), S("ordinal"), S("targetEnum")); d.putReference(S("null"), r);
+    d.putString(S("prompt"), words); d.putString(S("serviceID"), "clio"); d.putEnumerated(S("mode"), S("syntheticFillMode"), S("inpaint"));
+    o.putString(S("gi_PROMPT"), words); o.putString(S("gi_MODE"), "ginp"); o.putBoolean(S("gi_CROP"), false); o.putBoolean(S("gi_DILATE"), false); o.putBoolean(S("gi_ENABLE_PROMPT_FILTER"), true);
+    for (i = 0; i < n.length; i++) o.putInteger(S(n[i][0]), n[i][1]);
+    all.putObject(S("clio"), S("clio"), o); d.putObject(S("serviceOptionsList"), S("target"), all);
+    executeAction(S("syntheticFill"), d, NO);
+  }
+  function contentAware() {
+    var d = new ActionDescriptor(); d.putEnumerated(S("using"), S("fillContents"), S("contentAware")); d.putBoolean(S("contentAwareColorAdaptationFill"), true);
+    d.putUnitDouble(S("opacity"), S("percentUnit"), 100); d.putEnumerated(S("mode"), S("blendMode"), S("normal")); executeAction(S("fill"), d, NO);
+  }
+  /* Fills spots [x, y, w, h, words or ""] of a picture and saves a copy as PNG; the original stays as it is.
+     grow [w, h, left, top]: a larger canvas with the picture at left, top; the new strips are generated. */
+  function photo(from, to, spots, grow) {
+    return quietly(function () {
+      var d = app.open(new File(from)), said = [], todo = [], i, t, s, x, y, w = d.width.as("px"), h = d.height.as("px"), lap = 24;
+      try {
+        if (d.mode !== DocumentMode.RGB) d.changeMode(ChangeMode.RGB);
+        if (d.bitsPerChannel !== BitsPerChannelType.EIGHT) d.bitsPerChannel = BitsPerChannelType.EIGHT;
+        if (d.activeLayer.isBackgroundLayer) d.activeLayer.isBackgroundLayer = false;
+        for (i = 0; i < spots.length; i++) todo.push(spots[i]);
+        if (grow) {
+          x = grow[2]; y = grow[3];
+          d.resizeCanvas(px(grow[0]), px(grow[1]), AnchorPosition.TOPLEFT); d.activeLayer.translate(px(x), px(y));
+          for (i = 0; i < todo.length; i++) todo[i] = [todo[i][0] + x, todo[i][1] + y, todo[i][2], todo[i][3], todo[i][4]];
+          if (y > 0) todo.push([0, 0, grow[0], y + lap, ""]);
+          if (y + h < grow[1]) todo.push([0, y + h - lap, grow[0], grow[1] - y - h + lap, ""]);
+          if (x > 0) todo.push([0, 0, x + lap, grow[1], ""]);
+          if (x + w < grow[0]) todo.push([x + w - lap, 0, grow[0] - x - w + lap, grow[1], ""]);
+        }
+        for (i = 0; i < todo.length; i++) {
+          s = todo[i]; t = new Date(); d.selection.select([[s[0], s[1]], [s[0] + s[2], s[1]], [s[0] + s[2], s[1] + s[3]], [s[0], s[1] + s[3]]]);
+          try { generate(s[4]); said.push("generative"); }
+          catch (e) {
+            if (grow || s[4]) throw new Error("Generative Fill didn't run (" + e.message + "): use it once by hand in Photoshop, signed in to Adobe, then try again");
+            contentAware(); said.push("content-aware, because Generative Fill didn't run (" + e.message + ")");
+          }
+          said[said.length - 1] += " " + ((new Date() - t) / 1000).toFixed(0) + " s";
+          if (d.layers.length > 1) d.mergeVisibleLayers();
+          d.selection.deselect();
+        }
+        var f = new File(to); if (!f.parent.exists) f.parent.create();
+        d.saveAs(f, new PNGSaveOptions(), true, Extension.LOWERCASE);
+      } finally { d.close(SaveOptions.DONOTSAVECHANGES); }
+      return said.join("\n");
+    });
+  }
+
+  return {ad: ad, again: again, photo: photo, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, turned: turned, drop: drop, grain: grain, tested: {lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled}};
 })();
 var ad = smad.ad, R = smad.R, O = smad.O, shape = smad.shape, rect = smad.rect, oval = smad.oval, text = smad.text, stack = smad.stack,
     image = smad.image, group = smad.group, smart = smad.smart, copy = smad.copy, turned = smad.turned, drop = smad.drop, grain = smad.grain;

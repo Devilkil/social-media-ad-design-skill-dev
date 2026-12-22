@@ -1,11 +1,13 @@
 """Ads built in Photoshop: the reader that turns its exports into what the checks need, and the rules ExtendScript sets.
 Photoshop itself isn't needed: the exports are drawn here, with answers known beforehand."""
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import unittest
+from pathlib import Path
 
 from PIL import Image, ImageDraw
 
@@ -221,3 +223,99 @@ class Photoshop(unittest.TestCase):
                     bad.append(line)
                 stack[-1].add(tok)
         self.assertEqual(bad, [], "mixed || and &&, or ? inside ?, without parentheses near these lines (comments removed)")
+
+
+class Pictures(unittest.TestCase):
+    """check.py photo and the direct line to Photoshop, with Photoshop itself played by a function."""
+    def setUp(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import photoshop_layout
+        self.P = photoshop_layout
+
+    def picture(self, name, size=(1000, 1250)):
+        im = Image.new("RGB", size, (90, 60, 40))
+        ImageDraw.Draw(im).ellipse([size[0] * .8, size[1] * .8, size[0] * .86, size[1] * .85], fill=(200, 200, 200))  # the thing to take out
+        (T / name).parent.mkdir(parents=True, exist_ok=True)
+        im.save(T / name)
+        return T / name
+
+    def played(self, change=True):
+        """Does what the kit's photo() does, and keeps the call for the test to read."""
+        def run_(js, seconds=0):
+            src, out, spots, grow = json.loads("[" + js.split("smad.photo(")[1][:-1] + "]")
+            self.call = (src, out, spots, grow)
+            im = Image.open(src).convert("RGB")
+            if grow:
+                big = Image.new("RGB", grow[:2], (1, 2, 3))
+                big.paste(im, tuple(grow[2:]))
+                im = big
+            if change:
+                for x, y, w, h, _ in spots:
+                    im.paste((90, 60, 41), (x + (grow or [0] * 4)[2], y + (grow or [0] * 4)[3], x + (grow or [0] * 4)[2] + w, y + (grow or [0] * 4)[3] + h))
+            Path(out).parent.mkdir(parents=True, exist_ok=True)
+            im.save(out)
+            return "\n".join(["generative 9 s"] * (len(spots) + (2 if grow else 0)))
+        self.P.in_photoshop = run_
+
+    def test_a_spot_in_pixels_per_cent_or_with_words(self):
+        spot = self.P.spot
+        self.assertEqual(spot("100,200,30,40", 1000, 1250), [100, 200, 30, 40, ""])
+        self.assertEqual(spot("80%, 80%, 6%, 5%", 1000, 1250), [800, 1000, 60, 62, ""])
+        self.assertEqual(spot("-10,1200,60,100: a steel tiffin box", 1000, 1250), [0, 1200, 50, 50, "a steel tiffin box"])  # cut to the picture
+        for wrong in ("100,200,30", "a,b,c,d", "2000,0,50,50", "10,10,0,0", ""):
+            with self.assertRaises(ValueError):
+                spot(wrong, 1000, 1250)
+
+    def test_a_spot_is_filled_and_shown_before_and_after(self):
+        src, out = self.picture("ph/a.png"), T / "ph/assets/a-clean.png"
+        self.played()
+        said, seen = self.P.photo(src, out, ["80%,80%,6%,5%"])
+        self.assertEqual(self.call[2:], ([[800, 1000, 60, 62, ""]], None))  # no words: continue what is around it
+        self.assertIn("filled 800,1000 60x62: generative 9 s", said)
+        self.assertNotIn("NOTHING", said)
+        self.assertEqual(Image.open(seen).width, 900)
+        self.played(change=False)
+        self.assertIn("NOTHING CHANGED", self.P.photo(src, out, ["80%,80%,6%,5%"])[0])
+
+    def test_growing_keeps_every_pixel_of_the_picture(self):
+        src, out = self.picture("ph/b.png"), T / "ph/assets/b-tall.png"
+        self.played()
+        self.P.photo(src, out, [], "1080x1920", .75)
+        self.assertEqual(self.call[3], [1000, 1778, 0, 396])
+        self.assertEqual(list(Image.open(out).crop((0, 396, 1000, 1646)).getdata())[:5000], list(Image.open(src).convert("RGB").getdata())[:5000])
+        self.P.photo(src, out, [], "1200x628", 0)
+        self.assertEqual(self.call[3], [2389, 1250, 0, 0])
+        for args in (([], None), ([], "1080x1350")):  # nothing asked, or it already has that shape
+            with self.assertRaisesRegex(ValueError, "nothing to do"):
+                self.P.photo(src, out, *args)
+        with self.assertRaisesRegex(ValueError, "another name"):
+            self.P.photo(src, src, ["1,1,50,50"])
+
+    def test_a_script_newer_than_its_psd_is_drawn_first(self):
+        import check
+        d = T / "drawn/designs"
+        d.mkdir(parents=True)
+        for n, t in (("cup-1080x1350.jsx", 100), ("cup-1080x1350.psd", 200), ("old-1080x1350.jsx", 300), ("old-1080x1350.psd", 200), ("both.jsx", 150)):
+            (d / n).write_text("x", encoding="utf-8")
+            os.utime(d / n, (t, t))
+        self.assertEqual([f.name for f in check.undrawn(T / "drawn")], ["old-1080x1350.jsx"])  # both.jsx draws several, and nothing is older than it
+        os.utime(d / "both.jsx", (900, 900))
+        self.assertEqual([f.name for f in check.undrawn(T / "drawn")], ["both.jsx", "old-1080x1350.jsx"])
+
+    def test_without_photoshop_it_says_what_to_do(self):
+        d = T / "nops/designs"
+        d.mkdir(parents=True)
+        (d / "cup-1080x1350.jsx").write_text("x", encoding="utf-8")
+        for args in (("design", T / "nops"), ("photo", T / "nops", self.picture("ph/c.png"), "--fill", "10,10,50,50")):
+            r = run("check.py", *args)
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            self.assertIn("run this with photoshop_execute_script: return $.evalFile", r.stderr)
+            self.assertNotIn("Traceback", r.stderr)
+
+    def test_a_psd_saved_by_hand_is_noticed(self):
+        job, f = psd("ps-behind", "tin-1080x1350", (1080, 1350), [HEAD, LOGO])
+        self.assertFalse(self.P.behind(f))
+        f.write_bytes(f.read_bytes() + b"1")
+        self.assertTrue(self.P.behind(f))
+        (job / "exports/photoshop/tin-1080x1350.json").write_text("{", encoding="utf-8")
+        self.assertTrue(self.P.behind(f))

@@ -15,7 +15,7 @@ SCRIPTS = SKILL / "scripts"
 TMP = tempfile.TemporaryDirectory()
 T = Path(TMP.name)
 ENV = {**os.environ, "SMAD_HOME": str(T / "home"), "SMAD_CACHE": str(T / "cache"), "PYTHONIOENCODING": "utf-8",
-       "PYTHONDONTWRITEBYTECODE": "1"}
+       "PYTHONDONTWRITEBYTECODE": "1", "SMAD_PHOTOSHOP": "off"}  # off: a test never draws in the Photoshop that happens to be open
 
 
 def run(script, *args):

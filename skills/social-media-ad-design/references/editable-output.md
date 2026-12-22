@@ -38,7 +38,7 @@ ad($.fileName, function () {                       // makes <direction>-1080x135
 | `image(name, file, x, y, w, h, o)` | an embedded smart object; `w` is the width of what shows (a clear border around a cut-out doesn't count); with `h` it is cropped to fill the box |
 | `turned(x, y, degrees, fn)` | print on a card, sign or page that stands at an angle: draw it straight with its top left corner at `x, y`, and all of it turns about that corner. Add `blend: "multiply"` and dark ink takes the paper's light |
 | `group(name, fn)`, `smart(group)`, `copy(layer, name, x, y, k)`, `drop(layer)`, `grain(4)` | structure, one object to repeat, a copy k times the size, remove, fine film grain |
-| `o` on every layer | `opacity`, `blend`, `rotate`, `blur`, `shade: [dx, dy, colour]` (hard painted shadow), `stroke: [px, colour]`, `clip` (only inside the layer below) |
+| `o` on every layer | `opacity` (0.4 or 40), `blend`, `rotate`, `blur`, `shade: [dx, dy, colour]` (hard painted shadow), `stroke: [px, colour]`, `clip` (only inside the layer below) |
 
 `x, y` is where the letters or the shape begin, measured, not a line box. Later calls sit on top. One layer per part a person would name, not per rectangle. Any other ExtendScript may go in the same script; it is ES3 (no `forEach`, `trim`, arrow functions) and reads `a || b && c` and nested `? :` the wrong way round, so use parentheses.
 

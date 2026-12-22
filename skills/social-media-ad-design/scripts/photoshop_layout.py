@@ -10,7 +10,10 @@ text, and the text alone. Contrast is measured at the letters themselves, on Pho
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import re
+import subprocess
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -28,9 +31,124 @@ WEIGHTS = [("extralight", 200), ("ultralight", 200), ("semilight", 300), ("extra
 KIT = Path(__file__).resolve().parent / "photoshop_kit.jsx"
 
 
+# One script in the Photoshop that is already open. Neither command starts Photoshop.
+WINDOWS = ("$ErrorActionPreference='Stop'; [Console]::OutputEncoding=[Text.Encoding]::UTF8; "
+           "try { $ps=[Runtime.InteropServices.Marshal]::GetActiveObject('Photoshop.Application') } catch { exit 3 }; "
+           "try { [System.__ComObject].InvokeMember('DoJavaScript',[Reflection.BindingFlags]::InvokeMethod,$null,$ps,@($env:SMAD_JS)) } "
+           "catch { $e=$_.Exception; while ($e.InnerException) { $e=$e.InnerException }; $e.Message; exit 4 }")
+MAC = """on run argv
+if application id "com.adobe.Photoshop" is not running then error "closed" number 3
+with timeout of 900 seconds
+tell application id "com.adobe.Photoshop" to return do javascript (item 1 of argv)
+end timeout
+end run"""
+
+
+def in_photoshop(js: str, seconds: int = 900) -> str:
+    """Run ExtendScript in the open Photoshop and return its result. SMAD_PHOTOSHOP=off keeps every script out of it."""
+    by_hand = f"or run this with photoshop_execute_script: return {js}"
+    if os.environ.get("SMAD_PHOTOSHOP") == "off" or sys.platform not in ("win32", "darwin"):
+        raise ValueError(f"Photoshop can't be reached from here: run this on the computer it is open on, {by_hand}")
+    cmd = ["powershell", "-NoProfile", "-NonInteractive", "-Command", WINDOWS] if sys.platform == "win32" else ["osascript", "-e", MAC, js]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=seconds, env={**os.environ, "SMAD_JS": js})
+    except subprocess.TimeoutExpired:
+        raise ValueError(f"Photoshop hasn't answered for {seconds} seconds: look at its window, a dialog may be open") from None
+    except OSError:
+        raise ValueError(f"Photoshop can't be reached from here, {by_hand}") from None
+    said = (r.stdout or r.stderr).strip()
+    if r.returncode == 3 or "(3)" in r.stderr:
+        raise ValueError(f"Photoshop isn't open: open it and run this again, {by_hand}")
+    if r.returncode:
+        raise ValueError("Photoshop: " + " ".join(re.sub(r"^General Photoshop error[^\n]*\n- ", "", said).split()))
+    return said
+
+
+def build(script: Path) -> str:
+    """Draw the PSD a .jsx describes."""
+    return in_photoshop(f"$.evalFile(File({json.dumps(script.resolve().as_posix())}))").split(" Next: ")[0] or f"ran {script.name}"
+
+
+def export_again(psd: Path) -> str:
+    """After changes by hand: save the PSD and export it for the checks."""
+    return in_photoshop(f"$.evalFile(File({json.dumps(KIT.as_posix())})); smad.again({json.dumps(psd.resolve().as_posix())})").split(" Next: ")[0]
+
+
+def spot(text: str, w: int, h: int) -> list:
+    """'1430,1880,160,160' or '79%,83%,9%,7%', with ': words' at the end to put something new there."""
+    where, _, words = text.partition(":")
+    parts = [p.strip() for p in where.split(",")]
+    try:
+        v = [float(p[:-1]) / 100 * full if p.endswith("%") else float(p) for p, full in zip(parts, (w, h, w, h))]
+    except ValueError:
+        v = []
+    if len(parts) != 4 or len(v) != 4:
+        raise ValueError(f"a spot is x,y,width,height in the picture's pixels or per cent, for example 79%,83%,9%,7%; got '{text}'")
+    x0, y0, x1, y1 = max(0, v[0]), max(0, v[1]), min(w, v[0] + v[2]), min(h, v[1] + v[3])
+    if x1 - x0 < 4 or y1 - y0 < 4:
+        raise ValueError(f"'{text}' lies outside the picture, which is {w} by {h}")
+    return [round(x0), round(y0), round(x1 - x0), round(y1 - y0), words.strip()]
+
+
+def photo(src: Path, out: Path, fills: list[str], shape: str | None = None, at: float = .5) -> tuple[str, Path]:
+    """Clean a photograph in Photoshop: fill spots (a generator's logo, a stray object, broken lettering) and grow it to another shape.
+    Returns what was done and a picture that shows every spot before and after."""
+    from PIL import Image
+    if not src.is_file():
+        raise ValueError(f"picture not found: {src}")
+    if out.resolve() == src.resolve():
+        raise ValueError("the clean picture needs another name than the original: --name")
+    before = Image.open(src).convert("RGB")
+    w, h = before.size
+    spots, grow = [spot(f, w, h) for f in fills], None
+    if shape:
+        a, b = parse_format(shape)
+        W, H = (w, round(w * b / a)) if w * b >= h * a else (round(h * a / b), h)
+        grow = [W, H, round((W - w) * at), round((H - h) * at)] if (W, H) != (w, h) else None
+    if not spots and not grow:
+        raise ValueError("nothing to do: name a spot with --fill x,y,width,height, or another shape with --grow 1080x1920")
+    args = ", ".join(json.dumps(v) for v in (src.resolve().as_posix(), out.resolve().as_posix(), spots, grow))
+    said = in_photoshop(f"$.evalFile(File({json.dumps(KIT.as_posix())})); smad.photo({args})").splitlines()
+    after = Image.open(out).convert("RGB")
+    dx, dy = (grow[2], grow[3]) if grow else (0, 0)
+    tiles, notes = [], []
+    for s, how_ in zip(spots, said):
+        pad = max(s[2], s[3])
+        box = [max(0, s[0] - pad), max(0, s[1] - pad), min(w, s[0] + s[2] + pad), min(h, s[1] + s[3] + pad)]
+        k = 440 / max(box[2] - box[0], box[3] - box[1])
+        size = (max(1, round((box[2] - box[0]) * k)), max(1, round((box[3] - box[1]) * k)))
+        tiles += [before.crop(box).resize(size), after.crop([box[0] + dx, box[1] + dy, box[2] + dx, box[3] + dy]).resize(size)]
+        notes.append(f"filled {s[0]},{s[1]} {s[2]}x{s[3]}: {how_}" + ("" if (np.asarray(before.crop(box)) != np.asarray(after.crop([box[0] + dx, box[1] + dy, box[2] + dx, box[3] + dy]))).any() else " (NOTHING CHANGED)"))
+    if grow:
+        whole = after.copy()
+        whole.thumbnail((890, 890))
+        tiles.append(whole)
+        notes.append(f"grown from {w}x{h} to {grow[0]}x{grow[1]}: {', '.join(said[len(spots):])}")
+    look = Image.new("RGB", (900, sum(t.height + 10 for t in tiles[:len(spots) * 2:2]) + (tiles[-1].height if grow else 0)), "white")
+    y = 0
+    for n in range(0, len(spots) * 2, 2):
+        look.paste(tiles[n], (0, y))
+        look.paste(tiles[n + 1], (460, y))
+        y += tiles[n].height + 10
+    if grow:
+        look.paste(tiles[-1], (0, y))
+    seen = out.with_name(f"{out.stem}-look.png")
+    look.save(seen)
+    return "\n".join(notes), seen
+
+
 def how(psd: Path) -> str:
-    return (f"with {psd.name} open and in front, run in photoshop_execute_script: "
+    return (f"run check.py design on it with Photoshop open, or, with {psd.name} in front, run in photoshop_execute_script: "
             f"$.evalFile(File(\"{KIT.as_posix()}\")); return smad.again();")
+
+
+def behind(psd: Path) -> bool:
+    """No export for the checks yet, or the PSD was saved since."""
+    info = psd.resolve().parent.parent / "exports" / "photoshop" / f"{psd.stem}.json"
+    try:
+        return info.stat().st_mtime < psd.stat().st_mtime - 2 or read_json(info)["bytes"] != psd.stat().st_size
+    except (OSError, ValueError, KeyError, TypeError):
+        return True
 
 
 def flaw(d, pics: dict) -> str:

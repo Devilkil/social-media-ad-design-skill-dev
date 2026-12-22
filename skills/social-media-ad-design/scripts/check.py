@@ -252,8 +252,30 @@ def drawn(job: Path) -> list[Path]:
     return [f for f in sorted((job / "designs").glob("*")) if f.suffix == ".html" or (psd(f) and not f.with_suffix(".html").exists())]
 
 
+def cmd_photo(a):
+    """Clean a photograph in Photoshop before it goes into the ad."""
+    import photoshop_layout
+    src = Path(a.picture)
+    out = Path(a.job) / "assets" / f"{a.name or src.stem}.png"
+    said, seen = photoshop_layout.photo(src, out, a.fill or [], a.grow, a.at)
+    print(f"{said}\nsaved {out.as_posix()}. Look at {seen.as_posix()} (before left, after right).\n"
+          "If a generator made this picture, say so in the delivery note, and set the platform's AI label when it is posted.")
+
+
+def undrawn(job: Path) -> list[Path]:
+    """Photoshop scripts that changed since they last drew: newer than their PSD, or than every PSD when one script draws several."""
+    d = job / "designs"
+    out = []
+    for f in sorted(d.glob("*.jsx")):
+        made = [f.with_suffix(".psd")] if f.with_suffix(".psd").exists() else list(d.glob("*.psd"))
+        if not made or f.stat().st_mtime > max(p.stat().st_mtime for p in made):
+            out.append(f)
+    return out
+
+
 def cmd_design(a):
     import design_validation
+    import photoshop_layout
     import slop_check
     from PIL import Image
     from _common import export_stem, parse_format, sizes_for, slide_of
@@ -261,9 +283,15 @@ def cmd_design(a):
     job = Path(a.job)
     out = Path(a.outdir) if a.outdir else job / "exports"
     asked = ["x".join(map(str, parse_format(f))) for f in a.format or []]
-    files = [Path(p) for p in expand(a.designs)] if a.designs else drawn(job)
+    given = [Path(p) for p in expand(a.designs)]
+    for f in [f for f in given if f.suffix.lower() == ".jsx"] if given else undrawn(job):
+        print(photoshop_layout.build(f))
+    files = [f for f in given if f.suffix.lower() != ".jsx"] or drawn(job)
     if not files:
-        raise ValueError(f"no .html or .psd in {(job / 'designs').as_posix()}")
+        raise ValueError(f"no .html, .psd or .jsx in {(job / 'designs').as_posix()}")
+    for f in files:
+        if psd(f) and photoshop_layout.behind(f) and os.environ.get("SMAD_PHOTOSHOP") != "off":
+            print(photoshop_layout.export_again(f))  # changed by hand
     if odd := [f.name for f in files if not psd(f) and f.suffix.lower() not in (".html", ".htm")]:
         raise ValueError(f"give the design itself, .html or .psd, not {', '.join(odd[:4])}: a picture can't be checked for its text")
     out.mkdir(parents=True, exist_ok=True)
@@ -569,6 +597,8 @@ def main():
     c = s.add_parser("concepts"); c.add_argument("job"); c.add_argument("concepts", nargs="*"); c.add_argument("--file"); c.add_argument("--category")
     d = s.add_parser("design"); d.add_argument("job"); d.add_argument("designs", nargs="*", help=".html or .psd files; default: all in <job>/designs"); d.add_argument("--format", action="append")
     d.add_argument("--outdir"); d.add_argument("--force", action="store_true")
+    f = s.add_parser("photo"); f.add_argument("job"); f.add_argument("picture"); f.add_argument("--fill", action="append", help="x,y,width,height in pixels or per cent; 'x,y,w,h: words' puts something new there")
+    f.add_argument("--grow", help="another shape, 1080x1920: Photoshop generates what is missing"); f.add_argument("--at", type=float, default=.5, help="where the old picture sits: 0 top or left, 1 bottom or right"); f.add_argument("--name")
     r = s.add_parser("read"); r.add_argument("job"); r.add_argument("said"); r.add_argument("--understood", choices=["yes", "no"], required=True)
     r.add_argument("--by", choices=["subagent", "person", "self"], required=True)
     r.add_argument("--design", action="append", help="only this file (repeatable); default: every checked design")
