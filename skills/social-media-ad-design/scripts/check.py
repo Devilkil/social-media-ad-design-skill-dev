@@ -433,19 +433,20 @@ def cmd_design(a):
     job = Path(a.job)
     out = Path(a.outdir) if a.outdir else job / "exports"
     asked = ["x".join(map(str, parse_format(f))) for f in a.format or []]
-    given = [Path(p) for p in expand(a.designs)]
+    given, fresh = [Path(p) for p in expand(a.designs)], set()
     for f in [f for f in given if f.suffix.lower() == ".jsx"] if given else undrawn(job):
         began = time.time()
         print(photoshop_layout.build(f))
         for p in [f.with_suffix(".psd")] if f.with_suffix(".psd").exists() else [p for p in f.parent.glob("*.psd") if not p.with_suffix(".jsx").exists()]:
             if p.stat().st_mtime > began:  # as old as the script it was drawn from: one edited while Photoshop was drawing is newer, and drawn again
                 os.utime(p, (began, began))
+                fresh.add(p.resolve())
     files = [f for f in given if f.suffix.lower() != ".jsx"] or drawn(job)
     if not files:
         raise ValueError(f"no .html, .psd or .jsx in {(job / 'designs').as_posix()}")
     for f in files:
-        if psd(f) and photoshop_layout.behind(f) and os.environ.get("SMAD_PHOTOSHOP") != "off":
-            print(photoshop_layout.export_again(f))  # changed by hand
+        if psd(f) and os.environ.get("SMAD_PHOTOSHOP") != "off" and (photoshop_layout.behind(f) or f.resolve() in fresh and photoshop_layout.broken(f)):
+            print(photoshop_layout.export_again(f))  # changed by hand, or damaged as it was written
     if odd := [f.name for f in files if not psd(f) and f.suffix.lower() not in (".html", ".htm")]:
         raise ValueError(f"give the design itself, .html or .psd, not {', '.join(odd[:4])}: a picture can't be checked for its text")
     out.mkdir(parents=True, exist_ok=True)

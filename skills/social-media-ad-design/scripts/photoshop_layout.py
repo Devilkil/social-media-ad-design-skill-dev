@@ -67,7 +67,8 @@ def in_photoshop(js: str, seconds: int = 900, wait: int = 240) -> str:
     if sys.platform == "win32" and r.returncode == 5:
         raise ValueError(f"Photoshop was busy for {wait} seconds: another chat is using it, or a dialog is open in its window. Look, then run this again")
     if r.returncode:
-        raise ValueError("Photoshop: " + " ".join(re.sub(r"^General Photoshop error[^\n]*\n- ", "", said).split()))
+        raise ValueError("Photoshop: " + (" ".join(re.sub(r"^General Photoshop error[^\n]*\n- ", "", said).split())
+                         or "it stopped without a word, often because the computer is short of memory. Close what you can and run this again"))
     return said
 
 
@@ -286,7 +287,10 @@ def flaw(d, pics: dict) -> str:
         if not ok:
             return f"layer {l.get('name') if isinstance(l, dict) else l}"
     need = ["real"] + (["bare", "text"] if any(l["kind"] == "text" for l in d["layers"]) else [])
-    return next((f"the picture '{k}'" for k in need if k not in pics or pics[k].shape[:2] != (round(d["h"]), round(d["w"]))), "")
+    gone = next((f"the picture '{k}'" for k in need if k not in pics or pics[k].shape[:2] != (round(d["h"]), round(d["w"]))), "")
+    if not gone and "text" in need and (pics["text"].max(axis=2) < 8).mean() < .3:  # letters on black: 78% black or more in 39 healthy ones
+        return "the picture 'text' is only noise: Photoshop was short of memory"
+    return gone
 
 
 @lru_cache(maxsize=1)
@@ -319,6 +323,15 @@ def load(psd: Path) -> tuple[dict, dict]:
     if flaw(d, pics):
         raise ValueError(f"the export of {psd.name} is damaged or incomplete ({flaw(d, pics)}): {how(psd)}")
     return d, pics
+
+
+def broken(psd: Path) -> bool:
+    """Is a fresh export useless? With the memory full Photoshop has written noise; a second export was enough."""
+    try:
+        load(psd.resolve())
+    except ValueError:
+        return True
+    return False
 
 
 def sizes(psd: Path) -> list[str]:

@@ -71,6 +71,40 @@ class Photoshop(unittest.TestCase):
         for flaw in ('contrast: "Baked once"', '"Baked once" and "at five" touch', 'letters in "Crumb" can\'t be seen'):
             self.assertIn(flaw, out)
 
+    def test_an_export_of_noise_is_not_blamed_on_the_design(self):
+        """With the memory full Photoshop wrote coloured noise instead of the letters, and the check found six faults in a good ad."""
+        job, f = psd("ps-noise", "late-1080x1350", (1080, 1350), [HEAD, LOGO])
+        letters = job / "exports" / "photoshop" / "late-1080x1350-text.png"
+        healthy = letters.read_bytes()
+        Image.effect_noise((1080, 1350), 90).convert("RGB").save(letters)
+        r = run("check.py", "design", job, f)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("short of memory", r.stdout + r.stderr)
+        self.assertNotIn("contrast", r.stdout + r.stderr)
+        # one drawn in this very run is exported again without a word from anybody
+        import argparse
+        from unittest import mock
+        sys.path.insert(0, str(SCRIPTS))
+        import check
+        import photoshop_layout
+        script = f.with_suffix(".jsx")
+        script.write_text("//", encoding="utf-8")
+        again = []
+
+        def drawn(js):
+            f.write_bytes(f.read_bytes())
+            return "drawn"
+
+        def export(p):
+            again.append(p.name)
+            letters.write_bytes(healthy)
+            return "exported again"
+        with mock.patch.dict(os.environ, {"SMAD_PHOTOSHOP": "on"}), mock.patch.object(photoshop_layout, "build", drawn), mock.patch.object(photoshop_layout, "export_again", export), mock.patch("builtins.print"), self.assertRaises(SystemExit) as end:
+            check.cmd_design(argparse.Namespace(job=str(job), designs=[str(script)], outdir=None, format=None, force=False))
+        self.assertEqual(end.exception.code, 0)
+        self.assertEqual(again, [f.name])
+        self.assertTrue(self.layout(job, "late-1080x1350")["elements"])
+
     def test_one_wide_psd_becomes_slides(self):
         on2 = ("logo | crumb", "Crumb", 1160, 900, 200, 60, INK, 255)
         job, f = psd("ps3", "roll-1080x1350x2", (2160, 1350), [HEAD, ("headline | two", "Come early", 1160, 120, 800, 170, INK, 255), on2])
