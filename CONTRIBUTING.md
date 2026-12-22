@@ -22,6 +22,8 @@ Designers, copywriters and developers are all welcome. You don't need to code.
    python3 tests/run.py
    ```
 
+   On Windows use `py` instead of `python3`. If you have neither Edge nor Chrome, also run `python3 -m playwright install chromium`.
+
 4. Open a pull request that says what changed and why. For design changes, add a before and after image.
 
 ## House rules
@@ -33,7 +35,7 @@ Designers, copywriters and developers are all welcome. You don't need to code.
 
 ## Releasing (maintainers)
 
-1. Add the changes to `CHANGELOG.md`.
+1. Add the changes to `CHANGELOG.md`, under a heading such as `## [1.4.0]`.
 2. Set the same version in `SKILL.md`, `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`. The tests check that they match.
 3. Merge to `main`, then push a tag such as `v1.1.0`. GitHub runs the tests, builds the zip and publishes the release.
 

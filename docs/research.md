@@ -34,6 +34,6 @@ Pins often lack the original credits, and links can stop working. Find the origi
 
 ## Collecting your own references
 
-The skill can also collect references from sites you open in your own browser. Some sites restrict automated collection, so check their terms first. The scripts don't sign in for you or get around paywalls and CAPTCHAs, and the Python fetchers follow `robots.txt` and wait between requests.
+The skill can also collect references from sites you open in your own browser. Some sites restrict automated collection, so check their terms first. The scripts don't sign in for you or get around paywalls and CAPTCHAs, and the Python scripts wait between requests to one site. Page and feed fetches follow `robots.txt`; image downloads and the Are.na and Meta APIs are fetched without that check.
 
 References you save go to `~/.social-media-ad-design/`, not into this repository.
