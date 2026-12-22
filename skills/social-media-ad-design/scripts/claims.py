@@ -80,9 +80,36 @@ def amounts(rx, text) -> list[tuple[str, float]]:
     return out
 
 
+# A brief also says what must not be said. "Never say 50% off" backed "50% off". Ordinary wording only: on a list of unusual ones
+# ("nobody says free here") it caught 1 of 8, and stopped 0 of 12 honest lines. An order counts ("Don't mention ...", "must not promise ..."),
+# a description doesn't ("we never use preservatives"), nor does a condition ("don't say free without the minimum order").
+_SAY = r"(?:say|write|print|mention|claim|promise|offer|advertise|quote|state|show|use|call|imply|put|include|talk about|refer to)"
+BAN = re.compile(rf"^\W*(?:(?:please|and|also|so|but|in the ad|we) )*(?:(?:never(?:,? ever)?|do not|don'?t|dont) {_SAY}\b|leave out\b|avoid(?: \w+ing)?\b|no mention of\b"
+                 r"|(?:never|don'?ts|do not|not allowed|forbidden|banned|off[- ]limits|no[- ]gos?|avoid|(?:things|what|words) (?:we|you|to|the ad) (?:must|can|should|may)? ?(?:not|never|avoid)[^:]*|not to (?:say|mention|use)) ?:)"
+                 rf"|\b(?:must|should|may|can|shall|are|is|ca) ?(?:never|not|n'?t)(?: be| allowed to)? {_SAY}|\bnot to {_SAY}\b|\b(?:under no circumstances|on no account)\b"
+                 r"|^\W*(?:keep off|keep away from|stay away from|steer clear of)\b|\b(?:skip|drop|leave out|no) (?:the |any |all )?(?:[\w%]+ ){0,3}(?:talk|language|wording)\b"
+                 r"|\b(?:hates?|dislikes?|can'?t stand|bans|banned|forbids?|prohibits?) (?:the |our )?(?:words?|phrases?|terms?)\b|मत (?:लिख|बोल|कह|दिखा)|(?:न|नहीं) (?:लिखें|बोलें|कहें)"
+                 r"|\b(?:mat|nahi|nahin) (?:likh|bol|keh|kah|dikha)", re.I)
+DESCRIBES = re.compile(rf"^\W*we (?:never|do not|don'?t) (?:use|offer|show|put|include|call|print)\b|\b(?:unless|except|only if|until|without)\b", re.I)
+SENTENCE = re.compile(r"(?<=[.!?।])(?<!\brs\.)(?<!\bno\.)\s+|\n+|;|,? (?=(?:but|instead|rather)\b)", re.I)
+SAID = re.compile(r"""(?<!\w)["'“‘]([^"“”‘]{2,40}?)["'”’](?!\w)""")
+PRICES = re.compile(r"\b(?:prices?|costs?|fees?|rates?|rupees?)(?: at all| anywhere| in (?:the|any) ads?)?\W*$", re.I)
+LISTED = re.compile(r"\b(?:say|write|print|use the words?) (?!that\b)(?:the words? )?([^\"'“‘:]{2,60})", re.I)
+
+
+def orders(brief: str) -> tuple[str, str, list[str]]:
+    """The brief without its bans, the bans, and the words they name."""
+    parts = [p for p in SENTENCE.split((brief or "").replace("\u2019s", "'s")) if p]
+    bans = [plain(p) for p in parts if BAN.search(plain(p)) and not DESCRIBES.search(plain(p))]
+    rest = " ".join(p for p in parts if plain(p) not in bans)
+    words = [w for b in bans for w in SAID.findall(b)]
+    words += [w for b in bans for m in LISTED.finditer(b) for w in re.split(r",| or | and |/", re.sub(r" (?:anywhere|at all|ever|again|please|(?:in|on) (?:the|any) ads?)\W*$", "", m[1])) if 0 < len(w.split()) < 4]
+    return plain(rest), " \n ".join(bans), list(dict.fromkeys(w.strip(" .!?\"'").lower() for w in words if len(w.strip(" .!?\"'")) > 2))
+
+
 def compare(lines: list[str], brief: str) -> dict:
-    """{"unbacked": promises the brief doesn't contain, "numbers": other numbers it doesn't contain (only worth a look)}."""
-    brief, bad, nums = plain(brief), [], []
+    """{"unbacked": promises the brief doesn't contain or forbids, "numbers": other numbers it doesn't contain (only worth a look)}."""
+    (brief, ban, named), bad, nums = orders(brief), [], []
     percents = {v for _, v in amounts(PERCENT, brief)}
     if re.search(r"\bhalf\b", brief, re.I):
         percents.add(50.0)
@@ -115,6 +142,12 @@ def compare(lines: list[str], brief: str) -> dict:
         if re.search(rf"\b(?:up ?to|upto|max(?:imum)?) (?:flat )?{v:g} ?(?:%|percent)", brief, re.I) and not re.search(r"\b(?:up ?to|upto|max|tak)\b|तक", ad, re.I):
             bad.append(f"{words} without \"up to\"")
     bad = [b for b in dict.fromkeys(bad) if not any(b != c and b.lower() in c.lower() for c in bad)]
+    if ban:
+        no = [m[0] for w in named for m in re.finditer(L + re.escape(w) + R, ad, re.I)]
+        no += [m[0] for _, says, _ in CLAIMS for m in [says.search(NOT_AN_OFFER.sub(" ", ad))] if m and says.search(ban)]
+        no += [w for rx in (PERCENT, MONEY) for w, v in amounts(rx, ad) if v in {x for _, x in amounts(rx, ban)} or rx is MONEY and any(PRICES.search(b) for b in ban.split(" \n "))]
+        no = [n for n in dict.fromkeys(no) if not any(n != m and n.lower() in m.lower() for m in no)]
+        bad = [b for b in bad if not any(n.lower() in b.lower() or b.lower() in n.lower() for n in no)] + [f"{n} (the brief says not to)" for n in no]
     return {"unbacked": bad[:8], "numbers": list(dict.fromkeys(nums))[:8]}
 
 

@@ -348,6 +348,23 @@ class Intelligence(unittest.TestCase):
         self.assertEqual(card, ["FRESH", "WORN"])  # "SIM card as a door" is not any card on any door
         self.assertNotEqual(check(["The back of an auto with its painted saying, because the person stuck behind it has read it forty times"], "transport")[0][0]["verdict"], "WORN")
 
+    def test_what_the_brief_forbids_is_no_backing(self):
+        sys.path.insert(0, str(SCRIPTS))
+        from claims import compare
+        for brief, ad, stopped in (
+                ("Bread shop. Never say 50% off.", "50% off this week", True),
+                ("Do not say free. Delivery is free above Rs. 499.", "Free delivery above \u20b9499", True),
+                ("Never say cheap, bargain or budget.", "A bargain every day", True),
+                ("The ad must not promise a guarantee.", "Results guaranteed", True),
+                ("Tone: warm. No mention of price. The course costs \u20b912,000.", "\u20b912,000 for the full course", True),
+                ("Discount mat likhna, chai 20 rupaye.", "Discount on chai", True),
+                ("We never use preservatives, 100% natural, 20% off this week.", "20% off. 100% natural.", False),
+                ("Don't say free without the minimum order of \u20b9499. Free delivery above \u20b9499.", "Free delivery above \u20b9499", False),
+                ("Do not include the phone number. Open 24 hours, 4.8 stars on Google.", "4.8 stars on Google", False),
+                ("Never show the old logo. Offer: free socks with every pair.", "Free socks with every pair", False)):
+            with self.subTest(brief):
+                self.assertEqual(bool(compare([ad], brief)["unbacked"]), stopped)
+
     def test_invented_offers_are_stopped_and_honest_copy_passes(self):
         sys.path.insert(0, str(SCRIPTS))
         from claims import compare
