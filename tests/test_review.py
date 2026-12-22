@@ -165,6 +165,23 @@ class Tools(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in out.iterdir()), ["capture-2.json", "capture.json"])
         self.assertFalse((T / "review-captures-2").exists())
 
+    def test_a_picture_that_never_arrives_is_named(self):
+        import socket
+
+        import render as R
+        from playwright.sync_api import sync_playwright
+        with socket.socket() as s, sync_playwright() as p:
+            s.bind(("127.0.0.1", 0))
+            s.listen(5)  # answers the call and then says nothing
+            f = T / "wait-1080x1350.html"
+            f.write_text(PAGE % ("", f"<img src='http://127.0.0.1:{s.getsockname()[1]}/loaf.png'>"), encoding="utf-8")
+            browser, R.PATIENCE = R.launch_browser(p), 1500
+            try:
+                with self.assertRaisesRegex(ValueError, r"loaf\.png"):
+                    R.render(f, "1080x1350", T, 1, False, browser)
+            finally:
+                browser.close()
+
 
 if __name__ == "__main__":
     unittest.main()

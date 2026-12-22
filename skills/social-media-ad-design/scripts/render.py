@@ -420,6 +420,9 @@ def local_files(urls: list[str], html_path: Path) -> list[str]:
     return out
 
 
+PATIENCE = 30_000  # ms for a page to load
+
+
 def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, browser, art: bool = False) -> Path:
     size, slide, slides = slide_of(fmt)
     w, h = parse_format(size)
@@ -436,10 +439,19 @@ def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, b
                f"d.style.setProperty('--w','{w}px'); d.style.setProperty('--h','{h}px'); d.style.setProperty('--slides','{slides}');}})()")
     # set early for page scripts that read it, and again after parse (the <html> element doesn't exist yet at init)
     page.add_init_script(f"document.addEventListener('DOMContentLoaded',()=>{set_fmt});")
-    page.goto(html_path.resolve().as_uri(), wait_until="load")
-    page.evaluate(set_fmt)
-    if remote:  # half a second of silence on the network; a page with only local files doesn't need it
-        page.wait_for_load_state("networkidle")
+    open_: list[str] = []
+    page.on("request", lambda r: open_.append(r.url))
+    for end in ("requestfinished", "requestfailed"):
+        page.on(end, lambda r: r.url in open_ and open_.remove(r.url))
+    from playwright.sync_api import TimeoutError as TooSlow
+    try:
+        page.goto(html_path.resolve().as_uri(), wait_until="load", timeout=PATIENCE)
+        page.evaluate(set_fmt)
+        if remote:  # half a second of silence on the network; a page with only local files doesn't need it
+            page.wait_for_load_state("networkidle", timeout=PATIENCE)
+    except TooSlow:
+        raise ValueError(f"{html_path.name} was still loading after {PATIENCE // 1000} seconds"
+                         f"{': ' + ', '.join(u[-90:] for u in open_[:3]) if open_ else ''}. Save remote pictures and fonts beside the design and use the copies") from None
     page.evaluate("document.fonts.ready")
     page.evaluate("Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => {i.onload=i.onerror=r})))")
     page.wait_for_timeout(150)
