@@ -88,7 +88,8 @@ Practice ads made with this skill. The brands are invented. Under each is the id
 - **Knows what gets an ad stopped.** It flags copy that Meta rejects ("Are you diabetic?") and legal lines that Indian property and mutual fund ads need.
 - **Remembers each client.** Rules, feedback, rejected ideas and approved work carry over to the next job.
 - **Keeps campaigns consistent.** It checks type, logo, colour and margins across every piece and format.
-- **Builds in Photoshop.** Through [photoshop-mcp](https://github.com/alisaitteke/photoshop-mcp) it draws the ad as a native PSD with live text, vector shapes, smart objects and named layers, with no HTML step, and runs the same checks on it. Figma works through a Figma connector.
+- **Builds in Photoshop.** With Photoshop open on a Windows computer it draws the ad as a native PSD with live text, vector shapes, smart objects and named layers, with no HTML step, and runs the same checks on it. Figma works through a Figma connector.
+- **Uses photographs.** Yours, or generated ones: it writes the prompts, and Photoshop takes the generator's logo out and makes the other formats. Words can stand on a road or a wall in the picture, in its perspective, and stay live text.
 - **Makes real carousels.** One wide design becomes the slides, so the picture can run across the swipe.
 - **Spends only what the job needs.** Fast, Professional and Advanced depth; cached analysis; cost tracking per job.
 
@@ -108,7 +109,7 @@ A quick post skips most of the research. A critique or a resize runs only the st
 | | Works with |
 |---|---|
 | Agents | Built for Claude Code and packaged for Codex. Other agents that support [Agent Skills](https://agentskills.io) should work, but are not tested |
-| Design tools | HTML to PNG out of the box. Figma and Photoshop through an MCP server you connect |
+| Design tools | HTML to PNG out of the box. Photoshop on Windows, directly (written for the Mac too, not tested). Figma through an MCP server you connect |
 | Pictures | Your own photographs first. Otherwise a generator you connect, such as Google Flow; Photoshop takes its logo out and makes the other formats |
 | Systems | Windows, macOS, Linux, with Python 3.10+ |
 
@@ -140,9 +141,9 @@ The design guides are useful on their own, even without an AI agent:
 
 ## FAQ
 
-**Does it need Figma or Photoshop?** No. Without them it builds ads as HTML and exports PNGs. Connect a Photoshop or Figma MCP server if you want layered files.
+**Does it need Figma or Photoshop?** No. Without them it builds ads as HTML and exports PNGs. If Photoshop is open on your Windows computer, it builds there and you get the layered file too; say "in HTML" if you'd rather not.
 
-**Does it create photos?** Not by itself. It uses your product photos first, and an image generator only if your agent has one.
+**Does it create photos?** Not by itself. It uses your photos first. If your agent has an image generator, such as Google Flow, it writes the prompts and cleans the results in Photoshop. Those pictures are AI-made, and it tells you to declare them.
 
 **Does it copy other ads?** It's built not to. It studies principles, then compares each design with its references. That check can miss redrawn or heavily changed copies, so look too.
 

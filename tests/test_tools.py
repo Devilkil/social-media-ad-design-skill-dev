@@ -137,8 +137,9 @@ class Start(unittest.TestCase):
         job = T / "startjob"
         r = run("check.py", "start", job, "--depth", "fast", "--category", "term insurance", "--like", "new parents put off the paperwork")
         self.assertEqual(r.returncode, 0, r.stderr)
-        for part in ("'tools': 15", "Worn in Finance, insurance", "Ads that already exist", "Ad rules in India, insurance", "First thought:"):
+        for part in ("'tools': 20", "Worn in Finance, insurance", "Ads that already exist", "Ad rules in India, insurance", "First thought:"):
             self.assertIn(part, r.stdout)
+        self.assertNotIn("Photoshop", r.stdout)  # switched off in the tests
         self.assertTrue((job / "designs").is_dir())
         ideas = job / "concepts" / "concepts.md"
         ideas.write_text("First thought: a child's pencil height marks on a door frame rise while the parents put it off\n\n"

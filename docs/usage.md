@@ -68,15 +68,15 @@ python3 scripts/concept_check.py --category coffee "A cup of coffee drawn as a b
 
 ## Figma and Photoshop
 
-**Photoshop:** open Photoshop (Windows or macOS), install Node 18+, and add [photoshop-mcp](https://github.com/alisaitteke/photoshop-mcp):
+**Photoshop:** on a Windows computer, open Photoshop; there is nothing else to set up. The skill then builds there by itself. It writes one script that draws the ad in a new document as live text, vector shapes and smart objects, with no HTML step. It saves the PSD, exports the PNGs and runs the same checks on them as on an HTML ad. A carousel is one wide PSD, so a picture can run across the slides. Say "in HTML" if you don't want this. On a Mac, ask for it: the commands are written but nobody has tested them there.
+
+It never touches the documents you have open. Once you have changed the PSD yourself, it won't build over it: it edits the open document instead. That, and cutting a product out of its background, needs Node 18+ and [photoshop-mcp](https://github.com/alisaitteke/photoshop-mcp):
 
 ```bash
 claude mcp add photoshop -- npx -y @alisaitteke/photoshop-mcp
 ```
 
-For Codex or Cursor, add the same command (`npx -y @alisaitteke/photoshop-mcp`) to the agent's MCP config. Then say "build it in Photoshop". The skill writes one script that draws the ad in a new document as live text, vector shapes and smart objects, with no HTML step. It saves the PSD, exports the PNGs and runs the same checks on them as on an HTML ad. A carousel is one wide PSD, so a picture can run across the slides.
-
-It never touches the documents you have open. Once you have changed the PSD yourself, it won't build over it: it edits the open document instead.
+For Codex or Cursor, add the same command (`npx -y @alisaitteke/photoshop-mcp`) to the agent's MCP config.
 
 Already have the ad in HTML? Say "turn it into a PSD".
 
@@ -95,7 +95,7 @@ The first line takes the generator's logo out, the second makes a Story picture 
 
 ## Choose the depth
 
-Say "fast", "professional" or "advanced" in your request, or let the skill choose. Fast is for single posts and revisions; Advanced is for campaigns and launches. Each depth has a tool-call budget (15, 35 or 80).
+Say "fast", "professional" or "advanced" in your request, or let the skill choose. Fast is for one ad in any number of formats and for revisions; Advanced is for large launch campaigns. Each depth has a tool-call budget (20, 35 or 80).
 
 ## Checks before delivery
 

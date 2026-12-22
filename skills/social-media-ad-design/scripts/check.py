@@ -10,7 +10,7 @@
 
 start makes the folders, sets the budget and prints one page to read before any idea is written: what is worn and what is
 rare in the trade, ads that exist, its ad rules, your last looks, and where ideas come from. A revision or a new format of an
-approved ad needs no ideas: check.py budget <job> --depth fast (or --tools 15 --tokens 120000) is enough.
+approved ad needs no ideas: check.py budget <job> --depth fast --revision is enough.
 
 design renders every HTML file (skipping files unchanged since their last render), validates each PNG, runs the
 copy, styling and image slop checks, compares numbers and offers with research/brief.md, notes copy that Meta or
@@ -41,7 +41,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import SIZE_IN_NAME, USER_DIR, cli, expand, read_jsonl, read_words, write_whole  # noqa: E402
 
-DEPTH_BUDGET = {"fast": {"tools": 15}, "professional": {"tools": 35}, "advanced": {"tools": 80}}
+DEPTH_BUDGET = {"fast": {"tools": 20}, "professional": {"tools": 35}, "advanced": {"tools": 80}}
 
 
 REVIEWERS = {"cd": "creative director", "ad": "art director", "copy": "copy chief", "audience": "audience reader",
@@ -469,15 +469,21 @@ def cmd_budget(a):
     print(f"budget: {b}")
 
 
-def photoshop_here() -> bool:
-    """Windows only: the way to a Mac's Photoshop is written but was never tried, so there it has to be asked for."""
+def photoshop_here() -> str:
+    """'open', 'closed', or '' without Photoshop. Windows only: the way to a Mac's Photoshop is written but was never tried, so there it has to be asked for."""
     if os.environ.get("SMAD_PHOTOSHOP") == "off" or sys.platform != "win32":
-        return False
+        return ""
     import winreg
-    with contextlib.suppress(OSError):
+    try:
         winreg.CloseKey(winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, "Photoshop.Application"))
-        return True
-    return False
+    except OSError:
+        return ""
+    from photoshop_layout import in_photoshop
+    try:
+        in_photoshop("1", 5)
+    except ValueError as e:
+        return "closed" if "isn't open" in str(e) else "open"  # busy, or a dialog waits for an answer
+    return "open"
 
 
 def cmd_start(a):
@@ -501,8 +507,9 @@ def cmd_start(a):
     past = [x.split("|")[-1].strip() for x in log.read_text(encoding="utf-8", errors="replace").replace("\0", "").splitlines() if x.count("|") >= 2][-5:] if log.exists() else []
     if past:
         print("Your last jobs, so use another medium and viewpoint: " + " / ".join(textwrap.shorten(x, 80, placeholder="…") for x in past))
-    if photoshop_here():
-        print("Photoshop is on this computer: build the ad there, in layers (references/editable-output.md §1), unless the user wants HTML.")
+    if ps := photoshop_here():
+        print("Photoshop is open here: build the ad there, in layers (references/editable-output.md §1), unless the user wants HTML." if ps == "open" else
+              "Photoshop is on this computer but closed: ask the user to open it if they want the ad in layers, otherwise build in HTML.")
     print((Path(__file__).resolve().parent.parent / "templates" / "idea-sheet.md").read_text(encoding="utf-8").strip().replace("<job>", job.as_posix()))
     save(job, "start", {"category": a.category, "like": a.like or "", "began": receipts(job).get("start", {}).get("began") or time.time()})
 

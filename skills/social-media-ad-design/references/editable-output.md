@@ -5,9 +5,9 @@ Load in step 7 when the ad is built in Photoshop or Figma, or when an HTML ad ha
 ## 1. Photoshop, built natively (no HTML)
 One script draws the whole ad as real layers (live text, vector shapes, smart objects), saves the PSD and exports what `check.py` reads. The checks and the gate are the same as for HTML.
 
-**Setup, once:** [photoshop-mcp](https://github.com/alisaitteke/photoshop-mcp) by Ali Sait Teke (MIT), Photoshop on Windows or macOS, Node 18+: `claude mcp add photoshop -- npx -y @alisaitteke/photoshop-mcp`; other agents add the same command to their MCP config. Photoshop must be open.
+**Setup:** on Windows an open Photoshop is enough: `check.py` drives it directly. The same should work on a Mac; nobody has tried it yet. Only cut-outs and changes to a document somebody edited by hand need [photoshop-mcp](https://github.com/alisaitteke/photoshop-mcp) by Ali Sait Teke (MIT, Node 18+): `claude mcp add photoshop -- npx -y @alisaitteke/photoshop-mcp`; other agents add the same command to their MCP config.
 
-1. Photoshop is open. Typeface: `py <SKILL>/scripts/find_fonts.py "₹349"` lists the installed families that have every letter you give it, with the PostScript names the script wants. A font that isn't installed stops the build and names the closest ones, because Photoshop would silently draw another.
+1. Typeface: `py <SKILL>/scripts/find_fonts.py "₹349"` lists the installed families that have every letter you give it, with the PostScript names the script wants. A font that isn't installed stops the build and names the closest ones, because Photoshop would silently draw another.
 2. **Photos** go into `assets/`: `check.py photo` cleans and grows a generated one (`art-direction.md` §8b). To cut a product out, use a document of its own (`photoshop_open_image`, `photoshop_recipe_remove_background`, `photoshop_export_as` PNG), then place the PNG with `image()`.
 3. Write `designs/<direction>-1080x1350.jsx`. The size is in the name; `<direction>-1080x1350x5` is one wide design cut into five carousel slides, so a picture can run across the seams. What several formats share goes into a script without a size in its name (`designs/words.jsx`), loaded with `$.evalFile(File(File($.fileName).parent + "/words.jsx"));`.
 

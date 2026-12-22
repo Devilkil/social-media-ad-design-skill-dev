@@ -19,15 +19,15 @@ Work as an art director and creative director at a top independent studio: idea 
 One idea a stranger could repeat, in the register the brand and audience need (`references/aesthetic-registers.md`; premium minimal only when nothing points elsewhere). One dominant element wins at 200 px wide. At most two type families with clear scale contrast; an 8px spacing system; brand codes, not a big logo; a system that extends to three executions and every format. **The main picture is a photograph**, unless type, a diagram or a drawing is the idea.
 
 ## Depth and budget
-**Task:** A campaign · B single post · C revision or new format · D research only · E critique. Say the depth in your first line; the user can override it.
+**Task:** A campaign (several ads) · B one ad, in any number of formats, a launch too · C revision or new format · D research only · E critique. Say the depth in your first line; the user can override it.
 
 | Depth | When | References | Directions | Review | Tool budget |
 |---|---|---|---|---|---|
-| **Fast** | B with a clear brief, C, E | `pin_search --like`, 5–10 | 2–3, keep one | scripts + two-second test | 15 calls, 20 with new pictures |
+| **Fast** | B with a clear brief, C, E | `pin_search --like`, 5–10 | 2–3, keep one | scripts + two-second test | 20 calls |
 | **Professional** (default A) | everyday client work | library + 1–2 web searches | 3–4 | + 3 reviewers (`creative-review.md`) | 35 |
-| **Advanced** | launches, multi-format campaigns, culture-heavy work, or asked | `references/workflow-detail.md` §3–4 | 6–10 | full panel of 6 | 80 |
+| **Advanced** | large launch campaigns, or asked | `references/workflow-detail.md` §3–4 | 6–10 | full panel of 6 | 80 |
 
-**First call, on its own:** `py <SKILL>/scripts/check.py start <job> --depth fast --category "<trade>" --like "<the human situation in one sentence>"` (`--brand "<name>"` for a returning client). It makes the folders, sets the budget and prints one page: what is worn in the trade, ads that exist, its ad rules, your last looks, where ideas come from. **Read it before writing any idea.** For C, `check.py budget <job> --depth fast` is enough. D and E deliver no ad, so they skip steps 5–11 and the gate. **Spend like a studio:** reuse the job folder and the brand memory before researching again; write the whole design once, then fix only what the check names; stop as soon as the gate passes. Subagents only for independent review and the two-second test, on a smaller model where possible.
+**First call, on its own:** `py <SKILL>/scripts/check.py start <job> --depth fast --category "<trade>" --like "<the human situation in one sentence>"` (`--brand "<name>"` for a returning client). It makes the folders, sets the budget and prints one page: what is worn in the trade, ads that exist, its ad rules, your last looks, where ideas come from. **Read it before writing any idea.** For C, `check.py budget <job> --depth fast --revision` is enough. D and E deliver no ad, so they skip steps 5–11 and the gate. **Spend like a studio:** reuse the job folder and the brand memory before researching again; write the whole design once, then fix only what the check names; stop as soon as the gate passes. Subagents only for independent review and the two-second test, on a smaller model where possible.
 
 ## The workflow
 The job folder is `<brand>-<campaign>/`, with `research/ concepts/ designs/ exports/`.
@@ -40,8 +40,8 @@ The job folder is `<brand>-<campaign>/`, with `research/ concepts/ designs/ expo
    **Copy:** every line names a thing, a person, a place or a number. If a competitor could print it ("Comfort you can count on", "खुशियों का नया अंदाज"), rewrite it; the slop check misses most of these.
 6. **Layout and type.** Take the background colour and the typeface from the product, the brand or the moment, and say which. Cream, a big serif and a terracotta accent are the model's default look, not a decision. One tension move with a stated reason; no centred product, headline above, logo below. Load `references/layout-intelligence.md` and `references/typography.md` at Professional and up.
 7. **Picture and build.** Photographs: the brand's own first, otherwise generated (Google Flow, or what is connected). One thing in the picture is impossible, and that thing is the idea. No drawn or 3D stand-ins. `check.py photo <job> <picture> --fill corner` takes the generator's logo out in Photoshop; an AI picture is declared on delivery (`references/art-direction.md` §7–9). Then one of two routes, same checks:
-   - **Photoshop**, when it is connected and the user wants layered files or has asked for it before: one script per design, and step 8 draws the PSD from it (`references/editable-output.md` §1).
-   - **HTML/CSS** otherwise: `designs/<direction>-<format>.html`, real web fonts, `data-role` on logo, headline, CTA and product (`data-bleed`, `data-overlap`, `data-art` for intended crops, overlaps and lettering in drawings). Figma is built from it (`editable-output.md` §3).
+   - **Photoshop**, when the start page says it is open or the user asks for it: one script per design, and step 8 draws the PSD from it (`references/editable-output.md` §1).
+   - **HTML/CSS** otherwise, or when the user wants it: `designs/<direction>-<format>.html`, real web fonts, `data-role` on logo, headline, CTA and product (`data-bleed`, `data-overlap`, `data-art` for intended crops, overlaps and lettering in drawings). Figma is built from it (`editable-output.md` §3).
 
    A carousel is one wide design, `<direction>-1080x1350x5`; the check cuts it into slides. Recompose per format; Stories keep the bottom 35% clear.
 8. **Check, mandatory, one call:** `py <SKILL>/scripts/check.py design <job>` draws or renders every changed design at the size in its name, measures, compares the copy with the brief and writes 200 px thumbnails. A `rule:` line means Meta or the law may stop the ad. PASS isn't proof of a good ad: look at the picture it names last.
