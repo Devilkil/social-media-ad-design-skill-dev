@@ -400,6 +400,34 @@ class Pictures(unittest.TestCase):
             os.utime(touched, (900, 900))
             self.assertEqual(due(), want)  # and words.jsx, which draws nothing itself, is never run on its own
 
+    def test_a_script_edited_while_it_is_drawn_is_drawn_again(self):
+        import argparse
+        import contextlib
+        import io
+        import time
+        from unittest import mock
+        import check
+        import photoshop_layout
+        job = T / "drawn3"
+        (job / "designs").mkdir(parents=True)
+        f = job / "designs/one-1080x1350.jsx"
+
+        def draw(edit):
+            def build(script):
+                time.sleep(.05)
+                if edit:
+                    script.write_text("ad($.fileName); // the headline moved meanwhile", encoding="utf-8")
+                    time.sleep(.05)
+                script.with_suffix(".psd").write_bytes(b"8BPS")
+                return "drawn"
+            f.write_text("ad($.fileName);", encoding="utf-8")
+            time.sleep(.05)
+            with mock.patch.object(photoshop_layout, "build", build), mock.patch.object(check, "drawn", lambda job: []), contextlib.redirect_stdout(io.StringIO()):
+                self.assertRaises(ValueError, check.cmd_design, argparse.Namespace(job=str(job), outdir=None, format=None, designs=[]))  # nothing to check yet
+            return [p.name for p in check.undrawn(job)]
+        self.assertEqual(draw(edit=False), [])
+        self.assertEqual(draw(edit=True), [f.name])  # its PSD was saved after the change, but shows the ad as it was before
+
     def test_a_build_whose_export_failed_is_exported_again(self):
         job, f = psd("ph3", "tin-1080x1350", (1080, 1350), [HEAD, LOGO])
         self.assertFalse(self.P.behind(f))

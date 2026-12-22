@@ -9,7 +9,7 @@ Ten ways to make a post instead of one, ads with photographs built in Photoshop,
 ### Measured
 The full record of every audit round is in [docs/audit-2026-12-22.md](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/docs/audit-2026-12-22.md).
 - **The final check:** 8 or more of 11 attempts to pass it without the work got through in v1.3.0, none do now.
-- **The look:** strong ads leave 30 to 70% of the picture calm. Our seven earlier ads left 17%, the ten new posts 62%.
+- **The look:** strong ads leave 30 to 70% of the picture calm. Our seven earlier ads left 17%, the ten new posts 55%.
 - **Speed:** one format in Photoshop takes 17.2 s instead of 28.3 s.
 - **Not better:** the one direct comparison took 83 calls with the skill and 49 without. No human judges yet, except the owner.
 
@@ -24,6 +24,7 @@ The full record of every audit round is in [docs/audit-2026-12-22.md](https://gi
 - **Ideas need something odd.** Each direction names the first thoughts it avoids and the one thing in its picture that is wrong, missing or out of place. Approaches that live from type don't need it.
 - **Ad rules.** A sourced page on what Meta rejects and what Indian property, fund, insurance, coaching and health ads need, with notes from the check. Not legal advice.
 - **`find_fonts.py`.** Installed typefaces that have every letter the ad needs (₹, Hindi, accents).
+- **Weekdays.** `check.py design` names the weekday of every full date in the copy: one of our own posts had a festival from Sunday to Tuesday.
 - Carousels from one wide design; safe zones for LinkedIn, Pinterest and TikTok sizes.
 
 ### Changed
@@ -42,7 +43,9 @@ The full record of every audit round is in [docs/audit-2026-12-22.md](https://gi
 - Contrast under film grain was read up to 10% too kind. Hindi vowel signs cut off at the edge weren't seen.
 - `slop_check.py` called any JSON file clean and caught 18 of 80 stock lines; now 75 of 80, and 3 of 302 real headlines are flagged. On lines it has never seen it still finds few.
 - Adding a second folder to the reference library wiped the earlier notes; a search without a token emptied the candidates file; the capture server accepted look-alike hosts.
-- One line in a style sheet could make the checker hang; damaged exports, wrong files and briefs in other encodings now get a plain message.
+- One line in a style sheet, or a picture set to load late, could make the checker hang; damaged exports, wrong files and briefs in other encodings now get a plain message.
+- A ₹ or Hindi line garbled by a wrong text encoding ("â‚¹150") went unnoticed.
+- A Photoshop script edited while it was being drawn counted as drawn, and the old picture passed as the new one.
 
 ### Known limits
 - The Photoshop route was tested on Windows with Photoshop 2027 only. Generative Fill needs an Adobe account and may use its credits.

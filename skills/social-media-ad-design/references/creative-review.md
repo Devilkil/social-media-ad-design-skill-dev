@@ -36,4 +36,4 @@ Name anything that looks generated, templated or seen before. Be specific: name 
 - Fix, re-render, and run only the reviewers whose areas changed.
 
 ## 5. Revisions: review only what changed
-After a fix, rerun only the reviewers whose area the change touched: copy edits go to the copy chief and the audience reader; layout and type go to the art director and the audience reader; a new idea goes back to the full panel. Give them the previous review and say what changed. Stop when every area scores 7 or more, the median is 8 or more, and the audience reader gets it.
+After a fix, rerun only the reviewers whose area the change touched: copy edits go to the copy chief and the audience reader; layout and type go to the art director and the audience reader; a new idea goes back to the full panel. Give them the previous review and say what changed. Stop when the gate passes: every reviewer at 7 or more, no blocker, and the audience reader gets it and spells the name right. For several posts in one job each reviewer scores every post; record the lowest and fix that post.

@@ -379,7 +379,11 @@ def cmd_design(a):
     asked = ["x".join(map(str, parse_format(f))) for f in a.format or []]
     given = [Path(p) for p in expand(a.designs)]
     for f in [f for f in given if f.suffix.lower() == ".jsx"] if given else undrawn(job):
+        began = time.time()
         print(photoshop_layout.build(f))
+        for p in [f.with_suffix(".psd")] if f.with_suffix(".psd").exists() else [p for p in f.parent.glob("*.psd") if not p.with_suffix(".jsx").exists()]:
+            if p.stat().st_mtime > began:  # as old as the script it was drawn from: one edited while Photoshop was drawing is newer, and drawn again
+                os.utime(p, (began, began))
     files = [f for f in given if f.suffix.lower() != ".jsx"] or drawn(job)
     if not files:
         raise ValueError(f"no .html, .psd or .jsx in {(job / 'designs').as_posix()}")

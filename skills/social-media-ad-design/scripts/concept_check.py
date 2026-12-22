@@ -326,8 +326,10 @@ def sheet(category: str, like: str, offer: bool = False) -> str:
     """One page to read before any idea is written: what is worn and what exists in this trade, its ad rules, and where ideas come from."""
     out = []
     rows = [r for r in rows_for(category, table()) if not r[0].lower().startswith("trend")][:2]
-    for name, worn, space in rows:
-        out += [f"Worn in {plain(name)}: {worn}", f"Rarely seen there: {space}"]
+    said = set(words_of(category)) - VAGUE
+    for name, worn, space in rows:  # a darning shop gets the car workshops' row: both repair
+        near = sum(any(w == x or same_root(w, x) for x in words_of(name)) for w in said) * 2 < len(said)
+        out += [f"Worn in {plain(name)}{' (nearest trade on file; skip these two lines if it is not yours)' if near else ''}: {worn}", f"Rarely seen there: {space}"]
     if not rows:
         out.append(no_row(category, []))
     ads = near_ads(category, like or category)

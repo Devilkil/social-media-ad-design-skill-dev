@@ -58,17 +58,27 @@ A picture with a line on it is only one way to make a post. The skill knows ten,
 <table>
 <tr>
 <td width="20%" valign="top"><img src="assets/approaches/typography-led.jpg" alt="Kaan, hearing clinic: typography-led post"><br><b>Typography-led</b><br>Kaan, hearing clinic. "Papa, chai." as he hears it: age takes the consonants first.</td>
-<td width="20%" valign="top"><img src="assets/approaches/editorial.jpg" alt="Baarish, mitti attar: editorial post"><br><b>Editorial</b><br>Baarish, mitti attar. The honest recipe for bottling the smell of rain. Or open theirs.</td>
-<td width="20%" valign="top"><img src="assets/approaches/conceptual.jpg" alt="Hush, earplugs: conceptual post"><br><b>Conceptual</b><br>Hush, earplugs. The plug goes into the neighbour's trumpet, not into the ear.</td>
-<td width="20%" valign="top"><img src="assets/approaches/minimal.jpg" alt="Raat, blackout curtains: minimal post"><br><b>Minimal</b><br>Raat, blackout curtains. One line of sun in a dark room: it's 11:40 in the morning.</td>
+<td width="20%" valign="top"><img src="assets/approaches/editorial.jpg" alt="Baarish, mitti attar: editorial post"><br><b>Editorial</b><br>Baarish, mitti attar. The honest recipe for bottling the smell of rain, each number beside the real thing. Or open theirs.</td>
+<td width="20%" valign="top"><img src="assets/approaches/conceptual.jpg" alt="Chup, earplugs: conceptual post"><br><b>Conceptual</b><br>Chup, earplugs. The plug goes into the neighbour's shehnai, not into the ear.</td>
+<td width="20%" valign="top"><img src="assets/approaches/minimal.jpg" alt="Raat, blackout curtains: minimal post"><br><b>Minimal</b><br>Raat, blackout curtains. A room like night until a hand lets in one blade of sun. The headline is only the time.</td>
 <td width="20%" valign="top"><img src="assets/approaches/storytelling.jpg" alt="Café Ittefaq: storytelling post"><br><b>Storytelling</b><br>Café Ittefaq. Three receipts from one table, 2016 to 2026. The last has warm milk and a crayon.</td>
 </tr>
 <tr>
-<td width="20%" valign="top"><img src="assets/approaches/experimental.jpg" alt="Khali, percussion festival: experimental post"><br><b>Experimental</b><br>Khali, percussion festival. A sixteen-beat rhythm drawn as a score; for four beats the left hand is silent.</td>
-<td width="20%" valign="top"><img src="assets/approaches/mixed-media.jpg" alt="Kyari, balcony garden kit: mixed media post"><br><b>Mixed media</b><br>Kyari, balcony garden kit. Vegetables hang off a block of flats printed in one ink.</td>
+<td width="20%" valign="top"><img src="assets/approaches/experimental.jpg" alt="Khali, percussion festival: experimental post"><br><b>Experimental</b><br>Khali, percussion festival. A sixteen-beat rhythm drawn as a score; for four beats the left hand is silent, and so is the page.</td>
+<td width="20%" valign="top"><img src="assets/approaches/mixed-media.jpg" alt="Chhajja, balcony garden kit: mixed media post"><br><b>Mixed media</b><br>Chhajja, balcony garden kit. A real tomato vine has grown down a block of flats printed in one ink.</td>
 <td width="20%" valign="top"><img src="assets/approaches/visual-treatment.jpg" alt="Yaad, recorded life stories: visual treatment post"><br><b>Visual treatment</b><br>Yaad, recorded life stories. A 1974 portrait, each strip a photocopy of the last.</td>
 <td width="20%" valign="top"><img src="assets/approaches/product-photograph.jpg" alt="Surahi, clay water bottle: product photograph post"><br><b>Product photograph</b><br>Surahi, clay water bottle. It stands beside a socket it doesn't need.</td>
 <td width="20%" valign="top"><img src="assets/approaches/design-system.jpg" alt="Bol, spoken English: design system post"><br><b>Design system</b><br>Bol, spoken English. The dot of the i shows what the word means. Any preposition makes the next post.</td>
+</tr>
+</table>
+
+Does it work for somebody who didn't build it? A new session got the skill and one short brief, for an invented shop that darns clothes invisibly. It made these three, without help:
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="assets/rafu/sentence.jpg" alt="Rafu: We closed every hole in this sentence. The round letters are filled in"></td>
+<td width="33%" valign="top"><img src="assets/rafu/kite.jpg" alt="Rafu: a pink paper kite mended with white tape"></td>
+<td width="33%" valign="top"><img src="assets/rafu/album.jpg" alt="Rafu: an album page with a photo of a hole and four empty photo corners"></td>
 </tr>
 </table>
 

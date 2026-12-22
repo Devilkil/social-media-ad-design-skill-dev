@@ -43,42 +43,42 @@ One designed colour field, two or three hues, one light, one object. Type is hug
 **How:** a magazine page. Four columns (left edges 60, 310, 560, 810) and everything hangs from them; one picture that runs off an edge and covers less than a third; a large light title that crosses the picture's edge; figures as ornament; text of 27 to 30 px. The page colour comes from the picture's wall. Facts only, checked at a source.
 **Fails as** grey text in boxes, a picture that decorates, "VOL. 01" props.
 **Kit:** `image("photo | clay", FILE, 386, -62, 752, null, {show: [560, 0, 520, 762]})` shows one window of a picture. Break narrow columns by hand (`\n`).
-**Seen:** an attar maker prints the five honest steps of "How to bottle rain." and ends "Or open ours."
+**Seen:** an attar maker prints the five honest steps of "How to bottle rain", each number beside the real pot, pipe or flask, and ends "Or open ours."
 
 ## conceptual
 **For** being remembered. The product goes where it doesn't belong, or one thing is swapped.
 **How:** one object on one coloured field, one hard or low light, one long shadow. The odd thing has the purest colour and is large: crop until the object runs out of the frame. The line is dry and leaves the last step to the reader.
 **Fails as** a scene with five props, two jokes at once, a line that explains the picture, an object parked in the middle.
-**Kit:** a picture larger than the canvas: `image("photo | trumpet", FILE, -46, -352, 1330)`.
-**Seen:** a giant earplug in the bell of a trumpet: "For the neighbour's new hobby."
+**Kit:** a picture larger than the canvas: `image("photo | shehnai", FILE, -236, -196, 1400)`.
+**Seen:** a giant earplug in the bell of a shehnai: "New hobby next door?"
 
 ## minimal
 **For** a product whose effect is a state: dark, quiet, clean, cool, light.
 **How:** 70 to 90% of the frame is one tone with real texture in it (cloth, plaster, paper, water). One event near an edge. One sentence of 55 to 65 px; brand and product on one line at the foot. With a time or a price, a face whose figures can't be misread.
 **Fails as** an empty gradient with a logo in the middle, or as small texts in every corner.
 **Kit:** `grade("#0c0a0b", "#fff3dc", {sat: -38})` gives the picture the page's own black, white and quietness.
-**Seen:** a dark curtain with one needle of sun: "It's 11:40 in the morning."
+**Seen:** a room as dark as night, a hand lets in one blade of sun. The headline is only the time: "11:40 a.m."
 
 ## storytelling
 **For** loyalty, birthdays, anything that took time.
 **How:** the same thing shown three times. Only facts change, and the reader adds them up. Show traces, not people: a third spoon, a red crayon. The headline names the series, not the feeling.
 **Fails as** "memories", hugging families, an ending somebody explains.
 **Kit:** `turned(x, y, .2, function () { text("receipt [art]", LINES, x, y, {font: TILL, size: 28, color: INK, blend: "multiply", opacity: .9}); })` prints on a photographed card or receipt; figures go on their own right-aligned layer.
-**Seen:** three receipts from one café table: a coffee; two coffees and a cake; then warm milk and a crayon. "Table six, so far."
+**Seen:** three receipts from one café table, the oldest yellow and nearly faded: a coffee; two coffees and a cake; then warm milk and a crayon. "Table six, so far."
 
 ## experimental
 **For** music, dance, sport, craft, data: whatever has a rhythm or a rule of its own.
 **How:** draw the subject's real rule, count by count. Two inks and paper, overprinted, with grain. The pattern breaks once, and the headline stands in the gap. Check the rule at a source: every insider sees a wrong count.
 **Fails as** shapes that mean nothing.
 **Kit:** loops of `O(x, y, w, h)` in one `shape()` per ink, the second ink with `blend: "multiply"`, then `flecks(4); grain(5);`.
-**Seen:** the sixteen beats of Teental as a score in which the left hand rests: "Count the silence."
+**Seen:** the sixteen beats of Teental as a score in which the left hand rests for four. Those four stay empty; the words stand in one line below.
 
 ## mixed media
 **For** two worlds that meet: city and farm, past and present, hand and machine.
-**How:** each world in its own material, one printed in a single ink, one cut out in full colour with a paper rim; three materials at most. One piece is far too big and leaves the frame. The offer sits on a scrap of paper.
+**How:** each world in its own material, one printed in a single ink, one cut out in full colour (without the white rim every collage app draws); three materials at most. One piece is far too big and leaves the frame. The offer sits on a scrap of paper.
 **Fails as** stickers spread evenly, torn paper as decoration.
 **Kit:** `image("photo | flats", FILE, 0, -146, 1442, null, {halftone: [5, 45, 200, 1.35], ink: INK, blend: "multiply"})`. `check.py photo <job> <picture> --cut 120,300,600,900=tomato` cuts objects out; `snip("tomato [bleed]", "../assets/tomato.png", -96, 560, 600, {paper: PAPER, rotate: -4, edge: 11})` places them.
-**Seen:** vegetables hang off a block of flats: "Farm, fourth floor."
+**Seen:** one real tomato vine grows down a block of flats printed in blue, as tall as the building; "Farm, fourth floor" stands on the roof like a sign.
 
 ## visual treatment
 **For** a change nobody can photograph: forgetting, ageing, noise, speed, trust.
@@ -92,7 +92,7 @@ One designed colour field, two or three hues, one light, one object. Type is hug
 **How:** one surface, one wall, one light, one prop, and the prop makes the argument. The product stands in one third, under half the height, and touches something real. Three colours: the product's, its quiet opposite on the wall, bone or black. Darken the wall behind the words, as a printer burns in a sky; never a box.
 **Fails as** podium, splash, petals, a glow behind a floating pack.
 **Kit:** `rect("shade | wall", 0, 0, 1080, 560, ["#17211cb0", "#17211c00"], {angle: -90})` in the wall's own dark, then `grain(4)` over everything.
-**Seen:** a clay water bottle beside a socket it doesn't need: "Runs on nothing."
+**Seen:** a clay water bottle on a steel counter, damp and beaded, beside a socket it doesn't need: "Runs on nothing."
 
 ## design system
 **For** a series: a course, a menu, weekly posts, many items.

@@ -103,6 +103,8 @@ python3 scripts/check.py photo my-job --make "A clay bottle on a pale stone shel
 
 The first line takes the generator's logo out, the second makes a Story picture out of a post. Both use Generative Fill, which needs an Adobe account and may use its credits. The picture is still AI-made: say so, and set the platform's AI label when you post it.
 
+**Google Flow's daily limits**, as [Google stated them](https://support.google.com/flow/answer/16729550?hl=en) on 22 December 2026: Nano Banana 2.1 and 2 Lite together make 400 pictures a day without a plan and 1,000 with one; Nano Banana 3 makes 20 without a plan and 150 with Plus or Pro. A day starts with your first picture, and failed ones don't count. The ten posts in our [examples](examples.md) took 22 pictures, so one account is enough for most campaigns. In a team, everybody can use their own. Don't open extra accounts to get round a limit: Google's [terms](https://policies.google.com/terms?hl=en) forbid fake accounts and bypassing its protective measures. For more, there is a higher plan.
+
 ## Choose the depth
 
 Say "fast", "professional" or "advanced" in your request, or let the skill choose. Fast is for one ad in any number of formats and for revisions; Advanced is for large launch campaigns. Each depth has a tool-call budget (20, 35 or 80).
