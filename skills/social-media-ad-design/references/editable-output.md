@@ -52,9 +52,9 @@ ad($.fileName, function () {                       // makes <direction>-1080x135
 
 ## 3. Figma
 - Load the figma-use skill before `use_figma`. Search existing components and styles in the client's file first; use their variables when they exist.
-- Build from the approved HTML: `render.py` writes `<name>.layout.json`, and `py <SKILL>/scripts/layer_spec.py exports/x.layout.json --out designs/x.layers.json` lists every layer back to front with position, font, size, colour, tracking and leading. One frame per format, text as live text with those exact values. Create colour variables and text styles once and bind every layer to them, so campaign variants change in one place.
-- Auto layout only where the content will change (body copy, CTA); keep the art direction absolute. Place the frames inside one section named after the campaign, with a text note on fonts, colours and image sources.
-- **Verify:** take a screenshot of each frame and compare it with the render; check the layer names and fonts in the file. Report any font Figma substituted.
+- Build from the approved HTML, all formats in one call: `py <SKILL>/scripts/layer_spec.py exports/x-*.layout.json --script figma --campaign "<name>" --out designs/x.figma.js`. Send that file as the code of `use_figma`. It makes one section for the campaign: a frame per format, live text with the exact breaks, colours as variables, a text style per role, drawings as shapes, and the lines inside `data-group="sign-off"` as one auto-layout component with a variant per format. Sent again it changes nothing; `SPEC[0].replace = true` in front rebuilds.
+- **Read what it says.** The script lists what can't be taken over (gradients, filters, `::before`): make that in Figma or place it as a picture. Figma's report lists replaced fonts, layers more than 3 px off, and the pictures still to send with `upload_assets` (raw bytes). Ask Google Fonts for the `opsz` axis where a face has one, or Figma sets it wider.
+- **Verify:** a screenshot of each frame beside the render. Report every font Figma substituted.
 
 ## 4. From an HTML ad to a PSD
 For an ad that already exists in HTML. The render stays the master and the PSD must match it.
