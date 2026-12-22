@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import struct
 import sys
 from pathlib import Path
@@ -122,12 +123,15 @@ def find(letters: str) -> tuple[dict[str, list[dict]], int]:
     return families, len(all_files)
 
 
+TRIAL = re.compile(r"(?<![a-z])(trial|demo|test|personal use|unlicensed)(?![a-z])", re.I)  # not licensed for an ad, and often without half the signs
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("letters", help="the ad's words, or just the unusual ones: \"₹349\"")
     ap.add_argument("--family", help="list every style of families with this in their name")
     ap.add_argument("--weight", type=positive, default=1, help="only families with a style at least this heavy (700 bold, 900 black)")
-    ap.add_argument("--limit", type=positive, default=40)
+    ap.add_argument("--limit", type=positive, default=12, help="how many families to list with their weights; the others by name only")
     a = ap.parse_args()
     families, read = find(a.letters)
     if a.family:
@@ -139,15 +143,18 @@ def main():
             sys.exit(f"no installed style of \"{a.family}\" has all of: {a.letters}")
         return
     good = {k: v for k, v in families.items() if max(s["weight"] for s in v) >= a.weight and not k.startswith(".")}
-    print(f"{len(good)} families have all of \"{a.letters}\" ({read} font files read). Weights, then the PostScript names of the lightest and heaviest:")
-    for k, v in sorted(good.items(), key=lambda kv: (-len({s["weight"] for s in kv[1]}), kv[0].lower()))[:a.limit]:
+    trial = [k for k in good if TRIAL.search(k)]
+    good = {k: v for k, v in good.items() if k not in trial}
+    print(f"{len(good)} families have all of \"{a.letters}\" ({read} font files read{f', {len(trial)} trial versions left out' if trial else ''}). Weights, then the PostScript names of the lightest and heaviest:")
+    ranked = sorted(good.items(), key=lambda kv: (-len({s["weight"] for s in kv[1]}), kv[0].lower()))
+    for k, v in ranked[:a.limit]:
         v = sorted(v, key=lambda s: (s["weight"], "italic" in s["style"].lower() or "oblique" in s["style"].lower()))
         top = [s for s in v if s["weight"] == v[-1]["weight"]][0]
         w = sorted({s["weight"] for s in v})
         span, names = f"{w[0]}-{w[-1]}" if len(w) > 1 else str(w[0]), " … ".join(dict.fromkeys((v[0]["postscript"], top["postscript"])))
         print(f"  {k}: {span} ({len(w)}), {names}")
     if len(good) > a.limit:
-        print(f"  … and {len(good) - a.limit} more (--limit)")
+        print("Also: " + ", ".join(sorted((k for k, _ in ranked[a.limit:]), key=str.lower)) + ". Every PostScript name of one: --family <name>")
 
 
 if __name__ == "__main__":
