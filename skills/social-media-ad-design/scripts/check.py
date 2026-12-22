@@ -3,6 +3,7 @@
 
   py check.py start    <job> --depth fast --category coffee --like "a night nurse on her third cup" [--brand "Ata Mama"]
   py check.py concepts <job>                          # reads <job>/concepts/concepts.md, or --file; --category if start wasn't used
+  py check.py photo    <job> <picture> --fill corner   # clean or grow a photograph in Photoshop; --make "what it shows" for a new one
   py check.py design   <job> [files]                  # every .html and .psd in <job>/designs, each at the size in its name, or --format 1080x1920
   py check.py read     <job> "what the reader said the ad means" --understood yes --by subagent [--design a.html]
   py check.py review   <job> --by cd=8,ad=7,audience=9 [--blocker "claim needs proof"]
@@ -96,8 +97,11 @@ def cmd_concepts(a):
         raise ValueError("no concepts: give --file or the concepts as arguments, one plain sentence each")
     first = concept_check.first_thoughts(file)[0] if file else []
     res, n, cats = concept_check.check([concept_check.picture_of(c) for c in cs], category, first=first)
-    plain = [str(i) for i, c in enumerate(cs, 1) if file and not concept_check.has_odd(c)]
-    ready, shown = not plain and not {"WORN", "UNCHECKED"} & {r["verdict"] for r in res}, receipts(job).get("concepts", {}).get("page", False)
+    ways = [concept_check.approach_of(c) for c in cs] if file else []
+    plain = [str(i) for i, (c, w) in enumerate(zip(cs, ways), 1) if not concept_check.has_odd(c) and w not in concept_check.NO_PICTURE]
+    nameless, alike = [str(i) for i, w in enumerate(ways, 1) if w in (None, "?")], len(ways) > 1 and len(set(ways)) == 1
+    ready = not plain and not nameless and not alike and not {"WORN", "UNCHECKED"} & {r["verdict"] for r in res}
+    shown = receipts(job).get("concepts", {}).get("page", False)
     for i, r in enumerate(res, 1):
         near = r["nearest"][0] if r["nearest"] else None
         extra = f"  nearest {near['score']}: {near['note'][:110]}" if r["verdict"] != "FRESH" and near and near["score"] > .3 else ""
@@ -107,12 +111,19 @@ def cmd_concepts(a):
             worn, extra = "  <- write it as one plain English sentence, so there is something to compare", ""
         print(f"{i}. {r['verdict']:8} {r['concept'][:70]}{worn}{again}{extra}")
     save(job, "concepts", {"count": len(cs), "verdicts": [r["verdict"] for r in res], "compared": n,
-                           "file": rel(file, job) if file else None, "texts": cs if file else None, "page": shown or ready})
+                           "file": rel(file, job) if file else None, "texts": cs if file else None, "page": shown or ready, "approaches": ways})
     print(f"compared with {n} ads{f' and {len(first)} first thought(s)' if first else ''}." + (" Replace WORN." if any(r["verdict"] == "WORN" for r in res) else "")
           + (" FAMILIAR: if the ad after \"nearest\" works the same way, change the mechanism; if it only shares words, keep the idea." if any(r["verdict"] == "FAMILIAR" for r in res) else ""))
     if plain:
         print(f"{', '.join(plain)}: nothing in the picture is odd. A normal scene with a good line is a stock photo, and it gets scrolled past. Add \"Odd: ...\", the one thing in it "
               "that is wrong, missing or out of place, how many and how big (\"Odd: none, type only\" for an ad without a picture), then run this again for the page on picture and build.")
+    if nameless:
+        print(f"{', '.join(nameless)}: no approach named. A picture with a line on it is one of ten ways to make a post: add \"Approach: ...\", the one the idea asks for "
+              f"({', '.join(concept_check.APPROACHES)}; when to use which: references/design-approaches.md), then run this again.")
+    elif alike:
+        print(f"all {len(ways)} directions are {ways[0]}: one way of making the post, {len(ways)} times. Give at least one idea another approach, then run this again.")
+    elif again := [w for w in dict.fromkeys(ways) if w in [r.get("approach") for r in recent(job)[-2:]]]:
+        print(f"note: {' and '.join(again)}: your last two jobs were made that way too. Between two equal ideas, take the other approach.")
     if concept_check.no_row(category, cats):
         print("note: " + concept_check.no_row(category, cats))
     if began and file and file.stat().st_mtime < began["began"] + 2:
@@ -120,13 +131,17 @@ def cmd_concepts(a):
     elif began and not first:
         print("note: no \"First thought:\" lines, so nobody checked that these aren't the ideas every AI has first.")
     if ready and not shown:
-        print("\n" + picture_and_build())
+        print("\n" + picture_and_build(ways))
 
 
-def picture_and_build() -> str:
+def picture_and_build(ways=()) -> str:
     """What a job needs once its idea stands, printed then and once: fresh agents opened no page of references/, or seven."""
     skill = Path(__file__).resolve().parent.parent
     t = (skill / "templates" / "picture-and-build.md").read_text(encoding="utf-8").strip()
+    about = dict(re.findall(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", (skill / "references" / "design-approaches.md").read_text(encoding="utf-8"), flags=re.M | re.S))
+    said = [f"{w.upper()}\n{about[w].strip()}" for w in dict.fromkeys(ways) if w in about]
+    t = t.replace("<APPROACHES>", "\n".join(said) if said else "Keep the approach the ad has (all ten: references/design-approaches.md).")
+    t = t.replace("<FINISH>", about["Before you call it finished"].strip())
     t = re.sub(r"\[photoshop\]\n(.*?)\[html\]\n(.*?)\[end\]\n", lambda m: m[1 if photoshop_here() == "open" else 2], t, flags=re.S)
     return t.replace("<SKILL>", skill.as_posix())
 
@@ -236,12 +251,16 @@ def look(png: Path) -> dict:
     return {"field": name, "hex": hexed, "font": top.get("font_family") or ""}
 
 
+def recent(job: Path) -> list[dict]:
+    """How the last five other jobs looked, the newest last."""
+    return list({r["job"]: r for r in read_jsonl(LOOKS) if r["job"] != job.resolve().name}.values())[-5:] if LOOKS.exists() else []
+
+
 def repeats(job: Path, png: Path) -> list[str]:
     """Notes when this ad looks like two or more of the last five jobs."""
-    past = {r["job"]: r for r in read_jsonl(LOOKS) if r["job"] != job.resolve().name} if LOOKS.exists() else {}
-    last, now, out = list(past.values())[-5:], look(png), []
+    last, now, out = recent(job), look(png), []
     for k, what in (("field", "background"), ("font", "headline typeface")):
-        same = [r["job"] for r in last if r[k] == now[k] and now[k] not in ("", "mixed")]
+        same = [r["job"] for r in last if r.get(k) == now[k] and now[k] not in ("", "mixed")]
         if len(same) >= 2:
             out.append(f"{now[k]} {what} again, like {', '.join(same)}. Right for the same brand; otherwise take it from this product")
     return out
@@ -296,7 +315,31 @@ def drawn(job: Path) -> list[Path]:
 def cmd_photo(a):
     """Clean a photograph in Photoshop before it goes into the ad."""
     import photoshop_layout
-    job, src = Path(a.job), Path(a.picture)
+    job = Path(a.job)
+    if bool(a.make) == bool(a.picture) or a.make and (a.fill or a.plain or a.cut):
+        raise ValueError("name the picture to clean, or give --make \"what the photograph shows\" for a new one, not both")
+    if a.cut:
+        if a.fill or a.grow or a.plain or a.name:
+            raise ValueError("--cut stands alone, and each cut has its own name: --cut 120,300,600,900=tomato. Clean the picture first, then cut")
+        known = receipts(job).get("photos", {})
+        names = [c.rpartition("=")[2] + ".png" for c in a.cut]
+        if taken := [n for n in names if (job / "assets" / n).exists() and known.get(n, {}).get("from") != Path(a.picture).resolve().as_posix()]:
+            raise ValueError(f"{(job / 'assets' / taken[0]).as_posix()} is another picture: give the cut-out another name")
+        said, seen = photoshop_layout.cut_out(Path(a.picture), a.cut, job / "assets")
+        ai = known.get(Path(a.picture).name, {}).get("ai", False)
+        save(job, "photos", lambda was: {**was, **{n: {"from": Path(a.picture).resolve().as_posix(), "ai": ai} for n in names}})
+        print(f"{said}\nLook at {seen.as_posix()} (each on a light and a dark ground: a rim of the old background, a missing leaf or handle?). Place them with snip() or image().")
+        return
+    if a.make:
+        outs = [job / "assets" / f"{a.name or 'scene'}-{n}.png" for n in (1, 2)]
+        if any(o.exists() for o in outs) and not a.name:
+            raise ValueError(f"{outs[0].as_posix()} exists: call the new pictures something else with --name")
+        said, seen = photoshop_layout.make(a.make, outs, a.grow or "1080x1350")
+        save(job, "photos", lambda was: {**was, **{o.name: {"from": "Photoshop, Generative Fill", "ai": True} for o in outs}})
+        print(f"{said}\nsaved in {outs[0].parent.as_posix()}. Look at {seen.as_posix()} (each one large, then as small as a phone shows it: if the one odd thing doesn't read "
+              "there, make another before you build). Generative Fill is good at things and places and weak at faces and hands: look at those at full size.")
+        return
+    src = Path(a.picture)
     out = job / "assets" / f"{a.name or src.stem}.png"
     known = receipts(job).get("photos", {})
     if out.exists() and not a.name and known.get(out.name, {}).get("from") != src.resolve().as_posix():
@@ -527,6 +570,8 @@ def cmd_start(a):
     past = [x.split("|")[-1].strip() for x in log.read_text(encoding="utf-8", errors="replace").replace("\0", "").splitlines() if x.count("|") >= 2][-5:] if log.exists() else []
     if past:
         print("Your last jobs, so use another medium and viewpoint: " + " / ".join(textwrap.shorten(x, 80, placeholder="…") for x in past))
+    if used := [r["approach"] for r in recent(job) if r.get("approach")]:
+        print(f"Approaches of your last jobs: {', '.join(used)}. Not used lately: {', '.join(x for x in concept_check.APPROACHES if x not in used)}.")
     if ps := photoshop_here():
         print("Photoshop is open here: build the ad there, in layers (references/editable-output.md §1), unless the user wants HTML." if ps == "open" else
               "Photoshop is on this computer but closed: ask the user to open it if they want the ad in layers, otherwise build in HTML.")
@@ -666,7 +711,13 @@ def cmd_gate(a):
     if not problems:
         LOOKS.parent.mkdir(parents=True, exist_ok=True)
         rows = [x for x in (read_jsonl(LOOKS) if LOOKS.exists() else []) if x["job"] != job.resolve().name]
-        rows.append({"job": job.resolve().name, **look(job / next(iter(now.values()))["png"])})
+        way = None
+        if c and c.get("file") and (job / c["file"]).is_file():
+            from concept_check import built
+            way = built(job / c["file"], c["texts"])
+            if not way and any(c.get("approaches") or []):
+                notes.append(f"which direction did you build? Write \"Chosen: 2\" into {c['file']} and run the gate again, so that the next job can take another approach")
+        rows.append({"job": job.resolve().name, **look(job / next(iter(now.values()))["png"]), **({"approach": way} if way else {})})
         LOOKS.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows[-50:]), encoding="utf-8")
     print(("PASS" if not problems else "FAIL") + f"  {job}")
     for p in problems:
@@ -684,8 +735,9 @@ def main():
     c = s.add_parser("concepts"); c.add_argument("job"); c.add_argument("concepts", nargs="*"); c.add_argument("--file"); c.add_argument("--category")
     d = s.add_parser("design"); d.add_argument("job"); d.add_argument("designs", nargs="*", help=".html or .psd files; default: all in <job>/designs"); d.add_argument("--format", action="append")
     d.add_argument("--outdir"); d.add_argument("--force", action="store_true")
-    f = s.add_parser("photo"); f.add_argument("job"); f.add_argument("picture"); f.add_argument("--fill", action="append", help="x,y,width,height in pixels or per cent, or 'corner' for a generator's logo; 'x,y,w,h: words' puts something new there")
+    f = s.add_parser("photo"); f.add_argument("job"); f.add_argument("picture", nargs="?"); f.add_argument("--make", metavar="PROMPT", help="two new pictures from words, by Photoshop alone, in the shape of --grow (1080x1350)"); f.add_argument("--fill", action="append", help="x,y,width,height in pixels or per cent, or 'corner' for a generator's logo; 'x,y,w,h: words' puts something new there")
     f.add_argument("--grow", help="another shape, 1080x1920: Photoshop generates what is missing"); f.add_argument("--at", type=float, default=.5, help="where the old picture sits: 0 top or left, 1 bottom or right"); f.add_argument("--name")
+    f.add_argument("--cut", action="append", help="x,y,width,height=name or all=name: that object on a clear ground, as assets/name.png (repeatable)")
     f.add_argument("--plain", action="store_true", help="fill the spots without AI: instant and free, for small marks on an even surface")
     r = s.add_parser("read"); r.add_argument("job"); r.add_argument("said"); r.add_argument("--understood", choices=["yes", "no"], required=True)
     r.add_argument("--by", choices=["subagent", "person", "self"], required=True)

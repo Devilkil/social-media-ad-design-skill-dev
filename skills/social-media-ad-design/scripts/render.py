@@ -17,6 +17,7 @@ size/family/weight, colour and text, plus elements marked
 data-role="logo|product|cta|legal|headline" — used by design_validation.py. Contrast is
 measured from the rendered pixels; files and fonts that failed to load, and signs a font doesn't have, are listed under "problems".
 Mark an intended edge crop with data-bleed and intended text-on-text with data-overlap.
+Mark a big line in which single letters are meant to be hard to read with data-faint: more than half of it must still read.
 Mark lettering that is part of a picture (a calendar's dates, a pack label) with data-art: it is not checked as copy.
 
 Meta recommends 1440px-wide uploads: add --scale 1.3334 (1080x1350 -> 1440x1800).
@@ -157,7 +158,7 @@ async (canvasSel) => {
     textEls.push([el, out.elements.length]);
     out.elements.push({kind: 'text', id: id++, parent: par ? +par.dataset.smadT : null, role: roleEl ? roleEl.dataset.role : '', text: txt.slice(0, 200),
       box: box(r), font_size: +fs.toFixed(2), font_family: fam, stack: s.fontFamily, font_weight: s.fontWeight, color: rgba(s.color), opacity: +opacityOf(el).toFixed(3), blur: +(blurOf(el) * scaleOf(el)).toFixed(2),
-      align: s.textAlign, bleed, svg, tracking: (parseFloat(s.letterSpacing) || 0) / parseFloat(s.fontSize), line_height: parseFloat(s.lineHeight) * scaleOf(el) || null, lines: r.height / ((parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2) * scaleOf(el)), overlap_ok: !!el.closest('[data-overlap]'), art: !!el.closest('[data-art]'), clipped: clippedBy(el, r, fs, reach),
+      align: s.textAlign, bleed, svg, tracking: (parseFloat(s.letterSpacing) || 0) / parseFloat(s.fontSize), line_height: parseFloat(s.lineHeight) * scaleOf(el) || null, lines: r.height / ((parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2) * scaleOf(el)), overlap_ok: !!el.closest('[data-overlap]'), faint: !!el.closest('[data-faint]'), art: !!el.closest('[data-art]'), clipped: clippedBy(el, r, fs, reach),
       reach: reach && [Math.round(reach.top - cb.top), Math.round(reach.bottom - cb.top)],
       chars: charBoxes(el), under_box: svg ? 0 : underBox(el),
       words: txt.split(/\s+/).filter(Boolean).length});

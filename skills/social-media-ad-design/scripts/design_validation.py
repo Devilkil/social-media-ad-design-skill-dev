@@ -40,7 +40,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import cli, expand, is_thumb, load_image, parse_format, read_layout, scripts_in  # noqa: E402
-from visual_analysis import analyze, contrast  # noqa: E402
+from visual_analysis import analyze, colour_plan, contrast  # noqa: E402
 
 # Unsafe bands as fractions of height/width. Checked 2026-12-15:
 # story, reel: Meta Ads Guide, "14% of the top, 35% of the bottom and 6% on each side" (Instagram Stories and Reels)
@@ -193,6 +193,11 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
     va = analyze(im, path=str(png))
     if va["complexity"] > 0.24:
         add("WARN", "clutter", f"edge density {va['complexity']} — busy at phone scale; simplify or add a calm zone for type")
+    calm, three = colour_plan(im)
+    stats = {"words": None, "calm": round(calm, 2), "three_colours": round(three, 2)}
+    if calm < .2 and three < .3:  # 5 of our 7 ads that looked generated, 1 in 6 of the strong ones we studied
+        add("WARN", "no colour plan", f"{calm:.0%} of the ad is calm and its three commonest colours cover {three:.0%}; strong ads have 44% and 44%. "
+            "A plain wall in one chosen colour, a tighter crop, one thing less. Keep it only if the crowd is the idea")
     thumb = im.copy()
     thumb.thumbnail((360, 360))
     g = np.asarray(thumb.convert("L"), dtype=np.float32)
@@ -204,7 +209,6 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
     if layout_path is None:
         cand = png.with_suffix(".layout.json")
         layout_path = cand if cand.exists() else None
-    stats = {"words": None}
     if layout_path:
         lay = read_layout(layout_path)
         for im_ in lay.get("images", []):
@@ -292,7 +296,10 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
                 add("ERROR", "contrast", f"{label} can't be seen: fully transparent or covered by something")
             elif m:
                 under = m["share_below_3" if need == 3.0 else "share_below_4_5"]
-                if m["contrast"] < need - 0.05:
+                if e.get("faint") and need == 3.0 and under <= .6:  # some letters nearly gone on purpose, in a big line that still reads
+                    if under > .05:
+                        add("INFO", "faint", f"{under:.0%} of {label} is meant to be hard to read: cover those letters and check that the ad still makes sense")
+                elif m["contrast"] < need - 0.05:
                     add("ERROR", "contrast", f"{label} contrast {m['contrast']}:1 vs background (needs {need}:1)")
                 elif under > 0.25:
                     add("ERROR", "contrast", f"{under:.0%} of {label} is under {need}:1 (drops to {m['contrast_low']}:1)")

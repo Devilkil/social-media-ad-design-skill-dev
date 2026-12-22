@@ -78,9 +78,21 @@ Type zone (where copy will sit, kept clean in the image):
 
 ## 7. The picture prompt
 
-One thing is wrong, everything else is boringly right, and the wrong thing **is** the idea. Whole sentences, in this order: picture type and place · who or what, doing what · the wrong thing, with its exact count, size and position · one light source that explains it · camera height, distance, lens · three marks of wear · two quiet colours, the strongest on the wrong thing · the empty wall, sky or road for the words · "no text, no logos". State the odd thing as a fact: "surreal", "creative" and "8k, masterpiece" give the generic AI look.
+Write it like the call sheet a photographer gets: about 150 words, whole sentences, in this order.
 
-From twenty test pictures: let the wrong thing fill a third of the frame, because nine people crowding one socket in a big room vanish at 200 px. Objects, gaps, crowds and poses come out right the first time; an idea that hangs on a thin shadow or a reflection falling exactly on somebody fails about every second time.
+1. **Kind and camera.** "Studio still-life photograph for a design magazine, medium-format camera, 80 mm lens, straight on at the height of the object." Or an editorial portrait, a documentary photograph.
+2. **Background as a decided colour.** One smooth wall, paper sweep or cloth; its material and a quiet, named colour that sets off the product: celadon lime plaster, lilac paper, bottle-green card. Nearly plain, from edge to edge, a little darker towards one side.
+3. **Subject.** Material, make, where it stands, its share of the height. In a conceptual picture one thing is wrong, missing or out of place, everything else is boringly right: say it as a plain fact with count, size and position, and let it fill a third of the frame.
+4. **One light.** From which side, hard or soft, the shadow it throws and where that falls, "its source far outside the picture". "Window light" paints a window into the picture.
+5. **Two real traces of use on the subject:** tarnish, a damp line, a crease. None on the wall. Our first recipe asked for three marks of wear in every scene and got peeling paint in every ad.
+6. **Empty area,** named: "everything above it is calm, bare plaster".
+7. "Three quiet colours only: … Natural grain, true-to-life contrast, dry matte surfaces."
+
+Say what is there, not what isn't: naming a thing can add it, and Photoshop's Generative Fill answers "no people" with bare texture. "Surreal", "cinematic", "8k", golden hour and haze give the look people call AI.
+
+**Tested in December 2026:** nine scenes written this way gave a usable picture at the first or second try. In twenty earlier tests, nine people crowding one socket in a big room vanished at 200 px; objects, gaps, crowds and poses came out right the first time; an idea that hangs on a thin shadow or a reflection falling exactly on somebody failed about every second time.
+
+**Then grade it.** `grade()` in the kit gives picture and page the same black and the same white; take a little saturation out, and put one fine grain over everything last.
 
 ## 8. Compositing the real product
 
@@ -96,7 +108,7 @@ When product fidelity matters, generate the *environment* with a matching camera
 1. **Real photos exist:** art-direct the crop, grade and placement; retouch only light, dust and colour. Where the picture is the proof (a photographer's work, a flat, a dish, a result), this or a shoot is the only honest route; a generated one may only show a scene that is plainly staged.
 2. **A shoot is possible:** write a one-page shoot brief: idea in one line, shot list per format, camera height and lens, light (§3), surface and props, wardrobe, what must be real, the three frames that matter most. Shoot every format's crop, not only the hero.
 3. **Generated**, with Google Flow, Firefly or whatever is connected (ask before anything that costs money):
-   - Prompt from §7, two pictures at a time, 4:5 first. If two tries lose the idea, simplify the picture, not the wording.
+   - Prompt from §7, two pictures at a time, 4:5 or 3:4 first, the largest size. If every Google Flow job ends in a download error, name the model "Nano Banana 2 Lite": in December 2026 it was the only one that delivered through the connector. If two tries lose the idea, simplify the picture, not the wording.
    - Every other format starts from the approved picture: pass it as the reference and change only the framing, or grow it (below). A reference passes its generator's logo on, so look for two. A 4:1 picture is exactly five 4:5 carousel slides; keep faces and the wrong thing off the cuts.
    - Look at it full size for §9. Choose another before repairing much.
    - **Clean it in Photoshop:** `py <SKILL>/scripts/check.py photo <job> <picture> --fill corner --name jam` takes the generator's logo out with Generative Fill (Flow and Gemini put it a sixth of the short side in from the right and the bottom; only the star itself is filled, so a shoe or a hand under it survives) and saves `assets/jam.png` with a sheet to look at: before, after, and the whole picture as small as on a phone. **If the wrong thing doesn't read there, make another picture before you build.** `--fill x,y,w,h` removes a stray object, `--plain` does small marks at once and without AI, `--grow 1080x1920 --at 0.35` makes a Story out of a post (`--at 0` keeps the old picture at the top, 1 at the bottom); look for things that weren't there, like a branch or a track that leads nowhere. Generative Fill needs an Adobe account and may use its credits.

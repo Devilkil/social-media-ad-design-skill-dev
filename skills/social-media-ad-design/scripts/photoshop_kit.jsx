@@ -16,7 +16,8 @@
 
    Later calls sit on top. x, y is where the letters or the shape begin, measured, not a line box: no guessing at ascents.
    Layer names start with a role: headline, body, cta, logo, product, legal, price. Tags at the end of a name do what the
-   data- attributes do in HTML: [bleed] may be cut off, [overlap] may touch, [art] is lettering inside a drawing.
+   data- attributes do in HTML: [bleed] may be cut off, [overlap] may touch, [art] is lettering inside a drawing,
+   [faint] is a big line in which single letters are meant to be hard to read.
    Every Photoshop command takes about a tenth of a second, so draw one layer per part a person would name, not per rectangle.
    Never changes or closes a document it did not make. ExtendScript is ES3 (no JSON, trim, forEach, arrow functions), and it reads a || b && c and
    a ? b : c ? d : e the wrong way round: put parentheses in both. */
@@ -52,7 +53,10 @@ var smad = (function () {
   }
 
   /* o, for every layer: opacity 0-1 (or per cent: 46), blend ("multiply", "screen", "softlight" ...), rotate (degrees), blur (px, stays editable),
-     shade [dx, dy, colour] (hard painted shadow), stroke [px, colour], clip (only shows inside the layer below),
+     shade [dx, dy, colour] (hard painted shadow), lift [dx, dy, blur, colour, opacity] (the soft shadow of paper lying on paper), stroke [px, colour], clip (only shows inside the layer below),
+     halftone (a picture as printed dots, that many px apart; [9, 30] turns them by 30 degrees, [9, 45, 210, 1.3] keeps
+     everything lighter than 210 free of dots, such as a sky, and opens the middle tones), ink (one colour for a picture's darks:
+     with blend "multiply" it looks printed on what is below),
      worn (paint on a real surface: 40 = gone where the photo below is darker than grey level 40, whole again 40 levels up; [40, 120] sets
      both; [235, 200] = dark paint, gone on the light scratches) */
   function shift(l, dx, dy) {  // l must be the active layer
@@ -63,6 +67,7 @@ var smad = (function () {
   function settle(l, name, o, keep) {
     if (l.name !== name) l.name = name;
     if (o) {
+      if (o.halftone) halftone(o.halftone instanceof Array ? o.halftone : [o.halftone, 45]);
       if (o.blur) {
         var said = wordsOf([l.id]); executeAction(S("newPlacedLayer"), undefined, NO); l = doc.activeLayer; held[contentsOf(l).id] = said;
         l.applyGaussianBlur(o.blur); l.name = name;
@@ -70,12 +75,26 @@ var smad = (function () {
       if (o.rotate) l.rotate(o.rotate, AnchorPosition.MIDDLECENTER);
       if (o.opacity != null) l.opacity = o.opacity > 1 ? o.opacity : o.opacity * 100;
       if (o.blend) l.blendMode = BlendMode[o.blend.toUpperCase()];
-      if (o.shade || o.stroke) effects(o);
+      if (o.shade || o.stroke || o.lift) effects(o);
       if (o.worn) { worn(o.worn instanceof Array ? o.worn : [o.worn, o.worn + 40]); wears = true; }
       if (o.clip) l.grouped = true;
     }
     if (!keep) here.push(l.id);
     return l;
+  }
+
+  function halftone(v) {  // printed dots, v[0] px from one to the next, on the angle v[1]; the active layer must be a picture
+    if (v[2]) {  // everything lighter than v[2] prints no dots at all; v[3] opens (over 1) or closes the middle tones
+      var g = new ActionDescriptor(), a = new ActionDescriptor(), s = new ActionList(), n = new ActionList(), c = new ActionReference();
+      c.putEnumerated(C("Chnl"), C("Chnl"), C("Cmps")); a.putReference(C("Chnl"), c); n.putInteger(0); n.putInteger(v[2]); a.putList(C("Inpt"), n); a.putDouble(C("Gmm "), v[3] || 1);
+      s.putObject(C("LvlA"), a); g.putList(C("Adjs"), s); executeAction(C("Lvls"), g, NO);
+    }
+    var d = new ActionDescriptor(), k = ["Rd  ", "Yllw", "Grn ", "Cyn ", "Bl  ", "Mgnt"], w = [40, 60, 40, 60, 20, 80], i;
+    for (i = 0; i < 6; i++) d.putInteger(C(k[i]), w[i]);
+    d.putBoolean(S("useTint"), false); executeAction(S("blackAndWhite"), d, NO);  // grey first, or every colour gets dots of its own
+    d = new ActionDescriptor(); d.putInteger(C("Rds "), Math.max(4, Math.round(v[0] * .7)));
+    for (i = 1; i < 5; i++) d.putInteger(C("Ang" + i), v[1]);
+    executeAction(C("ClrH"), d, NO);
   }
 
   function worn(v) {  // "Blend If" of the active layer, on the grey of what lies below it
@@ -298,6 +317,13 @@ var smad = (function () {
       }
       e.putList(S("dropShadowMulti"), list);
     }
+    if (o.lift) {
+      var v = o.lift, s = on(new ActionDescriptor());
+      s.putEnumerated(C("Md  "), C("BlnM"), C("Mltp")); s.putObject(C("Clr "), C("RGBC"), rgbc(v[3] || "#000000")); s.putUnitDouble(C("Opct"), PC, (v[4] || .35) * 100); s.putBoolean(C("uglg"), false);
+      s.putUnitDouble(C("lagl"), C("#Ang"), Math.atan2(v[1], -v[0]) * 180 / Math.PI); s.putUnitDouble(C("Dstn"), PX, Math.sqrt(v[0] * v[0] + v[1] * v[1]));
+      s.putUnitDouble(C("Ckmt"), PX, 0); s.putUnitDouble(C("blur"), PX, v[2]); s.putUnitDouble(C("Nose"), PC, 0); s.putBoolean(C("AntA"), false); s.putBoolean(S("layerConceals"), true);
+      e.putObject(C("DrSh"), C("DrSh"), s);
+    }
     if (o.stroke) {
       var f = on(new ActionDescriptor());
       f.putEnumerated(C("Styl"), C("FStl"), C("OutF")); f.putEnumerated(C("PntT"), C("FrFl"), C("SClr"));
@@ -309,6 +335,7 @@ var smad = (function () {
 
   // ---- pictures, groups, copies
   /* A picture as an embedded smart object, w px wide with its top left at x, y. Give h too and it is cropped to fill the box.
+     o.show [x, y, w, h]: only this part of the ad shows it, the rest is masked: for strips, or a crop that isn't the middle.
      A path like "../assets/tin.png" counts from the design's folder. */
   function image(name, file, x, y, w, h, o) {
     var f = new File(file), d = new ActionDescriptor(), l, b, k; now = name;
@@ -317,12 +344,40 @@ var smad = (function () {
     l = doc.activeLayer; b = box(l); k = h ? Math.max(w / b.w, h / b.h) : w / b.w;
     l.resize(k * 100, k * 100, AnchorPosition.TOPLEFT); b = box(l);
     shift(l, h ? x - (b.w - w) / 2 - b.x : x - b.x, h ? y - (b.h - h) / 2 - b.y : y - b.y);
-    if (h) {
-      doc.selection.select([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
+    var s = o && o.show || (h && [x, y, w, h]);
+    if (s) {
+      doc.selection.select([[s[0], s[1]], [s[0] + s[2], s[1]], [s[0] + s[2], s[1] + s[3]], [s[0], s[1] + s[3]]]);
       var m = new ActionDescriptor(), at = new ActionReference();
       m.putClass(C("Nw  "), C("Chnl")); at.putEnumerated(C("Chnl"), C("Chnl"), C("Msk ")); m.putReference(C("At  "), at); m.putEnumerated(C("Usng"), C("UsrM"), C("RvlS")); executeAction(C("Mk  "), m, NO);
     }
-    return settle(l, name, o);
+    l = settle(l, name, o);
+    if (o && o.ink) grade(o.ink, "#ffffff", {clip: true, name: "ink"});
+    return l;
+  }
+  /* A cut-out (PNG with transparency, from check.py photo --cut) as a piece of paper cut with scissors, for collages: a rim of paper, edge px wide,
+     that follows it in short straight snips, and a soft shadow. o.paper: its colour; o.edge (default 9); o.lift; o.rotate turns both. */
+  function snip(name, file, x, y, w, o) {
+    o = o || {};
+    var turn = o.rotate, k, q = {}, l, p, r, d, i;
+    for (k in o) if (k !== "rotate" && k !== "lift") q[k] = o[k];
+    l = image(name, file, x, y, w, null, q); here.pop(); doc.activeLayer = l;
+    d = new ActionDescriptor(); r = new ActionReference(); r.putProperty(C("Chnl"), C("fsel")); d.putReference(C("null"), r);
+    r = new ActionReference(); r.putEnumerated(C("Chnl"), C("Chnl"), C("Trsp")); r.putIdentifier(C("Lyr "), l.id); d.putReference(C("T   "), r); executeAction(C("setd"), d, NO);
+    doc.selection.expand(px(o.edge || 9));
+    d = new ActionDescriptor(); r = new ActionReference(); r.putClass(C("Path")); d.putReference(C("null"), r); r = new ActionReference(); r.putProperty(C("csel"), C("fsel")); d.putReference(C("From"), r);
+    d.putUnitDouble(C("Tlrn"), PX, 3.2); executeAction(C("Mk  "), d, NO);  // coarse on purpose: scissors don't follow every hair. selection.makeWorkPath() fails inside one undo step
+    var u = new ActionDescriptor(), f = fill(o.paper || "#f6f3ec"); d = new ActionDescriptor(); r = new ActionReference(); r.putClass(S("contentLayer")); d.putReference(C("null"), r);
+    u.putObject(C("Type"), f.type, f.look); d.putObject(C("Usng"), S("contentLayer"), u); executeAction(C("Mk  "), d, NO);
+    p = doc.activeLayer; p.name = name + ", paper edge";
+    for (i = doc.pathItems.length - 1; i >= 0; i--) if (doc.pathItems[i].kind === PathKind.WORKPATH) doc.pathItems[i].remove();
+    effects({lift: o.lift || [5, 9, 14, "#0b1020", .4]});
+    p.move(l, ElementPlacement.PLACEAFTER); here.push(p.id, l.id);
+    if (turn) {  // both about the middle of the paper
+      var c = box(p); pick([p.id, l.id]); d = target(new ActionDescriptor(), "Lyr "); r = new ActionDescriptor();
+      d.putEnumerated(C("FTcs"), C("QCSt"), S("QCSIndependent")); r.putUnitDouble(C("Hrzn"), PX, c.x + c.w / 2); r.putUnitDouble(C("Vrtc"), PX, c.y + c.h / 2); d.putObject(C("Pstn"), C("Pnt "), r);
+      d.putUnitDouble(C("Angl"), C("#Ang"), turn); executeAction(C("Trnf"), d, NO);
+    }
+    top(); return p;
   }
   function idsOf(list) { var a = [], i; for (i = 0; i < list.length; i++) if (typeof list[i] === "number") a.push(list[i]); else a = a.concat(idsOf(list[i].kids)); return a; }
   function group(name, fn) {
@@ -372,6 +427,44 @@ var smad = (function () {
     d.putObject(C("Pstn"), C("Pnt "), p); d.putUnitDouble(C("Angl"), C("#Ang"), degrees); executeAction(C("Trnf"), d, NO); top();
   }
   function drop(l) { l = layerOf(l, "drop"); for (var i = here.length - 1; i >= 0; i--) if (here[i] === l.id) here.splice(i, 1); pick([l.id]); executeAction(C("Dlt "), target(new ActionDescriptor(), "Lyr "), NO); top(); }
+  // The points of a tone curve from black to white. One that has reached white or black stays there: with another point behind it Photoshop's
+  // spline swings past, and the picture came out whiter than the paper it lies on.
+  function tones(c) {
+    var n = c.length;
+    return (n && c[0][1] <= 5 ? [] : [[0, 0]]).concat(c).concat(n && c[n - 1][1] >= 250 ? [] : [[255, 255]]);
+  }
+  /* A film grade over everything below, or with {clip: true} over the one layer below, as adjustment layers that stay editable.
+     dark and light: what black and white become ("#161c1e", "#f7f2ea": soft blacks with a hue, no glaring white). o.sat: -100..100.
+     o.curve: tones in between, [[96, 88], [170, 182]] adds contrast. */
+  function grade(dark, light, o) {
+    o = o || {};
+    var lo = hex(dark), hi = hex(light), list = new ActionList(), ch = ["Rd  ", "Grn ", "Bl  "], t = new ActionDescriptor(), i, j, name = (o.name || "grade"), tone = tones(o.curve || []);
+    for (i = 0; i < 3; i++) {
+      var c = new ActionDescriptor(), r = new ActionReference(), pts = new ActionList(), q = tone;
+      r.putEnumerated(C("Chnl"), C("Chnl"), C(ch[i])); c.putReference(C("Chnl"), r);
+      for (j = 0; j < q.length; j++) { var p = new ActionDescriptor(); p.putDouble(C("Hrzn"), q[j][0]); p.putDouble(C("Vrtc"), lo[i] + (hi[i] - lo[i]) * q[j][1] / 255); pts.putObject(C("Pnt "), p); }
+      c.putList(C("Crv "), pts); list.putObject(C("CrvA"), c);
+    }
+    t.putList(C("Adjs"), list);
+    if (o.sat) {
+      var h = new ActionDescriptor(), a = new ActionDescriptor(), hs = new ActionList();
+      a.putInteger(C("H   "), 0); a.putInteger(C("Strt"), o.sat); a.putInteger(C("Lght"), 0); hs.putObject(C("Hst2"), a); h.putBoolean(C("Clrz"), false); h.putList(C("Adjs"), hs);
+      settle(adjust(C("HStr"), h), name + " | saturation", {clip: o.clip});
+    }
+    return settle(adjust(C("Crvs"), t), name + " | tone", {clip: o.clip});
+  }
+  function adjust(type, how) {
+    var d = new ActionDescriptor(), r = new ActionReference(), u = new ActionDescriptor();
+    r.putClass(S("adjustmentLayer")); d.putReference(C("null"), r); u.putObject(C("Type"), type, how); d.putObject(C("Usng"), S("adjustmentLayer"), u); executeAction(C("Mk  "), d, NO);
+    return doc.activeLayer;
+  }
+  /* White flecks where ink or toner didn't take: photocopies, risographs, old newsprint. amount: per cent of the surface, 1 to 12. */
+  function flecks(amount, o) {
+    var l = doc.artLayers.add(), k = new SolidColor(); k.rgb.red = k.rgb.green = k.rgb.blue = 0;
+    doc.selection.selectAll(); doc.selection.fill(k); doc.selection.deselect();
+    l.applyAddNoise(100, NoiseDistribution.GAUSSIAN, true); l.applyGaussianBlur(.5); var g = Math.log(Math.max(1, amount)); l.threshold(Math.round(187 - 13 * g - 3.4 * g * g)); l.applyGaussianBlur(.4); l.blendMode = BlendMode.SCREEN;
+    return settle(l, "texture | flecks", o);
+  }
   /* Fine grain over everything below: takes the plastic look off flat colour. 3 to 6 is plenty. */
   function grain(amount, o) {
     var l = doc.artLayers.add(), k = new SolidColor(); k.rgb.red = k.rgb.green = k.rgb.blue = 128;
@@ -700,7 +793,30 @@ var smad = (function () {
     });
   }
 
-  return {ad: ad, again: again, photo: photo, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, turned: turned, drop: drop, grain: grain, tested: {lay: lay, lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled}};
+  /* Cuts the thing in each box [x, y, w, h, file] out of its background with Remove Background, trims it and saves it as PNG with transparency. */
+  function cut(from, boxes) {
+    return quietly(function () {
+      for (var i = 0, said = []; i < boxes.length; i++) {
+        var b = boxes[i], t = new Date(), d = app.open(new File(from)), f = new File(b[4]);
+        try {
+          if (d.mode !== DocumentMode.RGB) d.changeMode(ChangeMode.RGB);
+          if (d.bitsPerChannel !== BitsPerChannelType.EIGHT) d.bitsPerChannel = BitsPerChannelType.EIGHT;
+          if (d.layers.length > 1) d.flatten();
+          d.crop([px(b[0]), px(b[1]), px(b[0] + b[2]), px(b[1] + b[3])]);
+          if (d.activeLayer.isBackgroundLayer) d.activeLayer.isBackgroundLayer = false;
+          executeAction(S("removeBackground"), undefined, NO);
+          var a = new ActionDescriptor(), r = new ActionReference(); r.putEnumerated(C("Chnl"), C("Chnl"), C("Msk ")); a.putReference(C("null"), r); a.putBoolean(C("Aply"), true);
+          try { executeAction(C("Dlt "), a, NO); } catch (e) {}  // no mask: it erased the pixels itself
+          d.trim(TrimType.TRANSPARENT); if (!f.parent.exists) f.parent.create();
+          d.saveAs(f, new PNGSaveOptions(), true, Extension.LOWERCASE);
+          said.push(d.width.as("px") + "x" + d.height.as("px") + " in " + ((new Date() - t) / 1000).toFixed(0) + " s");
+        } finally { d.close(SaveOptions.DONOTSAVECHANGES); }
+      }
+      return said.join("\n");
+    });
+  }
+
+  return {ad: ad, again: again, photo: photo, cut: cut, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, turned: turned, drop: drop, grain: grain, grade: grade, flecks: flecks, snip: snip, tested: {tones: tones, lay: lay, lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled}};
 })();
 var ad = smad.ad, R = smad.R, O = smad.O, shape = smad.shape, rect = smad.rect, oval = smad.oval, text = smad.text, stack = smad.stack,
-    image = smad.image, group = smad.group, smart = smad.smart, copy = smad.copy, turned = smad.turned, drop = smad.drop, grain = smad.grain;
+    image = smad.image, group = smad.group, smart = smad.smart, copy = smad.copy, turned = smad.turned, drop = smad.drop, grain = smad.grain, grade = smad.grade, flecks = smad.flecks, snip = smad.snip;

@@ -31,7 +31,7 @@ For each shortlisted reference, actually look at the image (screenshot via brows
 4. **Detail pass:** `references/premium-minimal.md` §11.
 5. **The panel:** `references/creative-review.md`. Its scores are the ones that count.
 
-When the check stops on something intended, mark the element: `data-bleed` or `data-overlap` for crops and overlaps, `data-art` for lettering inside a drawing. NOT CHECKED means there was no layout map; render with `render.py`. For Photoshop or Figma work, read every type size from the source file yourself (26px minimum).
+When the check stops on something intended, mark the element: `data-bleed` or `data-overlap` for crops and overlaps, `data-art` for lettering inside a drawing, `data-faint` for a big line in which some letters are meant to vanish. NOT CHECKED means there was no layout map; render with `render.py`. For Photoshop or Figma work, read every type size from the source file yourself (26px minimum).
 
 ## Knowledge base
 

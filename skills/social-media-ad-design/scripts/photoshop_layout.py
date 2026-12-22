@@ -26,7 +26,7 @@ from _common import SIZE_IN_NAME, cli, export_stem, parse_format, read_json, siz
 from visual_analysis import read_letters  # noqa: E402
 
 ROLES = {"headline", "body", "sub", "cta", "logo", "product", "legal", "price", "offer", "eyebrow", "caption"}
-TAG = re.compile(r"\[(bleed|overlap|art)\]", re.I)
+TAG = re.compile(r"\[(bleed|overlap|faint|art)\]", re.I)
 WEIGHTS = [("extralight", 200), ("ultralight", 200), ("semilight", 300), ("extrabold", 800), ("ultrabold", 800), ("semibold", 600), ("demibold", 600),
            ("demi", 600), ("hairline", 100), ("thin", 100), ("light", 300), ("medium", 500), ("heavy", 800), ("black", 900), ("bold", 700)]
 KIT = Path(__file__).resolve().parent / "photoshop_kit.jsx"
@@ -100,6 +100,17 @@ def export_again(psd: Path) -> str:
 STAR = (.0332, .0280, .0243, .0221, .0202, .0194, .0187, .0182, .0176, .0175)
 
 
+def shown(words: str) -> tuple[str, str]:
+    """(the prompt without the parts that say what should NOT be there, those parts). Told what to leave out, Generative Fill paints bare texture."""
+    left = []
+
+    def cut(m):
+        left.append(m.group(0).strip(" ,.;"))
+        return ""
+    kept = re.sub(r"(?:(?<=[.,;])|^)\s*(?:and\s+)?(?:no|not|never|nothing|without|avoid)\b[^.,;]*", cut, words, flags=re.I)
+    return re.sub(r"\s*([.,;])(?:\s*[.,;])+", r"\1", kept).strip(" ,;"), "; ".join(left)
+
+
 def spot(text: str, w: int, h: int) -> list:
     """'1430,1880,160,160' or '79%,83%,9%,7%', with ': words' at the end to put something new there. 'corner' is the star Flow and Gemini
     put in every picture, a sixth of the short side in from the right and from the bottom: its own outline, so that a shoe under it survives."""
@@ -121,7 +132,7 @@ def spot(text: str, w: int, h: int) -> list:
     x0, y0, x1, y1 = max(0, v[0]), max(0, v[1]), min(w, v[0] + v[2]), min(h, v[1] + v[3])
     if x1 - x0 < 4 or y1 - y0 < 4:
         raise ValueError(f"'{text}' lies outside the picture, which is {w} by {h}")
-    return [round(x0), round(y0), round(x1 - x0), round(y1 - y0), words.strip()]
+    return [round(x0), round(y0), round(x1 - x0), round(y1 - y0), shown(words)[0]]
 
 
 def photo(src: Path, out: Path, fills: list[str], shape: str | None = None, at: float = .5, plain: bool = False) -> tuple[str, Path]:
@@ -182,6 +193,70 @@ def photo(src: Path, out: Path, fills: list[str], shape: str | None = None, at: 
     seen = out.with_name(f"{out.stem}-look.png")
     look.save(seen)
     return "\n".join(notes), seen
+
+
+def cut_out(src: Path, cuts: list[str], folder: Path) -> tuple[str, Path]:
+    """Objects from a photograph, each on a clear ground: "x,y,width,height=name" or "all=name", with Photoshop's Remove Background."""
+    from PIL import Image, ImageOps
+    if not src.is_file():
+        raise ValueError(f"picture not found: {src}")
+    w, h = ImageOps.exif_transpose(Image.open(src)).size
+    boxes = []
+    for c in cuts:
+        place, _, name = c.rpartition("=")
+        if not place or not re.fullmatch(r"[\w-]+", name):
+            raise ValueError(f"a cut is x,y,width,height=name, for example 120,300,600,900=tomato, or all=tomato; got '{c}'")
+        if (out := folder / f"{name}.png").resolve() == src.resolve():
+            raise ValueError("the cut-out needs another name than its picture")
+        boxes.append([*([0, 0, w, h] if place == "all" else spot(place, w, h)[:4]), out.resolve().as_posix()])
+    folder.mkdir(parents=True, exist_ok=True)
+    said = in_photoshop(f"$.evalFile(File({json.dumps(KIT.as_posix())})); smad.cut({json.dumps(src.resolve().as_posix())}, {json.dumps(boxes)})").splitlines()
+    tiles = []
+    for b in boxes:
+        im = Image.open(b[4]).convert("RGBA")
+        im.thumbnail((400, 560))
+        for ground in ("#f2efe8", "#20242c"):
+            tiles.append(Image.new("RGB", (im.width + 40, im.height + 40), ground))
+            tiles[-1].paste(im, (20, 20), im)
+    look = Image.new("RGB", (max(a.width + b.width for a, b in zip(tiles[::2], tiles[1::2])), sum(t.height + 10 for t in tiles[::2])), "white")
+    y = 0
+    for a, b in zip(tiles[::2], tiles[1::2]):
+        look.paste(a, (0, y))
+        look.paste(b, (a.width, y))
+        y += a.height + 10
+    seen = folder / f"{Path(boxes[0][4]).stem}-look.png"
+    look.save(seen)
+    return "\n".join(f"cut out {Path(b[4]).name}: {s}" for b, s in zip(boxes, said)), seen
+
+
+def make(prompt: str, outs: list[Path], shape: str = "1080x1350") -> tuple[str, Path]:
+    """New pictures from words alone, with Generative Fill on an empty canvas: for when no picture generator is connected or it is down."""
+    from PIL import Image
+    prompt, left = shown(prompt)
+    if not prompt:
+        raise ValueError("say what the photograph shows")
+    a, b = parse_format(shape)
+    k = 2048 / max(a, b)  # the longest side Generative Fill draws in one go
+    w, h = round(a * k), round(b * k)
+    outs[0].parent.mkdir(parents=True, exist_ok=True)
+    empty, tiles, said = outs[0].with_name(f".{outs[0].stem}-empty.png"), [], [f"left out, because it only understands what IS there: {left}"] if left else []
+    try:
+        Image.new("RGB", (w, h), (128, 128, 128)).save(empty)
+        for out in outs:
+            args = ", ".join(json.dumps(v) for v in (empty.resolve().as_posix(), out.resolve().as_posix(), [[0, 0, w, h, prompt]], None, False))
+            said.append(f"made {out.name}, {w}x{h}: " + in_photoshop(f"$.evalFile(File({json.dumps(KIT.as_posix())})); smad.photo({args})").strip())
+            tiles += [(Image.open(out).convert("RGB"), 900), (Image.open(out).convert("RGB"), round(200 * h / w))]
+    finally:
+        empty.unlink(missing_ok=True)
+    tiles = [t.resize((max(1, round(t.width * high / t.height)), high)) for t, high in tiles]  # large, and as small as a phone shows it
+    look = Image.new("RGB", (sum(t.width + 10 for t in tiles), max(t.height for t in tiles)), "white")
+    x = 0
+    for t in tiles:
+        look.paste(t, (x, 0))
+        x += t.width + 10
+    seen = outs[0].with_name(f"{outs[0].stem}-look.png")
+    look.save(seen)
+    return "\n".join(said), seen
 
 
 def how(psd: Path) -> str:
@@ -329,7 +404,7 @@ def page(psd: Path, fmt: str, out: Path) -> Path:
             e = {"kind": "text", "id": i, "parent": None, "role": role, "text": say, "box": b, "font_size": round(px, 2), "font_family": big["family"],
                  "stack": big["family"], "font_weight": str(weight_of(big["style"])), "color": f"rgba({c[0]}, {c[1]}, {c[2]}, 1)", "opacity": l["opacity"], "blur": 0,
                  "align": l.get("align", "left"), "bleed": "bleed" in tags, "svg": False, "tracking": big["tracking"], "line_height": round(line, 2),
-                 "lines": max(l["text"].strip().count("\n") + 1, round(b["h"] / line)), "overlap_ok": "overlap" in tags, "art": "art" in tags, "clipped": bool(l.get("cut")),
+                 "lines": max(l["text"].strip().count("\n") + 1, round(b["h"] / line)), "overlap_ok": "overlap" in tags, "faint": "faint" in tags, "art": "art" in tags, "clipped": bool(l.get("cut")),
                  "reach": [b["y"], b["y"] + b["h"]], "under_box": 0, "words": len(say.split())}
             ys = slice(max(0, int(b["y"] * k) - 2), min(H, int((b["y"] + b["h"]) * k) + 3))
             xs = slice(max(0, int(b["x"] * k) - 2), min(W, int((b["x"] + b["w"]) * k) + 3))

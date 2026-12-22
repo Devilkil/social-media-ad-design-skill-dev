@@ -249,7 +249,7 @@ class Photoshop(unittest.TestCase):
         code = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
         code = re.sub(r'"(?:\\.|[^"\\\n])*"|/(?![/*\s])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])+/[gim]*(?=[.,;)\]])', '""', code)
         code = re.sub(r"//[^\n]*", "", code)
-        self.assertIsNone(re.search(r"=>|`|\b(let|const|class)\s|\bJSON\.|\.(trim|forEach|map|filter|includes|padStart)\(|,\s*[\]}]", code))
+        self.assertIsNone(re.search(r"=>|`|\b(let|const|class)\s|\bJSON\.|\.(trim(?!\(TrimType)|forEach|map|filter|includes|padStart)\(|,\s*[\]}]", code))
         # it reads a || b && c and a ? b : c ? d : e the wrong way round, so each needs parentheses
         stack, bad, line = [set()], [], 1
         for tok in re.findall(r"\n|&&|\|\||[?;,(){}\[\]]", code):

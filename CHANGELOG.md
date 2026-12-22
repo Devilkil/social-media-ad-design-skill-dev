@@ -2,6 +2,47 @@
 
 Versions follow [Semantic Versioning](https://semver.org). A major version changes how you install or call the skill, a minor version adds something, and a patch fixes something.
 
+## [1.4.0] - 2026-12-22
+
+Ads with photographs, built in Photoshop, and a final check that holds. **Update if you use v1.3.0:** its gate could be passed without doing the checks (below).
+
+### Measured
+The full record of every audit round is in [docs/audit-2026-12-22.md](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/docs/audit-2026-12-22.md).
+@@MEASURED@@
+
+### Added
+- **Photoshop without HTML.** With Photoshop open on Windows, `check.py design` draws a short script as a new PSD with live text, vector shapes and named layers, exports it and runs the same checks as on a web page. No connector is needed. It never builds over a file you changed by hand.
+- **Photographs.** The main picture is a photograph: the brand's own first, otherwise generated (Google Flow, or what is connected). `check.py photo` takes the generator's logo out with Generative Fill, removes stray objects and makes a Story out of a post. The pictures stay AI-made, and the skill says so in the delivery note.
+- **Words on a surface.** Live text can be laid on a road, a wall or a van seen at an angle (`onto`) and wear like old paint (`worn`).
+- **`check.py start`.** One page before any idea: what is worn out in the trade, what is rare, ads that exist, its ad rules, your last looks.
+- **Ideas need something odd.** Each direction names the first thoughts it avoids and the one thing in its picture that is wrong, missing or out of place.
+- **Ad rules.** A sourced page on what Meta rejects and what Indian property, fund, insurance, coaching and health ads need, with notes from the check. Not legal advice.
+- **`find_fonts.py`.** Installed typefaces that have every letter the ad needs (₹, Hindi, accents).
+- Carousels from one wide design; safe zones for LinkedIn, Pinterest and TikTok sizes.
+
+### Changed
+- The gate ties every result to the file it was made from. An ad changed after its check, a picture no check has seen, an offer the brief doesn't contain or an open blocker of a reviewer stops the delivery.
+- What the client forbids ("never say 50% off") no longer counts as permission.
+- One look at all formats on one picture instead of one per format.
+- The call budget of a job is a note, not a failure.
+- 3D has its own page, read only when the brief asks for it.
+- The model's default look (cream, a big serif, a terracotta accent) has to be argued for.
+
+### Fixed
+- **The gate of v1.3.0 could be passed without the work:** 8 or more of 11 attempts got through, among them a design changed after its check. The README of that version promised otherwise.
+- **Stories named by size were drawn and passed at 1080x1350** in v1.3.0.
+- A blocker of one reviewer vanished when anyone else reviewed; raising the budget cancelled the reviews; `.htm` pages and text after 200 characters of a layer weren't checked.
+- Contrast under film grain was read up to 10% too kind. Hindi vowel signs cut off at the edge weren't seen.
+- `slop_check.py` called any JSON file clean and caught 18 of 80 stock lines; now 75 of 80, and 3 of 302 real headlines are flagged. On lines it has never seen it still finds few.
+- Adding a second folder to the reference library wiped the earlier notes; a search without a token emptied the candidates file; the capture server accepted look-alike hosts.
+- One line in a style sheet could make the checker hang; damaged exports, wrong files and briefs in other encodings now get a plain message.
+
+### Known limits
+- The Photoshop route was tested on Windows with Photoshop 2027 only. Generative Fill needs an Adobe account and may use its credits.
+- All judges so far were AI. Whether the start page leads to better ideas is not proven.
+- The claims and rule checks read words. They can't see what a picture promises.
+- Lines set too close together, and copies pasted into a Story about half the time, go unnoticed.
+
 ## [1.3.0] - 2026-12-19
 
 A speed, clarity and reliability update.

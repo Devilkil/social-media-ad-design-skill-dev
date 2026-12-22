@@ -140,7 +140,25 @@ def first_thoughts(p: Path):
 
 
 # "- what we see. Odd: what is wrong in it. Line: the words. Why: what it means"
-PART = r"(?:odd|line|headline|why|means|we see)"
+PART = r"(?:odd|line|headline|why|means|we see|approach)"
+# The ten ways to make a post, in the order of references/design-approaches.md, with what else people call them
+APPROACHES = {"typography-led": r"typo|\btype\b|lettering", "editorial": r"editorial|magazine", "conceptual": r"concept", "minimal": r"minimal", "storytelling": r"story",
+              "experimental": r"experiment", "mixed media": r"mixed|collage", "visual treatment": r"treatment", "product photograph": r"product|still.?life", "design system": r"system|series"}
+NO_PICTURE = ("typography-led", "editorial", "experimental", "design system")  # the letters, the page or the rule carry the idea
+
+
+def approach_of(concept: str) -> str | None:
+    """The approach a direction names: one of APPROACHES, "?" for any other word, None when it names none."""
+    m = re.search(r"\bapproach\W{0,3}:\W{0,3}([^.;:(\n]+)", concept, re.I)
+    return next((k for k, p in APPROACHES.items() if re.search(p, m[1], re.I)), "?") if m else None
+
+
+def built(p: Path, concepts: list[str]) -> str | None:
+    """The approach that was built: of the direction a "Chosen: 2" line names, or the one all directions share."""
+    ways = [approach_of(c) for c in concepts]
+    m = re.search(r"^\W*(?:chosen|built|pick(?:ed)?)\b\D{0,20}(\d+)", read_words(p), re.I | re.M)
+    way = ways[int(m[1]) - 1] if m and 0 < int(m[1]) <= len(ways) else ways[0] if len(set(ways)) == 1 else None
+    return way if way != "?" else None
 
 
 def has_odd(concept: str) -> bool:
@@ -149,7 +167,8 @@ def has_odd(concept: str) -> bool:
 
 def picture_of(concept: str) -> str:
     """A direction without its labels and its headline: the words of a line look like other ads' subjects."""
-    t = re.sub(rf"\b(?:head)?line\W{{0,3}}:.*?(?=\b{PART}\W{{0,3}}:|\(E\d|$)", " ", concept, flags=re.I | re.S)
+    t = re.sub(r"\bapproach\W{0,3}:[^.;:(\n]*[.;]?", " ", concept, flags=re.I)
+    t = re.sub(rf"\b(?:head)?line\W{{0,3}}:.*?(?=\b{PART}\W{{0,3}}:|\(E\d|$)", " ", t, flags=re.I | re.S)
     t = re.sub(rf"\b{PART}\W{{0,3}}:", " ", t, flags=re.I)
     return t if len(t.strip()) >= 8 else concept
 
