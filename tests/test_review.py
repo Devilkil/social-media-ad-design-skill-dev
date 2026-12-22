@@ -146,6 +146,25 @@ class Tools(unittest.TestCase):
         run("reference_board.py", "--mark", out, "--shortlist", "2", "--out-jsonl", kept)
         self.assertEqual(len(jsonl(kept)), 2)  # another board's picture from the same page stays
 
+    def test_a_capture_stays_in_its_folder(self):
+        import threading
+        import urllib.request
+
+        import capture_server as C
+        out = T / "review-captures"
+        out.mkdir()
+        C.H.out, server = out, C.Server(("127.0.0.1", 0), C.H)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            for name in (".", ".."):
+                url = f"http://127.0.0.1:{server.server_address[1]}/save?name={name}"
+                urllib.request.urlopen(urllib.request.Request(url, data=b"[]", method="POST"), timeout=5).read()
+        finally:
+            server.shutdown()
+            server.server_close()
+        self.assertEqual(sorted(p.name for p in out.iterdir()), ["capture-2.json", "capture.json"])
+        self.assertFalse((T / "review-captures-2").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
