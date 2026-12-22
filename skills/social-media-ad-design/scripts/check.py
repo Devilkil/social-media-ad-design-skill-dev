@@ -300,7 +300,8 @@ def cmd_photo(a):
     said, seen = photoshop_layout.photo(src, out, a.fill or [], a.grow, a.at, a.plain)
     ai = "corner" in (a.fill or []) or (src.resolve().parent == out.resolve().parent and known.get(src.name, {}).get("ai", False))
     save(job, "photos", lambda was: {**was, out.name: {"from": src.resolve().as_posix(), "ai": ai}})
-    print(f"{said}\nsaved {out.as_posix()}. Look at {seen.as_posix()} ({'before left, after right' if a.fill else ''}{'; ' if a.fill and a.grow else ''}{'the grown picture, and larger what is new' if a.grow else ''}).")
+    print(f"{said}\nsaved {out.as_posix()}. Look at {seen.as_posix()} ({'before left, after right' if a.fill else ''}{'; ' if a.fill and a.grow else ''}{'the grown picture, and larger what is new' if a.grow else ''}"
+          "; far right as small as a phone shows it: if the one odd thing doesn't read there, make another picture before you build).")
 
 
 def undrawn(job: Path) -> list[Path]:

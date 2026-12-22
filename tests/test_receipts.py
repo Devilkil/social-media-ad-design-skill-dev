@@ -315,7 +315,7 @@ class Drawing(unittest.TestCase):
         for at, parts in ((0, 1), (.5, 2), (1, 1)):
             with mock.patch.object(photoshop_layout, "in_photoshop", fake):
                 look = Image.open(photoshop_layout.photo(src, out, [], "1080x1920", at)[1])
-            self.assertEqual(look.size, (1210, 780))
+            self.assertEqual(look.size, (1420, 780))  # the thumbnail is at the right
             column = [look.getpixel((800, y)) == (20, 90, 160) for y in range(780)]
             self.assertEqual(sum(a and not b for a, b in zip(column, column[1:])), parts, at)
 

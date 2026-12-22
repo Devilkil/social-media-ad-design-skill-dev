@@ -2,9 +2,9 @@ Next: the picture, then the build. This page is enough for one ad (all of it: re
 
 PICTURE. The brand's own photographs come first. Where the picture is the proof (a photographer's work, a flat, a dish, a before and after), a generated one is a false promise: use theirs, or make it plain that the scene is staged, and write "replace with your own" in the delivery note.
 Generated, with Google Flow or whatever is connected (ask before anything that costs money): two at a time, 4:5 first, original size. Whole sentences, in this order: picture type and place · who or what, doing what · the one thing that is wrong, missing or out of place, with its count, position and size (a third of the frame) · one light source that explains it · camera height, distance, lens · three marks of wear · two quiet colours · the bare wall, sky or road where the words go · "no text, no logos". Say the odd thing as a fact, never "surreal" or "8k".
-Look at full size: fingers, twins, made-up lettering, a real maker's badge, religious marks of the wrong community, hard joins. If two tries lose the idea, simplify the picture, not the wording.
+Look at full size: fingers, twins, made-up lettering, a real maker's badge, religious marks of the wrong community, hard joins. Then as a thumbnail: if the odd thing doesn't read at 200 px, make another picture before any layout. If two tries lose the idea, simplify the picture, not the wording. While a generator works, choose the typeface and write the scripts.
 [photoshop]
-- Clean it: check.py photo <job> <picture> --fill corner --name scene   (the generator's logo out; writes <job>/assets/scene.png)
+- Clean it: check.py photo <job> <picture> --fill corner --name scene   (the generator's logo out, nothing around it touched; writes <job>/assets/scene.png and a sheet to look at)
 - Story from a post: check.py photo <job> <job>/assets/scene.png --grow 1080x1920 --at 0.5 --name scene-story   (--at 0 keeps the old picture at the top, 1 at the bottom). Only plain wall, sky or ground grows well; otherwise generate again with the approved picture as the reference and change only the framing.
 BUILD in Photoshop, one script per format. The size is in the name: designs/<direction>-1080x1350.jsx
   $.evalFile(File("<SKILL>/scripts/photoshop_kit.jsx"));

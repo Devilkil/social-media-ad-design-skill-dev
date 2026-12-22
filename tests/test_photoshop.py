@@ -294,7 +294,7 @@ class Pictures(unittest.TestCase):
                 big.paste(im, tuple(grow[2:]))
                 im = big
             if change:
-                for x, y, w, h, _ in spots:
+                for x, y, w, h, *_ in spots:
                     im.paste((90, 60, 41), (x + (grow or [0] * 4)[2], y + (grow or [0] * 4)[3], x + (grow or [0] * 4)[2] + w, y + (grow or [0] * 4)[3] + h))
             Path(out).parent.mkdir(parents=True, exist_ok=True)
             im.save(out)
@@ -307,8 +307,11 @@ class Pictures(unittest.TestCase):
         self.assertEqual(spot("80%, 80%, 6%, 5%", 1000, 1250), [800, 1000, 60, 62, ""])
         self.assertEqual(spot("-10,1200,60,100: a steel tiffin box", 1000, 1250), [0, 1200, 50, 50, "a steel tiffin box"])  # cut to the picture
         for w, h, x, y in ((1817, 2272, 1514, 1969), (1530, 2720, 1275, 2465), (4096, 1024, 3925, 853)):  # where Flow drew its star, by eye
-            left, top, wide, high, words = spot("corner", w, h)
+            left, top, wide, high, words, star = spot("corner", w, h)
             self.assertEqual((words, left < x < left + wide, top < y < top + high, wide < .1 * min(w, h)), ("", True, True, True))
+            self.assertTrue(all(left - 1 <= a <= left + wide + 1 and top - 1 <= b <= top + high + 1 for a, b in star))
+            area = abs(sum(a * d - c * b for (a, b), (c, d) in zip(star, star[1:] + star[:1]))) / 2
+            self.assertLess(area, .45 * wide * high)  # the star and a thin rim: a box took the groom's shoes with it
         for wrong in ("100,200,30", "a,b,c,d", "2000,0,50,50", "10,10,0,0", ""):
             with self.assertRaises(ValueError):
                 spot(wrong, 1000, 1250)
@@ -322,7 +325,7 @@ class Pictures(unittest.TestCase):
         self.assertTrue(self.call[4])
         self.assertIn("filled 800,1000 60x62: generative 9 s", said)
         self.assertNotIn("NOTHING", said)
-        self.assertEqual(Image.open(seen).width, 900)
+        self.assertEqual(Image.open(seen).width, 1110)  # before, after and the whole picture as a thumbnail
         self.played(change=False)
         self.assertIn("NOTHING CHANGED", self.P.photo(src, out, ["80%,80%,6%,5%"])[0])
 

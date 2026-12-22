@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import subprocess
@@ -94,13 +95,21 @@ def export_again(psd: Path) -> str:
     return in_photoshop(f"$.evalFile(File({json.dumps(KIT.as_posix())})); smad.again({json.dumps(psd.resolve().as_posix())})").split(" Next: ")[0]
 
 
+# The generator's star, from its middle, every 5 degrees from a tip (0) to the waist between two tips (45), in parts of the picture's short side.
+# Measured on seven pictures with a plain ground, 1817x2272 to 2720x1530: they agree to .0003.
+STAR = (.0332, .0280, .0243, .0221, .0202, .0194, .0187, .0182, .0176, .0175)
+
+
 def spot(text: str, w: int, h: int) -> list:
-    """'1430,1880,160,160' or '79%,83%,9%,7%', with ': words' at the end to put something new there. 'corner' is where Flow and Gemini
-    put their logo: its middle lies a sixth of the short side in from the right and from the bottom, whatever the shape."""
+    """'1430,1880,160,160' or '79%,83%,9%,7%', with ': words' at the end to put something new there. 'corner' is the star Flow and Gemini
+    put in every picture, a sixth of the short side in from the right and from the bottom: its own outline, so that a shoe under it survives."""
     if text.strip().lower() == "corner":
         short = min(w, h)
-        r = short * .044
-        return [round(w - short / 6 - r), round(h - short / 6 - r), round(2 * r), round(2 * r), ""]
+        x, y, rim = w - short / 6, h - short / 6, max(2, short * .002)
+        far = [STAR[min(n % 18, 18 - n % 18)] * short + rim for n in range(72)]
+        star = [[round(x + r * math.cos(math.radians(5 * n))), round(y + r * math.sin(math.radians(5 * n)))] for n, r in enumerate(far)]
+        r = far[0]
+        return [round(x - r), round(y - r), round(2 * r), round(2 * r), "", star]
     where, _, words = text.partition(":")
     parts = [p.strip() for p in where.split(",")]
     try:
@@ -156,7 +165,11 @@ def photo(src: Path, out: Path, fills: list[str], shape: str | None = None, at: 
         for e, most in zip(edges, [(440, 780), *[(760, 385) if H > h else (375, 780)] * 2]):
             e.thumbnail(most)
         notes.append(f"grown from {w}x{h} to {W}x{H}: {', '.join(said[len(spots):])}")
-    look = Image.new("RGB", (1210 if grow else 900, sum(t.height + 10 for t in tiles[::2]) + (780 if grow else 0)), "white")
+    small = after.copy()  # as a phone shows it in a grid
+    small.thumbnail((200, 360))
+    wide = 1210 if grow else 900
+    look = Image.new("RGB", (wide + 210, max(small.height, sum(t.height + 10 for t in tiles[::2]) + (780 if grow else 0))), "white")
+    look.paste(small, (wide + 10, 0))
     y = 0
     for n in range(0, len(tiles), 2):
         look.paste(tiles[n], (0, y))

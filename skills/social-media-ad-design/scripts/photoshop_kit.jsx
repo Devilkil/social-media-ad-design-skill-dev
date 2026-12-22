@@ -660,9 +660,10 @@ var smad = (function () {
     var d = new ActionDescriptor(); d.putEnumerated(S("using"), S("fillContents"), S("contentAware")); d.putBoolean(S("contentAwareColorAdaptationFill"), true);
     d.putUnitDouble(S("opacity"), S("percentUnit"), 100); d.putEnumerated(S("mode"), S("blendMode"), S("normal")); executeAction(S("fill"), d, NO);
   }
-  /* Fills spots [x, y, w, h, words or ""] of a picture and saves a copy as PNG; the original stays as it is.
+  /* Fills spots [x, y, w, h, words or "", outline if it isn't a box] of a picture and saves a copy as PNG; the original stays as it is.
      grow [w, h, left, top]: a larger canvas with the picture at left, top; the new strips are generated.
      plain: spots without words by Content-Aware Fill, which is instant, free and enough on an even surface. */
+  function moved(points, x, y) { for (var i = 0, all = []; points && i < points.length; i++) all.push([points[i][0] + x, points[i][1] + y]); return points && all; }
   function photo(from, to, spots, grow, plain) {
     return quietly(function () {
       var d = app.open(new File(from)), said = [], todo = [], i, t, s, x, y, w = d.width.as("px"), h = d.height.as("px"), lap = 24;
@@ -674,14 +675,14 @@ var smad = (function () {
         if (grow) {
           x = grow[2]; y = grow[3];
           d.resizeCanvas(px(grow[0]), px(grow[1]), AnchorPosition.TOPLEFT); d.activeLayer.translate(px(x), px(y));
-          for (i = 0; i < todo.length; i++) todo[i] = [todo[i][0] + x, todo[i][1] + y, todo[i][2], todo[i][3], todo[i][4]];
+          for (i = 0; i < todo.length; i++) todo[i] = [todo[i][0] + x, todo[i][1] + y, todo[i][2], todo[i][3], todo[i][4], moved(todo[i][5], x, y)];
           if (y > 0) todo.push([0, 0, grow[0], y + lap, ""]);
           if (y + h < grow[1]) todo.push([0, y + h - lap, grow[0], grow[1] - y - h + lap, ""]);
           if (x > 0) todo.push([0, 0, x + lap, grow[1], ""]);
           if (x + w < grow[0]) todo.push([x + w - lap, 0, grow[0] - x - w + lap, grow[1], ""]);
         }
         for (i = 0; i < todo.length; i++) {
-          s = todo[i]; t = new Date(); d.selection.select([[s[0], s[1]], [s[0] + s[2], s[1]], [s[0] + s[2], s[1] + s[3]], [s[0], s[1] + s[3]]]);
+          s = todo[i]; t = new Date(); d.selection.select(s[5] || [[s[0], s[1]], [s[0] + s[2], s[1]], [s[0] + s[2], s[1] + s[3]], [s[0], s[1] + s[3]]]);
           if (plain && i < spots.length && !s[4]) { contentAware(); said.push("content-aware"); }
           else try { generate(s[4]); said.push("generative"); }
           catch (e) {
