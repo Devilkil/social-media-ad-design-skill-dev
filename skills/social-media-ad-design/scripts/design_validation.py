@@ -65,7 +65,9 @@ PLACEHOLDER = re.compile(r"lorem ipsum|dolor sit|your (text|headline|logo|copy|b
 # Copy that broke on its way into the design. (pattern, what it is)
 BROKEN = [(re.compile(r"\{\{.*?\}\}|\$\{.*?\}|\{[a-z_]{2,}\}|%[sd]\b|<%"), "an unfilled template variable"),
           (re.compile(r"\b(undefined|NaN|null)\b|\[object Object\]"), "a value the page failed to fill in"),
-          (re.compile("[\u00c2\u00c3\u00e0][\u0080-\u00bf\u20ac\u201a-\u2026]|\u00e2\u20ac|\ufffd"), "garbled characters (wrong text encoding: save as UTF-8 and add <meta charset=utf-8>)")]
+          # UTF-8 read as Windows-1252. After a capital, Ã… and Ã” can be the end of a word in capitals; à before a space or a quote is French
+          (re.compile("[\u00c2\u00c3][\u0080-\u009f\u00a1-\u00ba\u00bc-\u00bf\u20ac\u201a\u201c\u201e\u2020-\u2022\u2030]|(?<![A-Z\u00c0-\u00de])[\u00c2\u00c3][\u00a0\u00bb\u201d\u2026]"
+                      "|\u00e0[\u00a1-\u00bf][\u0080-\u00bf\u0152-\u0192\u02c6\u02dc\u2013-\u203a\u20ac\u2122]|\u00e2\u20ac|\ufffd"), "garbled characters (wrong text encoding: save as UTF-8 and add <meta charset=utf-8>)")]
 DOUBLED = re.compile(r"\b(the|a|an|and|or|of|to|in|on|for|from|with|is|are|your|our)\s+\1\b", re.I)
 
 

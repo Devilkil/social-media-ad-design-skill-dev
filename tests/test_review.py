@@ -110,5 +110,15 @@ class Brand(unittest.TestCase):
         self.assertEqual([len(slop_check.copy_findings(x)) for x in (line, line.replace("ज\u093c", "\u095b"))], [1, 1])
 
 
+class Copy(unittest.TestCase):
+    def test_french_and_quotes_are_not_garbled(self):
+        from design_validation import BROKEN
+        said = lambda t: [what for rx, what in BROKEN if rx.search(t)]  # noqa: E731
+        for good in ("Voilà…", "“Voilà”", "À la carte à\u00a0Paris", "Déjà\u00a0vu", "DÉJÀ VU", "voilà « le pain »", "São Paulo", "ÂGE", "SÃO"):
+            self.assertEqual(said(good), [], good)
+        for bad in ("CafÃ© at five", "Itâ€™s warm", "à¤°à¥‹à¤Ÿà¥€", "Â£5 a loaf", "Â\u00a05", "caf\ufffd"):
+            self.assertEqual(len(said(bad)), 1, bad)
+
+
 if __name__ == "__main__":
     unittest.main()
