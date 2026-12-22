@@ -106,7 +106,7 @@ if (window.opener) window.opener.postMessage({ready: true}, '*');
             self.end_headers()
             return
         q = parse_qs(urlparse(self.path).query)
-        name = re.sub(r"[^A-Za-z0-9._-]", "_", (q.get("name") or ["capture.json"])[0])[:120]
+        name = re.sub(r"[^A-Za-z0-9._-]", "_", (q.get("name") or [""])[0]).removesuffix(".json")[:110].strip(".") or "capture"
         try:
             n = int(self.headers.get("Content-Length", 0))
             data = json.loads(self.rfile.read(n)) if 0 < n <= MAX_BODY else None
@@ -118,7 +118,7 @@ if (window.opener) window.opener.postMessage({ready: true}, '*');
             self.end_headers()
             return
         with LOCK:
-            p = free_name(self.out / name)
+            p = free_name(self.out / f"{name}.json")  # "." would be the folder itself, and the ingest scripts read *.json
             p.write_text(json.dumps(data, ensure_ascii=True, indent=1), encoding="utf-8")
         found = data if isinstance(data, list) else data.get("items") or data.get("rows")
         cnt = len(found) if isinstance(found, list) else 0

@@ -49,7 +49,8 @@ UNIT = {"k": 1e3, "thousand": 1e3, "hazaa?r": 1e3, "हज़ार": 1e3, "ह�
 _N = r"(\d[\d,]*(?:\.\d+)?) ?(" + "|".join(UNIT) + rf")?{R}"
 _CUR = r"[$€£₹¥₦₩]|\b(?:rs\.?|inr|usd|eur|idr|rp)"
 _COIN = r"rupees?|rupaye|rupay|rs|dollars?|euros?|pounds?|रुपये|रुपए|रुपया|रु\.?|[₹€£]"
-MONEY = re.compile(rf"(?:{_CUR}) ?{_N}|{_N}(?:/-| ?(?:{_COIN}){R})", re.I)
+SHORT = {"l": 1e5, "m": 1e6}  # only after a currency sign: ₹85 L is 85 lakh, 5 L of oil is litres
+MONEY = re.compile(rf"(?:{_CUR}) ?(\d[\d,]*(?:\.\d+)?)(?: ?({'|'.join((*UNIT, *SHORT))}){R})?|{_N}(?:/-| ?(?:{_COIN}){R})", re.I)
 PERCENT = re.compile(r"(\d[\d,]*(?:\.\d+)?) ?(?:%|percent|per cent|प्रतिशत|फ़ीसदी|फीसदी)", re.I)
 RATING = re.compile(r"(\d(?:\.\d)?) ?(?:-?stars?\b|★|/ ?5\b|out of 5\b)", re.I)
 CROWD = re.compile(rf"{_N}\+? (?:\w+ )?(?:customers|families|people|users|homes|patients|students|downloads|reviews|doctors|परिवार\S*|ग्राहक\S*|लोग\S*)", re.I)
@@ -67,7 +68,7 @@ def plain(s: str) -> str:
 
 def value(num: str, unit: str | None) -> float:
     n = float(num.replace(",", "") or 0)
-    return n * next((v for k, v in UNIT.items() if unit and re.fullmatch(k, unit, re.I)), 1)
+    return n * next((v for k, v in {**UNIT, **SHORT}.items() if unit and re.fullmatch(k, unit, re.I)), 1)
 
 
 def amounts(rx, text) -> list[tuple[str, float]]:
@@ -102,35 +103,50 @@ def orders(brief: str) -> tuple[str, str, list[str]]:
     """The brief without its bans, the bans, and the words they name."""
     parts = [p for p in SENTENCE.split((brief or "").replace("\u2019s", "'s")) if p]
     bans = [plain(p) for p in parts if BAN.search(plain(p)) and not DESCRIBES.search(plain(p))]
-    rest = " ".join(p for p in parts if plain(p) not in bans)
+    rest = " \n ".join(plain(p) for p in parts if plain(p) not in bans)
     words = [w for b in bans for w in SAID.findall(b)]
     words += [w for b in bans for m in LISTED.finditer(b) for w in re.split(r",| or | and |/", re.sub(r" (?:anywhere|at all|ever|again|please|(?:in|on) (?:the|any) ads?)\W*$", "", m[1])) if 0 < len(w.split()) < 4]
-    return plain(rest), " \n ".join(bans), list(dict.fromkeys(w.strip(" .!?\"'").lower() for w in words if len(w.strip(" .!?\"'")) > 2))
+    return rest, " \n ".join(bans), list(dict.fromkeys(w.strip(" .!?\"'").lower() for w in words if len(w.strip(" .!?\"'")) > 2))
+
+
+# "No free delivery", "discount nahi": a refusal backs nothing
+DENIED = re.compile(r"\b(?:no|not|never|without|zero|isn't|aren't) (?!only |just )(?:\w+ )?$", re.I)
+DENIED_AFTER = re.compile(r" (?:[\w\u0900-\u097f]+ ){0,2}(?:nahin?|mat|नहीं|मत)(?![\w\u0900-\u097f])", re.I)
+
+
+def backed(rx, said: str) -> bool:
+    return any(not DENIED.search(said[:m.start()]) and not DENIED_AFTER.match(said, m.end()) for m in rx.finditer(said))
+
+
+def whole(lines: list[str]) -> list[str]:
+    """Lines as a reader sees them: a small ₹ or % set as its own piece belongs to the number beside it."""
+    t = "\n".join(plain(x).strip() for x in lines)
+    t = re.sub(rf"(?im)(^|[^\d\s] ?)({_CUR})\n(?=\d)", r"\1\2", t)
+    return re.sub(r"(?i)(?<=\d)\n(?=%|/-|(?:percent|rupees?|रुपये|रुपए)(?![\w\u0900-\u097f]))", "", t).split("\n")
 
 
 def compare(lines: list[str], brief: str) -> dict:
     """{"unbacked": promises the brief doesn't contain or forbids, "numbers": other numbers it doesn't contain (only worth a look)}."""
-    (brief, ban, named), bad, nums = orders(brief), [], []
+    (said, ban, named), bad, nums = orders(brief), [], []
+    brief = said.replace(" \n ", " ")
     percents = {v for _, v in amounts(PERCENT, brief)}
     if re.search(r"\bhalf\b", brief, re.I):
         percents.add(50.0)
     loose = PERCENT.sub(" ", brief)  # a percentage in the brief never backs a price
     known = {v for _, v in amounts(NUMBER, loose)}
-    prices = {v for _, v in amounts(NUMBER, MEASURE.sub(" ", loose))}
+    prices = {v for _, v in amounts(MONEY, loose) + amounts(NUMBER, MEASURE.sub(" ", loose))}
     everything = known | percents | {v for v, w in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)
                                      if re.search(rf"\b{w}\b", brief, re.I)}  # "One litre" in the brief, "1 litre" in the ad
-    ad = plain(" \n ".join(lines))
-    for t in dict.fromkeys(plain(x) for x in lines):
+    lines, ad = whole(lines), plain(" \n ".join(lines))
+    stacked = FREE_OF.sub(" ", NOT_AN_OFFER.sub(" ", " ".join(lines)))
+    for t in dict.fromkeys(lines):
         rest = NOT_AN_OFFER.sub(" ", t)
         for m in FREE_OF.finditer(rest):
             what = (m[1] or m[2]).lower()
             if not re.search(rf"\b{re.escape(what)}", brief, re.I):
                 bad.append(m[0])
         rest = FREE_OF.sub(" ", rest)
-        for _, says, backs in CLAIMS:
-            m = says.search(rest)
-            if m and not backs.search(brief):
-                bad.append(m[0])
+        bad += [m[0] for _, says, backs in CLAIMS if (m := says.search(rest)) and not backed(backs, said)]
         bad += [m[0] for m in ENDS.finditer(t) if not re.search(rf"\b{m[1]}\b", brief, re.I)]
         seen = []
         for rx, have in ((PERCENT, percents), (MONEY, prices), (RATING, known), (CROWD, known)):
@@ -139,6 +155,7 @@ def compare(lines: list[str], brief: str) -> dict:
                 if v not in have and not (rx is CROWD and v < 100):
                     bad.append(words)
         nums += [w for w, v in amounts(NUMBER, t) if v not in everything and v not in seen]
+    bad += [m[0] for _, says, backs in CLAIMS if not any(says.search(t) for t in lines) and (m := says.search(stacked)) and not backed(backs, said)]  # "Buy one / get one"
     for words, v in amounts(PERCENT, ad):  # "up to 40% off" must not become "40% off"
         if re.search(rf"\b(?:up ?to|upto|max(?:imum)?) (?:flat )?{v:g} ?(?:%|percent)", brief, re.I) and not re.search(r"\b(?:up ?to|upto|max|tak)\b|तक", ad, re.I):
             bad.append(f"{words} without \"up to\"")

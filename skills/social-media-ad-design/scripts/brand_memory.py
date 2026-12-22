@@ -197,7 +197,8 @@ def cmd_check(a):
     f = d["fixed"]
     pal = [hex_rgb(c) for c in f.get("colours", [])]
     fonts = {x.lower() for x in f.get("fonts", [])}
-    avoid = [w.lower() for w in f.get("avoid_words", [])]
+    same = lambda t: unicodedata.normalize("NFC", t).lower()  # noqa: E731  ज़ typed as one character or as two
+    avoid = [same(w) for w in f.get("avoid_words", [])]
     bad = 0
     for p in expand(a.layouts):
         L = read_layout(p)
@@ -206,12 +207,12 @@ def cmd_check(a):
             if e.get("kind") != "text" or not e.get("text"):
                 continue
             fam = (e.get("font_family") or "").lower()
-            if fonts and fam not in fonts and not e.get("art"):
+            if fonts and fam not in fonts and not e.get("art") and not e.get("inside"):  # inside a smart object the face isn't known
                 issues.append(("ERROR", f"font {e['font_family']} isn't a brand font: \"{e['text'][:40]}\""))
             c = rgba(e.get("color"))
             if pal and c and min(dist(c, q) for q in pal) > a.tolerance and not e.get("art"):
                 issues.append(("WARN", f"text colour rgb{c} is off the palette: \"{e['text'][:40]}\""))
-            low = e["text"].lower()
+            low = same(e["text"])
             for w in avoid:
                 if re.search(EDGE_L + re.escape(w) + EDGE_R, low):
                     issues.append(("ERROR", f"banned word \"{w}\" in \"{e['text'][:50]}\""))

@@ -156,12 +156,25 @@ async (canvasSel) => {
     el.setAttribute('data-smad-t', id);
     const par = el.parentElement.closest('[data-smad-t]');
     textEls.push([el, out.elements.length]);
-    out.elements.push({kind: 'text', id: id++, parent: par ? +par.dataset.smadT : null, role: roleEl ? roleEl.dataset.role : '', text: txt.slice(0, 200),
+    out.elements.push({kind: 'text', id: id++, parent: par ? +par.dataset.smadT : null, role: roleEl ? roleEl.dataset.role : '', text: txt,
       box: box(r), font_size: +fs.toFixed(2), font_family: fam, stack: s.fontFamily, font_weight: s.fontWeight, color: rgba(s.color), opacity: +opacityOf(el).toFixed(3), blur: +(blurOf(el) * scaleOf(el)).toFixed(2),
       align: s.textAlign, bleed, svg, tracking: (parseFloat(s.letterSpacing) || 0) / parseFloat(s.fontSize), line_height: parseFloat(s.lineHeight) * scaleOf(el) || null, lines: r.height / ((parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2) * scaleOf(el)), overlap_ok: !!el.closest('[data-overlap]'), faint: !!el.closest('[data-faint]'), art: !!el.closest('[data-art]'), clipped: clippedBy(el, r, fs, reach),
       reach: reach && [Math.round(reach.top - cb.top), Math.round(reach.bottom - cb.top)],
       chars: charBoxes(el), under_box: svg ? 0 : underBox(el),
       words: txt.split(/\s+/).filter(Boolean).length});
+  }
+  // words that aren't text in the page: CSS content and form buttons. Read as copy, not measured (see "inside" in design_validation.py)
+  out.drawn = [];
+  for (const el of root.querySelectorAll('*')) {
+    if (el instanceof SVGElement || !vis(el) || elsewhere(el.getBoundingClientRect())) continue;
+    const say = (t, s, inside) => { if (/[\p{L}\p{N}]/u.test(t)) out.drawn.push({kind: 'text', id: `drawn${out.drawn.length}`, parent: null, role: el.closest('[data-role]')?.dataset.role || '',
+      text: t.replace(/\s+/g, ' ').trim(), box: box(el.getBoundingClientRect()), art: !!el.closest('[data-art]'), inside, font_size: +(parseFloat(s.fontSize) * scaleOf(el)).toFixed(2),
+      font_family: s.fontFamily.split(',')[0].replace(/["']/g, '').trim(), font_weight: s.fontWeight, color: rgba(s.color), align: s.textAlign, words: 0}); };
+    for (const at of ['::before', '::after']) {
+      const s = getComputedStyle(el, at), t = /^"((?:[^"\\]|\\.)*)"/.exec(s.content);
+      if (t && s.display !== 'none' && s.visibility !== 'hidden') say(t[1].replace(/\\(.)/g, '$1'), s, `CSS ${at}`);
+    }
+    if (/^(input|textarea)$/i.test(el.tagName) && !/^(hidden|checkbox|radio|range|color|file|image)$/i.test(el.type)) say(el.value || el.placeholder || '', getComputedStyle(el), 'a form field');
   }
   // a child can own text before its parent does (<div><i>3</i>Line 3</div>): link parents once all are marked
   for (const [el, k] of textEls) { const p = el.parentElement && el.parentElement.closest('[data-smad-t]'); out.elements[k].parent = p ? +p.dataset.smadT : null; }
@@ -408,6 +421,9 @@ def local_files(urls: list[str], html_path: Path) -> list[str]:
     return out
 
 
+PATIENCE = 30_000  # ms for a page to load
+
+
 def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, browser, art: bool = False) -> Path:
     size, slide, slides = slide_of(fmt)
     w, h = parse_format(size)
@@ -424,10 +440,19 @@ def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, b
                f"d.style.setProperty('--w','{w}px'); d.style.setProperty('--h','{h}px'); d.style.setProperty('--slides','{slides}');}})()")
     # set early for page scripts that read it, and again after parse (the <html> element doesn't exist yet at init)
     page.add_init_script(f"document.addEventListener('DOMContentLoaded',()=>{set_fmt});")
-    page.goto(html_path.resolve().as_uri(), wait_until="load")
-    page.evaluate(set_fmt)
-    if remote:  # half a second of silence on the network; a page with only local files doesn't need it
-        page.wait_for_load_state("networkidle")
+    open_: list[str] = []
+    page.on("request", lambda r: open_.append(r.url))
+    for end in ("requestfinished", "requestfailed"):
+        page.on(end, lambda r: r.url in open_ and open_.remove(r.url))
+    from playwright.sync_api import TimeoutError as TooSlow
+    try:
+        page.goto(html_path.resolve().as_uri(), wait_until="load", timeout=PATIENCE)
+        page.evaluate(set_fmt)
+        if remote:  # half a second of silence on the network; a page with only local files doesn't need it
+            page.wait_for_load_state("networkidle", timeout=PATIENCE)
+    except TooSlow:
+        raise ValueError(f"{html_path.name} was still loading after {PATIENCE // 1000} seconds"
+                         f"{': ' + ', '.join(u[-90:] for u in open_[:3]) if open_ else ''}. Save remote pictures and fonts beside the design and use the copies") from None
     page.evaluate("document.fonts.ready")
     # a picture set to load late (loading="lazy") and lying off the canvas never starts by itself: waiting for it hung for ever
     page.evaluate("Promise.race([new Promise(r => setTimeout(r, 15000)), Promise.all([...document.images].map(i => {i.loading = 'eager'; return i.complete ? 0 : new Promise(r => { for (const e of ['load', 'error']) i.addEventListener(e, r) })}))])")
@@ -468,6 +493,7 @@ def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, b
         if name not in known and not name.startswith("favicon"):
             layout["problems"].append({"kind": kind, "what": u[-120:]})
     measure_text(page, shoot, layout, scale)
+    layout["elements"] += layout.pop("drawn")
     for pr in layout["problems"]:
         eprint(f"  warning: {pr['what']}" if " has no " in pr["what"] else f"  warning: {pr['kind']} did not load: {pr['what']}")
     layout.update({"format": size, **({"slide": [slide, slides]} if slides > 1 else {}), "source": str(html_path), "scale": scale,

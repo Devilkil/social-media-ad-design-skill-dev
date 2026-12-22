@@ -46,6 +46,11 @@ def parse_nums(s: str) -> set[int]:
     return out
 
 
+def key(r) -> tuple:
+    """One picture. Its link alone isn't enough: pins captured signed out can share a shop's page."""
+    return r.get("url"), r.get("image")
+
+
 def build(a):
     rows = [r for r in read_jsonl(a.candidates, must_exist=True) if r.get("image") and (not a.source or r.get("source") == a.source)]
     if a.limit:
@@ -55,7 +60,7 @@ def build(a):
     outdir = Path(a.out)
     outdir.mkdir(parents=True, exist_ok=True)
     prefetch(r["image"] for r in rows)
-    marks = {r.get("url") or r["image"]: r.get("status") for r in read_jsonl(outdir / "index.jsonl")}  # building again keeps them
+    marks = {key(r): r.get("status") for r in read_jsonl(outdir / "index.jsonl")}  # building again keeps them
     index, tiles = [], []
     for r in rows:
         try:
@@ -65,8 +70,8 @@ def build(a):
             continue
         n = len(index) + 1
         index.append({"n": n, **r})
-        if marks.get(r.get("url") or r["image"]) in ("inspected", "shortlisted"):
-            index[-1]["status"] = marks[r.get("url") or r["image"]]
+        if marks.get(key(r)) in ("inspected", "shortlisted"):
+            index[-1]["status"] = marks[key(r)]
         tiles.append((n, im))
     cols, cell = a.cols, a.cell
     f = font(int(cell * 0.09))
@@ -108,8 +113,8 @@ def mark(a):
             r["status"] = "inspected"
     write_jsonl(d / "index.jsonl", idx)
     if a.out_jsonl:
-        mine = {r.get("url") or r["image"] for r in idx}
-        rest = [r for r in read_jsonl(a.out_jsonl) if (r.get("url") or r.get("image")) not in mine]
+        mine = {key(r) for r in idx}
+        rest = [r for r in read_jsonl(a.out_jsonl) if key(r) not in mine]
         write_jsonl(a.out_jsonl, rest + [r for r in idx if r.get("status") == "shortlisted"])
     c = {s: sum(1 for r in idx if r.get("status") == s) for s in ("discovered", "inspected", "shortlisted")}
     print(f"discovered-only {c['discovered']}, inspected {c['inspected']}, shortlisted {c['shortlisted']}")

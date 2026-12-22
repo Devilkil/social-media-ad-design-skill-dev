@@ -173,6 +173,26 @@ def picture_of(concept: str) -> str:
     return t if len(t.strip()) >= 8 else concept
 
 
+# "- What it means: ..." describes the idea above it; "- **The roster**: a cup in line ..." is an idea of its own
+ABOUT = re.compile(r"^\W*(?:what|why|how|idea(?! ?\d)|insight|meaning|means|headline|copy|line|cta|visual|picture|image|lane|layout|type|typography|colou?r|medium|viewpoint|mechanism|engine"
+                   r"|odd|approach|scroll|brand|product|format|risk|verdict|nearest|concept check|audience|source)\w*\b[^:?.]{0,50}[:?]", re.I)
+
+
+def points(t: str) -> list[str]:
+    """The points of a list, one string each; "Odd: ..." and "Line: ..." may stand on lines of their own below it."""
+    out, base = [], None
+    for l in t.splitlines():
+        m = re.match(r"^(\s*)(?:[-*•]|\d+[.)])\s+(?=\S)", l)
+        base = len(m[1]) if m and base is None else base
+        if m and len(m[1]) <= base:
+            out.append(l[m.end():])
+        elif out and out[-1] is not None and (l[:1].isspace() and l.strip() or re.match(rf"\W*{PART}\W{{0,3}}:", l, re.I)):
+            out[-1] += " " + (l[m.end():] if m else l.strip())
+        elif out:
+            out.append(None)  # a gap: what follows isn't part of the point above
+    return [l for l in out if l]
+
+
 def parse_file(p: Path):
     t = first_thoughts(p)[1]
     if p.suffix == ".json":
@@ -180,18 +200,12 @@ def parse_file(p: Path):
         return [x if isinstance(x, str) else " ".join(str(v) for v in x.values()) for x in d]
     heads = re.split(r"^#{2,3} ", t, flags=re.M)
     if len(heads) > 2:
-        return [" ".join([l for l in h.split("\n") if l.strip()][:9]) for h in heads[1:]]
-    lines, base = [], None
-    for l in t.splitlines():  # one point per direction; "Odd: ..." and "Line: ..." may stand on lines of their own below it
-        m = re.match(r"^(\s*)(?:[-*•]|\d+[.)])\s+(?=\S)", l)
-        base = len(m[1]) if m and base is None else base
-        if m and len(m[1]) <= base:
-            lines.append(l[m.end():])
-        elif lines and lines[-1] is not None and (l[:1].isspace() and l.strip() or re.match(rf"\W*{PART}\W{{0,3}}:", l, re.I)):
-            lines[-1] += " " + (l[m.end():] if m else l.strip())
-        elif lines:
-            lines.append(None)  # a gap: what follows isn't part of the point above
-    lines = [l for l in lines if l]
+        out = []
+        for h in heads[1:]:
+            own = [x for x in points(h.partition("\n")[2]) if not ABOUT.match(x)]
+            out += own if len(own) > 1 else [" ".join([l for l in h.split("\n") if l.strip()][:9])]  # a list of ideas, or one card
+        return out
+    lines = points(t)
     return lines or [l.strip() for l in t.splitlines() if len(l.split()) >= 4 and not l.startswith("#")]
 
 
@@ -353,6 +367,8 @@ def main():
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--embed", action="store_true", help="also match by meaning with local multilingual embeddings, if installed (never downloads)")
     a = ap.parse_args()
+    if not a.file and len(a.concept) == 1 and re.search(r"\.(md|txt)$", a.concept[0].strip(), re.I):
+        a.file = a.concept.pop().strip()  # a path is where the ideas are, not an idea
     concepts = list(a.concept) + (parse_file(Path(a.file)) if a.file else [])
     if not concepts:
         ap.error("give at least one concept, or --file")
