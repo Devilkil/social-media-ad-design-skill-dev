@@ -89,7 +89,7 @@ def cmd_concepts(a):
         print(f"{i}. {r['verdict']:8} {r['concept'][:70]}{worn}{again}{extra}")
     save(job, "concepts", {"count": len(cs), "verdicts": [r["verdict"] for r in res], "compared": n,
                            "file": rel(file, job) if file else None, "texts": cs if file else None})
-    print(f"compared with {n} ads{f' and {len(first)} first thoughts' if first else ''}. Replace WORN; change the mechanism of FAMILIAR.")
+    print(f"compared with {n} ads{f' and {len(first)} first thoughts' if first else ''}. Replace WORN. FAMILIAR: if the ad named really works the same way, change the mechanism.")
     if concept_check.no_row(category, cats):
         print("note: " + concept_check.no_row(category, cats))
     if began and file and file.stat().st_mtime < began["began"] + 2:

@@ -192,6 +192,8 @@ var smad = (function () {
      o: font (PostScript name), size, or fit (letters exactly this wide), color, tracking (1/1000 em), leading (px), align, caps,
         box [w, h] (wraps, y is still the top of the letters), arc -100..100, taper -100..100 (lettering on a road), and settle's;
         base: true makes y the line the letters stand on, so that a logo and small print of different sizes sit level.
+        onto: [[x, y], [x, y], [x, y], [x, y]] paints the words on a road, a wall or a van seen at an angle: where the corners of the words go
+        in the picture, from the top left clockwise. Text stays live, x and y are not used.
      Returns {x, y, w, h, right, bottom, base, size, layer} to place the next line from. */
   function text(name, str, x, y, o) {
     o = o || {};
@@ -230,6 +232,7 @@ var smad = (function () {
       var k = o.fit / box(l).w; size *= k;
       if (parts.length > 1 || o.leading) l.resize(k * 100, k * 100, AnchorPosition.TOPLEFT); else ti.size = px(size);
     }
+    if (o.onto) { lay(l, o.onto); l = settle(l, name, o); b = box(l); b.size = size; b.base = b.bottom; return b; }
     if (o.arc || o.taper) { ti.warpStyle = WarpStyle.ARC; ti.warpBend = o.arc || 0; ti.warpVerticalDistortion = o.taper || 0; }
     if (o.arc && o.fit) l.resize(o.fit / box(l).w * 100, o.fit / box(l).w * 100, AnchorPosition.TOPLEFT);
     var foot = o.box ? null : ti.position[1].as("px"), top_ = box(l).y;  // before it is turned or blurred
@@ -237,6 +240,39 @@ var smad = (function () {
     shift(l, x - (o.align === "right" ? b.right : (o.align === "center" ? b.x + b.w / 2 : b.x)), y - (o.base && foot != null ? b.y + foot - top_ : b.y));
     b = box(l); b.size = size; b.base = foot == null ? b.bottom : b.y + foot - top_;
     return b;
+  }
+  function warp(across, down) {  // the active text layer; one step instead of four through its properties
+    var d = target(new ActionDescriptor(), "TxLr"), t = new ActionDescriptor(), w = new ActionDescriptor();
+    w.putEnumerated(S("warpStyle"), S("warpStyle"), S("warpArc")); w.putDouble(S("warpValue"), 0); w.putDouble(S("warpPerspective"), across); w.putDouble(S("warpPerspectiveOther"), down);
+    w.putEnumerated(S("warpRotate"), C("Ornt"), C("Hrzn")); t.putObject(S("warp"), S("warp"), w); d.putObject(C("T   "), C("TxLr"), t); executeAction(C("setd"), d, NO);
+  }
+  /* One warp for the perspective (down the road or along the wall, whichever is stronger), then scale, skew and turn to meet the corners. */
+  function lay(l, q) {
+    var a = box(l), cx = a.x + a.w / 2, my = a.y + a.h / 2, V = 40, ex, ey, at, to, b, k, i, d, o, p;
+    function sub(m, n) { return [m[0] - n[0], m[1] - n[1]]; }
+    function mid(m, n) { return [(m[0] + n[0]) / 2, (m[1] + n[1]) / 2]; }
+    function mean(m, mw, n, nw) { return [(m[0] / mw + n[0] / nw) / 2, (m[1] / mw + n[1] / nw) / 2]; }
+    var r = sub(q[1], q[2]), f = sub(q[3], q[2]), s = [q[0][0] - q[1][0] + q[2][0] - q[3][0], q[0][1] - q[1][1] + q[2][1] - q[3][1]], den = r[0] * f[1] - f[0] * r[1];
+    var g = (s[0] * f[1] - f[0] * s[1]) / den, h = (r[0] * s[1] - s[0] * r[1]) / den;  // how fast the surface runs away, to the right and downwards
+    to = mid(mid(q[0], q[1]), mid(q[2], q[3]));
+    if (Math.abs(h) >= Math.abs(g)) {
+      warp(0, V); var low = box(l).w / a.w - 1; warp(0, -V); var high = box(l).w / a.w - 1;  // how much each edge grows
+      k = 1 / (1 + h); i = (k - 1) / (low + k * high); warp(0, Math.max(-100, Math.min(100, V * i)));
+      ex = mean(sub(q[1], q[0]), a.w * (1 - high * i), sub(q[2], q[3]), a.w * (1 + low * i));
+      ey = sub(mid(q[2], q[3]), mid(q[0], q[1])); ey = [ey[0] / a.h, ey[1] / a.h]; at = [cx, my];
+    } else {
+      k = 1 / (1 + g); i = (k - 1) / (k + 1); warp(100 * i, 0); b = box(l);
+      k = b.h / a.h; var yc = (b.y - a.y * k) / (1 - k), kr = i > 0 ? k : 2 - k, kl = 2 - kr, yr = yc + (my - yc) * kr, yl = yc + (my - yc) * kl;  // the edge that grew, the one that shrank
+      ey = mean(sub(q[3], q[0]), a.h * kl, sub(q[2], q[1]), a.h * kr);
+      ex = sub(mid(q[1], q[2]), mid(q[0], q[3])); ex = [(ex[0] - ey[0] * (yr - yl)) / a.w, (ex[1] - ey[1] * (yr - yl)) / a.w]; at = [cx, (yl + yr) / 2];
+    }
+    b = box(l); var c = [b.x + b.w / 2, b.y + b.h / 2], t = Math.atan2(ex[1], ex[0]), cs = Math.cos(t), sn = Math.sin(t), high_ = cs * ey[1] - sn * ey[0], lean = cs * ey[0] + sn * ey[1];
+    d = target(new ActionDescriptor(), "Lyr "); o = new ActionDescriptor(); p = new ActionDescriptor();
+    d.putEnumerated(C("FTcs"), C("QCSt"), S("QCSIndependent")); o.putUnitDouble(C("Hrzn"), PX, c[0]); o.putUnitDouble(C("Vrtc"), PX, c[1]); d.putObject(C("Pstn"), C("Pnt "), o);
+    d.putUnitDouble(C("Wdth"), PC, Math.sqrt(ex[0] * ex[0] + ex[1] * ex[1]) * 100); d.putUnitDouble(C("Hght"), PC, high_ * 100);
+    p.putUnitDouble(C("Hrzn"), C("#Ang"), Math.atan2(lean, high_) * 180 / Math.PI); p.putUnitDouble(C("Vrtc"), C("#Ang"), 0); d.putObject(C("Skew"), C("Pnt "), p);
+    at = sub(at, c); r = new ActionDescriptor(); r.putUnitDouble(C("Hrzn"), PX, to[0] - (ex[0] * at[0] + ey[0] * at[1] + c[0])); r.putUnitDouble(C("Vrtc"), PX, to[1] - (ex[1] * at[0] + ey[1] * at[1] + c[1])); d.putObject(C("Ofst"), C("Ofst"), r);
+    d.putUnitDouble(C("Angl"), C("#Ang"), t * 180 / Math.PI); executeAction(C("Trnf"), d, NO);
   }
   /* Lines that all fill the same width, like painted signs: one text layer each. Returns the last line's box. */
   function stack(name, lines, x, y, width, gap, o) {
@@ -272,10 +308,11 @@ var smad = (function () {
   }
 
   // ---- pictures, groups, copies
-  /* A picture as an embedded smart object, w px wide with its top left at x, y. Give h too and it is cropped to fill the box. */
+  /* A picture as an embedded smart object, w px wide with its top left at x, y. Give h too and it is cropped to fill the box.
+     A path like "../assets/tin.png" counts from the design's folder. */
   function image(name, file, x, y, w, h, o) {
     var f = new File(file), d = new ActionDescriptor(), l, b, k; now = name;
-    if (!f.exists) throw new Error("image not found: " + file);
+    if (!f.exists) throw new Error("image not found: " + f.fsName);
     d.putPath(C("null"), f); d.putEnumerated(C("FTcs"), C("QCSt"), C("Qcsa")); executeAction(C("Plc "), d, NO);
     l = doc.activeLayer; b = box(l); k = h ? Math.max(w / b.w, h / b.h) : w / b.w;
     l.resize(k * 100, k * 100, AnchorPosition.TOPLEFT); b = box(l);
@@ -569,8 +606,10 @@ var smad = (function () {
     var f = new File(String(psd).replace(/\.jsx$/i, ".psd")), m = /[-_ ](\d{2,4})x(\d{2,4})(?:x(\d{1,2}))?\.psd$/i.exec(decodeURI(f.name)), t0 = new Date();
     if (!m) throw new Error("name the file by its size: designs/<direction>-1080x1350.psd");
     var w = +m[1], h = +m[2], n = +(m[3] || 1), i, texts, name = decodeURI(f.name).replace(/\.psd$/i, "");
+    var from = Folder.current;
     return quietly(function () {
       if (!f.parent.exists) f.parent.create();
+      Folder.current = f.parent;  // "../assets/tin.png" counts from the design's folder
       var mine = null;
       for (i = 0; i < app.documents.length; i++) try { if (app.documents[i].fullName.fsName === f.fsName) mine = app.documents[i]; } catch (e) {}  // never saved: no path, not ours
       if (!(o && o.replace) && changed(f, mine)) throw new Error(decodeURI(f.name) + " was changed after it was built, by hand or with other tools, and building again would erase that. Change the open "
@@ -591,7 +630,7 @@ var smad = (function () {
       } catch (e) {
         if (doc) try { doc.close(SaveOptions.DONOTSAVECHANGES); } catch (x) {}
         throw new Error(String(e.message || e).replace(/^General Photoshop error[^\n]*\n- /, "Photoshop: ") + (e.line || now ? " (" + (e.line ? "line " + e.line + (e.fileName ? " of " + decodeURI(File(e.fileName).name) : "") : "") + (now ? (e.line ? ", " : "") + "last layer begun: " + now : "") + ")" : ""));
-      }
+      } finally { Folder.current = from; }
     });
   }
   /* After changing a PSD with other tools or by hand: save it and export again. Without a path: the document in front. */
@@ -660,7 +699,7 @@ var smad = (function () {
     });
   }
 
-  return {ad: ad, again: again, photo: photo, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, turned: turned, drop: drop, grain: grain, tested: {lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled}};
+  return {ad: ad, again: again, photo: photo, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, turned: turned, drop: drop, grain: grain, tested: {lay: lay, lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled}};
 })();
 var ad = smad.ad, R = smad.R, O = smad.O, shape = smad.shape, rect = smad.rect, oval = smad.oval, text = smad.text, stack = smad.stack,
     image = smad.image, group = smad.group, smart = smad.smart, copy = smad.copy, turned = smad.turned, drop = smad.drop, grain = smad.grain;

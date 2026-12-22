@@ -76,30 +76,33 @@ Type zone (where copy will sit, kept clean in the image):
 - **Tech:** cool-neutral, edge light on the silhouette, real UI on screens.
 - **Lifestyle:** real moments, natural light, 35mm, the product used, not posed.
 
-## 7. Image generation prompt anatomy
+## 7. The picture prompt
 
-`[shot type + subject + action], [setting/surface], [camera angle, lens mm, aperture], [lighting setup with direction + quality + colour temp], [materials/textures], [colour palette/grade], [mood], [composition: subject placement + negative space for text on the left/top], [photographic realism cues: "shot on medium format, natural film grain"]`
+One thing is wrong, everything else is boringly right, and the wrong thing **is** the idea. Whole sentences, in this order: picture type and place · who or what, doing what · the wrong thing, with its exact count, size and position · one light source that explains it · camera height, distance, lens · three marks of wear · two quiet colours, the strongest on the wrong thing · the empty wall, sky or road for the words · "no text, no logos". State the odd thing as a fact: "surreal", "creative" and "8k, masterpiece" give the generic AI look.
 
-Avoid "8k, masterpiece, hyperdetailed" and the like: they push toward the generic AI look.
+From twenty test pictures: let the wrong thing fill a third of the frame, because nine people crowding one socket in a big room vanish at 200 px. Objects, gaps, crowds and poses come out right the first time; an idea that hangs on a thin shadow or a reflection falling exactly on somebody fails about every second time.
 
 ## 8. Compositing the real product
 
-When product fidelity matters, generate the *environment* with a matching camera/light description, then composite the brand's real packshot (background removed) in Photoshop, HTML or Figma: match perspective, add a contact shadow (`filter: drop-shadow` is not enough — draw a blurred ellipse under the base plus a soft cast shadow in the light's direction), match colour temperature with a subtle overlay, add grain to both layers equally.
+When product fidelity matters, generate the *environment* with a matching camera/light description, then composite the brand's real packshot (background removed): match perspective, add a contact shadow (`filter: drop-shadow` is not enough — draw a blurred ellipse under the base plus a soft cast shadow in the light's direction), match colour temperature with a subtle overlay, add grain to both layers equally.
 
-**Words inside the picture:** render or photograph the scene with a blank white card, page, label or wall, put that picture on top with `blend: "multiply"` (`mix-blend-mode` in HTML) and set the print underneath as live text and shapes. The words take the scene's light and shadow and stay editable; white ink is bare paper. Leave white under everything that already has its colour in the picture. Dark print on a small white card can also go on top, multiplied. `frame()` tells you the pixel any point of a Blender scene lands on; `turned()` in the Photoshop kit prints on a card that hangs at an angle.
+**Words inside the picture** belong to a surface: a wall, a bench, the back of a truck, a page. The best one is the place the idea leaves empty: an ad for a second car that is never at home put its line on the bare asphalt beside a snowed-in one. Leave that surface empty in the picture and set the words live on it. In the Photoshop kit `onto` follows a road or wall seen at an angle, `worn` breaks painted letters where the surface is scratched, `blend: "multiply"` lets a wall's light and stains through dark ink, `turned()` follows a card that hangs askew. For print on a bright page or label, put the picture on top with `multiply` (`mix-blend-mode` in HTML) and the print underneath: it takes the scene's light, and white ink is bare paper.
 
-**No photo and no generator?** Don't default to flat vector shapes every time. Choose between: a **3D still life in Blender** (`scripts/blender_kit.py`: real glass, light and depth; best when the viewer must believe "this happened to someone"), drawn plan or diagram, rendered material (`form-that-behaves.md`), type alone, scanned or cut-paper texture, or a licensed/brand photograph. Let what the viewer must believe decide.
+**No photo and no generator?** Say so, then let what the viewer must believe decide: a licensed photograph, type alone, a plan or diagram, rendered material (`form-that-behaves.md`), scanned or cut-paper texture. Flat vector objects standing in for a photograph are the weakest choice. 3D only when the brief asks for it (`still-life-3d.md`).
 
 **Flat drawing:** correct but lifeless unless the line has a hand. Use `templates/hand-line.html` (pen wobble + paper grain, on the drawing only) and draw what identifies the object (pipes, handles), not just its outline.
-
-**3D still life, what made it believable:** printed things are paper, not decals (`paper()` lays a ticket, list or page on a curved book; a stamp printed into the page reads as real; `shoot(view="Standard")` keeps print colours, AgX greys them); light only from where the scene would have it (a fridge lights itself; `window()` throws evening sun with bar shadows on a wall or table); eye level at object height with straight verticals; bevels on every edge and bump on soft things; glass with wall thickness; a label that sits on the object instead of a logo in the corner; one sign that a person was there. `frame()` places the object on a pixel of your choice, so one scene gives every format its own composition; `mottle()` gives clay, plaster and paint their patches. Simple round and boxy objects work. Allow about eight tool calls: a draft at half size, a look, the finals. Don't try people, cloth, cutlery or hands; crumbs need five or more sizes or they look like beads.
 
 ## 8b. Photography route: choose before you design
 1. **Real photos exist:** art-direct the crop, grade and placement; retouch only light, dust and colour.
 2. **A shoot is possible:** write a one-page shoot brief: idea in one line, shot list per format, camera height and lens, light (§3), surface and props, wardrobe, what must be real, the three frames that matter most. Shoot every format's crop, not only the hero.
-3. **Generated imagery:** generate the environment and light; composite the real product (§8). Generate 4–8 options, pick by the idea, not by polish. Keep seeds and prompts in the job folder.
-4. **No photography:** type, drawing, collage, data or a simple 3D still life (`blender_kit.py`, `grain_bed.py`). Choose this for the idea, not because photos are missing, and say so.
-Whatever the route, the photo must carry the idea in a 200 px thumbnail. Check casting, hands, text in the image and product details against §9 before it goes near a layout.
+3. **Generated**, with Google Flow, Firefly or whatever is connected (ask before anything that costs money):
+   - Prompt from §7, two pictures at a time, 4:5 first. If two tries lose the idea, simplify the picture, not the wording.
+   - Every other format starts from the approved picture: pass it as the reference and change only the framing, or grow it (below). A reference passes its generator's logo on, so look for two. A 4:1 picture is exactly five 4:5 carousel slides; keep faces and the wrong thing off the cuts.
+   - Look at it full size for §9. Choose another before repairing much.
+   - **Clean it in Photoshop:** `py <SKILL>/scripts/check.py photo <job> <picture> --fill corner --name jam` takes the generator's logo out with Generative Fill (Flow and Gemini put it a sixth of the short side in from the right and the bottom) and saves `assets/jam.png` with a before-and-after picture to look at. `--fill x,y,w,h` removes a stray object, `--plain` does small marks at once and without AI, `--grow 1080x1920 --at 0.35` makes a Story out of a post. Generative Fill needs an Adobe account and may use its credits.
+   - Real product in the ad: composite it (§8). The picture stays AI-made after cleaning: write that in the delivery note (`ad-rules.md` §2). Keep the prompts in the job folder.
+4. **No photography** when the idea is type, a diagram or a drawing with a hand, not because photos are missing.
+Whatever the route, the photo must carry the idea in a 200 px thumbnail.
 
 ## 9. AI-tell checklist — reject the image if:
 - Plastic skin, too-perfect symmetry, extra fingers, melted text or logos
@@ -107,4 +110,7 @@ Whatever the route, the photo must carry the idea in a 200 px thumbnail. Check c
 - Over-sharpened edges, HDR halos, oversaturated teal-orange
 - Random bokeh orbs, floating particles, lens flare as decoration
 - Generic "futuristic" backgrounds, neon gradients, holographic nonsense
-- Product with wrong proportions, wrong logo, invented buttons or details
+- Product with wrong proportions, size or logo, invented buttons or details
+- Made-up lettering on small things (helmets, labels, papers), two people with the same face, a second picture joined by a hard line, a stranger's hand or shoe at the edge after growing
+- A real maker's badge or face on a car, phone or shoe
+- **Signs of the wrong community:** the generator gave a Muslim family at Eid bindis and vermilion in the hair. Zoom in on foreheads, hair, wrists, clothes and doorways, and say in the prompt what nobody wears

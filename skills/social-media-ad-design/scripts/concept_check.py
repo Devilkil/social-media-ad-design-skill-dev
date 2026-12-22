@@ -266,8 +266,16 @@ def rules_for(text: str, offer: bool = False):
         c = [x.strip() for x in line.strip().strip("|").split("|")]
         if len(c) == 3 and c[0].startswith("**"):
             rows.append((c[0].replace("**", ""), c[1], c[2]))
-    hit = rows_for(text, rows) if text else []
-    return [r for r in rows if r in hit or (offer and r[0].startswith("Any offer"))]
+
+    def names(row):
+        return {n.strip().lower() for n in re.split(r"[,()]", row)} - {""}
+
+    # "pizza" isn't in this table; the map of trades knows that it belongs to "Restaurants, food"
+    known = [r for r in rows_for(text, table()) if not r[0].lower().startswith("trend")][:2] if text else []
+    trade = set().union(*(names(plain(r[0])) for r in known))
+    said = set(words_of(text or "")) - VAGUE
+    named = [r for r in rows if any(w == x or same_root(w, x) for w in said for x in words_of(r[0]))]
+    return [r for r in rows if r in named or names(r[0]) & trade or (offer and r[0].startswith("Any offer"))]
 
 
 def sheet(category: str, like: str, offer: bool = False) -> str:
@@ -282,7 +290,10 @@ def sheet(category: str, like: str, offer: bool = False) -> str:
     if ads:
         out.append("Ads that already exist in this trade. Learn the mechanism, don't repeat the ad:")
         out += [f"- {r['note'][:150]} [{r['engine']}]" for r in ads]
-    for name, must, never in rules_for(category, offer):
+    rules = rules_for(category, offer)
+    if not rules_for(category):
+        out.append("No ad rules listed for this trade. If it is regulated (property, coaching, medicines, food, funds, insurance, money games, alcohol): references/ad-rules.md")
+    for name, must, never in rules:
         out.append(f"Ad rules in India, {plain(name).lower()}. " + " ".join(x for x in (f"Must: {must}." if must else "", f"May not: {never}." if never else "") if x))
     return "\n".join(out)
 

@@ -14,6 +14,7 @@ If the service itself is disputed or licensed, find out before designing and tel
 - **Never make people feel bad about their body.** No insults, no ideal body to live up to, no pinched fat.
 - **Before and after:** not side by side for weight loss or wrinkles.
 - **No unqualified body or health result by a date** ("5 kg in 30 days"). Meta calls it clickbait.
+- **AI-made pictures have to be declared.** Meta adds "AI info" when it detects one, next to "Sponsored" if a lifelike person is shown, and wants advertisers to disclose it themselves in political and social-issue ads. In India large platforms must ask the uploader to declare realistic AI pictures and label them (IT Rules, since 20 February 2026). Taking the generator's logo out of the layout changes nothing about that: say in the delivery note that the picture is AI-made and that the label must be set when posting.
 - Weight loss, supplements and cosmetic products: target adults only. Put it in the delivery note.
 - Alcohol: adults only, and not at all in some places, including Bihar, Gujarat, Lakshadweep, Manipur and Nagaland. The minimum age differs by state (25 in Maharashtra and Delhi).
 
@@ -21,14 +22,14 @@ If the service itself is disputed or licensed, find out before designing and tel
 
 | Category | The ad must | The ad may not |
 |---|---|---|
-| **Property** | show the project's RERA registration number and the authority's website; some states add a QR code or a type size | run before the project is registered |
-| **Coaching** | with a successful student: show rank, course and whether it was paid, and have written consent given after the result | guarantee a selection, rank, mark or job; invent urgency |
-| **Medicines and remedies**, ayurveda included | | promise to cure, prevent or diagnose a listed disease, among them diabetes, deafness, cataract, blindness, obesity, blood pressure and impotence |
-| **Food** | meet set conditions for "natural", "fresh", "pure", "original", "traditional", "authentic" | say "home-made" or "recommended by doctors", or run down another maker's food |
-| **Mutual funds** | carry the standard risk warning word for word; a new common code was approved in September 2026, so ask which text applies | show a celebrity without approval |
-| **Insurance** | be recognisable as insurance and show the insurer's registered name; since 2024 each insurer's own advertisement committee sets the rest, so ask for its lines (usually IRDAI registration number, UIN, "read the sales brochure") | show a benefit as guaranteed when it isn't; claim a market rank; be run by a partner to sell a policy |
-| **Online money games** | | be advertised at all (2025 Act) |
-| **Alcohol, tobacco** | | hide behind another product with the same name |
+| **Property** (real estate, apartments, villas, plots) | show the project's RERA registration number and the authority's website; some states add a QR code or a type size | run before the project is registered |
+| **Coaching** (exam coaching, tuition, education) | with a successful student: show rank, course and whether it was paid, and have written consent given after the result | guarantee a selection, rank, mark or job; invent urgency |
+| **Medicines and remedies** (ayurveda, herbal, pharmacy, health, hospitals) | | promise to cure, prevent or diagnose a listed disease, among them diabetes, deafness, cataract, blindness, obesity, blood pressure and impotence |
+| **Food** (snacks, spices, sweets, milk, ghee, honey, flour, bakery, tea, coffee, soft drinks, ice cream, restaurants) | meet set conditions for "natural", "fresh", "pure", "original", "traditional", "authentic" | say "home-made" or "recommended by doctors", or run down another maker's food |
+| **Mutual funds** (finance, investment) | carry the standard risk warning word for word; a new common code was approved in September 2026, so ask which text applies | show a celebrity without approval |
+| **Insurance** (life, health, motor cover) | be recognisable as insurance and show the insurer's registered name; since 2024 each insurer's own advertisement committee sets the rest, so ask for its lines (usually IRDAI registration number, UIN, "read the sales brochure") | show a benefit as guaranteed when it isn't; claim a market rank; be run by a partner to sell a policy |
+| **Online money games** (rummy, poker, betting, casino) | | be advertised at all (2025 Act) |
+| **Alcohol, tobacco** (beer, wine, whisky, rum, vodka, cigarettes) | | hide behind another product with the same name |
 | **Any offer** | have the stock; state the limits; set conditions in the claim's language and typeface | say "free" when packing or delivery is charged |
 
 **European Union:** a price cut shows the lowest price of the last 30 days, and prices include tax. **Anywhere else:** search the regulator's own site for "<category> advertising", and Meta's page for the category.

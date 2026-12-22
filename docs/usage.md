@@ -82,6 +82,17 @@ Already have the ad in HTML? Say "turn it into a PSD".
 
 **Figma:** connect a Figma MCP server and say "build it in Figma".
 
+## Photographs
+
+The main picture of an ad is a photograph. Give the skill your own, or connect a picture generator such as Google Flow and it writes the prompts. Photoshop then makes the generated picture usable:
+
+```bash
+python3 scripts/check.py photo my-job scene.png --fill corner --name scene
+python3 scripts/check.py photo my-job my-job/assets/scene.png --grow 1080x1920 --at 0.35 --name scene-story
+```
+
+The first line takes the generator's logo out, the second makes a Story picture out of a post. Both use Generative Fill, which needs an Adobe account and may use its credits. The picture is still AI-made: say so, and set the platform's AI label when you post it.
+
 ## Choose the depth
 
 Say "fast", "professional" or "advanced" in your request, or let the skill choose. Fast is for single posts and revisions; Advanced is for campaigns and launches. Each depth has a tool-call budget (15, 35 or 80).

@@ -154,7 +154,9 @@ def main():
         span, names = f"{w[0]}-{w[-1]}" if len(w) > 1 else str(w[0]), " … ".join(dict.fromkeys((v[0]["postscript"], top["postscript"])))
         print(f"  {k}: {span} ({len(w)}), {names}")
     if len(good) > a.limit:
-        print("Also: " + ", ".join(sorted((k for k, _ in ranked[a.limit:]), key=str.lower)) + ". Every PostScript name of one: --family <name>")
+        rest = [k for k, _ in ranked[a.limit:]]
+        more = f", and {len(rest) - 120} more (ask with --weight, or with rarer letters)" if len(rest) > 120 else ""
+        print("Also: " + ", ".join(sorted(rest[:120], key=str.lower)) + f"{more}. Every PostScript name of one: --family <name>")
 
 
 if __name__ == "__main__":

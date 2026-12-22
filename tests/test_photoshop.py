@@ -167,6 +167,35 @@ class Photoshop(unittest.TestCase):
         self.assertIn("WARN font: Gill has no ₹: drawn", out)
         self.assertIn("WARN font: ₹ is drawn in", out)
 
+    @unittest.skipUnless(shutil.which("node"), "runs the kit's own code in Node")
+    def test_words_land_on_the_four_corners_of_a_surface(self):
+        """Photoshop's warp is imitated: each line of the frame grows or shrinks evenly about the middle, as measured in Photoshop 2027."""
+        js = """
+          const stringIDToTypeID = s => s, charIDToTypeID = s => s, DialogModes = {NO: 0}, px = v => ({as: () => v});
+          class Bag { constructor() { this.v = {}; } } const put = function (k, ...a) { this.v[k] = a[a.length - 1]; };
+          for (const n of ["Boolean", "Integer", "Double", "UnitDouble", "String", "Enumerated", "Object", "List", "Reference", "Class", "Path"]) Bag.prototype["put" + n] = put;
+          const ActionDescriptor = Bag, ActionReference = Bag, ActionList = Bag;
+          let warp, moved;
+          const executeAction = (what, d) => { if (what === "setd") warp = [d.v["T   "].v.warp.v.warpPerspective / 100, d.v["T   "].v.warp.v.warpPerspectiveOther / 100]; else moved = d.v; };
+          const [x0, y0, x1, y1] = [275, 457, 1688, 599], xc = 981.5, yc = 551, high = 128.6, wide = 716;  // the ink and the frame it is warped in
+          const at = ([x, y]) => [xc + (x - xc) * (1 + warp[1] * (y - yc) / high), yc + (y - yc) * (1 + warp[0] * (x - xc) / wide)];
+          const ink = () => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(at);
+          const layer = {get boundsNoEffects() { const p = ink(), X = p.map(q => q[0]), Y = p.map(q => q[1]); return [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)].map(px); }};
+          """ + (SCRIPTS / "photoshop_kit.jsx").read_text(encoding="utf-8") + """
+          const off = quad => {
+            warp = [0, 0]; smad.tested.lay(layer, quad);
+            const {Wdth: w, Hght: h, Angl: a, Pstn: c, Ofst: o, Skew: s} = moved, r = a * Math.PI / 180, lean = Math.tan(s.v.Hrzn * Math.PI / 180);
+            return Math.max(...ink().map(([x, y], i) => {
+              const X = (x - c.v.Hrzn) * w / 100, Y = (y - c.v.Vrtc) * h / 100, K = X + lean * Y;
+              return Math.hypot(c.v.Hrzn + o.v.Hrzn + K * Math.cos(r) - Y * Math.sin(r) - quad[i][0], c.v.Vrtc + o.v.Vrtc + K * Math.sin(r) + Y * Math.cos(r) - quad[i][1]);
+            }));
+          };
+          console.log(JSON.stringify({road: off([[551, 884], [826, 889], [979, 1025], [537, 1022]]), far: off([[450, 500], [650, 500], [900, 900], [200, 900]]), right: off([[400, 300], [900, 200], [900, 700], [400, 560]]),
+            left: off([[200, 180], [800, 300], [800, 560], [200, 640]]), turned: off([[300, 400], [700, 300], [730, 420], [330, 520]]), van: off([[250, 300], [850, 420], [820, 640], [240, 560]])}));"""
+        got = subprocess.run(["node", "-"], input=js, capture_output=True, text=True, encoding="utf-8")
+        off = json.loads(got.stdout or json.dumps({"error": got.stderr}))
+        self.assertEqual({k: v for k, v in off.items() if not isinstance(v, (int, float)) or v > (10 if k == "van" else 3)}, {}, off)  # a van tilted both ways is only met roughly
+
     def test_stretched_and_blown_up_smart_objects_are_named(self):
         job, f = psd("ps9", "cup-1080x1350", (1080, 1350), [HEAD, LOGO], scale=2)
         info = job / "exports" / "photoshop" / "cup-1080x1350.json"

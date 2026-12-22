@@ -108,7 +108,8 @@ A quick post skips most of the research. A critique or a resize runs only the st
 | | Works with |
 |---|---|
 | Agents | Built for Claude Code and packaged for Codex. Other agents that support [Agent Skills](https://agentskills.io) should work, but are not tested |
-| Design tools | HTML to PNG out of the box. Figma and Photoshop through an MCP server you connect. Blender for simple 3D still lifes |
+| Design tools | HTML to PNG out of the box. Figma and Photoshop through an MCP server you connect |
+| Pictures | Your own photographs first. Otherwise a generator you connect, such as Google Flow; Photoshop takes its logo out and makes the other formats |
 | Systems | Windows, macOS, Linux, with Python 3.10+ |
 
 ## Documentation
