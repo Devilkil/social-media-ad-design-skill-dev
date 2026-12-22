@@ -335,6 +335,8 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
                 add("ERROR", "hidden text", f"{m['hidden_letters']:.0%} of the letters in {label} can't be seen: something covers or crops them")
             elif e.get("under_box", 0) > 0.04 and not e.get("overlap_ok") and not e.get("bleed"):
                 add("ERROR", "hidden text", f"{e['under_box']:.0%} of the letters in {label} sit partly under another box (a button or panel over a line?)")
+            elif e.get("cut") and not e.get("overlap_ok") and not e.get("bleed"):
+                add("ERROR", "hidden text", f"the tail of \"{e['cut'][0]}\" in {label} is cut off by the box of the next line, a highlight or a panel. Make that box lower, paint it behind the letters, or give the lines more room")
             if e.get("blur", 0) > 0.03 * (e.get("font_size") or 1e9) and not e.get("overlap_ok"):
                 soft = e["blur"] / e["font_size"]
                 add("ERROR" if soft > 0.08 else "WARN", "blur", f"{label} is blurred by {e['blur']:g}px, {soft:.0%} of its size; if the blur is the idea, mark it data-overlap and check it at thumbnail size")

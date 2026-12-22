@@ -106,7 +106,8 @@ def cmd_concepts(a):
     plain = [str(i) for i, (c, w) in enumerate(zip(cs, ways), 1) if not concept_check.has_odd(c) and w not in concept_check.NO_PICTURE]
     nameless, alike = [str(i) for i, w in enumerate(ways, 1) if w in (None, "?")], len(ways) > 1 and len(set(ways)) == 1
     untold = [str(i) for i, s in enumerate(said, 1) if len(s.split()) < 8] if file else []
-    ready = not plain and not nameless and not alike and not untold and not {"WORN", "UNCHECKED"} & {r["verdict"] for r in res}
+    flat = len(cs) > 1 and bool(file) and not any(concept_check.form_of(c) or w in concept_check.NO_PICTURE for c, w in zip(cs, ways))
+    ready = not plain and not nameless and not alike and not untold and not flat and not {"WORN", "UNCHECKED"} & {r["verdict"] for r in res}
     shown = receipts(job).get("concepts", {}).get("page", False)
     for i, r in enumerate(res, 1):
         near = r["nearest"][0] if r["nearest"] else None
@@ -131,6 +132,9 @@ def cmd_concepts(a):
     if plain:
         print(f"{', '.join(plain)}: nothing in the picture is odd. A normal scene with a good line is a stock photo, and it gets scrolled past. Add \"Odd: ...\", the one thing in it "
               "that is wrong, missing or out of place, how many and how big (\"Odd: none, type only\" for an ad without a picture), then run this again for the page on picture and build.")
+    if flat:
+        print("Every direction is a photograph with a line on it. In a blind test of 20 ads the one whose page took its form from the idea came first in all four briefs: a train indicator, "
+              "a front page, a list of wishes, a diagram with pointers. Give at least one \"Form: ...\", what the page itself becomes, then run this again.")
     if nameless:
         print(f"{', '.join(nameless)}: no approach named. A picture with a line on it is one of ten ways to make a post: add \"Approach: ...\", the one the idea asks for "
               f"({', '.join(concept_check.APPROACHES)}; when to use which: references/design-approaches.md), then run this again.")
@@ -251,6 +255,28 @@ def ad_rules(job: Path, files: dict, brief: str) -> list[str]:
         for x in rules(ls, brief):
             said.setdefault(f"\"{x['words']}\" {x['why']}" if x["words"] else x["why"], []).append(Path(src).name)
     return [f"{', '.join(names)}: {what} (references/ad-rules.md)" for what, names in said.items()]
+
+
+OFFER = re.compile(r"[₹$€£]\s?\d|\d\s?% off|\b(?:rs|inr|eur|usd|aed|cad)\.? ?\d|\boffers?\b|discount|\bsale\b|\bbuy (?:one|\d+),? get\b"
+                   r"|(?<![-\w])(?<!sugar )(?<!dairy )(?<!gluten )(?<!lactose )(?<!pain )(?<!cruelty )(?<!alcohol )free\b(?! (?:of|from)\b)", re.I)
+
+
+def offer_in(brief: str):
+    """Does the brief sell an offer? "Brand awareness, no offer" doesn't."""
+    return OFFER.search(re.sub(r"\b(?:no|not an?|without(?: an?| any)?)\s+(?:\w+\s+)?(?:offers?|discounts?|sales?)\b", " ", re.sub(r"[₹$€£]\s?\d", " ", brief), flags=re.I))
+
+
+def buried_offers(job: Path, files: dict, brief: str) -> list[str]:
+    """An ad that sells an offer and sets it as its smallest line: all four blind judges named this fault first."""
+    out = []
+    for r in files.values() if offer_in(brief) else ():
+        lay = (job / r["png"]).with_suffix(".layout.json")
+        lines = [e for e in json.loads(lay.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text" and not e.get("inside") and e.get("role") not in ("legal", "product")] if lay.is_file() else []
+        deal = max((e for e in lines if OFFER.search(e["text"])), key=lambda e: e["font_size"], default=None)
+        rest = [e["font_size"] for e in lines if not OFFER.search(e["text"])]
+        if deal and len(set(rest)) > 1 and deal["font_size"] <= min(rest):
+            out.append(f"\"{deal['text'][:50]}\" is what this ad sells and it is the smallest line on it ({deal['font_size']:.0f}px). Make it the second thing people read ({Path(r['src']).name})")
+    return out
 
 
 LOOKS = USER_DIR / "looks.jsonl"  # one line per delivered job, so the next one can look different
@@ -559,6 +585,8 @@ def cmd_design(a):
         print(f"look: {n}")
     for n in ad_rules(job, results, brief):
         print(f"rule: {n}")
+    for n in buried_offers(job, results, brief):
+        print(f"offer: {n}")
     from claims import dates
     if when := dates([e["text"] for r in results.values() for f in [(job / r["png"]).with_suffix(".layout.json")] if f.exists()
                     for e in json.loads(f.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text"]):  # also the ones printed in a picture
@@ -689,8 +717,7 @@ def cmd_start(a):
         else:
             print(f"No memory of {a.brand} yet. Once the user approves the ad, save what can never change: brand_memory.py init \"{a.brand}\" "
                   "--colours \"#b01f1b red\" --fonts \"...\" --voice \"...\" --avoid \"...\" --logo path --position \"...\" --photos \"...\" --free \"what may change\"")
-    offer = re.search(r"\boffers?\b|discount|\bsale\b|\bfree\b|\d\s*% off", brief_of(job), re.I)
-    print(concept_check.sheet(a.category, a.like or "", bool(offer)))
+    print(concept_check.sheet(a.category, a.like or "", bool(offer_in(brief_of(job)))))
     log = USER_DIR / "job-log.md"
     past = [x.split("|")[-1].strip() for x in log.read_text(encoding="utf-8", errors="replace").replace("\0", "").splitlines() if x.count("|") >= 2][-5:] if log.exists() else []
     if past:

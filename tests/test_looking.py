@@ -211,6 +211,40 @@ class Pictures(unittest.TestCase):
         run("check.py", "concepts", job)
         self.assertNotIn("ONLY ONE", design())
 
+    def test_the_tail_of_a_letter_under_the_next_line_is_an_error(self):
+        """The winner of a blind test had the g of August cut by the highlight of the line below it; two of four judges saw it, no check did."""
+        import design_validation as V
+        def said(css, *lines):
+            f = T / "lk-tail-1080x1350.html"
+            f.write_text(f'<!doctype html><body style="margin:0;width:1080px;height:1350px;background:#cecfcf;font:bold 84px Arial;color:#1f4634"><style>mark{{background:#eef09a;color:inherit}}{css}</style>'
+                         f'<h1 data-role="headline" style="position:absolute;left:64px;top:161px;margin:0;font:inherit;line-height:.98">{"".join(lines)}</h1></body>', encoding="utf-8")
+            run("render.py", f, "--outdir", T / "lk-tail")
+            return [i["msg"] for i in V.validate(T / "lk-tail" / "lk-tail-1080x1350.png", "1080x1350", "feed", None)["issues"] if i["check"] == "hidden text"]
+        spans = "span{display:block}"
+        self.assertRegex(" ".join(said(spans, "<span>Frohen August.</span>", "<span><mark>Frohen September.</mark></span>")), 'tail of "g" in "Frohen August')
+        self.assertRegex(" ".join(said("", "Frohen August.<br>", "<mark>Frohen September.</mark>")), 'tail of "g"')  # one block of text, the highlight inside it
+        self.assertEqual(said(spans + "span+span{margin-top:30px}", "<span>Frohen August.</span>", "<span><mark>Frohen September.</mark></span>"), [])
+        self.assertEqual(said(spans, "<span>Frohen Mai.</span>", "<span><mark>Frohen Juni.</mark></span>"), [])  # nothing hangs down
+        self.assertEqual(said("", "<mark>Frohen August.</mark><br>", "Frohen September."), [])  # the highlight is painted first
+
+    def test_what_the_ad_sells_is_not_its_smallest_line(self):
+        """Four of four blind judges: the offer, the actual job, is the smallest line."""
+        import check as C
+        for brief, sells in {"performance ad with an offer": True, "brand awareness, no offer": False, "Oat milk, lactose-free, dairy free": False, "first month free": True, "50% off on Sunday": True,
+                             "a launch without any discount": False, "cover from \u20b9490/month": False, "Buy 1, get 1": True, "free of sugar": False}.items():
+            self.assertEqual(bool(C.offer_in(brief)), sells, brief)
+        job = T / "lk-offer"
+        (job / "exports").mkdir(parents=True, exist_ok=True)
+        def said(brief, **sizes):
+            words = {"head": "No lactose in your coffee.", "sub": "Froths like dairy.", "deal": "Your first carton: \u20b999.", "legal": "Until 31 January."}
+            els = [{"kind": "text", "text": words[k], "font_size": v, "role": "legal" if k == "legal" else ""} for k, v in sizes.items()]
+            (job / "exports" / "a.layout.json").write_text(json.dumps({"elements": els}), encoding="utf-8")
+            return C.buried_offers(job, {"a": {"src": "designs/a.html", "png": "exports/a.png"}}, brief)
+        self.assertIn("the smallest line", said("an offer: first carton", head=76, sub=44, deal=32)[0])
+        self.assertEqual(said("an offer: first carton", head=76, sub=44, deal=60), [])
+        self.assertEqual(said("an offer: first carton", head=76, deal=40, legal=24), [])
+        self.assertEqual(said("brand awareness, no offer", head=76, sub=44, deal=32), [])
+
     def test_small_prices_and_loose_letters_are_named(self):
         """Five of ten posts had their price under 32 px; no reviewer saw letters set too far apart in a blind test."""
         def said(name, text, size, tracking=0.0):

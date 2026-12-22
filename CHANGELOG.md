@@ -19,6 +19,8 @@ Every test, with its data and the numbers that didn't improve, is in [docs/roadm
 - **Ideas compared by meaning.** Each direction also says itself in 20 to 40 other plain words. `check.py concepts` then shows the studied ads that may work the same way.
 - **A close-up of every ad.** `check.py design` writes one sheet: whole, phone size, squinted at, and its letters, edges and joins at full size.
 - **`check.py pick`** waits for a generator's new pictures and lays them side by side with what to look for. It also finds pictures that arrived before it began to wait.
+- **The page takes its form from the idea.** Each direction says what the page itself becomes: a train indicator, a front page, a list of wishes. When all of them are a photograph with a line on it, the idea check asks for another.
+- **Two faults the judges saw and no check did:** a letter whose tail is cut off by the highlight of the next line, and an offer set as the smallest line of an ad that sells an offer.
 - **Two ideas built, then one chosen by looking.** In a blind test every maker kept the idea it had written first. `check.py design` now asks once for a second one and shows both on one sheet.
 - **`guide.py "<question>"`** answers with the one rule or table row that fits.
 - **Eighteen visual languages**, from Swiss and quiet Japanese to neo-brutalist, modern Indian, data-driven and loud retail: what each believes, how to build it, what it is wrong for and how the fake looks.
@@ -38,6 +40,7 @@ Every test, with its data and the numbers that didn't improve, is in [docs/roadm
 - Older Photoshop designs find the drawing kit again after the skill was updated or moved.
 - A design script you changed but didn't draw again is named. Before, its old PSD passed as "unchanged".
 - `find_fonts.py` leaves out trial versions that only say so in their style, such as Mont Heavy DEMO.
+- "Brand awareness, no offer" in a brief no longer brings up the rules for offers.
 - `check.py start` refuses a placeholder instead of a trade, and `render.py` says that a rendered ad isn't a checked one.
 - The review sheet asks six questions instead of adding up ten scores.
 - The benchmark briefs are split by brand into development, validation and held-out.

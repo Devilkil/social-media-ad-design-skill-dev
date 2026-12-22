@@ -120,20 +120,25 @@ async (canvasSel) => {
   };
   // share of letters partly under a later, opaque box (a button over the last line): the glyph still shows, so pixels alone miss it
   const solid = (e) => { const s = getComputedStyle(e), m = s.backgroundColor.match(/[\d.]+/g) || []; return m.length >= 3 && (m.length < 4 || +m[3] > .9) && opacityOf(e) > .9; };
+  // cut: letters that lose only their tail, the "g" of August under the highlight of the line below it
   const underBox = (el) => {
-    let n = 0, hit = 0;
-    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), r = document.createRange();
-    for (let t; (t = w.nextNode()) && n < 400;) for (let i = 0; i < t.length && n < 400; i++) {
-      if (!/[\p{L}\p{N}]/u.test(t.data[i])) continue;
-      r.setStart(t, i); r.setEnd(t, i + 1); const b = r.getBoundingClientRect();
-      if (b.width <= 1) continue;
-      n++;
-      hit += [.35, .55, .75].some(f => {
-        for (const e of document.elementsFromPoint(b.x + b.width / 2, b.y + b.height * f)) { if (el.contains(e) || e.contains(el)) return false; if (solid(e)) return true; }
-        return false;
-      });
+    let n = 0, hit = 0, cut = '';
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), r = document.createRange(), flat = upright(el);
+    for (let t; (t = w.nextNode()) && n < 400;) {
+      const s = getComputedStyle(t.parentElement), k = scaleOf(t.parentElement);
+      const over = (x, y) => { for (const e of document.elementsFromPoint(x, y)) { if (e.contains(t)) return false; if (solid(e)) return true; } return false; };
+      cx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+      for (let i = 0; i < t.length && n < 400; i++) {
+        if (!/[\p{L}\p{N}]/u.test(t.data[i])) continue;
+        r.setStart(t, i); r.setEnd(t, i + 1); const b = r.getBoundingClientRect(), x = b.x + b.width / 2;
+        if (b.width <= 1) continue;
+        n++;
+        if ([.35, .55, .75].some(f => over(x, b.y + b.height * f))) { hit++; continue; }
+        const m = cx.measureText(s.textTransform === 'uppercase' ? t.data[i].toUpperCase() : t.data[i]), tail = m.actualBoundingBoxDescent;
+        if (flat && tail > .12 * parseFloat(s.fontSize) && over(x, b.bottom - (m.fontBoundingBoxDescent - tail * .6) * k)) cut += t.data[i];
+      }
     }
-    return n ? +(hit / n).toFixed(3) : 0;
+    return {under_box: n ? +(hit / n).toFixed(3) : 0, cut};
   };
   const seen = new Set();
   // text blocks: elements that directly own non-empty text nodes
@@ -160,7 +165,7 @@ async (canvasSel) => {
       box: box(r), font_size: +fs.toFixed(2), font_family: fam, stack: s.fontFamily, font_weight: s.fontWeight, color: rgba(s.color), opacity: +opacityOf(el).toFixed(3), blur: +(blurOf(el) * scaleOf(el)).toFixed(2),
       align: s.textAlign, bleed, svg, tracking: (parseFloat(s.letterSpacing) || 0) / parseFloat(s.fontSize), line_height: parseFloat(s.lineHeight) * scaleOf(el) || null, lines: r.height / ((parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2) * scaleOf(el)), overlap_ok: !!el.closest('[data-overlap]'), faint: !!el.closest('[data-faint]'), art: !!el.closest('[data-art]'), clipped: clippedBy(el, r, fs, reach),
       reach: reach && [Math.round(reach.top - cb.top), Math.round(reach.bottom - cb.top)],
-      chars: charBoxes(el), under_box: svg ? 0 : underBox(el),
+      chars: charBoxes(el), ...(svg ? {under_box: 0, cut: ''} : underBox(el)),
       words: txt.split(/\s+/).filter(Boolean).length});
   }
   // words that aren't text in the page: CSS content and form buttons. Read as copy, not measured (see "inside" in design_validation.py)
