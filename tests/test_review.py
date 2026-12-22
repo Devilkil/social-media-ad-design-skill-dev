@@ -86,6 +86,16 @@ class Concepts(unittest.TestCase):
         f.write_text(cards, encoding="utf-8")
         self.assertEqual([x.split()[0] for x in parse_file(f)], ["D1", "D2"])  # one card, one idea
 
+    def test_a_file_name_is_read_not_judged_as_an_idea(self):
+        """Without --file the path itself was the idea, and nothing studied looks like a path: FRESH."""
+        f = T / "review" / "concepts" / "concepts.md"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("- A coffee cup drawn as a battery charging up\n", encoding="utf-8")
+        self.assertRegex(run("concept_check.py", f, "--category", "coffee").stdout, r"WORN  A coffee cup drawn as a battery")
+        gone = run("concept_check.py", f.with_name("concept-cards.md"))
+        self.assertEqual(gone.returncode, 2, gone.stdout)
+        self.assertIn("concept-cards.md", gone.stderr)
+
 
 class Brand(unittest.TestCase):
     def check(self, name, *elements, **memory):

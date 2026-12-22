@@ -302,6 +302,8 @@ def main():
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--embed", action="store_true", help="also match by meaning with local multilingual embeddings, if installed (never downloads)")
     a = ap.parse_args()
+    if not a.file and len(a.concept) == 1 and re.search(r"\.(md|txt)$", a.concept[0].strip(), re.I):
+        a.file = a.concept.pop().strip()  # a path is where the ideas are, not an idea
     concepts = list(a.concept) + (parse_file(Path(a.file)) if a.file else [])
     if not concepts:
         ap.error("give at least one concept, or --file")
