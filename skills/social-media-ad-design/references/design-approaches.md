@@ -106,5 +106,6 @@ One designed colour field, two or three hues, one light, one object. Type is hug
 2. **Edges.** Count the left edges: two are a layout, five are an accident.
 3. **White and black.** The page's and the picture's are the same.
 4. **Take one thing away.** Better? Leave it out.
-5. **The last three posts side by side.** Headline in the same corner, same kind of background, all of it left-aligned? Change the next one.
+5. **The last three posts side by side.** Headline in the same corner, same kind of background or letters, all of it left-aligned, every line one dry sentence with a full stop? Change the next one: a question, only a time or a price, a title without a full stop, or small words because the picture is the headline.
 6. **Between two campaigns you admire, at the same size:** what is smaller, softer or more timid in yours?
+7. **Somebody who didn't make it checks the facts.** Does the picture show the very things the words name? Does each date fall on the right weekday, and what else is that day known for? Does a business of an invented name exist in the same trade? In our ten posts their maker had missed one of each.

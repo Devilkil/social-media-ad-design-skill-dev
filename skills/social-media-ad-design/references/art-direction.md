@@ -124,5 +124,6 @@ Whatever the route, the photo must carry the idea in a 200 px thumbnail.
 - Generic "futuristic" backgrounds, neon gradients, holographic nonsense
 - Product with wrong proportions, size or logo, invented buttons or details
 - Made-up lettering on small things (helmets, labels, papers), two people with the same face, a second picture joined by a hard line, a stranger's hand or shoe at the edge after growing
+- A set-up everybody has seen: a broken stone ledge under a slanted window shadow, coral on hard-lit lilac, cut-outs with a white rim on halftone dots, a thin serif running over the photo's edge (all four from our own posts, named by an independent critic)
 - A real maker's badge or face on a car, phone or shoe
 - **Signs of the wrong community:** the generator gave a Muslim family at Eid bindis and vermilion in the hair. Zoom in on foreheads, hair, wrists, clothes and doorways, and say in the prompt what nobody wears

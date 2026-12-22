@@ -477,6 +477,10 @@ def cmd_design(a):
         print(f"look: {n}")
     for n in ad_rules(job, results, brief):
         print(f"rule: {n}")
+    from claims import dates
+    if when := dates([e["text"] for r in results.values() for f in [(job / r["png"]).with_suffix(".layout.json")] if f.exists()
+                    for e in json.loads(f.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text"]):  # also the ones printed in a picture
+        print(f"date: {'; '.join(when)}. As meant? And does anybody who will see it mourn on that day?")
     print(f"Look at {(looks[0] if len(looks) == 1 else board(looks, job / 'look.png')).as_posix()}{f' (all {len(looks)} at once)' if len(looks) > 1 else ''}, "
           "then run the two-second test on the -200 thumbnails.")
     sys.exit(1 if bad else 0)

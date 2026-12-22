@@ -7,6 +7,7 @@ It can't see a promise made by the picture, or one said in words that aren't lis
 """
 from __future__ import annotations
 
+import datetime
 import re
 import unicodedata
 
@@ -208,3 +209,34 @@ def rules(lines: list[str], brief: str) -> list[dict]:
             if about.search(brief) and not (must and must.search(" ".join(ad))):
                 out[k] = {"rule": k, "words": "", "why": why}
     return list(out.values())
+
+
+_DAYS = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split()
+_MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+_M = r"(?P<m>jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?"
+_D = r"(?P<a>\d{1,2})(?:st|nd|rd|th)?(?: ?(?:[-\u2013]|to|and|&) ?(?P<b>\d{1,2})(?:st|nd|rd|th)?)?"
+_DATES = [re.compile(r"\b(?:(?P<wd>" + "|".join(d[:3] for d in _DAYS) + r")[a-z]*\.?,? )?" + x + r"(?:,? (?P<y>20\d\d))?\b", re.I)
+          for x in (_D + r"(?: of)? " + _M, _M + " " + _D)]
+
+
+def dates(lines: list[str], today: datetime.date | None = None) -> list[str]:
+    """Which weekday the dates in the copy fall on. A festival from Sunday to Tuesday, or a cheerful line on a day people mourn, is easy to miss."""
+    today, out = today or datetime.date.today(), []
+
+    def day(d, y):
+        return datetime.date(y, _MONTHS.index(m["m"][:3].lower()) + 1, int(d))
+    for m in (m for x in lines for rx in _DATES for m in rx.finditer(" ".join(x.split()))):
+        try:  # without a year, the next time that day comes round
+            first = day(m["a"], int(m["y"] or today.year))
+            if not m["y"] and first < today:
+                first = day(m["a"], today.year + 1)
+            last = day(m["b"], first.year) if m["b"] else first
+        except ValueError:
+            out.append(f"\"{m[0]}\" is no date in the calendar")
+            continue
+        a, b = _DAYS[first.weekday()], _DAYS[last.weekday()]
+        if m["wd"] and not a.lower().startswith(m["wd"].lower()):
+            out.append(f"\"{m[0]}\" is wrong: that day is a {a} in {first.year}")
+        elif m["y"] and not m["wd"]:
+            out.append(f"\"{m[0]}\" is a {a}" + (f" to {b}" if last != first else ""))
+    return list(dict.fromkeys(out))

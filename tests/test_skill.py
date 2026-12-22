@@ -365,6 +365,19 @@ class Intelligence(unittest.TestCase):
             with self.subTest(brief):
                 self.assertEqual(bool(compare([ad], brief)["unbacked"]), stopped)
 
+    def test_dates_are_named_by_their_weekday(self):
+        import datetime
+        sys.path.insert(0, str(SCRIPTS))
+        from claims import dates
+        now = datetime.date(2026, 12, 22)
+        said = lambda *x: " | ".join(dates(list(x), now))
+        self.assertIn("is a Sunday to Tuesday", said("Percussion\nfestival, Pune\n14\u201316 Feb 2027"))
+        self.assertIn("is a Thursday", said("TABLE 6\n14 FEB 2019"))
+        self.assertIn("wrong: that day is a Sunday in 2027", said("Sat, 14 February"))
+        self.assertIn("no date", said("30 February 2027"))
+        self.assertIn("is a Friday", said("February 12, 2027"))
+        self.assertEqual(said("Sunday 14 February", "Friday, 12 Feb 2027", "Till 31 December", "In 15 minutes a day.", "May 2027", "From \u20b9150, three days", "2 marigolds, 3 junctions"), "")
+
     def test_invented_offers_are_stopped_and_honest_copy_passes(self):
         sys.path.insert(0, str(SCRIPTS))
         from claims import compare
