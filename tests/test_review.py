@@ -127,5 +127,25 @@ class Copy(unittest.TestCase):
             self.assertIsNotNone(PLACEHOLDER.search(bad), bad)
 
 
+class Tools(unittest.TestCase):
+    def test_marks_belong_to_the_picture_not_the_page(self):
+        """Pins captured signed out can share one shop's link: a rebuilt board gave the first picture the last one's mark."""
+        from PIL import Image
+        rows = []
+        for n, c in enumerate(("#a03020", "#20a050", "#2050a0")):
+            f = T / f"review-pin{n}.png"
+            Image.new("RGB", (120, 150), c).save(f)
+            rows.append({"url": "https://shop.example/", "image": str(f), "title": str(n)})
+        src, out, kept = T / "review-pins.jsonl", T / "review-board", T / "review-kept.jsonl"
+        src.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+        run("reference_board.py", src, "--out", out)
+        run("reference_board.py", "--mark", out, "--inspected", "1", "--shortlist", "2")
+        run("reference_board.py", src, "--out", out)
+        self.assertEqual([r.get("status") for r in jsonl(out / "index.jsonl")], ["inspected", "shortlisted", None])
+        kept.write_text(json.dumps({"url": "https://shop.example/", "image": "https://shop.example/other.jpg", "status": "shortlisted"}) + "\n", encoding="utf-8")
+        run("reference_board.py", "--mark", out, "--shortlist", "2", "--out-jsonl", kept)
+        self.assertEqual(len(jsonl(kept)), 2)  # another board's picture from the same page stays
+
+
 if __name__ == "__main__":
     unittest.main()
