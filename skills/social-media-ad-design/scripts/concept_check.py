@@ -223,6 +223,10 @@ def check(concepts, category, top=5, embed=False, first=()):
         for cat, items, _ in sat:
             for it in items:
                 cov = max(coverage(it, c), coverage(it, c, loose=True) if len(set(tokens(it)) & set(tokens(c))) >= 2 else 0)
+                if cov < 1 and not category:  # every trade's list: a SIM card as a door is not any card on any door, its rarest word must be there
+                    rare = max(tokens(it), key=lambda t: idf.get(t, idf[""]), default="")
+                    if rare not in tokens(c) and not related(rare) & set(tokens(c)):
+                        continue
                 # one word (keyhole, umbrellas) is worn in its own category, not in every other one
                 if cov >= 0.66 and (len(tokens(it)) >= 2 or (category and cov == 1 and len(tokens(it)[0]) > 3 and
                                                                 (len(it.split()) == 1 or it.lower() in c.lower()))):

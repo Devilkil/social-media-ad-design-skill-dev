@@ -344,6 +344,8 @@ class Intelligence(unittest.TestCase):
         self.assertLessEqual(anywhere.count("WORN") / len(anywhere), .06, anywhere)
         from concept_check import check, saturation
         self.assertNotIn("read", [i for _, items, _ in saturation() for i in items])  # an example in brackets, not an idea
+        card = [check([s], None)[0][0]["verdict"] for s in ("The office fridge gets a goodbye card taped to its door, signed by the whole team", "A door cut into a giant SIM card")]
+        self.assertEqual(card, ["FRESH", "WORN"])  # "SIM card as a door" is not any card on any door
         self.assertNotEqual(check(["The back of an auto with its painted saying, because the person stuck behind it has read it forty times"], "transport")[0][0]["verdict"], "WORN")
 
     def test_invented_offers_are_stopped_and_honest_copy_passes(self):
