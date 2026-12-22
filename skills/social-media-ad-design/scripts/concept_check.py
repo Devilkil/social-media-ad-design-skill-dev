@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import KB_DIR, USER_DIR, cli, read_jsonl  # noqa: E402
+from _common import KB_DIR, USER_DIR, cli, read_jsonl, read_words  # noqa: E402
 from pin_search import FILL, SUBJECTS, search, words_of  # noqa: E402
 from semantic import build_idf, cosine, coverage, damp, related, stem, tokens, vector  # noqa: E402
 
@@ -122,7 +122,7 @@ FIRST = re.compile(r"^[\W\d_]*first (?:thought|idea)s?\b[\W\d_]*", re.I)
 
 def first_thoughts(p: Path):
     """The ideas that came first ("First thought: ..." lines, or a "First thoughts" list) and the file without them."""
-    t, first, rest, inside = p.read_text(encoding="utf-8"), [], [], False
+    t, first, rest, inside = read_words(p), [], [], False
     if p.suffix == ".json":
         return [], t
     for line in t.splitlines():

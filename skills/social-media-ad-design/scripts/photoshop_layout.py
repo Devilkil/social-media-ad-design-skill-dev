@@ -112,15 +112,17 @@ def spot(text: str, w: int, h: int) -> list:
 def photo(src: Path, out: Path, fills: list[str], shape: str | None = None, at: float = .5, plain: bool = False) -> tuple[str, Path]:
     """Clean a photograph in Photoshop: fill spots (a generator's logo, a stray object, broken lettering) and grow it to another shape.
     Returns what was done and a picture that shows every spot before and after."""
-    from PIL import Image
+    from PIL import Image, ImageOps
     if not src.is_file():
         raise ValueError(f"picture not found: {src}")
     if out.resolve() == src.resolve():
         raise ValueError("the clean picture needs another name than the original: --name")
-    before = Image.open(src).convert("RGB")
+    before = ImageOps.exif_transpose(Image.open(src)).convert("RGB")  # a phone photo, upright as Photoshop opens it
     w, h = before.size
     spots, grow = [spot(f, w, h) for f in fills], None
     if shape:
+        if not 0 <= at <= 1:
+            raise ValueError(f"--at is between 0 (top or left) and 1 (bottom or right), not {at:g}: outside that the picture would be cut")
         a, b = parse_format(shape)
         W, H = (w, round(w * b / a)) if w * b >= h * a else (round(h * a / b), h)
         grow = [W, H, round((W - w) * at), round((H - h) * at)] if (W, H) != (w, h) else None
@@ -223,6 +225,11 @@ def sizes(psd: Path) -> list[str]:
     return sizes_for(psd, [psd], []) if SIZE_IN_NAME.search(psd.stem) else ["{w:.0f}x{h:.0f}".format(**load(psd.resolve())[0])]
 
 
+def part(text: str, a: int, b: int) -> str:
+    """Photoshop counts an emoji as two letters, Python as one."""
+    return text.encode("utf-16-le")[2 * a:2 * b].decode("utf-16-le", "ignore")
+
+
 def role_of(name: str, groups: list[str]) -> str:
     """'headline-1 | sold out' is a headline; a text layer in a group called 'logo' belongs to the logo."""
     for n in [name, *reversed(groups)]:
@@ -293,7 +300,7 @@ def page(psd: Path, fmt: str, out: Path) -> Path:
             c, px = big["color"] or [0, 0, 0], big["size"] / k
             say = " ".join((l["text"].upper() if big["caps"] else l["text"]).split())
             line = (big["leading"] or big["size"] * 1.2) / k
-            e = {"kind": "text", "id": i, "parent": None, "role": role, "text": say[:200], "box": b, "font_size": round(px, 2), "font_family": big["family"],
+            e = {"kind": "text", "id": i, "parent": None, "role": role, "text": say, "box": b, "font_size": round(px, 2), "font_family": big["family"],
                  "stack": big["family"], "font_weight": str(weight_of(big["style"])), "color": f"rgba({c[0]}, {c[1]}, {c[2]}, 1)", "opacity": l["opacity"], "blur": 0,
                  "align": l.get("align", "left"), "bleed": "bleed" in tags, "svg": False, "tracking": big["tracking"], "line_height": round(line, 2),
                  "lines": max(l["text"].strip().count("\n") + 1, round(b["h"] / line)), "overlap_ok": "overlap" in tags, "art": "art" in tags, "clipped": bool(l.get("cut")),
@@ -313,8 +320,8 @@ def page(psd: Path, fmt: str, out: Path) -> Path:
             if inside:
                 texts.append((e, l.get("mark", 255), big["size"], xs, ys))
             for r in l["runs"]:  # smaller words inside the same layer are checked for size on their own
-                if r["size"] < big["size"] * .97 and l["text"][r["from"]:r["to"]].strip():
-                    elements.append({**e, "id": f"{i}.{r['from']}", "parent": i, "text": " ".join(l["text"][r["from"]:r["to"]].split()), "font_size": round(r["size"] / k, 2), "words": 0})
+                if r["size"] < big["size"] * .97 and part(l["text"], r["from"], r["to"]).strip():
+                    elements.append({**e, "id": f"{i}.{r['from']}", "parent": i, "text": " ".join(part(l["text"], r["from"], r["to"]).split()), "font_size": round(r["size"] / k, 2), "words": 0})
         elif l["kind"] == "image":
             images.append({"src": l["name"], "box": b})
             if isinstance(l.get("scale"), list):
@@ -324,7 +331,7 @@ def page(psd: Path, fmt: str, out: Path) -> Path:
             for n, line in enumerate((l.get("words") or "").splitlines()):  # what it says is copy too, but its letters can't be measured here
                 size_in, _, say = line.partition("\t")
                 if say.strip() and not any(e.get("inside") and e["text"] == say.strip() for e in elements):
-                    elements.append({"kind": "text", "id": f"{i}.in{n}", "parent": None, "role": role, "text": say.strip()[:200], "box": b, "art": "art" in tags, "inside": l["name"],
+                    elements.append({"kind": "text", "id": f"{i}.in{n}", "parent": None, "role": role, "text": say.strip(), "box": b, "art": "art" in tags, "inside": l["name"],
                                      "font_size": round(float(size_in) * max(l.get("scale") or [1]) / k, 2), "words": 0})
         if role and not any(role_of(g, []) == role for g in groups):  # the group stands for its parts
             elements.append({"kind": "role", "role": role, "box": b, "bleed": "bleed" in tags})

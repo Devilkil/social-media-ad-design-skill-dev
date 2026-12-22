@@ -27,6 +27,7 @@ Professional and Advanced also need review (3 and 6 reviewers). To drop a design
 from __future__ import annotations
 
 import argparse
+import contextlib
 import base64
 import hashlib
 import json
@@ -38,7 +39,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import USER_DIR, cli, expand, read_jsonl  # noqa: E402
+from _common import SIZE_IN_NAME, USER_DIR, cli, expand, read_jsonl, read_words, write_whole  # noqa: E402
 
 DEPTH_BUDGET = {"fast": {"tools": 15}, "professional": {"tools": 35}, "advanced": {"tools": 80}}
 
@@ -58,18 +59,34 @@ def receipts(job: Path) -> dict:
         raise ValueError(f"{f} is damaged: delete it and run the checks again") from None
 
 
-def save(job: Path, kind: str, data: dict):
-    r = receipts(job)
-    r[kind] = {**data, "at": round(time.time())}
+def save(job: Path, kind: str, data):
+    """data: the new receipt, or a function that makes it from the one before. One writer at a time, so calls made side by side all count."""
     job.mkdir(parents=True, exist_ok=True)
-    tmp = job / "checks.json.tmp"
-    tmp.write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
-    os.replace(tmp, job / "checks.json")
+    lock, t0 = job / "checks.lock", time.time()
+    while True:
+        try:
+            os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+            break
+        except (FileExistsError, PermissionError):  # Windows reports a lock being deleted as PermissionError
+            with contextlib.suppress(OSError):
+                if time.time() - lock.stat().st_mtime > 10:  # writing takes milliseconds: this run was stopped halfway
+                    lock.unlink()
+            if time.time() - t0 > 20:
+                raise ValueError(f"can't write to {job.as_posix()}: {lock.name if lock.exists() else 'the folder'} is locked") from None
+            time.sleep(.03)
+    try:
+        r = receipts(job)
+        r[kind] = {**(data(r.get(kind, {})) if callable(data) else data), "at": round(time.time())}
+        write_whole(job / "checks.json", json.dumps(r, ensure_ascii=False, indent=1))
+    finally:
+        lock.unlink(missing_ok=True)
 
 
 def cmd_concepts(a):
     import concept_check
     job, began = Path(a.job), receipts(Path(a.job)).get("start", {})
+    if not a.file and len(a.concepts) == 1 and re.search(r"\.(md|txt)$", a.concepts[0].strip(), re.I):
+        a.file = a.concepts.pop().strip()  # a path is where the ideas are, not an idea
     file = Path(a.file) if a.file else None if a.concepts else job / "concepts" / "concepts.md"
     if file and not a.file and not file.is_file():
         raise ValueError(f"no concepts: write {file.as_posix()}, or give --file or the concepts as arguments, one plain sentence each")
@@ -150,12 +167,15 @@ def same_picture(a: Path, b: Path) -> bool:
     return d.resize((max(1, size[0] // 8), max(1, size[1] // 8)), Image.BOX).getextrema()[1] <= 16
 
 
+PICTURES = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".tif", ".tiff", ".bmp", ".avif")
+
+
 def strays(job: Path, checked: set) -> list[str]:
     """Pictures in exports/ that are neither a checked design nor a copy of one: easy to publish by mistake."""
     out, done = [], [job / p for p in checked if (job / p).is_file()]
     for f in sorted((job / "exports").rglob("*")):
         own = re.search(r"-(200|strip|art)$", f.stem) or "photoshop" in f.relative_to(job / "exports").parts[:-1]
-        if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") and not own and rel(f, job) not in checked and not any(same_picture(f, d) for d in done):
+        if f.suffix.lower() in PICTURES and not own and rel(f, job) not in checked and not any(same_picture(f, d) for d in done):
             out.append(rel(f, job))
     return out
 
@@ -215,6 +235,11 @@ def find_brief(job: Path) -> Path | None:
     return next((f for f in (job / "research" / "brief.md", job / "brief.md") if f.is_file()), None)
 
 
+def brief_of(job: Path) -> str:
+    bf = find_brief(job)
+    return read_words(bf) if bf else ""
+
+
 def live(job: Path, files: dict) -> dict:
     """Design receipts whose source file still exists."""
     return {k: r for k, r in files.items() if r.get("src") and (job / r["src"]).is_file()}
@@ -249,28 +274,33 @@ def board(pictures: list[Path], out: Path) -> Path:
 
 def drawn(job: Path) -> list[Path]:
     """The designs of a job: every .html, and every .psd that wasn't built from one."""
-    return [f for f in sorted((job / "designs").glob("*")) if f.suffix == ".html" or (psd(f) and not f.with_suffix(".html").exists())]
+    return [f for f in sorted((job / "designs").glob("*")) if f.suffix.lower() in (".html", ".htm") or (psd(f) and not f.with_suffix(".html").exists())]
 
 
 def cmd_photo(a):
     """Clean a photograph in Photoshop before it goes into the ad."""
     import photoshop_layout
-    src = Path(a.picture)
-    out = Path(a.job) / "assets" / f"{a.name or src.stem}.png"
+    job, src = Path(a.job), Path(a.picture)
+    out = job / "assets" / f"{a.name or src.stem}.png"
+    known = receipts(job).get("photos", {})
+    if out.exists() and not a.name and known.get(out.name, {}).get("from") != src.resolve().as_posix():
+        raise ValueError(f"{out.as_posix()} is another picture: call the clean one something else with --name")
     said, seen = photoshop_layout.photo(src, out, a.fill or [], a.grow, a.at, a.plain)
-    print(f"{said}\nsaved {out.as_posix()}. Look at {seen.as_posix()} (before left, after right).\n"
-          "If a generator made this picture, say so in the delivery note, and set the platform's AI label when it is posted.")
+    ai = "corner" in (a.fill or []) or (src.resolve().parent == out.resolve().parent and known.get(src.name, {}).get("ai", False))
+    save(job, "photos", lambda was: {**was, out.name: {"from": src.resolve().as_posix(), "ai": ai}})
+    print(f"{said}\nsaved {out.as_posix()}. Look at {seen.as_posix()} (before left, after right).")
 
 
 def undrawn(job: Path) -> list[Path]:
     """Photoshop scripts to draw: newer than their PSD (or than every PSD, when one script draws several), or a picture or shared script they name is."""
     d = job / "designs"
     parts = [p for folder in (d, job / "assets") if folder.is_dir() for p in folder.iterdir() if p.is_file() and p.suffix != ".psd"]
-    out, code = [], {f: f.read_text(encoding="utf-8", errors="replace") for f in sorted(d.glob("*.jsx"))}
+    out, code, every = [], {f: f.read_text(encoding="utf-8", errors="replace") for f in sorted(d.glob("*.jsx"))}, list(d.glob("*.psd"))
+    several = [p for p in every if not p.with_suffix(".jsx").exists()] or every  # a PSD with a script of its own says nothing about the others
     for f in code:
         if any(f.name in c for other, c in code.items() if other != f):
             continue  # shared by the others; draws nothing itself
-        made = [f.with_suffix(".psd")] if f.with_suffix(".psd").exists() else list(d.glob("*.psd"))
+        made = [f.with_suffix(".psd")] if f.with_suffix(".psd").exists() else several
         if not made or max(p.stat().st_mtime for p in parts if p == f or p.name in code[f]) > max(p.stat().st_mtime for p in made):
             out.append(f)
     return out
@@ -299,13 +329,14 @@ def cmd_design(a):
         raise ValueError(f"give the design itself, .html or .psd, not {', '.join(odd[:4])}: a picture can't be checked for its text")
     out.mkdir(parents=True, exist_ok=True)
     old = live(job, receipts(job).get("design", {}).get("files", {}))
-    bf = find_brief(job)
-    brief = bf.read_text(encoding="utf-8") if bf else ""
+    brief = brief_of(job)
     todo, results = [], {}
     taken = {r["png"]: r["src"] for r in old.values()}
     for f in files:
-        for fmt in sizes(f) if psd(f) else sizes_for(f, files, asked):
-            src = rel(f, job)
+        src = rel(f, job)
+        was = [] if asked or psd(f) else [k.rsplit("@", 1)[1] for k, r in old.items() if r["src"] == src and "#" not in k]
+        fmts = sizes(f) if psd(f) else sizes_for(f, files, asked or ([] if SIZE_IN_NAME.search(f.stem) else was))
+        for fmt in dict.fromkeys([*fmts, *was]):  # every size this page was checked at before
             key, target = f"{src}@{fmt}", rel(out / f"{export_stem(f.stem, fmt)}.png", job)
             if taken.setdefault(target, src) != src:
                 raise ValueError(f"{src} and {taken[target]} would both export {target}: rename one")
@@ -379,7 +410,8 @@ def cmd_design(a):
                   "\"To confirm with the client\" and tell the user")
         if c["numbers"]:
             print(f"   number not in the brief, make sure it's true: {', '.join(c['numbers'])}")
-    save(job, "design", {"files": {**old, **results}})
+    redrawn = {r["src"] for r in results.values() if psd(Path(r["src"]))}
+    save(job, "design", lambda was: {"files": {**{k: r for k, r in live(job, was.get("files", {})).items() if r["src"] not in redrawn}, **results}})
     for n in dict.fromkeys(n for r in results.values() for n in repeats(job, job / r["png"])):
         print(f"look: {n}")
     for n in ad_rules(job, results, brief):
@@ -401,10 +433,10 @@ def cmd_read(a):
         files = {k: r for k, r in files.items() if names[k] & {Path(d).name for d in a.design}}
     if len(a.said.strip()) < 8:
         raise ValueError("write what the reader said the ad means, in their words")
-    seen = receipts(job).get("read", {}).get("designs", {})
+    seen = {}
     for k, r in files.items():
         seen[k] = {"sig": signature(job / r["png"]), "said": a.said, "understood": a.understood == "yes", "by": a.by}
-    save(job, "read", {"designs": seen})
+    save(job, "read", lambda was: {"designs": {**was.get("designs", {}), **seen}})
     print(f"recorded for {len(files)} design(s)" + ("" if a.understood == "yes" else ": not understood, simplify before delivery"))
 
 
@@ -416,9 +448,10 @@ def cmd_review(a):
             raise ValueError(f"write --by as reviewer=score from 1 to 10, e.g. cd=8,ad=7,audience=9. Reviewers: {', '.join(REVIEWERS)}")
         scores[k.strip()] = float(v)
     job = Path(a.job)
-    was = receipts(job).get("review", {})
     sigs = {k: signature(job / r["png"]) for k, r in live(job, receipts(job).get("design", {}).get("files", {})).items() if (job / r["png"]).is_file()}
-    save(job, "review", {"scores": {**was.get("scores", {}), **scores}, "blocker": a.blocker or "", "saw": sigs})  # after a fix, only the areas that changed run again
+    raised = [{"by": list(scores), "what": a.blocker}] if a.blocker else []
+    save(job, "review", lambda was: {"scores": {**was.get("scores", {}), **scores}, "saw": sigs,
+                                     "blockers": [b for b in was.get("blockers", []) if not set(b["by"]) & set(scores)] + raised})  # after a fix, only the areas that changed run again
     print("recorded " + ", ".join(f"{REVIEWERS[k]} {v:g}" for k, v in scores.items()))
 
 
@@ -430,8 +463,21 @@ def cmd_budget(a):
         b["tools"] = a.tools
     if a.tokens:
         b["tokens"] = a.tokens
-    save(Path(a.job), "budget", {"depth": a.depth or "", **b})
+    if getattr(a, "revision", False):
+        b["revision"] = True
+    save(Path(a.job), "budget", {"depth": a.depth, **b} if a.depth else lambda was: {"depth": "", **was, **b})  # more calls don't cancel the reviews
     print(f"budget: {b}")
+
+
+def photoshop_here() -> bool:
+    """Windows only: the way to a Mac's Photoshop is written but was never tried, so there it has to be asked for."""
+    if os.environ.get("SMAD_PHOTOSHOP") == "off" or sys.platform != "win32":
+        return False
+    import winreg
+    with contextlib.suppress(OSError):
+        winreg.CloseKey(winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, "Photoshop.Application"))
+        return True
+    return False
 
 
 def cmd_start(a):
@@ -449,12 +495,14 @@ def cmd_start(a):
             brand_memory.cmd_brief(argparse.Namespace(brand=a.brand, last=5))
         else:
             print(f"No memory of {a.brand} yet. Save what can never change: brand_memory.py init")
-    offer = re.search(r"\boffers?\b|discount|\bsale\b|\bfree\b|\d\s*% off", bf.read_text(encoding="utf-8", errors="replace") if bf else "", re.I)
+    offer = re.search(r"\boffers?\b|discount|\bsale\b|\bfree\b|\d\s*% off", brief_of(job), re.I)
     print(concept_check.sheet(a.category, a.like or "", bool(offer)))
     log = USER_DIR / "job-log.md"
     past = [x.split("|")[-1].strip() for x in log.read_text(encoding="utf-8", errors="replace").replace("\0", "").splitlines() if x.count("|") >= 2][-5:] if log.exists() else []
     if past:
         print("Your last jobs, so use another medium and viewpoint: " + " / ".join(textwrap.shorten(x, 80, placeholder="…") for x in past))
+    if photoshop_here():
+        print("Photoshop is on this computer: build the ad there, in layers (references/editable-output.md §1), unless the user wants HTML.")
     print((Path(__file__).resolve().parent.parent / "templates" / "idea-sheet.md").read_text(encoding="utf-8").strip().replace("<job>", job.as_posix()))
     save(job, "start", {"category": a.category, "like": a.like or "", "began": receipts(job).get("start", {}).get("began") or time.time()})
 
@@ -494,7 +542,9 @@ def cmd_gate(a):
     r = receipts(job)
     problems, notes = [], []
     c = r.get("concepts")
-    if not c:
+    if not c and r.get("budget", {}).get("revision"):
+        notes.append("the idea wasn't checked: this job revises an ad that existed before")
+    elif not c:
         problems.append("concept check not run (check.py concepts)")
     else:
         if "UNCHECKED" in c["verdicts"]:
@@ -510,7 +560,7 @@ def cmd_gate(a):
     if not now:
         problems.append("designs not checked (check.py design)")
     reads = r.get("read", {}).get("designs", {})
-    unread, stale, own = [], [], []
+    unread, stale, own, brief = [], [], [], brief_of(job)
     for k, d in now.items():
         png = job / d["png"]
         if d["hash"] != digest(job / d["src"], d["deps"]) or not png.is_file() or file_hash(png) != d["png_hash"]:
@@ -518,9 +568,8 @@ def cmd_gate(a):
             continue
         if d["state"] == "FAIL":
             problems.append(f"{k} failed validation or slop (fix it, or delete the file if it was dropped)")
-        bf = find_brief(job)
-        for m in claims(png, bf.read_text(encoding="utf-8") if bf else "")["unbacked"]:
-            problems.append(f"{k} claims \"{m}\", which isn't in {'the brief' if bf else 'a brief (save the request as research/brief.md)'}")
+        for m in claims(png, brief)["unbacked"]:
+            problems.append(f"{k} claims \"{m}\", which isn't in {'the brief' if find_brief(job) else 'a brief (save the request as research/brief.md)'}")
         rd = reads.get(k)
         if not rd:
             unread.append(k)
@@ -530,18 +579,25 @@ def cmd_gate(a):
             problems.append(f"two-second test: {k} not understood")
         elif rd["by"] == "self":
             own.append(k)
-    bf = find_brief(job)
-    notes += [f"rule: {n}" for n in ad_rules(job, now, bf.read_text(encoding="utf-8") if bf else "")]
+    notes += [f"rule: {n}" for n in ad_rules(job, now, brief)]
     if unread:
         problems.append(f"two-second test not recorded for {named(unread)} (check.py read)")
     if stale:
         problems.append(f"{named(stale)} looks different since the two-second test: run it again")
+    made = "".join(f.read_text(encoding="utf-8", errors="replace") for f in (job / "designs").glob("*") if f.suffix.lower() in (".jsx", ".html", ".htm"))
+    ai = [n for n, p in r.get("photos", {}).items() if isinstance(p, dict) and p.get("ai") and n in made]
+    if ai:
+        notes.append(f"made by AI: {', '.join(ai)}. Say so in the delivery note, and set the platform's AI label when it is posted")
     if own:
         notes.append(f"two-second test of {named(own)} was done by the maker, not an independent reader")
     checked = {d["src"] for d in now.values()}
     skipped = [f.name for f in drawn(job) if rel(f, job) not in checked]
     if skipped:
         problems.append(f"never checked: {', '.join(skipped)} (check it, or delete or move it if it was dropped)")
+    deeper = [rel(f, job) for f in sorted((job / "designs").glob("*/**/*")) if f.suffix.lower() in (".html", ".htm", ".psd", ".psb") and rel(f, job) not in checked]
+    other = [rel(f, job) for f in sorted((job / "exports").rglob("*")) if f.is_file() and "photoshop" not in f.parts and f.suffix.lower() not in (*PICTURES, ".json", ".html")]
+    if deeper or other:
+        notes.append(f"no check has looked at {', '.join((deeper + other)[:4])}{' …' if len(deeper + other) > 4 else ''}: don't deliver it as checked")
     extra = strays(job, {d["png"] for d in now.values()}) if now else []
     old = [f for f in extra if f in {d.get("png") for d in files.values()}]
     if old:
@@ -563,8 +619,7 @@ def cmd_gate(a):
               and not (rv.get("saw", {}).get(k) and looks_same(rv["saw"][k], signature(job / d["png"])))]
     if unseen:
         problems.append(f"no reviewer has seen the current {named(unseen)}: rerun the reviewers whose area changed (check.py review)")
-    if rv.get("blocker"):
-        problems.append(f"reviewer blocker: {rv['blocker']}")
+    problems += [f"reviewer blocker: {b['what']} (fix it, then review again by {', '.join(REVIEWERS[x] for x in b['by'])})" for b in rv.get("blockers", [])]
     b = r.get("budget")
     if a.tools is not None:
         log_calls(job, a.tools)
@@ -589,6 +644,8 @@ def cmd_gate(a):
     print(("PASS" if not problems else "FAIL") + f"  {job}")
     for p in problems:
         print(f"   missing/failed: {p}")
+    if late := undrawn(job):
+        notes.append(f"changed since it was last drawn: {', '.join(f.name for f in late[:4])}. If the change belongs in the ad, run check.py design again")
     for n in notes:
         print(f"   note: {n}")
     sys.exit(1 if problems else 0)
@@ -608,6 +665,7 @@ def main():
     r.add_argument("--design", action="append", help="only this file (repeatable); default: every checked design")
     v = s.add_parser("review"); v.add_argument("job"); v.add_argument("--by", required=True, help="cd=8,ad=7,audience=9"); v.add_argument("--blocker")
     b = s.add_parser("budget"); b.add_argument("job"); b.add_argument("--depth", choices=list(DEPTH_BUDGET)); b.add_argument("--tools", type=int); b.add_argument("--tokens", type=int)
+    b.add_argument("--revision", action="store_true", help="a new version or format of an ad that exists: no idea check")
     t = s.add_parser("start"); t.add_argument("job"); t.add_argument("--depth", choices=list(DEPTH_BUDGET)); t.add_argument("--category", required=True, help="the trade: coffee, real estate, term insurance")
     t.add_argument("--like", help="the human situation in one sentence"); t.add_argument("--brand", help="a returning client"); t.add_argument("--tools", type=int); t.add_argument("--tokens", type=int)
     g = s.add_parser("gate"); g.add_argument("job"); g.add_argument("--tools", type=int, help="tool calls made in this job so far"); g.add_argument("--accept-unmeasured", action="store_true"); g.add_argument("--accept-worn", action="store_true", help="keep a WORN idea on purpose; say why to the user")

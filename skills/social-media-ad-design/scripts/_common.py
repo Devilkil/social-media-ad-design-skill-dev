@@ -204,6 +204,15 @@ def scripts_in(text: str) -> set[str]:
     return {unicodedata.name(ch, "?").split()[0].title() for ch in text or "" if ch.isalpha()}
 
 
+def read_words(path) -> str:
+    """A text somebody saved in any editor. Another encoding is named, not guessed: a wrong guess turns ₹ into other letters."""
+    raw = Path(path).read_bytes()
+    try:
+        return raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig").replace("\r\n", "\n")
+    except UnicodeDecodeError:
+        raise ValueError(f"{path} isn't saved as UTF-8: open it and save it again with that encoding") from None
+
+
 def write_whole(path, data) -> None:
     """Write a file in one step, so a crash or a full disk leaves the old version and never half a file."""
     path = Path(path)
