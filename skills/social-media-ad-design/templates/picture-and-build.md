@@ -30,6 +30,7 @@ BUILD in Photoshop, one script per format. The size is in the name: designs/<dir
     grain(4);
   });
 x, y is where the letters begin, measured. text() also takes fit: 952 (letters exactly that wide), rotate, box: [w, h], base: true (y is the line the letters stand on), onto: [[x, y] × 4] (painted on a road or wall in perspective: the four corners, clockwise from the top left), worn: 40 (old paint), blend: "multiply" (ink on paper). Names begin with headline, body, cta, logo, product, legal or price where one fits, and end with [bleed], [overlap] or [faint] where a crop, a touch or vanishing letters are meant.
+Shapes: shape("logo | rivets", [R(80, 80, 200, 90, 12), O(300, 80, 90, 90)], "#0b3d26") draws rectangles, ovals or SVG path data as one layer; rect and oval are its short forms. image(name, file, x, y, w, h) is cropped to fill that box; without h it keeps its height; {show: [x, y, w, h]} as the last argument lets only that part of the ad show it. group("name", function () { ... }) makes a folder.
 Typeface: find_fonts.py "₹349 Mitti", beside check.py, lists installed families with every letter you need and the names to write.
 [html]
 - The generator's logo: Flow and Gemini print it a sixth of the short side in from the right and the bottom. Without Photoshop, place the picture so that it falls outside the canvas, or generate again.
