@@ -300,3 +300,34 @@ class Figma(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Comparison(unittest.TestCase):
+    """benchmark/compare.py: several makers, a new order on every sheet, people and AI judges kept apart."""
+
+    def test_the_right_maker_wins_whatever_the_order_and_people_are_counted_apart(self):
+        tool, run = ROOT / "benchmark" / "compare.py", T / "comparison"
+        go = lambda *a: subprocess.run([sys.executable, str(tool), *map(str, a)], capture_output=True, text=True, encoding="utf-8")
+        for b in ("001", "002"):
+            (run / b).mkdir(parents=True)
+            for m, c in (("new", "#0a0"), ("old", "#a00"), ("none", "#00a")):
+                Image.new("RGB", (108, 135), c).save(run / b / f"{m}.png")
+            (run / b / "new.json").write_text('{"tokens": 1000, "calls": 10, "seconds": 60}', encoding="utf-8")
+        self.assertIn("2 briefs, 3 sheets", go("make", run, "--sheets", 3).stdout)
+        key = json.loads((run / "key.json").read_text(encoding="utf-8"))
+        self.assertEqual(len({tuple(o) for o in key["001"].values()}), 3)
+        for b in key:
+            (run / b / "votes").mkdir()
+            for s, order in key[b].items():  # AI judges put new first; the one person puts it last
+                ai, person = ["new", "old", "none"], ["none", "old", "new"]
+                for kind, taste in (("ai", ai), ("person", person)):
+                    v = {"judge": f"{kind}{s}", "kind": kind, "sheet": int(s), "order": [order.index(m) + 1 for m in taste]}
+                    (run / b / "votes" / f"{kind}{s}.json").write_text(json.dumps(v), encoding="utf-8")
+        (run / "001" / "votes" / "half.json").write_text('{"judge": "x", "kind": "ai", "sheet": 1, "order": [1, 2]}', encoding="utf-8")
+        out = go("score", run).stdout
+        ai, person = out.split("People:")
+        self.assertIn("| new | 1.00 | 6 | 0 |", ai)
+        self.assertIn("| new | 3.00 | 0 | 6 |", person)
+        self.assertIn("new 2 : 0 old", ai)
+        self.assertIn("left out, not a full ranking", out)
+        self.assertIn("| new | 2 | 1,000 | 10 | 1.0 |", out)

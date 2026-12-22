@@ -12,3 +12,14 @@ The question: does the skill make better ads than the same agent without it?
 - Same brief text, model and time budget for both sides.
 - Judges never see the maker's explanation, file names or scores.
 - Report every result, including losses. Agent judges share the makers' model and may share their taste; people break the tie.
+
+## Several makers at once
+For a release: the last stable version, the version before the work, the new one, the same model without a skill, and another skill for the same task. `compare.py` does what `blind.py` does, for any number of makers.
+
+1. **Briefs** come from the held-out set of [briefs-100.md](briefs-100.md), one per job, drawn by chance.
+2. **Every maker gets the same:** model, brief, client photographs, renderer, and a limit of 30 tool calls. No picture generator, no Photoshop, no web. They differ in one sentence of the task: which skill folder to follow, or none.
+3. `python3 benchmark/compare.py make <run> --sheets <judges>` writes a sheet per judge, each in another random order.
+4. **Judges** see one sheet per brief and the brief. They order the ads from best to weakest and name the weakest thing in each. AI judges come from two different models. People vote on a page with the same sheets.
+5. `python3 benchmark/compare.py score <run>` counts AI judges and people in separate tables, and a brief once per pair, however many judges looked at it.
+
+**What counts as a win:** with four briefs nothing is proved. Say how often chance would do the same (`score` prints it), and publish every ad, also the ones that lost.
