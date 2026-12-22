@@ -96,23 +96,35 @@ def cmd_concepts(a):
         raise ValueError("no concepts: give --file or the concepts as arguments, one plain sentence each")
     first = concept_check.first_thoughts(file)[0] if file else []
     res, n, cats = concept_check.check(cs, category, first=first)
+    ready, shown = not {"WORN", "UNCHECKED"} & {r["verdict"] for r in res}, receipts(job).get("concepts", {}).get("page", False)
     for i, r in enumerate(res, 1):
         near = r["nearest"][0] if r["nearest"] else None
-        extra = f"  nearest {near['score']}: {near['note'][:70]}" if r["verdict"] != "FRESH" and near and near["score"] > .3 else ""
+        extra = f"  nearest {near['score']}: {near['note'][:110]}" if r["verdict"] != "FRESH" and near and near["score"] > .3 else ""
         worn = f"  worn: {r['worn_executions'][0]['execution']}" if r["worn_executions"] else ""
         again = f"  <- your first thought, so every AI's: {r['first_thought'][0][:60]}" if r["first_thought"] else ""
         if r["verdict"] == "UNCHECKED":
             worn, extra = "  <- write it as one plain English sentence, so there is something to compare", ""
         print(f"{i}. {r['verdict']:8} {r['concept'][:70]}{worn}{again}{extra}")
     save(job, "concepts", {"count": len(cs), "verdicts": [r["verdict"] for r in res], "compared": n,
-                           "file": rel(file, job) if file else None, "texts": cs if file else None})
-    print(f"compared with {n} ads{f' and {len(first)} first thoughts' if first else ''}. Replace WORN. FAMILIAR: if the ad named really works the same way, change the mechanism.")
+                           "file": rel(file, job) if file else None, "texts": cs if file else None, "page": shown or ready})
+    print(f"compared with {n} ads{f' and {len(first)} first thought(s)' if first else ''}." + (" Replace WORN." if any(r["verdict"] == "WORN" for r in res) else "")
+          + (" FAMILIAR: if the ad after \"nearest\" works the same way, change the mechanism; if it only shares words, keep the idea." if any(r["verdict"] == "FAMILIAR" for r in res) else ""))
     if concept_check.no_row(category, cats):
         print("note: " + concept_check.no_row(category, cats))
     if began and file and file.stat().st_mtime < began["began"] + 2:
         print("note: these ideas were written before the start page could be read. Read it, then write them again or say why they stand.")
     elif began and not first:
         print("note: no \"First thought:\" lines, so nobody checked that these aren't the ideas every AI has first.")
+    if ready and not shown:
+        print("\n" + picture_and_build())
+
+
+def picture_and_build() -> str:
+    """What a job needs once its idea stands, printed then and once: fresh agents opened no page of references/, or seven."""
+    skill = Path(__file__).resolve().parent.parent
+    t = (skill / "templates" / "picture-and-build.md").read_text(encoding="utf-8").strip()
+    t = re.sub(r"\[photoshop\]\n(.*?)\[html\]\n(.*?)\[end\]\n", lambda m: m[1 if photoshop_here() == "open" else 2], t, flags=re.S)
+    return t.replace("<SKILL>", skill.as_posix())
 
 
 def rel(p: Path, job: Path) -> str:
@@ -288,7 +300,7 @@ def cmd_photo(a):
     said, seen = photoshop_layout.photo(src, out, a.fill or [], a.grow, a.at, a.plain)
     ai = "corner" in (a.fill or []) or (src.resolve().parent == out.resolve().parent and known.get(src.name, {}).get("ai", False))
     save(job, "photos", lambda was: {**was, out.name: {"from": src.resolve().as_posix(), "ai": ai}})
-    print(f"{said}\nsaved {out.as_posix()}. Look at {seen.as_posix()} (before left, after right).")
+    print(f"{said}\nsaved {out.as_posix()}. Look at {seen.as_posix()} ({'before left, after right' if a.fill else ''}{'; ' if a.fill and a.grow else ''}{'the grown picture, and larger what is new' if a.grow else ''}).")
 
 
 def undrawn(job: Path) -> list[Path]:
@@ -401,8 +413,8 @@ def cmd_design(a):
         bad += fail
         print(f"{'FAIL' if fail else 'PASS'} {key}  {r['errors']}E {r['warnings']}W slop {r['slop']}  thumb {png.stem}-200.png"
               + ("  (unchanged, reused)" if reused else ""))
-        for i in r["issues"]:
-            print(f"   {i}")
+        for i in r["issues"]:  # a layer carries its mark in its name
+            print("   " + (re.sub(r"\bdata-(bleed|overlap|art)\b", r"[\1] in the layer's name", i.replace('no element marked data-role="logo"', 'no layer called "logo | ..."')) if psd(Path(r["src"])) else i))
         for n in r["slop_notes"]:
             print(f"   slop: {n}")
         if c["unbacked"]:
@@ -467,6 +479,8 @@ def cmd_budget(a):
         b["revision"] = True
     save(Path(a.job), "budget", {"depth": a.depth, **b} if a.depth else lambda was: {"depth": "", **was, **b})  # more calls don't cancel the reviews
     print(f"budget: {b}")
+    if b.get("revision"):
+        print(picture_and_build())
 
 
 def photoshop_here() -> str:
@@ -480,7 +494,7 @@ def photoshop_here() -> str:
         return ""
     from photoshop_layout import in_photoshop
     try:
-        in_photoshop("1", 5)
+        in_photoshop("1", 5, wait=0)
     except ValueError as e:
         return "closed" if "isn't open" in str(e) else "open"  # busy, or a dialog waits for an answer
     return "open"
@@ -500,7 +514,8 @@ def cmd_start(a):
         if brand_memory.path(a.brand).exists():
             brand_memory.cmd_brief(argparse.Namespace(brand=a.brand, last=5))
         else:
-            print(f"No memory of {a.brand} yet. Save what can never change: brand_memory.py init")
+            print(f"No memory of {a.brand} yet. Once the user approves the ad, save what can never change: brand_memory.py init \"{a.brand}\" "
+                  "--colours \"#b01f1b red\" --fonts \"...\" --voice \"...\" --avoid \"...\" --logo path")
     offer = re.search(r"\boffers?\b|discount|\bsale\b|\bfree\b|\d\s*% off", brief_of(job), re.I)
     print(concept_check.sheet(a.category, a.like or "", bool(offer)))
     log = USER_DIR / "job-log.md"

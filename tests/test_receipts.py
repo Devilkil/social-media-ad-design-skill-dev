@@ -180,6 +180,35 @@ class Files(unittest.TestCase):
         self.assertRegex(run("check.py", "concepts", job, f, "--category", "coffee").stdout, r"WORN +A coffee cup")
 
 
+class NextPage(unittest.TestCase):
+    """A fresh agent read seven pages of references/ one by one; now the check that ends a step brings what the next one needs."""
+    def test_the_page_for_picture_and_build_comes_once_and_only_when_the_idea_stands(self):
+        job = T / "rv-page"
+        worn = run("check.py", "concepts", job, "A coffee cup drawn as a battery charging up", "--category", "coffee").stdout
+        self.assertIn("Replace WORN", worn)
+        self.assertNotIn("BUILD in", worn)
+        idea = "A grey umbrella stand is bolted to the floor of a dry desert petrol station"
+        fresh = run("check.py", "concepts", job, idea, "--category", "coffee").stdout
+        self.assertIn("BUILD in HTML", fresh)  # Photoshop is switched off in the tests
+        self.assertNotRegex(fresh, r"Replace WORN|FAMILIAR:|<SKILL>|\[html\]|\[end\]|jsx")
+        self.assertNotIn("BUILD in", run("check.py", "concepts", job, idea, "--category", "coffee").stdout)
+        self.assertIn("BUILD in", run("check.py", "budget", T / "rv-page2", "--depth", "fast", "--revision").stdout)
+
+    def test_the_page_names_photoshop_when_it_is_open(self):
+        import check
+        with mock.patch.object(check, "photoshop_here", lambda: "open"):
+            page = check.picture_and_build()
+        self.assertIn(f'File("{(SCRIPTS / "photoshop_kit.jsx").as_posix()}")', page)
+        self.assertNotIn("BUILD in HTML", page)
+
+    def test_a_layer_is_marked_in_its_name_not_with_an_attribute(self):
+        job, _ = psd("rv-marks", "tin-1080x1350", (1080, 1350), [HEAD, ("body | x", "Sold out by noon", 4, 700, 500, 60, INK, 255)])
+        out = run("check.py", "design", job).stdout
+        self.assertIn("[bleed] in the layer's name", out)
+        self.assertIn('no layer called "logo | ..."', out)
+        self.assertNotIn("data-", out)
+
+
 class Reader(unittest.TestCase):
     def test_an_emoji_counts_as_two_letters_in_photoshop(self):
         job, _ = psd("rv-emoji", "tin-1080x1350", (1080, 1350), [("headline | x", "🎉🎉 Sold out by noon", 80, 120, 800, 170, INK, 255), LOGO])
@@ -265,6 +294,30 @@ class Drawing(unittest.TestCase):
         os.utime(f.with_suffix(".jsx"), (1, 1))
         ready(job)
         self.assertIn("made by AI: rv-scene.png, tall.png.", gate(job)[1])
+
+    def test_a_busy_photoshop_is_waited_for_and_named(self):
+        import photoshop_layout
+        said = argparse.Namespace(returncode=5, stdout="", stderr="")
+        with mock.patch.object(photoshop_layout.sys, "platform", "win32"), mock.patch.dict(os.environ, {"SMAD_PHOTOSHOP": "on"}), \
+                mock.patch.object(photoshop_layout.subprocess, "run", return_value=said) as call:
+            with self.assertRaisesRegex(ValueError, "busy for 240 seconds"):
+                photoshop_layout.in_photoshop("1")
+        self.assertEqual(call.call_args.kwargs["env"]["SMAD_WAIT"], "240")
+
+    def test_a_grown_picture_is_shown_with_its_new_parts(self):
+        import photoshop_layout
+        src, out = T / "rv-short.png", T / "rv-tall.png"
+        Image.new("RGB", (1000, 1250), (90, 60, 40)).save(src)
+
+        def fake(js):
+            Image.new("RGB", (1000, 1778), (20, 90, 160)).save(out)
+            return "generative 1 s"
+        for at, parts in ((0, 1), (.5, 2), (1, 1)):
+            with mock.patch.object(photoshop_layout, "in_photoshop", fake):
+                look = Image.open(photoshop_layout.photo(src, out, [], "1080x1920", at)[1])
+            self.assertEqual(look.size, (1210, 780))
+            column = [look.getpixel((800, y)) == (20, 90, 160) for y in range(780)]
+            self.assertEqual(sum(a and not b for a, b in zip(column, column[1:])), parts, at)
 
     def test_growing_never_pushes_the_picture_off_the_canvas(self):
         import photoshop_layout

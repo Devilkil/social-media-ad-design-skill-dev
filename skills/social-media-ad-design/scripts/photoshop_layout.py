@@ -31,11 +31,14 @@ WEIGHTS = [("extralight", 200), ("ultralight", 200), ("semilight", 300), ("extra
 KIT = Path(__file__).resolve().parent / "photoshop_kit.jsx"
 
 
-# One script in the Photoshop that is already open. Neither command starts Photoshop.
+# One script in the Photoshop that is already open. Neither command starts Photoshop. While it works for another chat it turns
+# calls away without running them (RPC_E_SERVERCALL_RETRYLATER, RPC_E_CALL_REJECTED), so asking again is safe.
 WINDOWS = ("$ErrorActionPreference='Stop'; [Console]::OutputEncoding=[Text.Encoding]::UTF8; "
            "try { $ps=[Runtime.InteropServices.Marshal]::GetActiveObject('Photoshop.Application') } catch { exit 3 }; "
-           "try { [System.__ComObject].InvokeMember('DoJavaScript',[Reflection.BindingFlags]::InvokeMethod,$null,$ps,@($env:SMAD_JS)) } "
-           "catch { $e=$_.Exception; while ($e.InnerException) { $e=$e.InnerException }; $e.Message; exit 4 }")
+           "$until=(Get-Date).AddSeconds([int]$env:SMAD_WAIT); while ($true) { "
+           "try { [System.__ComObject].InvokeMember('DoJavaScript',[Reflection.BindingFlags]::InvokeMethod,$null,$ps,@($env:SMAD_JS)); break } "
+           "catch { $e=$_.Exception; while ($e.InnerException) { $e=$e.InnerException }; "
+           "if (-2147417846,-2147418111 -contains $e.HResult) { if ((Get-Date) -lt $until) { Start-Sleep -Milliseconds 500; continue }; exit 5 }; $e.Message; exit 4 } }")
 MAC = """on run argv
 if application id "com.adobe.Photoshop" is not running then error "closed" number 3
 with timeout of 900 seconds
@@ -44,14 +47,15 @@ end timeout
 end run"""
 
 
-def in_photoshop(js: str, seconds: int = 900) -> str:
-    """Run ExtendScript in the open Photoshop and return its result. SMAD_PHOTOSHOP=off keeps every script out of it."""
+def in_photoshop(js: str, seconds: int = 900, wait: int = 240) -> str:
+    """Run ExtendScript in the open Photoshop and return its result; wait: seconds to queue behind another chat's work.
+    SMAD_PHOTOSHOP=off keeps every script out of it."""
     by_hand = f"or run this with photoshop_execute_script: return {js}"
     if os.environ.get("SMAD_PHOTOSHOP") == "off" or sys.platform not in ("win32", "darwin"):
         raise ValueError(f"Photoshop can't be reached from here: run this on the computer it is open on, {by_hand}")
     cmd = ["powershell", "-NoProfile", "-NonInteractive", "-Command", WINDOWS] if sys.platform == "win32" else ["osascript", "-e", MAC, js]
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=seconds, env={**os.environ, "SMAD_JS": js})
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=seconds, env={**os.environ, "SMAD_JS": js, "SMAD_WAIT": str(wait)})
     except subprocess.TimeoutExpired:
         raise ValueError(f"Photoshop hasn't answered for {seconds} seconds: look at its window, a dialog may be open") from None
     except OSError:
@@ -59,6 +63,8 @@ def in_photoshop(js: str, seconds: int = 900) -> str:
     said = (r.stdout or r.stderr).strip()
     if r.returncode == 3 or "(3)" in r.stderr:
         raise ValueError(f"Photoshop isn't open: open it and run this again, {by_hand}")
+    if sys.platform == "win32" and r.returncode == 5:
+        raise ValueError(f"Photoshop was busy for {wait} seconds: another chat is using it, or a dialog is open in its window. Look, then run this again")
     if r.returncode:
         raise ValueError("Photoshop: " + " ".join(re.sub(r"^General Photoshop error[^\n]*\n- ", "", said).split()))
     return said
@@ -140,19 +146,26 @@ def photo(src: Path, out: Path, fills: list[str], shape: str | None = None, at: 
         size = (max(1, round((box[2] - box[0]) * k)), max(1, round((box[3] - box[1]) * k)))
         tiles += [before.crop(box).resize(size), after.crop([box[0] + dx, box[1] + dy, box[2] + dx, box[3] + dy]).resize(size)]
         notes.append(f"filled {s[0]},{s[1]} {s[2]}x{s[3]}: {how_}" + ("" if (np.asarray(before.crop(box)) != np.asarray(after.crop([box[0] + dx, box[1] + dy, box[2] + dx, box[3] + dy]))).any() else " (NOTHING CHANGED)"))
-    if grow:
-        whole = after.copy()
-        whole.thumbnail((890, 890))
-        tiles.append(whole)
-        notes.append(f"grown from {w}x{h} to {grow[0]}x{grow[1]}: {', '.join(said[len(spots):])}")
-    look = Image.new("RGB", (900, sum(t.height + 10 for t in tiles[:len(spots) * 2:2]) + (tiles[-1].height if grow else 0)), "white")
+    edges = []
+    if grow:  # the whole picture, and larger what is new in it with a strip of the old
+        W, H, gx, gy = grow
+        o = min(W, H) // 12
+        new = [b for b in ((0, 0, W, gy + o), (0, gy + h - o, W, H)) if gy and b[3] - b[1] > o] + [b for b in ((0, 0, gx + o, H), (gx + w - o, 0, W, H)) if gx and b[2] - b[0] > o]
+        new = new or [(0, h - o, W, H) if H > h else (w - o, 0, W, H)]
+        edges = [after, *(after.crop(b) for b in new)]
+        for e, most in zip(edges, [(440, 780), *[(760, 385) if H > h else (375, 780)] * 2]):
+            e.thumbnail(most)
+        notes.append(f"grown from {w}x{h} to {W}x{H}: {', '.join(said[len(spots):])}")
+    look = Image.new("RGB", (1210 if grow else 900, sum(t.height + 10 for t in tiles[::2]) + (780 if grow else 0)), "white")
     y = 0
-    for n in range(0, len(spots) * 2, 2):
+    for n in range(0, len(tiles), 2):
         look.paste(tiles[n], (0, y))
         look.paste(tiles[n + 1], (460, y))
         y += tiles[n].height + 10
-    if grow:
-        look.paste(tiles[-1], (0, y))
+    x = 0
+    for n, e in enumerate(edges):
+        look.paste(e, (x, y))
+        x, y = (450, y) if n == 0 else (x, y + e.height + 10) if e.width > e.height else (x + e.width + 10, y)
     seen = out.with_name(f"{out.stem}-look.png")
     look.save(seen)
     return "\n".join(notes), seen
