@@ -26,7 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import KB_DIR, USER_DIR, cli, read_jsonl, read_words  # noqa: E402
 from pin_search import FILL, SUBJECTS, search, words_of  # noqa: E402
-from semantic import build_idf, cosine, coverage, damp, related, stem, tokens, vector  # noqa: E402
+from semantic import Finder, build_idf, cosine, coverage, damp, related, stem, tokens, vector  # noqa: E402
 
 SAT = KB_DIR / "saturation-map.md"
 VAGUE = FILL | set("day new best local online india indian firm company shop store business service premium app public care planning training centre center".split())  # says nothing about the trade
@@ -140,7 +140,7 @@ def first_thoughts(p: Path):
 
 
 # "- what we see. Odd: what is wrong in it. Line: the words. Why: what it means"
-PART = r"(?:odd|line|headline|why|means|we see|approach)"
+PART = r"(?:odd|line|headline|why|means|we see|approach|said differently|in other words)"
 # The ten ways to make a post, in the order of references/design-approaches.md, with what else people call them
 APPROACHES = {"typography-led": r"typo|\btype\b|lettering", "editorial": r"editorial|magazine", "conceptual": r"concept", "minimal": r"minimal", "storytelling": r"story",
               "experimental": r"experiment", "mixed media": r"mixed|collage", "visual treatment": r"treatment", "product photograph": r"product|still.?life", "design system": r"system|series"}
@@ -165,9 +165,18 @@ def has_odd(concept: str) -> bool:
     return bool(re.search(r"\bodd\W{0,3}:\W{0,3}\w", concept, re.I))
 
 
+RETOLD = re.compile(rf"\b(?:said differently|in other words)\W{{0,3}}:\W{{0,3}}(.*?)(?=\b{PART}\W{{0,3}}:|\(E\d|$)", re.I | re.S)
+
+
+def retold_of(concept: str) -> str:
+    """The same idea once more, in other plain English words ("Said differently: ..."): what the search needs to find its twin."""
+    m = RETOLD.search(concept)
+    return m[1].strip(" *_") if m else ""
+
+
 def picture_of(concept: str) -> str:
     """A direction without its labels and its headline: the words of a line look like other ads' subjects."""
-    t = re.sub(r"\bapproach\W{0,3}:[^.;:(\n]*[.;]?", " ", concept, flags=re.I)
+    t = re.sub(r"\bapproach\W{0,3}:[^.;:(\n]*[.;]?", " ", RETOLD.sub(" ", concept), flags=re.I)
     t = re.sub(rf"\b(?:head)?line\W{{0,3}}:.*?(?=\b{PART}\W{{0,3}}:|\(E\d|$)", " ", t, flags=re.I | re.S)
     t = re.sub(rf"\b{PART}\W{{0,3}}:", " ", t, flags=re.I)
     return t if len(t.strip()) >= 8 else concept
@@ -175,7 +184,7 @@ def picture_of(concept: str) -> str:
 
 # "- What it means: ..." describes the idea above it; "- **The roster**: a cup in line ..." is an idea of its own
 ABOUT = re.compile(r"^\W*(?:what|why|how|idea(?! ?\d)|insight|meaning|means|headline|copy|line|cta|visual|picture|image|lane|layout|type|typography|colou?r|medium|viewpoint|mechanism|engine"
-                   r"|odd|approach|scroll|brand|product|format|risk|verdict|nearest|concept check|audience|source)\w*\b[^:?.]{0,50}[:?]", re.I)
+                   r"|odd|approach|said|scroll|brand|product|format|risk|verdict|nearest|concept check|audience|source)\w*\b[^:?.]{0,50}[:?]", re.I)
 
 
 def points(t: str) -> list[str]:
@@ -235,29 +244,36 @@ def share_of(note: dict, own: set) -> float:
     return sum(note[t] for t in hit) / sum(note.values()) if len(hit) >= 2 else 0.0
 
 
-def check(concepts, category, top=5, embed=False, first=()):
+def check(concepts, category, top=5, embed=False, first=(), said=()):
     """first: the ideas that came to mind first. Separate runs of one model often have the same idea for the same brief
-    (5 of 7 briefs in the benchmark), so a direction that repeats one is FAMILIAR even when no studied ad is close."""
+    (5 of 7 briefs in the benchmark), so a direction that repeats one is FAMILIAR even when no studied ad is close.
+    said: each idea once more in other plain English words, or "". The studied notes are short English sentences: an idea told
+    in its own way, or in Hindi, shares no word with the note of the ad it repeats. This line finds it (60 retold ads: among the
+    first eight 3% without, 93% with). It decides which ads are shown, not the verdict: whether one works the same way is read, not counted."""
     lib = library()
     idf = build_idf([r["note"] for r in lib] + concepts)
-    vecs = [(r, vector(r["note"], idf)) for r in lib]
     sat = rows_for(category, saturation())
-    res = []
+    said = [*said, *[""] * (len(concepts) - len(said))]
+    told = [f"{c} {s}" for c, s in zip(concepts, said)]
     # Words shared by the category or by most of the options describe the product, not the idea: damp them.
     shared = set(tokens(category or ""))
     # Its wider world ("plate" for food) is muted less: it can be the idea itself.
     world = {w for t in shared for w in related(t)}
     if len(concepts) > 1:
         cnt = {}
-        for c in concepts:
+        for c in told:
             for t in set(tokens(c)):
                 cnt[t] = cnt.get(t, 0) + 1
         shared |= {t for t, n in cnt.items() if n > len(concepts) / 2}
     world -= shared
-    cv = [damp(damp(vector(c, idf), shared), world, .45) for c in concepts]
-    vecs = [(r, damp(damp(v, shared), world, .45)) for r, v in vecs]
-    fv = [damp(damp(vector(f, idf), shared), world, .45) for f in first]
-    E = None
+
+    def weigh(text):
+        return damp(damp(vector(text, idf), shared), world, .45)
+
+    finder = Finder(lib) if any(said) else None
+    toks = [set(tokens(r["note"])) - shared for r in lib]
+    notes = [(weigh(r["note"]), ts, {t: idf.get(t, idf[""]) for t in ts - LOOK}) for r, ts in zip(lib, toks)]
+    cv, fv, E = [weigh(c) for c in concepts], [weigh(f) for f in first], None
     if embed:
         from semantic import embedder
         enc = embedder()
@@ -266,17 +282,22 @@ def check(concepts, category, top=5, embed=False, first=()):
         else:
             import numpy as np
             E = enc(concepts) @ np.asarray(cached_lib_vectors(lib, enc)).T
-    toks = [set(tokens(r["note"])) - shared for r, _ in vecs]
-    ideas = [{t: idf.get(t, idf[""]) for t in ts - LOOK} for ts in toks]
+
+    def against(text, meaning=None):
+        """How close each studied ad is. A score built from one shared word or from loosely related ones (hour/clock)
+        isn't the same idea: count a match only when two of the words themselves meet."""
+        q, own, out = weigh(text), set(tokens(text)) - shared, []
+        for i, (v, ts, note) in enumerate(notes):
+            s = cosine(q, v)
+            if meaning is not None:  # meaning across languages; embedding cosines run ~.25 higher than word cosines
+                s = max(s, float(meaning[i]) - .25)
+            out.append(max(s, .7 * share_of(note, own)) if meaning is not None or len(own & ts) >= 2 else min(s, .3))
+        return out
+
+    res = []
     for i, c in enumerate(concepts):
-        lex = [cosine(cv[i], v) for _, v in vecs]
-        if E is not None:  # meaning across languages; embedding cosines run ~.25 higher than word cosines
-            lex = [max(a_, float(e) - .25) for a_, e in zip(lex, E[i])]
         own = set(tokens(c)) - shared
-        # A score built from one shared word or from loosely related ones (hour/clock) isn't the same idea:
-        # count a match only when two of the words themselves meet.
-        sims = sorted(((max(s, .7 * share_of(note, own)) if E is not None or len(own & ts) >= 2 else min(s, .3), r)
-                       for s, (r, _), ts, note in zip(lex, vecs, toks, ideas)), key=lambda x: -x[0])[:top]
+        sims = sorted(zip(against(c, None if E is None else E[i]), lib), key=lambda x: -x[0])[:top]
         worn = []
         for cat, items, _ in sat:
             for it in items:
@@ -294,9 +315,10 @@ def check(concepts, category, top=5, embed=False, first=()):
         top_sim = sims[0][0] if sims else 0
         close = [s for s, _ in sims if s >= 0.42]
         near = [s for s in close if s >= 0.6]  # a shared audience (parents, office workers) alone lands around 0.5
-        verdict = "UNCHECKED" if not comparable(c) else "WORN" if worn or len(near) >= 2 else "FAMILIAR" if close or top_sim >= 0.35 or peers or again else "FRESH"
+        verdict = "UNCHECKED" if not comparable(told[i]) else "WORN" if worn or len(near) >= 2 else "FAMILIAR" if close or top_sim >= 0.35 or peers or again else "FRESH"
         res.append({"concept": c, "verdict": verdict, "worn_executions": worn[:5], "too_close_to_directions": peers, "first_thought": again[:1],
                     "nearest": [{"score": round(s, 2), "note": r["note"][:160], "url": r.get("url", "")} for s, r in sims],
+                    "to_read": [{"note": r["note"][:160], "url": r.get("url", "")} for _, r in (finder.best(told[i]) if said[i] else [])],
                     "open_space": [o for cat, _, o in sat if not cat.lower().startswith("trend")][:2]})
     return res, len(lib), [plain(r[0]) for r in sat]
 
@@ -307,9 +329,9 @@ def near_ads(category: str, like: str, n: int = 6):
     trade = re.sub(r"\b(?:flats?|apartments?)\b", "property", category, flags=re.I)  # "flat colour" is in half the notes
     found = [r for r in search(rows, trade, 80, 80)[0] if r.get("engine")]
     named = [r for r in found if not r.get("related")]
-    idf = build_idf([r["note"] for r in rows])
-    q = vector(like, idf)
-    ranked = sorted(named if len(named) >= 3 else found, key=lambda r: (-cosine(q, vector(r["note"], idf)), r["engine"] == "E1"))
+    pool = named if len(named) >= 3 else found
+    fits = dict(zip(map(id, rows), Finder(rows).scores(like)))
+    ranked = sorted(pool, key=lambda r: (-fits[id(r)], r["engine"] == "E1"))
     out = []
     for r in ranked:
         if len(out) < n and sum(x["engine"] == r["engine"] for x in out) < 2:

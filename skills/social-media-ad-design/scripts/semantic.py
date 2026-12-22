@@ -130,6 +130,34 @@ def cosine(a: dict, b: dict) -> float:
     return dot / (na * nb) if na and nb else 0.0
 
 
+def found_by(query: set, note: list, idf: dict, mean: float) -> float:
+    """How well a note answers a line of search words: each word that meets counts by its rarity, a long note a little less (BM25).
+    The line may hold many words for one thing, so unlike cosine this doesn't fall when most of them miss."""
+    n = Counter(note)
+    return sum(idf.get(t, idf[""]) * f * 2.2 / (f + .6 + .6 * len(note) / mean) for t, f in n.items() if t in query)
+
+
+class Finder:
+    """Finds studied ads by what they mean. A note is one short line about one picture; its field "also" holds the words somebody
+    else would use for it: other names of the things, the human situation, the feeling, the trade."""
+
+    def __init__(self, rows: list[dict]):
+        self.rows = rows
+        self.notes = [tokens(r["note"]) for r in rows]
+        self.also = [[t for t in tokens(r.get("also", "")) if t not in n] for r, n in zip(rows, map(set, self.notes))]
+        self.idf = build_idf([f"{r['note']} {r.get('also', '')}" for r in rows])
+        self.mean = sum(map(len, self.notes)) / max(len(rows), 1) or 1
+
+    def scores(self, text: str) -> list[float]:
+        q = set(tokens(text))
+        near = {r for t in q for r in related(t)} - q
+        return [sum(w * (found_by(x, n, self.idf, self.mean) + .5 * found_by(x, a, self.idf, 20)) for x, w in ((q, 1), (near, .3)))
+                for n, a in zip(self.notes, self.also)]
+
+    def best(self, text: str, n: int = 8) -> list[tuple[float, dict]]:
+        return [x for x in sorted(zip(self.scores(text), self.rows), key=lambda x: -x[0])[:n] if x[0] > 0]
+
+
 def coverage(item: str, text: str, loose: bool = False) -> float:
     """Share of an item's content words found in text. Strict by default: the same word (after stemming).
     loose=True also counts a related word, which suits search but over-matches when judging repetition."""

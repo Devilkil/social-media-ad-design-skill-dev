@@ -186,6 +186,19 @@ def pick(rows, limit, per_board):
     return out
 
 
+def alike(rows, text, limit):
+    """Ads that mean something near this sentence, not three times the same one: a near copy of a better match is skipped."""
+    from semantic import Finder, cosine, vector
+    f = Finder([r for r in rows if r["note"]]); out, seen = [], []
+    found = f.best(text, limit * 5)
+    for s, r in found:
+        v = vector(r["note"], f.idf)
+        if s < .25 * found[0][0] or any(cosine(v, x) > .5 for x in seen): continue
+        out.append(r); seen.append(v)
+        if len(out) >= limit: break
+    return out, len(out), []
+
+
 def read(p): return [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()]
 
 def build(lib):
@@ -197,6 +210,8 @@ def build(lib):
         seen.add(r["hash"])
         rows.append({"ref": f"{r['board']}#{r['order']}", "url": r["pin_url"], "codes": [t for t in r["tags"] if t.isupper() or t == "3D"],
                      "engine": eng.get(f"{r['board']}#{r['order']}"), "note": re.sub(r"\s*(â€”|â€¦)\s*", " ", r.get("note", "")), "title": r.get("title", "")[:90], "origin": r["origin"], "local": r["local"]})
+    old = {r["ref"]: r["also"] for r in (read(KB) if KB.exists() else []) if r.get("also")}  # words written once, by hand or by a model
+    rows = [{**r, "also": old[r["ref"]]} if r["ref"] in old else r for r in rows]
     KB.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows), encoding="utf-8")
     print(f"{len(rows)} pins -> {KB}")
 
@@ -241,10 +256,7 @@ def main():
         rows = [r for r in rows if r.get("image")]
         print(f"No --lib given: searching only the {len(rows)} references whose pictures load from the web.")
     if a.like:
-        from semantic import build_idf, cosine, vector
-        idf = build_idf([r["note"] for r in rows]); q = vector(a.like, idf)
-        sc = sorted(((cosine(q, vector(r["note"], idf)), r) for r in rows), key=lambda x: -x[0])
-        out = [r for s, r in sc if s >= .12][:a.limit]; total, missing = len(out), []
+        out, total, missing = alike(rows, a.like, a.limit)
     elif a.query.strip():
         out, total, missing = search(rows, a.query, a.limit, a.per_board)
     else:
