@@ -62,10 +62,13 @@ IMPORTANT_ROLES = {"logo", "cta", "headline", "product", "legal"}
 INDIC = re.compile(r"[\u0900-\u0DFF]")  # Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam, Sinhala
 PLACEHOLDER = re.compile(r"lorem ipsum|dolor sit|your (text|headline|logo|copy|brand) here|headline (goes )?here|^replace me$|\bTBC\b|\bXX+%?", re.I)
 
+# A letter's second and later bytes in UTF-8, as they look when a file is read in the Windows alphabet: \u20b9 becomes \u00e2\u201a\u00b9
+_REST = "[" + "".join(re.escape(bytes([b]).decode("cp1252", "replace").replace("\ufffd", chr(b))) for b in range(0x80, 0xC0)) + "]"
 # Copy that broke on its way into the design. (pattern, what it is)
 BROKEN = [(re.compile(r"\{\{.*?\}\}|\$\{.*?\}|\{[a-z_]{2,}\}|%[sd]\b|<%"), "an unfilled template variable"),
           (re.compile(r"\b(undefined|NaN|null)\b|\[object Object\]"), "a value the page failed to fill in"),
-          (re.compile("[\u00c2\u00c3\u00e0][\u0080-\u00bf\u20ac\u201a-\u2026]|\u00e2\u20ac|\ufffd"), "garbled characters (wrong text encoding: save as UTF-8 and add <meta charset=utf-8>)")]
+          (re.compile(f"[\u00c2\u00c3]{_REST}|[\u00e0\u00e2]{_REST}{{2}}|\u00f0{_REST}{{3}}|\ufffd"),
+           "garbled characters (wrong text encoding: save the file as UTF-8; a page also needs <meta charset=utf-8>)")]
 DOUBLED = re.compile(r"\b(the|a|an|and|or|of|to|in|on|for|from|with|is|are|your|our)\s+\1\b", re.I)
 
 

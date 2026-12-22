@@ -300,8 +300,8 @@ class Scripts(unittest.TestCase):
     def test_broken_copy_fails(self):
         sys.path.insert(0, str(SCRIPTS))
         import design_validation as V
-        broken = ["Bread from {{time}}", "From undefined, Saturday", "Donâ€™t be late", "Bread \ufffd Saturday", "Hi {name}"]
-        fine = ["Don’t be late", "5% off", "Café Ünal, São Paulo", "Null Bock? Komm rein", "नमस्ते", "Âge d'or, à bientôt"]
+        broken = ["Bread from {{time}}", "From undefined, Saturday", "Donâ€™t be late", "Bread \ufffd Saturday", "Hi {name}", "From â‚¹150", "à¤ªà¤¾à¤¨à¥€", "CafÃ©"]
+        fine = ["Don’t be late", "5% off", "Café Ünal, São Paulo", "Null Bock? Komm rein", "नमस्ते", "Âge d'or, à bientôt", "Voilà\u00a0! Et «\u00a0ça\u00a0»", "CORAÇÃO’S", "From ₹150"]
         for t in broken:
             self.assertTrue(any(p.search(t) for p, _ in V.BROKEN), t)
         for t in fine:

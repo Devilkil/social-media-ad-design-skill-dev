@@ -695,7 +695,25 @@ var smad = (function () {
   }
   /* Make the document its name describes, draw, save the PSD and export. Building again replaces that one PSD, but not when it
      was changed since: work done by hand would be lost. ad(path, fn, {replace: true}) does it anyway. */
+  // Photoshop guesses a script's alphabet from its first 2048 bytes: a first \u20b9 further down would be drawn as three odd letters.
+  // A UTF-8 mark at the head settles it. Bytes as characters 0-255; one with an early sign, or in another alphabet, is left as it is.
+  function misread(s) {
+    if (s.search(/[\u0080-\u00ff]/) < 2000) return false;
+    try { decodeURIComponent(escape(s)); return true; } catch (e) { return false; }
+  }
+  function marked(script) {  // this script and the shared ones it names
+    var list = script.parent.getFiles("*.jsx"), n = 0, i, s, all = "";
+    function bytes(f) { f.encoding = "BINARY"; f.open("r"); s = f.read(); f.close(); return s; }
+    all = bytes(script);
+    for (i = 0; i < list.length; i++) if (all.indexOf(decodeURI(list[i].name)) >= 0 || list[i].fsName === script.fsName) {
+      if (!misread(bytes(list[i])) || s.length !== list[i].length) continue;  // shorter than the file: Photoshop left out a mark that is there
+      list[i].lineFeed = "Unix"; if (!list[i].open("w")) continue;
+      list[i].write("\u00ef\u00bb\u00bf" + s); list[i].close(); n++;
+    }
+    return n;
+  }
   function ad(psd, fn, o) {
+    if (/\.jsx$/i.test(psd) && marked(new File(psd))) return $.evalFile(new File(psd));  // read once more, now with the right letters
     var f = new File(String(psd).replace(/\.jsx$/i, ".psd")), m = /[-_ ](\d{2,4})x(\d{2,4})(?:x(\d{1,2}))?\.psd$/i.exec(decodeURI(f.name)), t0 = new Date();
     if (!m) throw new Error("name the file by its size: designs/<direction>-1080x1350.psd");
     var w = +m[1], h = +m[2], n = +(m[3] || 1), i, texts, name = decodeURI(f.name).replace(/\.psd$/i, "");
@@ -816,7 +834,7 @@ var smad = (function () {
     });
   }
 
-  return {ad: ad, again: again, photo: photo, cut: cut, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, turned: turned, drop: drop, grain: grain, grade: grade, flecks: flecks, snip: snip, tested: {tones: tones, lay: lay, lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled}};
+  return {ad: ad, again: again, photo: photo, cut: cut, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, turned: turned, drop: drop, grain: grain, grade: grade, flecks: flecks, snip: snip, tested: {tones: tones, marked: marked, lay: lay, lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled}};
 })();
 var ad = smad.ad, R = smad.R, O = smad.O, shape = smad.shape, rect = smad.rect, oval = smad.oval, text = smad.text, stack = smad.stack,
     image = smad.image, group = smad.group, smart = smad.smart, copy = smad.copy, turned = smad.turned, drop = smad.drop, grain = smad.grain, grade = smad.grade, flecks = smad.flecks, snip = smad.snip;

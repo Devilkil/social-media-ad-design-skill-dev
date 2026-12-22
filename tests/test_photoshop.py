@@ -168,6 +168,34 @@ class Photoshop(unittest.TestCase):
         self.assertIn("WARN font: ₹ is drawn in", out)
 
     @unittest.skipUnless(shutil.which("node"), "runs the kit's own code in Node")
+    def test_a_rupee_sign_far_down_a_script_stays_one(self):
+        """Photoshop guesses a script's alphabet from its first 2048 bytes; measured on 22 December 2026 in version 28.0.1."""
+        d, long = T / "letters", "/* " + "what the posts share. " * 110 + "*/"
+        d.mkdir(parents=True)
+        for name, words in (("tin-1080x1350.jsx", 'evalFile("shared.jsx", "early.jsx", "german.jsx")'), ("shared.jsx", long + ' "From \u20b9150";\r\n'),
+                            ("early.jsx", '"\u20b9150"; ' + long + ' "\u20b9200";'), ("other.jsx", long + ' "From \u20b9150";')):
+            (d / name).write_bytes(words.encode("utf-8"))
+        (d / "german.jsx").write_bytes((long + ' "K\u00e4se";').encode("cp1252"))
+        was = {f.name: f.read_bytes() for f in d.iterdir()}
+        js = "const stringIDToTypeID = s => s, charIDToTypeID = s => s, DialogModes = {NO: 0}, fs = require('fs'), path = require('path');\n" + """
+          class File {  // as Photoshop's: it leaves a mark at the head out of what it reads
+            constructor(p) { this.fsName = p; this.name = encodeURI(path.basename(p)); }
+            get parent() { return {getFiles: () => fs.readdirSync(path.dirname(this.fsName)).map(n => new File(path.join(path.dirname(this.fsName), n)))}; }
+            get length() { return fs.statSync(this.fsName).size; }
+            open(how) { this.how = how; return true; } close() {}
+            read() { const b = fs.readFileSync(this.fsName); return (b[0] === 0xEF ? b.subarray(3) : b).toString("latin1"); }
+            write(s) { fs.writeFileSync(this.fsName, Buffer.from(s, "latin1")); }
+          }
+        """ + (SCRIPTS / "photoshop_kit.jsx").read_text(encoding="utf-8") + f"""
+          const script = new File({json.dumps((d / "tin-1080x1350.jsx").as_posix())});
+          console.log(JSON.stringify([smad.tested.marked(script), smad.tested.marked(script)]));"""
+        got = subprocess.run(["node", "-"], input=js, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(json.loads(got.stdout or got.stderr), [1, 0])  # marked once, then left alone: a second time would go on for ever
+        now = {f.name: f.read_bytes() for f in d.iterdir()}
+        self.assertEqual(now.pop("shared.jsx"), b"\xef\xbb\xbf" + was.pop("shared.jsx"))
+        self.assertEqual(now, was)  # read right already, in another alphabet, or not used by this ad
+
+    @unittest.skipUnless(shutil.which("node"), "runs the kit's own code in Node")
     def test_words_land_on_the_four_corners_of_a_surface(self):
         """Photoshop's warp is imitated: each line of the frame grows or shrinks evenly about the middle, as measured in Photoshop 2027."""
         js = """
