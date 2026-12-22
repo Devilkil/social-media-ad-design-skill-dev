@@ -3,7 +3,7 @@ import json
 import sys
 import unittest
 
-from tests.test_skill import SCRIPTS, T, run
+from tests.test_skill import SCRIPTS, T, jsonl, run
 
 sys.path.insert(0, str(SCRIPTS))
 PAGE = ("<!doctype html><meta charset=utf-8><style>%s</style><body style='margin:0;background:#1d5c8f;color:#fff;font-family:Georgia'>"
@@ -70,6 +70,29 @@ class Rendered(unittest.TestCase):
                              "<p class=tag>Bread</p><p class=q>Fresh</p><p class=no>Warm</p><input type=button value='Cashback today'>")
         self.assertRegex(out, "CLAIM not in the brief: (50%, Cashback|Cashback, 50%)")
         self.assertEqual({e["text"] for e in L["elements"] if e.get("inside")}, {"50% OFF", "Cashback today"})
+
+
+class Concepts(unittest.TestCase):
+    def test_ideas_listed_under_headings_are_judged_one_by_one(self):
+        """Two headings made each section one idea: a worn idea in the list was read as part of a long fresh one."""
+        from concept_check import parse_file
+        f = T / "review-concepts.md"
+        ideas = ["A cup in line like a shift roster", "**Asleep**: a kettle on a doorstep", "A bus ticket folded into a cup", "A newspaper used as a telescope", "A coffee cup drawn as a battery charging up", "A lid with a bite mark"]
+        f.write_text("# Concepts\n\n## Directions\n\n" + "".join(f"- {x}\n" for x in ideas) + "\n## Pick\n\nThe roster, a stranger gets it fastest.\n", encoding="utf-8")
+        self.assertEqual(parse_file(f)[:6], ideas)
+        r = run("concept_check.py", "--file", f, "--category", "coffee")
+        self.assertRegex(r.stdout, r"WORN  A coffee cup drawn as a battery")
+        cards = "## D1 Roster\n\n- Idea: a cup in line\n- **What it means:** the night is long\n- Risk: none\n\n## D2 Kettle\n\nA kettle asleep on a doorstep.\n"
+        f.write_text(cards, encoding="utf-8")
+        self.assertEqual([x.split()[0] for x in parse_file(f)], ["D1", "D2"])  # one card, one idea
+
+
+class Brand(unittest.TestCase):
+    def check(self, name, *elements, **memory):
+        f = T / f"{name}.layout.json"
+        f.write_text(json.dumps({"canvas": {"w": 1080, "h": 1350}, "elements": [{"kind": "text", "box": {"x": 80, "y": 80, "w": 400, "h": 90}, **e} for e in elements]}), encoding="utf-8")
+        run("brand_memory.py", "init", name, *(x for k, v in memory.items() for x in (f"--{k}", v)))
+        return run("brand_memory.py", "check", name, f)
 
 
 if __name__ == "__main__":

@@ -139,6 +139,12 @@ def first_thoughts(p: Path):
     return first, "\n".join(rest)
 
 
+BULLET = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+(?=\S)")
+# "- What it means: ..." describes the idea above it; "- **The roster**: a cup in line ..." is an idea of its own
+ABOUT = re.compile(r"^\W*(?:what|why|how|idea(?! ?\d)|insight|meaning|means|headline|copy|line|cta|visual|picture|image|lane|layout|type|typography|colou?r|medium|viewpoint|mechanism|engine"
+                   r"|scroll|brand|product|format|risk|verdict|nearest|concept check|audience|source)\w*\b[^:?.]{0,50}[:?]", re.I)
+
+
 def parse_file(p: Path):
     t = first_thoughts(p)[1]
     if p.suffix == ".json":
@@ -146,8 +152,12 @@ def parse_file(p: Path):
         return [x if isinstance(x, str) else " ".join(str(v) for v in x.values()) for x in d]
     heads = re.split(r"^#{2,3} ", t, flags=re.M)
     if len(heads) > 2:
-        return [" ".join(h.split("\n")[:6]) for h in heads[1:]]
-    lines = [re.sub(r"^\s*(?:[-*•]|\d+[.)])\s+", "", l) for l in t.splitlines() if re.match(r"^\s*(?:[-*•]|\d+[.)])\s+\S", l)]
+        out = []
+        for h in heads[1:]:
+            own = [x for x in (BULLET.sub("", l) for l in h.split("\n")[1:] if BULLET.match(l)) if not ABOUT.match(x)]
+            out += own if len(own) > 1 else [" ".join([l for l in h.split("\n") if l.strip()][:6])]  # a list of ideas, or one card
+        return out
+    lines = [BULLET.sub("", l) for l in t.splitlines() if BULLET.match(l)]
     return lines or [l.strip() for l in t.splitlines() if len(l.split()) >= 4 and not l.startswith("#")]
 
 
