@@ -153,12 +153,12 @@ def approach_of(concept: str) -> str | None:
     return next((k for k, p in APPROACHES.items() if re.search(p, m[1], re.I)), "?") if m else None
 
 
-def built(p: Path, concepts: list[str]) -> str | None:
-    """The approach that was built: of the direction a "Chosen: 2" line names, or the one all directions share."""
+def built(p: Path, concepts: list[str]) -> list[str]:
+    """The approaches that were built: of the directions a "Chosen: 2" line names (several posts: "Chosen: 1, 3"), or the one all share."""
     ways = [approach_of(c) for c in concepts]
-    m = re.search(r"^\W*(?:chosen|built|pick(?:ed)?)\b\D{0,20}(\d+)", read_words(p), re.I | re.M)
-    way = ways[int(m[1]) - 1] if m and 0 < int(m[1]) <= len(ways) else ways[0] if len(set(ways)) == 1 else None
-    return way if way != "?" else None
+    m = re.search(r"^\W*(?:chosen|built|pick(?:ed)?)\b[^\d\n]{0,20}(\d+(?:[ ,&+]+(?:and )?\d+)*)", read_words(p), re.I | re.M)
+    named = [ways[int(n) - 1] for n in re.findall(r"\d+", m[1]) if 0 < int(n) <= len(ways)] if m else ways[:1] if len(set(ways)) == 1 else []
+    return [w for w in dict.fromkeys(named) if w and w != "?"]
 
 
 def has_odd(concept: str) -> bool:
@@ -180,7 +180,7 @@ def parse_file(p: Path):
         return [x if isinstance(x, str) else " ".join(str(v) for v in x.values()) for x in d]
     heads = re.split(r"^#{2,3} ", t, flags=re.M)
     if len(heads) > 2:
-        return [" ".join(h.split("\n")[:6]) for h in heads[1:]]
+        return [" ".join([l for l in h.split("\n") if l.strip()][:9]) for h in heads[1:]]
     lines, base = [], None
     for l in t.splitlines():  # one point per direction; "Odd: ..." and "Line: ..." may stand on lines of their own below it
         m = re.match(r"^(\s*)(?:[-*•]|\d+[.)])\s+(?=\S)", l)

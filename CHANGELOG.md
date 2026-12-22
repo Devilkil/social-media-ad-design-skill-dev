@@ -4,18 +4,24 @@ Versions follow [Semantic Versioning](https://semver.org). A major version chang
 
 ## [1.4.0] - 2026-12-22
 
-Ads with photographs, built in Photoshop, and a final check that holds. **Update if you use v1.3.0:** its gate could be passed without doing the checks (below).
+Ten ways to make a post instead of one, ads with photographs built in Photoshop, and a final check that holds. **Update if you use v1.3.0:** its gate could be passed without doing the checks (below).
 
 ### Measured
 The full record of every audit round is in [docs/audit-2026-12-22.md](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/docs/audit-2026-12-22.md).
-@@MEASURED@@
+- **The final check:** 8 or more of 11 attempts to pass it without the work got through in v1.3.0, none do now.
+- **The look:** strong ads leave 30 to 70% of the picture calm. Our seven earlier ads left 17%, the ten new posts 62%.
+- **Speed:** one format in Photoshop takes 17.2 s instead of 28.3 s.
+- **Not better:** the one direct comparison took 83 calls with the skill and 49 without. No human judges yet, except the owner.
 
 ### Added
+- **Ten design approaches:** typography-led, editorial, conceptual, minimal, storytelling, experimental, mixed media, visual treatment, product photograph and design system. Every direction names one, a set can't share one, and the next job is told which ones you used last. [One post for each](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/docs/examples.md).
+- **A photographer's call sheet for generated pictures:** one plain wall in a chosen colour, one light, two or three colours, wear on the subject and not on the wall.
+- **Treatments in Photoshop:** film grade, halftone, one-ink pictures, scissors-cut edges, paper flecks, soft shadows. `check.py photo --cut` takes objects out of a picture.
 - **Photoshop without HTML.** With Photoshop open on Windows, `check.py design` draws a short script as a new PSD with live text, vector shapes and named layers, exports it and runs the same checks as on a web page. No connector is needed. It never builds over a file you changed by hand.
 - **Photographs.** The main picture is a photograph: the brand's own first, otherwise generated (Google Flow, or what is connected). `check.py photo` takes the generator's logo out with Generative Fill, removes stray objects and makes a Story out of a post. The pictures stay AI-made, and the skill says so in the delivery note.
 - **Words on a surface.** Live text can be laid on a road, a wall or a van seen at an angle (`onto`) and wear like old paint (`worn`).
 - **`check.py start`.** One page before any idea: what is worn out in the trade, what is rare, ads that exist, its ad rules, your last looks.
-- **Ideas need something odd.** Each direction names the first thoughts it avoids and the one thing in its picture that is wrong, missing or out of place.
+- **Ideas need something odd.** Each direction names the first thoughts it avoids and the one thing in its picture that is wrong, missing or out of place. Approaches that live from type don't need it.
 - **Ad rules.** A sourced page on what Meta rejects and what Indian property, fund, insurance, coaching and health ads need, with notes from the check. Not legal advice.
 - **`find_fonts.py`.** Installed typefaces that have every letter the ad needs (₹, Hindi, accents).
 - Carousels from one wide design; safe zones for LinkedIn, Pinterest and TikTok sizes.
@@ -27,6 +33,7 @@ The full record of every audit round is in [docs/audit-2026-12-22.md](https://gi
 - The call budget of a job is a note, not a failure.
 - 3D has its own page, read only when the brief asks for it.
 - The model's default look (cream, a big serif, a terracotta accent) has to be argued for.
+- `check.py design` warns about a crowded picture without a colour plan. It would also have warned about 1 in 6 of the strong ads we studied, so it only warns.
 
 ### Fixed
 - **The gate of v1.3.0 could be passed without the work:** 8 or more of 11 attempts got through, among them a design changed after its check. The README of that version promised otherwise.
@@ -115,6 +122,7 @@ First stable release.
 ### Changed
 - References you add, your job log and extra feeds now live in `~/.social-media-ad-design/`, so updates don't erase them.
 
+[1.4.0]: https://github.com/Devilkil/social-media-ad-design-skill/releases/tag/v1.4.0
 [1.3.0]: https://github.com/Devilkil/social-media-ad-design-skill/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Devilkil/social-media-ad-design-skill/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Devilkil/social-media-ad-design-skill/releases/tag/v1.1.0

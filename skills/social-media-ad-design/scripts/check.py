@@ -122,7 +122,7 @@ def cmd_concepts(a):
               f"({', '.join(concept_check.APPROACHES)}; when to use which: references/design-approaches.md), then run this again.")
     elif alike:
         print(f"all {len(ways)} directions are {ways[0]}: one way of making the post, {len(ways)} times. Give at least one idea another approach, then run this again.")
-    elif again := [w for w in dict.fromkeys(ways) if w in [r.get("approach") for r in recent(job)[-2:]]]:
+    elif again := [w for w in dict.fromkeys(ways) if w in [x for r in recent(job)[-2:] for x in r.get("approach", "").split(", ")]]:
         print(f"note: {' and '.join(again)}: your last two jobs were made that way too. Between two equal ideas, take the other approach.")
     if concept_check.no_row(category, cats):
         print("note: " + concept_check.no_row(category, cats))
@@ -570,7 +570,7 @@ def cmd_start(a):
     past = [x.split("|")[-1].strip() for x in log.read_text(encoding="utf-8", errors="replace").replace("\0", "").splitlines() if x.count("|") >= 2][-5:] if log.exists() else []
     if past:
         print("Your last jobs, so use another medium and viewpoint: " + " / ".join(textwrap.shorten(x, 80, placeholder="…") for x in past))
-    if used := [r["approach"] for r in recent(job) if r.get("approach")]:
+    if used := [w for r in recent(job) for w in r.get("approach", "").split(", ") if w]:
         print(f"Approaches of your last jobs: {', '.join(used)}. Not used lately: {', '.join(x for x in concept_check.APPROACHES if x not in used)}.")
     if ps := photoshop_here():
         print("Photoshop is open here: build the ad there, in layers (references/editable-output.md §1), unless the user wants HTML." if ps == "open" else
@@ -717,7 +717,7 @@ def cmd_gate(a):
             way = built(job / c["file"], c["texts"])
             if not way and any(c.get("approaches") or []):
                 notes.append(f"which direction did you build? Write \"Chosen: 2\" into {c['file']} and run the gate again, so that the next job can take another approach")
-        rows.append({"job": job.resolve().name, **look(job / next(iter(now.values()))["png"]), **({"approach": way} if way else {})})
+        rows.append({"job": job.resolve().name, **look(job / next(iter(now.values()))["png"]), **({"approach": ", ".join(way)} if way else {})})
         LOOKS.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows[-50:]), encoding="utf-8")
     print(("PASS" if not problems else "FAIL") + f"  {job}")
     for p in problems:

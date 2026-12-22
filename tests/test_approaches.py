@@ -72,6 +72,13 @@ class Approaches(unittest.TestCase):
         f.write_text(IDEAS + "\nChosen: 2\n", encoding="utf-8")
         self.assertNotIn("Chosen", gate(job)[1])
         self.assertEqual(json.loads((T / "home" / "looks.jsonl").read_text(encoding="utf-8").splitlines()[-1])["approach"], "typography-led")
+        from concept_check import built, parse_file
+        for said, ways in (("Chosen: 1 and 2", ["conceptual", "typography-led"]), ("**Chosen:** direction 2, the till roll", ["typography-led"]), ("Chosen: 9", []), ("Chosen: the first", [])):
+            (T / "ap-chosen.md").write_text(IDEAS + "\n" + said, encoding="utf-8")
+            self.assertEqual(built(T / "ap-chosen.md", parse_file(T / "ap-chosen.md")), ways, said)
+        cards = "### {}\n\nWe see: a grey umbrella stand in a dry desert petrol station\n\nOdd: it is bolted down\n\nLine: Any day now\n\nWhy: rain\n\nApproach: {}\n"
+        (T / "ap-cards.md").write_text(cards.format("One", "minimal") + cards.format("Two", "editorial") + "\nChosen: 2", encoding="utf-8")
+        self.assertEqual(built(T / "ap-cards.md", parse_file(T / "ap-cards.md")), ["editorial"])  # the last line of a card with gaps
         out = run("check.py", "start", T / "ap-two", "--depth", "fast", "--category", "bakery", "--like", "The bread is gone when you arrive").stdout
         self.assertIn("Approaches of your last jobs: typography-led. Not used lately: editorial, conceptual,", out)
         self.assertIn("note: typography-led: your last two jobs were made that way too", ideas("ap-two", IDEAS))
