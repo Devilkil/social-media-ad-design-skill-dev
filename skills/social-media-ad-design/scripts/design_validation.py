@@ -60,6 +60,8 @@ IMPORTANT_ROLES = {"logo", "cta", "headline", "product", "legal"}
 
 
 INDIC = re.compile(r"[\u0900-\u0DFF]")  # Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam, Sinhala
+TO_ACT_ON = re.compile(r"[₹$€£]\s?\d|\d\s?% off|\b(?:rs|inr)\.? ?\d", re.I)
+LOWERCASE = re.compile(r"[a-z]{2}")
 PLACEHOLDER = re.compile(r"lorem ipsum|dolor sit|your (text|headline|logo|copy|brand) here|headline (goes )?here|^replace me$|\bTBC\b|\bXX\b|[₹$€£] ?XX+\b|(?-i:\bXXX+(?= ?%| [a-z]))", re.I)  # not the size XXL or Super Bowl XXX
 
 # A letter's second and later bytes in UTF-8, as they look when a file is read in the Windows alphabet: \u20b9 becomes \u00e2\u201a\u00b9
@@ -278,6 +280,10 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
                 add("ERROR", "type size", f"{label} is {e['font_size']:.0f}px, about {e['font_size'] / unit * .361:.0f} points on a phone (min {smallest:.0f}px for {placement} at this width)")
             elif e["font_size"] < smallest * 0.75:
                 add("WARN", "type size", f"legal {label} at {e['font_size']:.0f}px is very small")
+            elif e["font_size"] < 32 * unit and e.get("role") != "legal" and TO_ACT_ON.search(e["text"]):
+                add("WARN", "type size", f"{label} holds the price at {e['font_size']:.0f}px, {e['font_size'] / unit * .361:.0f} points on a phone: people act on this line, give it {32 * unit:.0f}px or more")
+            if e["font_size"] >= 100 * unit and e.get("tracking", 0) > .004 and LOWERCASE.search(e["text"]):
+                add("WARN", "letter spacing", f"{label}: its {e['font_size']:.0f}px letters stand {e['tracking'] * 1000:.0f}/1000 wider than the font sets them, so the word falls apart. Large small letters want -10 to -40")
             if PLACEHOLDER.search(e["text"]):
                 add("ERROR", "placeholder", f"{label} looks like leftover placeholder copy")
             for pat, what in BROKEN:

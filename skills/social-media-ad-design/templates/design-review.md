@@ -1,37 +1,24 @@
-# Design Review — <Direction> · <Format>
+# Design review: <ad>, <format>
 
-Render: `exports/<file>.png` (viewed at full size and at 200 px)
-Checks: `check.py design` → PASS / FAIL — _what it named_
-Scored by: _reviewer; say so if it is also the maker_
+Seen: `exports/<file>-close.png` (whole, tile size, details). Checks: PASS / FAIL, _what they named_. By: _reviewer; say so if it is also the maker_
 
-## Scores (an opinion, not proof; what 10 and 6 mean: `references/quality-control.md` §2)
-| Criterion | /10 | Evidence (one line) |
-|---|---|---|
-| Originality | | |
-| Concept strength | | |
-| Brand relevance | | |
-| Composition | | |
-| Typography | | |
-| Art direction | | |
-| Visual hierarchy | | |
-| Advertising effectiveness | | |
-| Technical execution | | |
-| Memorability | | |
+**First two seconds:** _what I saw, what it wants, whose it is_
 
-Below 7 in any row: fix before delivery.
+**What works, and why:** _one or two things worth keeping_
 
-## Anti-generic scan
-- [ ] No template composition / banned default (or justified)
-- [ ] No random gradients, glass, blobs, badges, stickers, 3D filler
-- [ ] Not a website section
-- [ ] No AI tells in imagery
-- [ ] ≤2 typefaces, ≤3 levels, ≤25 words
-- [ ] Logo-covered brand test passed
+| Question (`references/quality-control.md` §2) | Evidence, one line |
+|---|---|
+| Idea | |
+| Owner | |
+| Order | |
+| Letters | |
+| Picture | |
+| Use | |
 
-## Top 3 fixes
-1.
-2.
-3.
+**Faults:** _place, what is wrong, the change. Facts first_
 
-## Verdict
-ship / refine (loop n of 3) / replace the idea
+**Closest to** _(ad on `references/judging.jpg`)_: better in …, worse in …
+
+**The one change that lifts it most:** …
+
+**Verdict:** ship / fix these / keep the idea, start the layout again / replace the idea

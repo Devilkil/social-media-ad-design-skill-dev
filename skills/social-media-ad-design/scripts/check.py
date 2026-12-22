@@ -3,8 +3,10 @@
 
   py check.py start    <job> --depth fast --category coffee --like "a night nurse on her third cup" [--brand "Ata Mama"]
   py check.py concepts <job>                          # reads <job>/concepts/concepts.md, or --file; --category if start wasn't used
+  py check.py pick     <job> a.png b.png               # new pictures side by side before one is chosen; or --from <folder> --new 2 waits for them
   py check.py photo    <job> <picture> --fill corner   # clean or grow a photograph in Photoshop; --make "what it shows" for a new one
   py check.py design   <job> [files]                  # every .html and .psd in <job>/designs, each at the size in its name, or --format 1080x1920
+  py check.py product  <job> --ok "compared by eye"    # when design can't prove that the product is the client's (assets/client/)
   py check.py read     <job> "what the reader said the ad means" --understood yes --by subagent [--design a.html]
   py check.py review   <job> --by cd=8,ad=7,audience=9 [--blocker "claim needs proof"]
   py check.py gate     <job> --tools <calls made so far>
@@ -14,8 +16,9 @@ rare in the trade, ads that exist, its ad rules, your last looks, and where idea
 approved ad needs no ideas: check.py budget <job> --depth fast --revision is enough.
 
 design renders every HTML file (skipping files unchanged since their last render), validates each PNG, runs the
-copy, styling and image slop checks, compares numbers and offers with research/brief.md, notes copy that Meta or
-Indian ad rules reject, writes a 200 px thumbnail for the two-second test, and prints only problems.
+copy, styling and image slop checks, compares numbers and offers with research/brief.md and the product with the client's own
+pictures in <job>/assets/client/, notes copy that Meta or Indian ad rules reject, writes a 200 px thumbnail for the two-second
+test and one sheet to inspect the ad by (-close.png), and prints only problems.
 
 Every stage writes a receipt to <job>/checks.json, tied to the content of the files it saw. gate refuses delivery
 (exit 1) when a mandatory check is missing, failed, or older than the design it covers; when a design in the job was
@@ -23,7 +26,7 @@ never checked; when exports/ holds a picture that isn't one of the checked desig
 is fine); when the ad makes a claim the brief doesn't; or when no usage was logged. A job over its budget gets a note to
 pass on, and usage the agent couldn't measure is reported as UNMEASURED, never as zero. Mandatory at every depth: budget,
 concepts, design, read.
-Professional and Advanced also need review (3 and 6 reviewers). To drop a design, delete its HTML file.
+Professional and Advanced also need review (creative-review.md §3 says by whom). To drop a design, delete its HTML file.
 """
 from __future__ import annotations
 
@@ -45,9 +48,10 @@ from _common import SIZE_IN_NAME, USER_DIR, cli, expand, read_jsonl, read_words,
 DEPTH_BUDGET = {"fast": {"tools": 20}, "professional": {"tools": 35}, "advanced": {"tools": 80}}
 
 
-REVIEWERS = {"cd": "creative director", "ad": "art director", "copy": "copy chief", "audience": "audience reader",
-             "culture": "culture and risk", "brand": "brand guardian"}
-NEEDS = {"professional": ["cd", "ad", "audience"], "advanced": list(REVIEWERS)}
+REVIEWERS = {"cd": "creative director", "ad": "art director", "type": "typographer", "photo": "photographer", "copy": "copy chief", "strategy": "strategist",
+             "audience": "audience reader", "culture": "culture and risk", "brand": "brand guardian"}
+CRAFT = "ad|type|photo"  # whichever the ad depends on
+NEEDS = {"professional": ["cd", CRAFT, "audience"], "advanced": ["cd", CRAFT, "copy|strategy", "audience", "culture", "brand"]}
 
 
 def receipts(job: Path) -> dict:
@@ -96,11 +100,13 @@ def cmd_concepts(a):
     if not cs:
         raise ValueError("no concepts: give --file or the concepts as arguments, one plain sentence each")
     first = concept_check.first_thoughts(file)[0] if file else []
-    res, n, cats = concept_check.check([concept_check.picture_of(c) for c in cs], category, first=first)
+    said = [concept_check.retold_of(c) for c in cs]
+    res, n, cats = concept_check.check([concept_check.picture_of(c) for c in cs], category, first=first, said=said)
     ways = [concept_check.approach_of(c) for c in cs] if file else []
     plain = [str(i) for i, (c, w) in enumerate(zip(cs, ways), 1) if not concept_check.has_odd(c) and w not in concept_check.NO_PICTURE]
     nameless, alike = [str(i) for i, w in enumerate(ways, 1) if w in (None, "?")], len(ways) > 1 and len(set(ways)) == 1
-    ready = not plain and not nameless and not alike and not {"WORN", "UNCHECKED"} & {r["verdict"] for r in res}
+    untold = [str(i) for i, s in enumerate(said, 1) if len(s.split()) < 8] if file else []
+    ready = not plain and not nameless and not alike and not untold and not {"WORN", "UNCHECKED"} & {r["verdict"] for r in res}
     shown = receipts(job).get("concepts", {}).get("page", False)
     for i, r in enumerate(res, 1):
         near = r["nearest"][0] if r["nearest"] else None
@@ -110,10 +116,18 @@ def cmd_concepts(a):
         if r["verdict"] == "UNCHECKED":
             worn, extra = "  <- write it as one plain English sentence, so there is something to compare", ""
         print(f"{i}. {r['verdict']:8} {r['concept'][:70]}{worn}{again}{extra}")
+        if r["to_read"] and r["verdict"] != "WORN":
+            print("   existing ads that may work the same way: " + " / ".join(textwrap.shorten(x["note"], 105, placeholder="…") for x in r["to_read"]))
     save(job, "concepts", {"count": len(cs), "verdicts": [r["verdict"] for r in res], "compared": n,
                            "file": rel(file, job) if file else None, "texts": cs if file else None, "page": shown or ready, "approaches": ways})
     print(f"compared with {n} ads{f' and {len(first)} first thought(s)' if first else ''}." + (" Replace WORN." if any(r["verdict"] == "WORN" for r in res) else "")
           + (" FAMILIAR: if the ad after \"nearest\" works the same way, change the mechanism; if it only shares words, keep the idea." if any(r["verdict"] == "FAMILIAR" for r in res) else ""))
+    if any(r["to_read"] for r in res):
+        print("Read those ads: does one use the same kind of thing in the same way to say the same? Then the idea exists, in whatever words or picture: change the mechanism. "
+              "Sharing a thing or a trade isn't enough. Tell the client the closest one and what is different.")
+    if untold:
+        print(f"{', '.join(untold)}: no \"Said differently:\" line, so an ad that has this idea in other words stays unseen. Add 20 to 40 plain English words: each main thing by "
+              "two or three other names, what is done with it, what it means in two ways, the trade. Then run this again.")
     if plain:
         print(f"{', '.join(plain)}: nothing in the picture is odd. A normal scene with a good line is a stock photo, and it gets scrolled past. Add \"Odd: ...\", the one thing in it "
               "that is wrong, missing or out of place, how many and how big (\"Odd: none, type only\" for an ad without a picture), then run this again for the page on picture and build.")
@@ -171,10 +185,12 @@ def file_hash(p: Path) -> str:
 SIG = (20, 25)
 
 
-def signature(png: Path) -> str:
-    """The ad as a reader sees it in two seconds: a tiny grey picture. Small fixes keep it, a new headline doesn't."""
+def signature(png: Path, box=None) -> str:
+    """The ad (or the part in box) as a reader sees it in two seconds: a tiny grey picture. Small fixes keep it, a new headline doesn't."""
     from PIL import Image
     with Image.open(png) as im:
+        if box:
+            im = im.crop((max(0, round(box["x"])), max(0, round(box["y"])), min(im.width, round(box["x"] + box["w"])), min(im.height, round(box["y"] + box["h"]))))
         return base64.b64encode(im.convert("L").resize(SIG, Image.BOX).tobytes()).decode()
 
 
@@ -206,7 +222,7 @@ def strays(job: Path, checked: set) -> list[str]:
     """Pictures in exports/ that are neither a checked design nor a copy of one: easy to publish by mistake."""
     out, done = [], [job / p for p in checked if (job / p).is_file()]
     for f in sorted((job / "exports").rglob("*")):
-        own = re.search(r"-(200|strip|art)$", f.stem) or "photoshop" in f.relative_to(job / "exports").parts[:-1]
+        own = re.search(r"-(200|close|strip|art|product\d*)$", f.stem) or "photoshop" in f.relative_to(job / "exports").parts[:-1]
         if f.suffix.lower() in PICTURES and not own and rel(f, job) not in checked and not any(same_picture(f, d) for d in done):
             out.append(rel(f, job))
     return out
@@ -281,6 +297,36 @@ def live(job: Path, files: dict) -> dict:
     return {k: r for k, r in files.items() if r.get("src") and (job / r["src"]).is_file()}
 
 
+def client_pictures(job: Path) -> list[Path]:
+    """The client's own photographs of the product, in assets/client/."""
+    return [f for f in sorted((job / "assets" / "client").glob("*")) if f.suffix.lower() in PICTURES]
+
+
+def same_product(job: Path, png: Path, was: dict | None) -> dict | None:
+    """Is each product in this ad still the client's? Compared again only when the ad or one of the client's pictures changed."""
+    packs = client_pictures(job)
+    if not packs:
+        return None
+    key = hashlib.sha256("".join(f.name + file_hash(f) for f in packs).encode()).hexdigest()[:16] + file_hash(png)
+    if was and was.get("key") == key:
+        return was
+    from product_check import best_of, sheet
+    lay = png.with_suffix(".layout.json")
+    spots = [e["box"] for e in json.loads(lay.read_text(encoding="utf-8"))["elements"] if e["kind"] == "role" and e.get("role") == "product"] if lay.exists() else []
+    found = []
+    for n, b in enumerate(spots, 1):
+        f, r = best_of(packs, png, [b[k] for k in "xywh"])
+        s = sheet(r, png.with_name(f"{png.stem}-product{n if len(spots) > 1 else ''}.png"))
+        found.append({"pack": f.name, "verdict": r["verdict"], "problems": r["problems"], "sheet": rel(s, job), "sig": signature(png, b)})
+    return {"key": key, "found": found}
+
+
+def unproven(job: Path, key: str, design: dict) -> list[dict]:
+    """The products in this ad that are neither the same as the client's nor confirmed by eye since they last changed."""
+    ok = receipts(job).get("product", {}).get(key, {}).get("saw", [])
+    return [x for x in (design.get("product") or {}).get("found", []) if x["verdict"] != "SAME" and not any(looks_same(x["sig"], s) for s in ok)]
+
+
 def psd(f: Path) -> bool:
     return f.suffix.lower() in (".psd", ".psb")
 
@@ -352,6 +398,15 @@ def cmd_photo(a):
           "; far right as small as a phone shows it: if the one odd thing doesn't read there, make another picture before you build).")
 
 
+def cmd_pick(a):
+    """New pictures side by side on one sheet, with their measured weak points, before one is chosen."""
+    import pick_picture
+    files = [Path(p) for p in a.pictures] or (pick_picture.arrivals(Path(a.folder), a.new, time.time()) if a.folder else [])
+    if not files:
+        raise ValueError("name the pictures, or --from <the folder the generator saves in>: then it waits for them")
+    print(f"Look at {pick_picture.sheet(files[-4:], Path(a.job) / 'assets' / 'pick.jpg').as_posix()}\n{pick_picture.QUESTIONS}\nNext: check.py photo {a.job} <the one> --fill corner --name scene")
+
+
 def undrawn(job: Path) -> list[Path]:
     """Photoshop scripts to draw: newer than their PSD (or than every PSD, when one script draws several), or a picture or shared script they name is."""
     d = job / "designs"
@@ -372,6 +427,7 @@ def cmd_design(a):
     import photoshop_layout
     import slop_check
     from PIL import Image
+    from close_look import close_look
     from _common import export_stem, parse_format, sizes_for, slide_of
     from photoshop_layout import page, sizes
     job = Path(a.job)
@@ -436,6 +492,7 @@ def cmd_design(a):
                 th = im.copy()
             th.thumbnail((200, 400))
             th.save(png.with_name(png.stem + "-200.png"))
+            close_look(png)
             v = design_validation.validate(png, slide_of(key.rsplit("@", 1)[1])[0], "story" if ratio < .6 else "landscape" if ratio > 1.3 else "feed", None)
             s = slop_check.check(png)
             sh = {"score": 0, "findings": []} if psd(Path(r["src"])) else slop_check.check(job / r["src"])
@@ -444,7 +501,7 @@ def cmd_design(a):
                      issues=[f"{i['level']} {i['check']}: {i['msg']}" for i in sorted(v["issues"], key=lambda i: order.get(i["level"], 2))][:8],
                      logo=not any(i["check"] == "logo" for i in v["issues"]), slop_notes=list(dict.fromkeys(f"{x['found']}: {x['why']}" for x in sorted(s["findings"] + sh["findings"], key=lambda x: -x["weight"])))[:4])
             r["state"] = "FAIL" if r["errors"] or r["slop"] >= 6 else "PASS"
-        r["claims"] = claims(png, brief)
+        r["claims"], r["product"] = claims(png, brief), same_product(job, png, r.get("product"))
     for src in {r["src"] for k, r in results.items() if "#" in k}:  # slides of one carousel carry the logo once, and are looked at together
         slides = [r for k, r in results.items() if r["src"] == src]
         if any(r.get("logo") for r in slides):
@@ -462,7 +519,8 @@ def cmd_design(a):
     for key, r in results.items():
         png, c = job / r["png"], r["claims"]
         reused = r.pop("reused", False)
-        fail = r["state"] == "FAIL" or bool(c["unbacked"])
+        wrong = unproven(job, key, r)
+        fail = r["state"] == "FAIL" or bool(c["unbacked"]) or any(x["verdict"] == "DIFFERENT" for x in wrong)
         bad += fail
         print(f"{'FAIL' if fail else 'PASS'} {key}  {r['errors']}E {r['warnings']}W slop {r['slop']}  thumb {png.stem}-200.png"
               + ("  (unchanged, reused)" if reused else ""))
@@ -473,6 +531,12 @@ def cmd_design(a):
         if c["unbacked"]:
             print(f"   CLAIM not in the brief: {', '.join(c['unbacked'])}. Remove it, or add it to research/brief.md under "
                   "\"To confirm with the client\" and tell the user")
+        for x in wrong:
+            print(f"   PRODUCT {'not the same as' if x['problems'] else 'not proven to be'} the client's {x['pack']}: {'; '.join(x['problems']) or 'the ad shows no such photograph of it'}. "
+                  f"Look at {(job / x['sheet']).as_posix()}, part by part. " + ("Fix it, or if it is meant: " if x["problems"] else "If it is the same product from another side: ")
+                  + f"check.py product {job.as_posix()} --ok \"why\"")
+        if r["product"] and not r["product"]["found"]:
+            print("   assets/client/ holds the client's product, but nothing in this ad is marked as the product, so it wasn't compared (a layer \"product | ...\", data-role=\"product\")")
         if c["numbers"]:
             print(f"   number not in the brief, make sure it's true: {', '.join(c['numbers'])}")
     redrawn = {r["src"] for r in results.values() if psd(Path(r["src"]))}
@@ -485,9 +549,27 @@ def cmd_design(a):
     if when := dates([e["text"] for r in results.values() for f in [(job / r["png"]).with_suffix(".layout.json")] if f.exists()
                     for e in json.loads(f.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text"]):  # also the ones printed in a picture
         print(f"date: {'; '.join(when)}. As meant? And does anybody who will see it mourn on that day?")
-    print(f"Look at {(looks[0] if len(looks) == 1 else board(looks, job / 'look.png')).as_posix()}{f' (all {len(looks)} at once)' if len(looks) > 1 else ''}, "
-          "then run the two-second test on the -200 thumbnails.")
+    sheets = [f.with_name(f.stem + "-close.png") for f in looks]
+    if len(looks) > 1:
+        print(f"Look at {board(looks, job / 'look.png').as_posix()} (all {len(looks)} at once), then at the -close.png of each: its letters, edges and joins at full size.")
+    else:
+        print(f"Look at {(sheets[0] if sheets[0].is_file() else looks[0]).as_posix()}: the whole, as small as on a phone, and its letters, edges and joins at full size. No other crop is needed.")
+    print("Then run the two-second test on the -200 thumbnails.")
     sys.exit(1 if bad else 0)
+
+
+def cmd_product(a):
+    """Somebody compared the product by eye and it is right, or the difference is meant."""
+    job = Path(a.job)
+    files = live(job, receipts(job).get("design", {}).get("files", {}))
+    open_ = {k: r for k, r in files.items() if unproven(job, k, r)
+             and (not a.design or Path(a.design).stem in (Path(r["src"]).stem, Path(r["png"]).stem))}
+    if not open_:
+        raise ValueError("nothing to confirm: no checked design shows a product that differs from assets/client/")
+    if len(a.ok.split()) < 3:
+        raise ValueError("say in a few words what you compared and why it is right")
+    save(job, "product", lambda was: {**was, **{k: {"why": a.ok, "saw": [x["sig"] for x in r["product"]["found"]]} for k, r in open_.items()}})
+    print(f"recorded for {named(open_)}. The delivery note has to say it.")
 
 
 def cmd_read(a):
@@ -566,13 +648,15 @@ def cmd_start(a):
     bf = find_brief(job)
     if not bf:
         print("Save the request in the user's own words as research/brief.md: the ad may only claim what is in it.")
+    import brand_memory
+    if held := [x["rule"] for x in brand_memory.general() if not x.get("retired")]:
+        print("Proved with several clients: " + "; ".join(held[-5:]) + ".")
     if a.brand:
-        import brand_memory
         if brand_memory.path(a.brand).exists():
             brand_memory.cmd_brief(argparse.Namespace(brand=a.brand, last=5))
         else:
             print(f"No memory of {a.brand} yet. Once the user approves the ad, save what can never change: brand_memory.py init \"{a.brand}\" "
-                  "--colours \"#b01f1b red\" --fonts \"...\" --voice \"...\" --avoid \"...\" --logo path")
+                  "--colours \"#b01f1b red\" --fonts \"...\" --voice \"...\" --avoid \"...\" --logo path --position \"...\" --photos \"...\" --free \"what may change\"")
     offer = re.search(r"\boffers?\b|discount|\bsale\b|\bfree\b|\d\s*% off", brief_of(job), re.I)
     print(concept_check.sheet(a.category, a.like or "", bool(offer)))
     log = USER_DIR / "job-log.md"
@@ -651,6 +735,12 @@ def cmd_gate(a):
             problems.append(f"{k} failed validation or slop (fix it, or delete the file if it was dropped)")
         for m in claims(png, brief)["unbacked"]:
             problems.append(f"{k} claims \"{m}\", which isn't in {'the brief' if find_brief(job) else 'a brief (save the request as research/brief.md)'}")
+        left = unproven(job, k, d)
+        problems += [f"{k}: the product isn't {'the same as' if x['problems'] else 'proven to be'} the client's {x['pack']}{': ' + '; '.join(x['problems']) if x['problems'] else ''} (see {x['sheet']})" for x in left]
+        if not left and any(x["verdict"] != "SAME" for x in (d.get("product") or {}).get("found", [])):
+            notes.append(f"product in {k} compared by eye, not proven: {r['product'][k]['why']}")
+        if d.get("product") and not d["product"]["found"]:
+            notes.append(f"assets/client/ holds {', '.join(f.name for f in client_pictures(job)[:3])}, but nothing in {k} is marked as the product, so nobody compared it")
         rd = reads.get(k)
         if not rd:
             unread.append(k)
@@ -690,7 +780,7 @@ def cmd_gate(a):
     if "budget" not in r:
         problems.append("no depth or budget set (check.py budget <job> --depth fast)")
     rv = r.get("review", {})
-    missing = [REVIEWERS[x] for x in NEEDS.get(depth, []) if x not in rv.get("scores", {})]
+    missing = [" or ".join(REVIEWERS[x] for x in need.split("|")) for need in NEEDS.get(depth, []) if not set(need.split("|")) & set(rv.get("scores", {}))]
     if missing:
         problems.append(f"{depth} depth needs a review by: {', '.join(missing)} (check.py review)")
     low = [f"{REVIEWERS[x]} {v:g}" for x, v in rv.get("scores", {}).items() if v < 7]
@@ -748,6 +838,8 @@ def main():
     f.add_argument("--grow", help="another shape, 1080x1920: Photoshop generates what is missing"); f.add_argument("--at", type=float, default=.5, help="where the old picture sits: 0 top or left, 1 bottom or right"); f.add_argument("--name")
     f.add_argument("--cut", action="append", help="x,y,width,height=name or all=name: that object on a clear ground, as assets/name.png (repeatable)")
     f.add_argument("--plain", action="store_true", help="fill the spots without AI: instant and free, for small marks on an even surface")
+    k = s.add_parser("pick"); k.add_argument("job"); k.add_argument("pictures", nargs="*"); k.add_argument("--from", dest="folder", help="wait for the next pictures in this folder"); k.add_argument("--new", type=int, default=2, help="how many to wait for")
+    o = s.add_parser("product"); o.add_argument("job"); o.add_argument("--ok", required=True, help="what you compared by eye and why it is right"); o.add_argument("--design", help="only this file")
     r = s.add_parser("read"); r.add_argument("job"); r.add_argument("said"); r.add_argument("--understood", choices=["yes", "no"], required=True)
     r.add_argument("--by", choices=["subagent", "person", "self"], required=True)
     r.add_argument("--design", action="append", help="only this file (repeatable); default: every checked design")
