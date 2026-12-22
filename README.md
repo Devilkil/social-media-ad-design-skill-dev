@@ -52,20 +52,20 @@ More in the [usage guide](docs/usage.md).
 
 ## Examples
 
-Practice ads made with this skill. The brands are invented. Under each is the idea, then the type of idea ("engine") behind it.
+Practice ads made with this skill. The brands are invented. The first six use AI-made photographs (Google Flow), cleaned in Photoshop, with live type in a layered PSD. The last two are type and texture only. Under each is the idea, then the type of idea ("engine") behind it.
 
 <table>
 <tr>
-<td width="25%" valign="top"><img src="assets/examples/chhaunk.jpg" alt="Chhaunk, mustard oil ad"><br><b>Chhaunk, mustard oil</b><br>The seeds sit still and spell "Not yet." because the oil isn't hot.<br><sub>E25 Material truth</sub></td>
-<td width="25%" valign="top"><img src="assets/examples/seedhi.jpg" alt="Seedhi, knee clinic ad"><br><b>Seedhi, knee clinic</b><br>One patient has worn the 1 off the lift panel.<br><sub>E5 Problem caught in the act</sub></td>
-<td width="25%" valign="top"><img src="assets/examples/mitti.jpg" alt="Mitti, plant nursery ad"><br><b>Mitti, plant nursery</b><br>The plant label stands like a gravestone, with the cause of death.<br><sub>E21 Double read</sub></td>
-<td width="25%" valign="top"><img src="assets/examples/ratamba.jpg" alt="Ratamba, kokum sherbet ad"><br><b>Ratamba, kokum sherbet</b><br>The stain is the proof that the fruit is real.<br><sub>E28 Deliberate flaw</sub></td>
+<td width="25%" valign="top"><img src="assets/examples/present.jpg" alt="Present, blood drive ad"><br><b>Present, blood drive</b><br>Students answer roll call for absent friends. One raised arm, three people's shadows.<br><sub>E20 Shadow reveals</sub></td>
+<td width="25%" valign="top"><img src="assets/examples/aaj.jpg" alt="Aaj Life, term insurance ad"><br><b>Aaj Life, term insurance</b><br>In Hindi one word, कल, means tomorrow and yesterday. Every postponed day is a paper boat.<br><sub>E21 Double read</sub></td>
+<td width="25%" valign="top"><img src="assets/examples/rype.jpg" alt="Rype, electric car ad"><br><b>Rype, electric car</b><br>Weeks of snow show which of the two cars the family really drives.<br><sub>E5 Problem caught in the act</sub></td>
+<td width="25%" valign="top"><img src="assets/examples/surahi.jpg" alt="Surahi, clay bottle ad"><br><b>Surahi, clay bottle</b><br>Three candidates sweat. For one of them it's the job: sweating clay keeps water cool.<br><sub>E28 Deliberate flaw</sub></td>
 </tr>
 <tr>
-<td width="25%" valign="top"><img src="assets/examples/kanosa.jpg" alt="Kanosa, hearing clinic ad"><br><b>Kanosa, hearing clinic</b><br>The festival greeting says "speak sweetly". The reply: "a little louder."<br><sub>E2 Type and image interact</sub></td>
+<td width="25%" valign="top"><img src="assets/examples/udo.jpg" alt="Udo, bike taxi ad"><br><b>Udo, bike taxi</b><br>A five-slide jam. The only thing that gets through is the swipe.<br><sub>E9 The medium does the work</sub></td>
+<td width="25%" valign="top"><img src="assets/examples/sidha.jpg" alt="Sidha Studio, wedding photographer ad"><br><b>Sidha Studio, wedding photographer</b><br>The old portrait lost its couple: they are outside it, laughing.<br><sub>E9 The medium does the work</sub></td>
+<td width="25%" valign="top"><img src="assets/examples/ratamba.jpg" alt="Ratamba, kokum sherbet ad"><br><b>Ratamba, kokum sherbet</b><br>The stain is the proof that the fruit is real.<br><sub>E28 Deliberate flaw</sub></td>
 <td width="25%" valign="top"><img src="assets/examples/nukkad.jpg" alt="Nukkad Chai, Republic Day ad"><br><b>Nukkad Chai, Republic Day</b><br>Free speech, served at the tea stall.<br><sub>E8 Witty headline</sub></td>
-<td width="25%" valign="top"><img src="assets/examples/aadha.jpg" alt="Aadha, mattress ad"><br><b>Aadha, mattress</b><br>The duvet is a chart of who had how much bed, hour by hour.<br><sub>E7 Data as drama</sub></td>
-<td width="25%" valign="top"><img src="assets/examples/second-molar.jpg" alt="Second Molar, dentist ad"><br><b>Second Molar, dentist</b><br>The floss box tells on you.<br><sub>E7 Data as drama</sub></td>
 </tr>
 </table>
 

@@ -2,6 +2,25 @@
 
 Practice pieces made while building the skill. All brands are invented. Nothing here is client work.
 
+## With photographs
+
+The photographs are AI-made with Google Flow. Photoshop took the generator's logo out, made the taller formats and set the type as live layers. Anyone who posts such a picture has to declare it as AI-made ([ad rules](../skills/social-media-ad-design/references/ad-rules.md)). Sidha Studio was made in a fresh session that had only the written instructions.
+
+<table>
+<tr>
+<td width="25%" valign="top"><img src="../assets/examples/present.jpg" alt="Present, blood drive ad"><br><b>Present, blood drive</b><br>Students answer roll call for absent friends. One raised arm, three people's shadows.<br><sub>E20 Shadow reveals</sub></td>
+<td width="25%" valign="top"><img src="../assets/examples/aaj.jpg" alt="Aaj Life, term insurance ad"><br><b>Aaj Life, term insurance</b><br>In Hindi one word, कल, means tomorrow and yesterday. Every postponed day is a paper boat.<br><sub>E21 Double read</sub></td>
+<td width="25%" valign="top"><img src="../assets/examples/rype.jpg" alt="Rype, electric car ad"><br><b>Rype, electric car</b><br>Weeks of snow show which of the two cars the family really drives.<br><sub>E5 Problem caught in the act</sub></td>
+<td width="25%" valign="top"><img src="../assets/examples/surahi.jpg" alt="Surahi, clay bottle ad"><br><b>Surahi, clay bottle</b><br>Three candidates sweat. For one of them it's the job: sweating clay keeps water cool.<br><sub>E28 Deliberate flaw</sub></td>
+</tr>
+<tr>
+<td width="25%" valign="top"><img src="../assets/examples/udo.jpg" alt="Udo, bike taxi ad"><br><b>Udo, bike taxi</b><br>A five-slide jam. The only thing that gets through is the swipe.<br><sub>E9 The medium does the work</sub></td>
+<td width="25%" valign="top"><img src="../assets/examples/sidha.jpg" alt="Sidha Studio, wedding photographer ad"><br><b>Sidha Studio, wedding photographer</b><br>The old portrait lost its couple: they are outside it, laughing.<br><sub>E9 The medium does the work</sub></td>
+</tr>
+</table>
+
+## Type, drawing and 3D
+
 <table>
 <tr>
 <td width="25%" valign="top"><img src="../assets/examples/chhaunk.jpg" alt="Chhaunk, mustard oil ad"><br><b>Chhaunk, mustard oil</b><br>The seeds sit still and spell "Not yet." because the oil isn't hot.<br><sub>E25 Material truth</sub></td>
@@ -23,6 +42,12 @@ The engines (E1–E29) are explained in [pinterest-ad-intelligence.md](../skills
 
 | Brand | Idea | Engine | Medium | Viewpoint |
 |---|---|---|---|---|
+| Present (blood drive) | students answer roll call for absent friends and call it a proxy; one arm with a donor's plaster goes up in an empty classroom and throws a woman's, a man's and a child's hand on the wall: "Proxy for three." | E20 | photograph | eye level, behind the last bench |
+| Aaj Life (term insurance) | कल is Hindi for tomorrow and for yesterday; every calendar page that said it is a paper boat drifting out of the house, the oldest sinking: "Tomorrow is also yesterday." The brand is आज, today | E21 | photograph | low, along the water |
+| Rype (electric car) | weeks of snow: the first car is a white heap, the place beside it is bare. The words stand in road paint where the missing car should be: "The second car. For about a week." | E5 | photograph, lettering in perspective | from an upstairs window |
+| Surahi (clay bottle) | a clay bottle waits between two sweating job candidates and already wears the STAFF card: "Hired to sweat." | E28 | photograph, flash | straight on, waiting room |
+| Udo (bike taxi) | five slides stuck behind an auto, a truck, a tanker and a bus, each with a painted line; every edge between two slides cuts through a bike | E9 | one photograph 5400 px wide | eye level, from the queue |
+| Sidha Studio (wedding photographer) | two stiff white holes in a gilt-framed portrait; the couple stand outside it, doubled over: "Please don't stand straight." | E9 | photograph | straight on, haveli wall |
 | Ginti (pressure cooker) | family argues over the whistle count from different rooms; one was next door's | E5 | flat drawing, floor plan | from above |
 | Aadha (mattress) | the duvet is a chart of who had how much bed, hour by hour | E7 | flat drawing, data graphic | from above |
 | Chhaunk (mustard oil) | seeds lie still in "Not yet.", leap out of "Now." | E25 | rendered material | macro from above |
