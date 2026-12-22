@@ -181,9 +181,9 @@ class Scripts(unittest.TestCase):
         out = run("check.py", "design", job, job / "designs" / "*.html").stdout
         for said in ("seven-1080x1350.html@1080x1350", "seven-1080x1920.html@1080x1920", "late.html@1080x1350"):
             self.assertIn(said, out)
-        self.assertEqual(sorted(p.name for p in (job / "exports").glob("*.png") if "-200" not in p.name), ["late-1080x1350.png", "seven-1080x1350.png", "seven-1080x1920.png"])
+        self.assertEqual(sorted(p.name for p in (job / "exports").glob("*.png") if not re.search("-200|-close", p.name)), ["late-1080x1350.png", "seven-1080x1350.png", "seven-1080x1920.png"])
         self.assertIn("look.png (all 3 at once)", out)  # one picture to open, not one per format
-        self.assertIn("exports/late-1080x1350.png", run("check.py", "design", job, job / "designs" / "late.html").stdout)
+        self.assertIn("exports/late-1080x1350-close.png", run("check.py", "design", job, job / "designs" / "late.html").stdout)
         sys.path.insert(0, str(SCRIPTS))
         from _common import sizes_for
         fs = [Path("a-1080x1350.html"), Path("a-1080x1920.html"), Path("b.html")]

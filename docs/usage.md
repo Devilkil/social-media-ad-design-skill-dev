@@ -73,6 +73,22 @@ After the campaign has run, save what happened. It tells you whether the differe
 python3 scripts/brand_memory.py result "Mitti Nursery" --what "gravestone label vs price tag" --a 412/19800 --b 268/20100
 ```
 
+```bash
+python3 scripts/brand_memory.py trend "Mitti Nursery" --what "gravestone, feed" --weeks "412/19800 371/20100 254/19500 198/20400"
+```
+
+`lessons` lists what several clients said. It becomes a rule for every client only with three jobs of two clients and a comparison that proved it (`promote`).
+
+## Protect the product
+
+Put the client's own product photo, cut out or on a plain ground, into `assets/client/` in the job folder. Every check then compares the product in the ad with it. A pack shown from another side can't be compared by a program: look at both on the sheet it writes, and confirm with `check.py product <job> --ok "what you compared"`.
+
+## Look something up
+
+```bash
+python3 scripts/guide.py "which part of a story must stay empty"
+```
+
 ## Check an idea before designing it
 
 ```bash
@@ -99,7 +115,13 @@ python3 scripts/find_fonts.py "₹349"
 
 Already have the ad in HTML? Say "turn it into a PSD".
 
-**Figma:** connect a Figma MCP server and say "build it in Figma".
+**Figma:** connect a Figma MCP server and say "build it in Figma". The ad is made in HTML first; then one script builds every format in your file, with live text, colour variables, text styles and the sign-off as a component:
+
+```bash
+python3 scripts/layer_spec.py exports/x-*.layout.json --script figma --campaign "Loaves" --out designs/x.figma.js
+```
+
+It names what Figma can't take over, such as gradients. A free Figma plan allows few calls a month; one campaign needs one call, plus one for its pictures.
 
 ## Photographs
 
@@ -112,7 +134,9 @@ python3 scripts/check.py photo my-job market.png --cut 120,300,600,900=tomato --
 python3 scripts/check.py photo my-job --make "A clay bottle on a pale stone shelf, soft light from the left" --name bottle
 ```
 
-The first line takes the generator's logo out, the second makes a Story picture out of a post. Both use Generative Fill, which needs an Adobe account and may use its credits. The picture is still AI-made: say so, and set the platform's AI label when you post it.
+To choose between new pictures, `check.py pick my-job --from <the generator's folder> --new 2` waits for them and lays them side by side: whole, as small as on a phone, and their busiest and calmest place at full size.
+
+The first line above takes the generator's logo out, the second makes a Story picture out of a post. Both use Generative Fill, which needs an Adobe account and may use its credits. The picture is still AI-made: say so, and set the platform's AI label when you post it.
 
 **Google Flow's daily limits**, as [Google stated them](https://support.google.com/flow/answer/16729550?hl=en) on 22 December 2026: Nano Banana 2.1 and 2 Lite together make 400 pictures a day without a plan and 1,000 with one; Nano Banana 3 makes 20 without a plan and 150 with Plus or Pro. A day starts with your first picture, and failed ones don't count. The ten posts in our [examples](examples.md) took 22 pictures, so one account is enough for most campaigns. In a team, everybody can use their own. Don't open extra accounts to get round a limit: Google's [terms](https://policies.google.com/terms?hl=en) forbid fake accounts and bypassing its protective measures. For more, there is a higher plan.
 
@@ -130,7 +154,7 @@ The skill runs these itself. You can run them too, from your project folder; put
 | `python3 scripts/check.py concepts my-job` | Marks each idea in `concepts/concepts.md` as FRESH, FAMILIAR, WORN or UNCHECKED |
 | `python3 scripts/check.py design my-job` | Checks every HTML or PSD design and its claims, writes small thumbnails and names one picture that shows every format |
 | `python3 scripts/check.py read my-job "what the reader said" --understood yes --by person` | Records the two-second test |
-| `python3 scripts/check.py review my-job --by cd=8,ad=8,audience=9` | Records reviewers' scores, at Professional and Advanced |
+| `python3 scripts/check.py review my-job --by cd=8,photo=8,audience=9` | Records reviewers' scores, at Professional and Advanced. The keys are in [creative-review.md](../skills/social-media-ad-design/references/creative-review.md) |
 | `python3 scripts/check.py gate my-job --tools 12` | Says PASS or FAIL. `--tools` is the number of tool calls made in the job so far |
 
 A `rule:` line from `design` or `gate` means Meta or the law may stop the ad. It is a warning, not a failure: read it and decide. The rules are in [ad-rules.md](../skills/social-media-ad-design/references/ad-rules.md).

@@ -1,0 +1,302 @@
+"""What version 1.5 looks at: the product, the joins and letters close up, new pictures, ideas in other words, what clients said before."""
+import json
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import unittest
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter
+
+from tests.test_photoshop import HEAD, LOGO, psd
+from tests.test_receipts import PAGE, gate, ready
+from tests.test_skill import ROOT, SCRIPTS, SKILL, T, run
+
+sys.path.insert(0, str(SCRIPTS))
+RETOLD = json.loads((ROOT / "benchmark" / "data" / "retold-ideas.json").read_text(encoding="utf-8"))
+
+
+def carton(mark="M"):
+    """A pack without lettering from this computer's fonts, so it looks the same everywhere."""
+    im = Image.new("RGBA", (420, 600), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 30, 420, 600], fill="#1f5c4a")
+    d.polygon([(0, 30), (50, 0), (370, 0), (420, 30)], fill="#17463a")
+    zig = {"M": [(40, 190), (40, 80), (95, 150), (150, 80), (150, 190)], "N": [(40, 190), (40, 80), (150, 190), (150, 80)]}[mark]
+    d.line(zig, fill="#f3e7c9", width=22, joint="curve")
+    for i, w in enumerate((150, 120, 170, 90)):
+        d.rectangle([190, 85 + 28 * i, 190 + w, 99 + 28 * i], fill="#f3e7c9")
+    d.ellipse([110, 250, 310, 450], fill="#d9973b")
+    d.ellipse([150, 290, 270, 410], fill="#b8742a")
+    d.rectangle([40, 500, 230, 516], fill="#f3e7c9")
+    d.rectangle([320, 500, 385, 565], fill="#c0392b")
+    return im
+
+
+def ad_with(pack, wide=1.0, at=(300, 420), height=640, shade=False, cover=False, turn=0):
+    ground = Image.new("RGB", (1080, 1350), "#cdb79c")
+    ImageDraw.Draw(ground).polygon([(0, 900), (1080, 760), (1080, 1350), (0, 1350)], fill="#a98f72")
+    ground = ground.filter(ImageFilter.GaussianBlur(3))
+    p = pack.resize((round(pack.width * height / pack.height * wide), height), Image.LANCZOS).rotate(turn, Image.BICUBIC, expand=True)
+    if shade:
+        r, g, b, a = p.split()
+        dark = Image.linear_gradient("L").rotate(90, expand=True).resize(p.size).point(lambda v: 160 + v * 95 // 255)
+        from PIL import ImageChops
+        p = Image.merge("RGBA", [ImageChops.multiply(c, dark) for c in (r, g, b)] + [a])
+    ground.paste(p, at, p)
+    if cover:
+        ImageDraw.Draw(ground).ellipse([at[0] + 130, at[1] + 330, at[0] + 340, at[1] + 480], fill="#3f7a34")
+    return ground, (*at, *p.size)
+
+
+class Product(unittest.TestCase):
+    """An ad may move, light and turn the client's product. It may not redraw it."""
+    def verdict(self, name, picture):
+        import product_check
+        d = T / "product"
+        d.mkdir(exist_ok=True)
+        pack = d / "pack.png"
+        if not pack.exists():
+            carton().save(d / f"{name}.pack.png")
+            (d / f"{name}.pack.png").replace(pack)
+        ad, at = picture
+        ad.save(d / f"{name}.png")
+        return product_check.compare(pack, d / f"{name}.png", at)
+
+    def test_light_size_and_a_small_turn_are_allowed(self):
+        for name, how in (("right", {}), ("small", {"height": 330}), ("shade", {"shade": True}), ("turned", {"turn": 5})):
+            with self.subTest(name):
+                r = self.verdict(name, ad_with(carton(), **how))
+                self.assertEqual((r["verdict"], r["problems"]), ("SAME", []))
+
+    def test_what_changes_the_product_is_named(self):
+        for name, how, says in (("squashed", {"wide": 1.09}, "too wide"), ("tall", {"wide": .92}, "too tall"), ("covered", {"cover": True}, "missing or covered|has something on it|looks different")):
+            with self.subTest(name):
+                r = self.verdict(name, ad_with(carton(), **how))
+                self.assertEqual(r["verdict"], "DIFFERENT")
+                self.assertRegex(" ".join(r["problems"]), says)
+        r = self.verdict("mirrored", ad_with(carton().transpose(Image.FLIP_LEFT_RIGHT)))
+        self.assertRegex(" ".join(r["problems"]), "mirrored")
+        self.assertEqual(self.verdict("letter", ad_with(carton("N")))["verdict"], "DIFFERENT")  # one changed letter
+        blue = Image.merge("RGBA", [carton().split()[i] for i in (0, 2, 1, 3)])
+        self.assertRegex(" ".join(self.verdict("colour", ad_with(blue))["problems"]), "colour: #")
+
+    def test_an_ad_without_the_product_is_not_proven(self):
+        self.assertEqual(self.verdict("empty", (Image.new("RGB", (1080, 1350), "#cdb79c"), None))["verdict"], "NOT PROVEN")
+
+    def test_the_gate_waits_until_somebody_compared_it(self):
+        job = T / "lk-gate"
+        for d in ("designs", "assets/client"):
+            (job / d).mkdir(parents=True)
+        carton().save(job / "assets" / "client" / "pack.png")
+        carton().resize((460, 600), Image.LANCZOS).save(job / "assets" / "box.png")  # somebody "made it fit"
+        page = PAGE % "six"
+        (job / "designs" / "box-1080x1350.html").write_text(page.replace("</body>", "<img data-role=product src=../assets/box.png style='position:absolute;left:300px;top:640px'></body>"), encoding="utf-8")
+        ready(job)
+        code, out = gate(job)
+        self.assertEqual(code, 1, out)
+        self.assertRegex(out, r"the product isn't the same as the client's pack\.png: stretched: 10% too wide")
+        self.assertNotEqual(run("check.py", "product", job, "--ok", "yes").returncode, 0)  # say what was compared
+        self.assertIn("recorded for designs/box", run("check.py", "product", job, "--ok", "the new pack is wider, client's mail of 3 May").stdout)
+        code, out = gate(job)
+        self.assertEqual(code, 0, out)
+        self.assertIn("compared by eye, not proven", out)
+
+    def test_a_client_picture_nobody_compared_is_mentioned(self):
+        job, _ = psd("lk-unmarked", "tin-1080x1350", (1080, 1350), [HEAD, LOGO])
+        (job / "assets" / "client").mkdir(parents=True)
+        carton().save(job / "assets" / "client" / "pack.png")
+        ready(job)
+        self.assertRegex(gate(job)[1], "note: .*pack.png, but nothing in designs/tin.* is marked as the product")
+
+
+class Pictures(unittest.TestCase):
+    def test_every_ad_gets_a_sheet_with_its_joins_and_letters(self):
+        job, _ = psd("lk-close", "tin-1080x1350", (1080, 1350), [HEAD, LOGO])
+        out = run("check.py", "design", job).stdout
+        sheet = job / "exports" / "tin-1080x1350-close.png"
+        self.assertTrue(sheet.is_file(), out)
+        self.assertIn("-close.png", out)
+        self.assertGreater(Image.open(sheet).width, 1080)
+        ready(job)
+        self.assertEqual(gate(job)[0], 0)  # the sheet is no design of its own
+
+    def test_new_pictures_are_compared_before_one_is_taken(self):
+        job, came = T / "lk-pick", T / "lk-came"
+        came.mkdir()
+        noise = Image.effect_noise((900, 1200), 90).convert("RGB")
+        noise.save(came / "old.png")
+        quiet = Image.new("RGB", (900, 1200), "#b9a58c")
+        ImageDraw.Draw(quiet).ellipse([350, 800, 550, 1000], fill="#7a2f22")
+
+        def deliver():
+            time.sleep(1.5)
+            noise.save(came / "a.png")
+            quiet.save(came / "b.png")
+        t = threading.Thread(target=deliver)
+        t.start()
+        out = run("check.py", "pick", job, "--from", came, "--new", 2).stdout
+        t.join()
+        self.assertTrue((job / "assets" / "pick.jpg").is_file(), out)
+        import pick_picture
+        rough, calm = (" ".join(pick_picture.study(came / f)["said"]) for f in ("a.png", "b.png"))
+        self.assertIn("restless", rough)
+        self.assertRegex(calm, r"room for words 0% to 100% across")
+        self.assertIn("Next: check.py photo", out)
+
+    def test_small_prices_and_loose_letters_are_named(self):
+        """Five of ten posts had their price under 32 px; no reviewer saw letters set too far apart in a blind test."""
+        def said(name, text, size, tracking=0.0):
+            png = T / f"lk-{name}.png"
+            Image.effect_noise((1080, 1350), 40).convert("RGB").save(png)
+            png.with_suffix(".layout.json").write_text(json.dumps({"canvas": {"w": 1080, "h": 1350}, "problems": [], "elements": [
+                {"kind": "text", "id": 0, "role": "headline", "text": text, "box": {"x": 100, "y": 400, "w": 800, "h": size * 1.2}, "font_size": size, "tracking": tracking,
+                 "font_family": "Georgia", "font_weight": "400", "color": "rgba(0, 0, 0, 1)", "words": 2}]}), encoding="utf-8")
+            return run("design_validation.py", png).stdout
+        self.assertIn("price", said("price", "Pots from ₹340", 27))
+        self.assertNotRegex(said("price-ok", "Pots from ₹340", 34), r"WARN[^\n]*price")
+        self.assertIn("letter spacing", said("loose", "slow bread", 140, .03))
+        self.assertNotIn("letter spacing", said("caps", "SLOW BREAD", 140, .03))
+        self.assertNotIn("letter spacing", said("tight", "slow bread", 140, -.02))
+
+
+class Reviewers(unittest.TestCase):
+    def test_a_professional_ad_is_judged_by_the_craft_it_depends_on(self):
+        job, _ = psd("lk-review", "tin-1080x1350", (1080, 1350), [HEAD, LOGO])
+        ready(job, "professional")
+        run("check.py", "review", job, "--by", "cd=8,audience=8")
+        code, out = gate(job)
+        self.assertEqual(code, 1)
+        self.assertRegex(out, r"needs a review by: .+ or .+")
+        run("check.py", "review", job, "--by", "photo=8")
+        self.assertEqual(gate(job)[0], 0, gate(job)[1])
+
+    def test_the_guide_and_the_program_name_the_same_reviewers(self):
+        import check
+        page = (SKILL / "references" / "creative-review.md").read_text(encoding="utf-8")
+        for key in check.REVIEWERS:
+            self.assertIn(f"`{key}`", page)
+        self.assertLessEqual({k for need in check.NEEDS["advanced"] for k in need.split("|")}, set(check.REVIEWERS))
+
+
+class OtherWords(unittest.TestCase):
+    """An ad that has the idea already is written up in other words, about another thing, or in another language."""
+    @classmethod
+    def setUpClass(cls):
+        import concept_check
+        from semantic import Finder
+        cls.rows = [r for f in ("pinterest-shortlist.jsonl", "research-shortlist.jsonl") for r in map(json.loads, filter(str.strip, (SKILL / "knowledge-base" / f).read_text(encoding="utf-8").splitlines()))]
+        cls.finder, cls.check = Finder(cls.rows), concept_check
+        cls.found = [(r, [x for _, x in cls.finder.best(f"{r['idea']} {r['said']}", 8)]) for r in RETOLD["ideas"]]
+
+    def test_the_line_said_differently_brings_the_ad_back(self):
+        hit = [r["ref"] in [x["url"] for x in best] for r, best in self.found]
+        self.assertGreaterEqual(sum(hit) / len(hit), .85)  # 3% before version 1.5; measured 93%
+        foreign = [h for h, (r, _) in zip(hit, self.found) if r["lang"] != "en"]
+        self.assertGreaterEqual(sum(foreign) / len(foreign), .8)
+
+    def test_every_note_has_its_search_words(self):
+        self.assertGreater(sum(len(r.get("also", "").split()) >= 6 for r in self.rows) / len(self.rows), .99)
+
+    def test_search_by_meaning_takes_a_whole_idea(self):
+        said = RETOLD["ideas"][1]
+        out = run("pin_search.py", "--like", said["said"], "--limit", 8).stdout
+        self.assertIn(re.search(r"\d{9,}", said["ref"])[0], out)
+
+    def test_ideas_without_the_line_wait(self):
+        f = T / "lk-untold" / "concepts" / "concepts.md"
+        f.parent.mkdir(parents=True)
+        f.write_text("First thought: a loaf in morning light\n\n- A grey umbrella stand bolted to a dry desert petrol station. Odd: it is bolted. Approach: conceptual\n"
+                     "- Opening hours as a till roll that stops at noon. Odd: none, type only. Approach: typography-led\n", encoding="utf-8")
+        out = run("check.py", "concepts", T / "lk-untold", "--category", "bakery").stdout
+        self.assertIn('1, 2: no "Said differently:" line', out)
+        self.assertNotIn("BUILD in", out)
+
+
+class Guides(unittest.TestCase):
+    def test_a_question_gets_the_passage_not_the_library(self):
+        for q, want in (("which part of a story must stay empty", "35%"), ("brutalist poster for a techno night", "neo-brutalist"), ("what must an insurance ad show in India", "IRDAI|registered name"),
+                        ("contact shadow under a pasted product", "shadow"), ("how do I recompose a feed post into a story", "9:16|1080x1920|Stor")):
+            out = run("guide.py", q).stdout
+            self.assertRegex(out, want, q)
+            self.assertLess(len(out.split()), 600, q)
+
+    def test_the_guides_stay_short(self):
+        """More text is not a better designer: 1.5 replaced guides instead of adding to them."""
+        files = [*(SKILL / "references").glob("*.md"), *(SKILL / "templates").glob("*.md"), SKILL / "SKILL.md"]
+        self.assertLessEqual(sum(len(f.read_text(encoding="utf-8").split()) for f in files), 27875)
+
+
+class Memory(unittest.TestCase):
+    def test_a_general_rule_needs_several_clients_and_a_test(self):
+        """One client's taste on one day must not become the law for everybody."""
+        bm = lambda *a: run("brand_memory.py", *a)  # noqa: E731
+        bm("init", "Lk Alpha", "--position", "plants that survive you", "--free", "ground colour, crop")
+        self.assertIn("Stands for: plants that survive you", bm("brief", "Lk Alpha").stdout)
+        self.assertIn("May change: ground colour, crop", bm("brief", "Lk Alpha").stdout)
+        bm("init", "Lk Beta")
+        bm("feedback", "Lk Alpha", "Logo too small, nobody knows who it is from", "--verdict", "reject", "--campaign", "a", "--tags", "lk-sender")
+        self.assertIn("They said this before", bm("feedback", "Lk Alpha", "make the brand name bigger", "--verdict", "reject", "--campaign", "b", "--tags", "lk-sender").stdout)
+        rule = "Lk: set the sender at 36 px or more"
+        r = bm("promote", rule, "--because", "lk-sender", "--tested", "blind pairs")
+        self.assertIn("2 jobs of 1 clients", r.stdout + r.stderr)
+        bm("feedback", "Lk Beta", "the clinic's name is too small", "--verdict", "reject", "--campaign", "c", "--tags", "lk-sender")
+        self.assertIn("3 jobs, 2 clients", bm("lessons").stdout)
+        r = bm("promote", rule, "--because", "lk-sender")
+        self.assertIn("test it first", r.stdout + r.stderr)
+        self.assertEqual(bm("promote", rule, "--because", "lk-sender", "--tested", "blind pairs on 6 briefs: 5 of 6").returncode, 0)
+        kept = (T / "home" / "lessons.json").read_text(encoding="utf-8")
+        self.assertNotRegex(kept, "Alpha|Beta|clinic")  # the next client may read it
+        self.assertIn(rule, run("check.py", "start", T / "lk-start", "--category", "bakery", "--depth", "fast").stdout)
+        bm("promote", rule, "--retire", "a new test said otherwise")
+        self.assertNotIn(rule, run("check.py", "start", T / "lk-start", "--category", "bakery", "--depth", "fast").stdout)
+
+    def test_a_bad_week_is_not_a_worn_ad(self):
+        run("brand_memory.py", "init", "Lk Weeks")
+        for weeks, says in (("412/19800 371/20100 254/19500 198/20400", "wearing out, 53% down"), ("412/19800 431/20100 404/19500", "no trend"), ("4/900 3/900 2/900", "too few responses")):
+            self.assertIn(says, run("brand_memory.py", "trend", "Lk Weeks", "--what", "feed", "--weeks", weeks).stdout)
+        self.assertNotEqual(run("brand_memory.py", "trend", "Lk Weeks", "--what", "feed", "--weeks", "4/900 3/900").returncode, 0)
+
+
+class Figma(unittest.TestCase):
+    PAGE = ("<!doctype html><meta charset=utf-8><style>body{margin:0;background:#f3ead8;color:#23160f;font-family:Georgia}.canvas{position:relative;width:var(--w);height:var(--h)}"
+            ".canvas>*{position:absolute;margin:0}</style><div class=canvas data-canvas><h1 data-role=headline style='left:80px;top:80px;font-size:150px;line-height:160px'>Bread<br>at six</h1>"
+            "<svg viewBox='0 0 100 100' style='left:80px;top:500px;width:300px;height:300px'><circle cx=50 cy=50 r=40 style='fill:#b9401c'/></svg>"
+            "<div class=note style='left:600px;top:560px;width:300px;height:200px;background:#fff;border-bottom:4px solid #b9401c;transform:rotate(-6deg);box-shadow:0 6px 20px rgba(0,0,0,.3)'></div>"
+            "<div class=glow style='left:0;top:900px;width:1080px;height:80px;background:linear-gradient(#fff,#000)'></div>"
+            "<div data-group=sign-off style='left:80px;bottom:80px'><p data-role=logo style='margin:0;font-size:44px;line-height:56px'>Crumb</p><p style='margin:0;font-size:34px;line-height:44px'>14 Mill Lane</p></div></div>")
+
+    def test_an_html_ad_becomes_one_script_for_every_format(self):
+        job = T / "lk-figma"
+        (job / "designs").mkdir(parents=True)
+        (job / "designs" / "loaf.html").write_text(self.PAGE, encoding="utf-8")
+        run("render.py", job / "designs" / "loaf.html", "--format", "1080x1350", "--format", "1080x1920", "--outdir", job / "exports")
+        out = job / "designs" / "loaf.figma.js"
+        r = run("layer_spec.py", *sorted((job / "exports").glob("*.layout.json")), "--script", "figma", "--campaign", "Loaf", "--out", out)
+        self.assertRegex(r.stdout, r"can't be taken over.*glow: gradient", r.stdout + r.stderr)  # said, not dropped
+        code = out.read_text(encoding="utf-8")
+        self.assertLess(len(code), 50_000)
+        spec = json.loads(re.match(r"const SPEC = (.*?);\n", code, re.S)[1])
+        self.assertEqual([s["format"] for s in spec], ["1080x1350", "1080x1920"])
+        layers = {x["name"]: x for x in spec[0]["layers"]}
+        self.assertEqual(layers["headline / Bread at six"]["text"], "Bread\nat six")
+        self.assertEqual((layers["shape / note"]["w"], layers["shape / note"]["turn"][0][0]), (300, -.10472))  # measured upright, turned again in Figma
+        self.assertIn('fill="rgb(185, 64, 28)"', layers["drawing / svg"]["svg"])  # the page's CSS travels along
+        if not shutil.which("node"):
+            self.skipTest("no node here to run the script")
+        r = subprocess.run(["node", str(ROOT / "tests" / "figma_stand_in.js"), str(out)], capture_output=True, text=True, encoding="utf-8")
+        d = json.loads(r.stdout or "{}")
+        self.assertTrue(d, r.stderr)
+        self.assertEqual((d["again"], d["replaced"]), (False, True))
+        self.assertEqual(len({str(c) for c in d["counts"]}), 1)  # neither a second run nor a rebuild leaves doubles
+        self.assertEqual([x for x in d["first"]["differences"] if x["what"] != "box"], [])
+        self.assertEqual(d["variables"][:2], ["field", "ink"])
+        self.assertEqual([x["wanted"] for x in d["first"]["replacedFonts"]][:1], ["Georgia 400"])  # a missing font is reported
+        self.assertTrue(any("gradient" in x["why"] for x in d["first"]["skipped"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

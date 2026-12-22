@@ -90,24 +90,26 @@ Does it work for somebody who didn't build it? A new session got the skill and o
 
 - **Reads before it thinks.** One page lists the worn-out ideas in your trade, ads that already exist there and, for some trades, its ad rules.
 - **Starts from an idea.** It names a human truth, then writes directions from 29 idea engines.
-- **Checks ideas, not just pictures.** It warns when a concept is already common. The match works on words, so it can miss some.
+- **Checks ideas, not just pictures.** It warns when a concept is already common, and shows the studied ads that may have the same idea in other words, another picture or another language.
 - **Chooses how a post is made.** Typography, magazine page, concept, minimal, story, experiment, mixed media, treatment, product photograph or system: a different one per idea, and not the one you used last.
 - **Flags generic work.** It catches some stock copy and template styling. It misses many new stock lines.
-- **Fits the brand's style.** Ten registers, from premium minimal to loud retail, meme and festive.
+- **Fits the brand's style.** Eighteen visual languages, from Swiss, editorial and quiet Japanese to neo-brutalist, modern Indian and loud retail. None of them is the default.
+- **Protects your product.** Give it your own product photo: it compares the ad with it and stops when the pack was stretched, recoloured, covered or redrawn.
 - **Designs properly.** Guides for layout, type (including Hindi and other Indian scripts), light, colour and art direction.
 - **Finds usable fonts.** It lists the installed typefaces that have every letter your ad needs, such as ₹ or Hindi.
 - **Uses photographs.** Yours first. Otherwise it writes the prompts for a picture generator you connect, takes the generator's logo out in Photoshop and makes the other formats. Words can stand on a road or a wall in the picture, in its perspective, and stay live text.
-- **Builds in Photoshop or HTML.** With Photoshop open on a Windows computer it draws a PSD with live text, vector shapes and named layers, and runs the same checks on it. Otherwise it builds in HTML. Figma works through a Figma connector.
+- **Builds in Photoshop or HTML.** With Photoshop open on a Windows computer it draws a PSD with live text, vector shapes and named layers, and runs the same checks on it. Otherwise it builds in HTML. From an HTML ad, one script builds every format in Figma: live text, colour variables, text styles, the sign-off as a component.
 - **Makes carousels.** One wide design is cut into the slides, so a picture can run across the swipe.
 - **Recomposes each format.** 1080×1350, 1080×1080, 1080×1920 and 1920×1080, with Story and Reel safe zones.
 - **Checks its work.** Scripts measure contrast, text size, overlaps, cut-off text and missing fonts, and put all formats on one picture to look at.
 - **Watches your claims.** A price, offer or proof that isn't in your brief fails the check. Other new numbers are listed for you to confirm.
 - **Warns about ad rules.** A `rule:` note flags some copy that Meta rejects ("Are you diabetic?") and some lines Indian categories need. It isn't legal advice.
 - **Has a gate before delivery.** It refuses if a required check is missing, failed or older than the design. It trusts the agent to count its tool calls honestly.
-- **Gets a second opinion on bigger jobs.** Separate reviewer agents judge the work without seeing the maker's reasons.
+- **Gets a second opinion on bigger jobs.** Separate reviewer agents, chosen by what the ad depends on (type, photograph, copy, strategy, culture), judge the whole, the phone size and the details beside twelve strong, halfway and weak examples. They never see the maker's reasons.
 - **Looks for copies and drift.** At Advanced depth it compares designs with their references and checks that campaign pieces share type, logo and colour.
 - **Searches studied work.** 2,907 ads from Pinterest and Behance, stored as links and notes.
-- **Remembers each client.** Rules, feedback and approved work carry over to the next job.
+- **Remembers each client.** What is fixed, what may change, feedback and approved work carry over to the next job. One client's taste never becomes a rule for everybody without proof.
+- **Reads real results.** Give it clicks and views: it says whether a difference is more than chance, and whether an ad is wearing out.
 - **Spends what the job needs.** Fast, Professional and Advanced depth.
 
 ## How it works
@@ -151,7 +153,7 @@ The design guides are useful on their own, even without an AI agent:
 | Plan the layout | [layout-intelligence.md](skills/social-media-ad-design/references/layout-intelligence.md), [layout-patterns.md](skills/social-media-ad-design/knowledge-base/layout-patterns.md) |
 | Choose and set type | [typography.md](skills/social-media-ad-design/references/typography.md) |
 | Direct photos, light and colour | [art-direction.md](skills/social-media-ad-design/references/art-direction.md) |
-| Get a clean, premium look | [premium-minimal.md](skills/social-media-ad-design/references/premium-minimal.md) |
+| Choose a visual language (Swiss, brutalist, modern Indian, loud retail and 14 more) | [styles.md](skills/social-media-ad-design/references/styles.md) |
 | Match the approach to the goal | [advertising-strategy.md](skills/social-media-ad-design/references/advertising-strategy.md) |
 | Check what Meta and Indian law allow | [ad-rules.md](skills/social-media-ad-design/references/ad-rules.md) |
 | Judge a finished ad | [quality-control.md](skills/social-media-ad-design/references/quality-control.md) |

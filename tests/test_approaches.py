@@ -18,8 +18,10 @@ from tests.test_skill import SCRIPTS, SKILL, T, run
 
 sys.path.insert(0, str(SCRIPTS))
 IDEAS = ("First thought: a loaf in morning light\n\n"
-         "- A grey umbrella stand in a dry desert petrol station. Odd: it is bolted down, waist high. Line: Any day now. Approach: conceptual\n"
-         "- The hours of the day printed as a till roll that stops at noon. Line: Sold out by noon. Approach: typography-led\n")
+         "- A grey umbrella stand in a dry desert petrol station. Odd: it is bolted down, waist high. Line: Any day now. Approach: conceptual. "
+         "Said differently: umbrella holder rack, gas station forecourt, sand heat drought, waiting for rain that never comes, being ready too early, patience, hope, weather\n"
+         "- The hours of the day printed as a till roll that stops at noon. Line: Sold out by noon. Approach: typography-led. "
+         "Said differently: receipt paper strip, opening times, shop runs out early, empty shelves, scarcity, come before lunch, bakery bread\n")
 
 
 def ideas(job, text):
