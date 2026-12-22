@@ -155,7 +155,7 @@ async (canvasSel) => {
     el.setAttribute('data-smad-t', id);
     const par = el.parentElement.closest('[data-smad-t]');
     textEls.push([el, out.elements.length]);
-    out.elements.push({kind: 'text', id: id++, parent: par ? +par.dataset.smadT : null, role: roleEl ? roleEl.dataset.role : '', text: txt.slice(0, 200),
+    out.elements.push({kind: 'text', id: id++, parent: par ? +par.dataset.smadT : null, role: roleEl ? roleEl.dataset.role : '', text: txt,
       box: box(r), font_size: +fs.toFixed(2), font_family: fam, stack: s.fontFamily, font_weight: s.fontWeight, color: rgba(s.color), opacity: +opacityOf(el).toFixed(3), blur: +(blurOf(el) * scaleOf(el)).toFixed(2),
       align: s.textAlign, bleed, svg, tracking: (parseFloat(s.letterSpacing) || 0) / parseFloat(s.fontSize), line_height: parseFloat(s.lineHeight) * scaleOf(el) || null, lines: r.height / ((parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2) * scaleOf(el)), overlap_ok: !!el.closest('[data-overlap]'), art: !!el.closest('[data-art]'), clipped: clippedBy(el, r, fs, reach),
       reach: reach && [Math.round(reach.top - cb.top), Math.round(reach.bottom - cb.top)],

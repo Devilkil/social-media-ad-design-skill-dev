@@ -50,5 +50,21 @@ class Claims(unittest.TestCase):
                 self.assertEqual(unbacked(brief, ad), [])
 
 
+class Rendered(unittest.TestCase):
+    def layout(self, name, css="", body=""):
+        job = T / f"review-{name}"
+        (job / "designs").mkdir(parents=True, exist_ok=True)
+        (job / "designs" / f"{name}-1080x1350.html").write_text(PAGE % (css, body), encoding="utf-8")
+        out = run("check.py", "design", job).stdout
+        return out, json.loads((job / "exports" / f"{name}-1080x1350.layout.json").read_text(encoding="utf-8"))
+
+    def test_long_small_print_is_read_to_its_end(self):
+        """Text was cut at 200 characters: an offer after that passed the gate, and the layered file lost the words."""
+        words = "The ovens on the corner go on well before five and the last tray leaves before noon, every day of the week. " * 3 + "Now 50% off."
+        out, L = self.layout("long", body=words)
+        self.assertIn("CLAIM not in the brief: 50%", out)
+        self.assertTrue(any(e.get("text", "").endswith("Now 50% off.") for e in L["elements"]))
+
+
 if __name__ == "__main__":
     unittest.main()
