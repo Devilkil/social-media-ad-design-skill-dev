@@ -67,7 +67,8 @@ _REST = "[" + "".join(re.escape(bytes([b]).decode("cp1252", "replace").replace("
 # Copy that broke on its way into the design. (pattern, what it is)
 BROKEN = [(re.compile(r"\{\{.*?\}\}|\$\{.*?\}|\{[a-z_]{2,}\}|%[sd]\b|<%"), "an unfilled template variable"),
           (re.compile(r"\b(undefined|NaN|null)\b|\[object Object\]"), "a value the page failed to fill in"),
-          (re.compile(f"[\u00c2\u00c3]{_REST}|[\u00e0\u00e2]{_REST}{{2}}|\u00f0{_REST}{{3}}|\ufffd"),
+          # AMANH\u00c3\u2026 in capitals and voil\u00e0\u00a0\u00bb are real words with a real sign after them
+          (re.compile(f"(?<![A-Z\u00c0-\u00de])[\u00c2\u00c3]{_REST}|[\u00c2\u00c3](?![\u00a0\u00bb\u201d\u2026]){_REST}|\u00e0[\u00a1-\u00bf]{_REST}|\u00e2{_REST}{{2}}|\u00f0{_REST}{{3}}|\ufffd"),
            "garbled characters (wrong text encoding: save the file as UTF-8; a page also needs <meta charset=utf-8>)")]
 DOUBLED = re.compile(r"\b(the|a|an|and|or|of|to|in|on|for|from|with|is|are|your|our)\s+\1\b", re.I)
 
