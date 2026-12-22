@@ -344,7 +344,7 @@ var smad = (function () {
     l = doc.activeLayer; b = box(l); k = h ? Math.max(w / b.w, h / b.h) : w / b.w;
     l.resize(k * 100, k * 100, AnchorPosition.TOPLEFT); b = box(l);
     shift(l, h ? x - (b.w - w) / 2 - b.x : x - b.x, h ? y - (b.h - h) / 2 - b.y : y - b.y);
-    var s = o && o.show || (h && [x, y, w, h]);
+    var s = (o && o.show) || (h && [x, y, w, h]);
     if (s) {
       doc.selection.select([[s[0], s[1]], [s[0] + s[2], s[1]], [s[0] + s[2], s[1] + s[3]], [s[0], s[1] + s[3]]]);
       var m = new ActionDescriptor(), at = new ActionReference();
