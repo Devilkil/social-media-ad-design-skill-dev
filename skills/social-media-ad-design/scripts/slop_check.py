@@ -180,7 +180,7 @@ def layout_findings(d: dict):
     if fams and fams <= DEFAULT_FONTS:
         out.append({"area": "type", "weight": 2, "found": ", ".join(sorted(fams)), "why": "only default UI fonts"})
     if els and sum(e.get("align") == "center" for e in els) / len(els) > 0.8 and len(els) >= 3:
-        out.append({"area": "layout", "weight": 1, "found": "all text centred", "why": "default layout"})
+        out.append({"area": "layout", "weight": 1, "found": "all text centred", "why": "the default layout, unless symmetry is the idea"})
     return out, " \n".join(e.get("text", "") for e in said)
 
 

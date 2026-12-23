@@ -77,7 +77,7 @@ python3 scripts/brand_memory.py result "Mitti Nursery" --what "gravestone label 
 python3 scripts/brand_memory.py trend "Mitti Nursery" --what "gravestone, feed" --weeks "412/19800 371/20100 254/19500 198/20400"
 ```
 
-`lessons` lists what several clients said. It becomes a rule for every client only with three jobs of two clients and a comparison that proved it (`promote`).
+`lessons` lists what several clients said. It becomes a rule for every client only with three jobs of two clients and a comparison that proved it (`promote`). For one trade, two of its clients are enough (`promote --trade`); the rule then appears only in jobs of that trade.
 
 ## Protect the product
 
@@ -142,7 +142,7 @@ python3 scripts/picture_prompt.py check my-job/prompts/dogs.sql
 python3 scripts/picture_prompt.py log my-job/prompts/dogs.sql --verdict kept --lesson "witnesses beat a thermometer"
 ```
 
-`check` finds empty clauses, contradictions and a picture you already made, before it costs anything. `log` keeps what worked and what failed for the next job. Expect to throw the first set away: replacing the weakest pictures helped more than anything else in [our test](../benchmark/results.md).
+`check` finds empty clauses, contradictions and a picture you already made, before it costs anything. `log` keeps what worked and what failed for the next job. Say how far a lesson reaches: `--holds once` (this picture), `generator` (a habit of the model, with `--model`), `trade`, or `general`, which needs `--tested` and a comparison. In [our tests](../benchmark/results.md) another idea helped an ordinary picture. Correcting a picture whose product was lost did not.
 
 To choose between new pictures, `check.py pick my-job --from <the generator's folder> --new 2` waits for them and lays them side by side: whole, as small as on a phone, and their busiest and calmest place at full size.
 

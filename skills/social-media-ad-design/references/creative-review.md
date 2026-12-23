@@ -32,7 +32,7 @@ Choose by what the ad is made of. Professional: creative director, audience read
 | **Audience reader** `audience` | Two seconds as the target viewer, from the phone-size view alone | what it says, who it is from (spell the name), what they would do, what confused them |
 | **Art director** `ad` | Order, composition, colour, crop | edges that nearly line up (read the measures); margins that differ for no reason; two things of equal weight; shapes that just touch each other or the frame; a dead corner; a crop that cuts the point off |
 | **Typographer** `type`, when letters carry the ad | Voice, spacing, sizes | uneven gaps between letters, a pair that collides or gapes; one word alone on a last line; a line break that splits the sense; two sizes almost alike; straight quotes; a wrong or missing glyph (₹, ’, matras); stretched or fallback letters |
-| **Photographer** `photo`, when a picture carries it | Light, material, truth | shadows that disagree or are missing under a thing; a pale or dark rim round a cut-out; a size or perspective that can't be; doubled, melted or missing parts; hands; unreadable lettering on objects; plastic skin; noise or sharpness that differs between parts |
+| **Photographer** `photo`, when a picture carries it | Is it more than correct (`check.py pick` 1–4)? Light, material, truth | a subject that only stands in a scene; shadows that disagree or are missing under a thing; a pale or dark rim round a cut-out; a size or perspective that can't be; doubled, melted or missing parts; hands; unreadable lettering on objects; plastic skin; noise or sharpness that differs between parts |
 | **Copy chief** `copy` | Every line needed, specific, in the brand's voice | clichés, AI phrasing, a claim nobody could check |
 | **Strategist** `strategy` | Does it move this audience to this aim? | a benefit nobody asked for; the reason to act now missing or false; an ask that doesn't fit the aim; a message that needs the caption |
 | **Culture and risk** `culture` | Fit and safety | stereotypes, sacred things, rules (`ad-rules.md`), another reading of the line, an invented name that already exists in the trade |
@@ -46,13 +46,14 @@ Brief: {one paragraph}. You judge: {judges}.
 1. Facts, whoever you are: every number, price, name, count, date and its weekday against the brief and against each other; any claim the brief doesn't make; does the picture show what the words say?
 2. Hunt. Go through every crop and the measures under them, looking for: {hunts for}. List each fault with its place (crop letter or position). Only what you can point at; write "none" if there is none.
 3. Compare. Open judging.jpg. Which ad there is this one closest to in quality? Say what it does better and what worse than that one.
-4. The one change that would lift it most: name the element and the change.
+4. The one change that would lift it most: the element, why it hurts, the change. If it is strong, say what must not be touched.
 5. Score your area from 1 to 10. The strong row is 8 to 9, halfway is 6, weak is 3 to 4.
 ```
 **With subagents:** one per reviewer, in parallel, each with this prompt only; the audience reader on the smallest model. **Without:** write each review before reading your own notes again and report "reviewed by the maker, not independent".
 
 ## 5. Put it together
 - A named fault that is really there gets fixed whatever the score says; look at the place before you change anything, reviewers also see faults that aren't there.
+- **Strong is a verdict too:** say why and stop. When every version is halfway, reject them all and ask for another idea; the least bad is not a choice.
 - The audience reader decides "clear". A culture or fact concern stops delivery until it is answered.
 - Show the user disagreements, not an average.
 - Record: `check.py review <job> --by cd=8,type=7,audience=9` (`--blocker "…"` for a stop). The gate wants the creative director, the audience and a craft reviewer at Professional, all of them at Advanced, nobody below 7 and no blocker. Several posts: the lowest score counts, and that post gets fixed.

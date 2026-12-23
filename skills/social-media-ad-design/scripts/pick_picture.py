@@ -24,12 +24,15 @@ from _common import cli, expand  # noqa: E402
 from close_look import font  # noqa: E402
 
 KINDS = {".png", ".jpg", ".jpeg", ".webp"}
-QUESTIONS = """For each picture, before you choose: say in one sentence with a verb what happens in it. Would it still happen without the product?
-Does the small one say the brief's point? Does the product contradict its own promise (oil where the claim is crunch, cream still wet on the hand)?
-Could it have been taken: a shadow under everything that stands, the right size for a hand, what bears the weight, whose hands these are?
-Which prop could go? Then for the better one, as its critic: what exactly is wrong and where; why it weakens this ad; the one sentence that puts it right
-("The same photograph. One thing is different: ..."), saying what is there afterwards. Nothing a stranger would notice: leave it alone.
-Then a mark from 1 to 10. Below 7 it is a draft: change what one sees, not the wording (new pictures for the weakest took 15 of 16 votes). After three rounds stop, and tell the client what you couldn't reach."""
+QUESTIONS = """Look before you read the prompts again. For each picture:
+1. What is the whole frame built from: one form, one colour family, a rhythm, lines or looks that meet in one point, near against far? If all you can say is "the subject stands in a scene", it is an average picture, however clean.
+2. What would the average picture of this subject look like? Name the one thing you can point at that this one has more. Nothing? Average.
+3. Where does the eye land first, and is that the point of the brief? Does it come away from its ground by tone, hue or sharpness, also in the small one?
+4. Does the light show what each thing is made of, and do all shadows tell one story? Flat light from the front makes everything ordinary. A finish one notices before the subject (black corners, blur as an effect, halos, everything glowing) is a fault.
+5. Walk round the four edges and through the background: a thing cut by accident, a stranger, a pole, a corner that belongs to nothing, a wall or prop that is only filler.
+6. Could it have been taken: hands, weight, contact shadows, sizes, lettering, a real maker's mark on a shoe or a sleeve? Is the product the client's own, and does it keep its own promise (oil where the claim is crunch)?
+7. Which feeling does it leave, and is it this brand's? Full, quiet, symmetrical, staged: none of these is a fault.
+Then the verdict, in words before any number. STRONG: say why, and leave it alone. ONE FAULT: what, where, what it does to the picture. If it is one thing (a mark, a hand, a size), the sentence that puts it right ("The same photograph. One thing is different: ..."), with a measure; if the whole frame loses the main thing or its point, the clauses of the prompt that change, and a fresh picture. AVERAGE: nothing to repair, another kind of picture. If none is strong, choose none and say so; the least bad one is not a choice. After three rounds stop, and tell the client what you couldn't reach."""
 
 
 def room(calm: np.ndarray) -> tuple[float, str]:

@@ -1,20 +1,34 @@
-# Photo direction: one thing, seen at a glance
+# Photo direction: what makes a picture more than correct
 
-From blind tests in December 2026: thirty-six briefs, four judges each. These lost: a product before a smooth wall, a well-lit demonstration, a crowded story, somebody who holds the thing up and smiles at us. The clearer picture won; of two equally clear ones, the one in which somebody does something. And the second version won (section 9).
+Drawn from 25 photo contests with public votes (winners beside pictures nobody chose) and 44 briefs tested blind, December 2026. Nothing here is a law. Each line says what a choice does; the brief says whether you want that.
 
-## 1. Strike the demonstration
-Write down the picture that simply shows the claim: the commuter asleep in his headphones, the heaped spoon. It is the stock photo of your brief. Keep its truth, change what one sees.
+## 1. What the chosen pictures had
+Correct is not enough: many pictures nobody chose were sharp, well exposed and tidy. The winners had one or two of these, strongly:
+- **The whole frame is built from one thing.** Eighteen octopus arms on a line; six ridges in six steps of one blue; twelve children whose arms all point at one ball. Many things are fine when they obey one rule. In the losers the subject merely *stood in* a scene.
+- **It comes away from its ground** by tone, hue or sharpness: dull blue berries on clean green, a small moon in a great dark.
+- **The right instant,** or a living look: the fingertips at the ball, the cat about to spring.
+- **Light that shows what it is made of.** Two plain cupcakes won by a window from the side, gloss on the swirl, one near and sharp, one far and soft. No trick at all.
+- **An ordinary thing as nobody has seen it:** lit from behind a tape roller is a locomotive; a roof whose dormers are eyes.
+- **Depth:** something near, something far, and the reason to look between them.
 
-## 2. Three pictures, then one
-Say the claim as something one can weigh, count, compare, or see hold. Then write **three pictures, one sentence each**:
-- **A comparison or a trace, nobody there.** The claim beside something everybody knows the size, weight or time of; or what is left when it has done its work. Strong for numbers, materials, durations. A 480-gram jacket on a scale against four lemons beat a baker wearing it 4 to 0.
-- **One person, one act** that only this claim makes possible. Strong for habits, feelings, presents, services. A woman in a bobble hat drinks tea chest-deep in the sea: 4 to 0 against three laughing bathers.
-- **The strangest one that is still true:** an ordinary thing where it doesn't belong. The old brake parts go home belted into the passenger seat.
+**And what the others had:** everything equally important; flat light from the front; mixed lamps; the subject the size of a match; a stranger, a pole or a price tag at the edge; the frame cut where the photographer happened to stand.
 
-Take the one that reads at the size of a stamp: one figure or one comparison against one ground. Of two, the one in which somebody acts. **The costume test:** a product that is only worn or held is a prop. Everybody the brief is about is there (a couple is two people), the face free and somebody one would like to be: stern, hidden or suffering faces lost.
+## 2. Which kind of picture?
+Let the brand's world and the job choose, then do that kind fully. Halfway is what looks generic.
 
-## 3. Find the verb
-For the person, and for things that behave.
+| Kind | Right when | Exceptional through | Dies of |
+|---|---|---|---|
+| **The product, plainly** | it is handsome, new, appetising, or the brand is classical | light made for its material, one exact angle, a set as good as the product | podium, splash, a smooth empty wall |
+| **Something happens** | a benefit, a service, a habit | one act only this claim makes possible, at its peak | a demonstration everybody has seen |
+| **A comparison or trace** | a number, a material, a duration | two things one reads at a glance | too many things to compare |
+| **A person** | belonging, beauty, trust, fashion | casting, a look or gesture that is theirs; into the lens is fine when the face is the subject | holding the product up and grinning |
+| **Abundance** | feasts, festivals, heritage, choice | one rule in the crowd (colour, direction, repetition), an anchor found first | things spread evenly |
+| **A built or impossible world** | desire, technology, play; CGI and models openly so | its own strict logic of light, scale and matter | a cheap stand-in for a photograph |
+| **Matter, close** | taste, touch, craft | a scale one doesn't expect, light that grazes | sharpness without a shape |
+
+Write three pictures of **different kinds**, a sentence each. Take the one that says the point fastest. The brand's world decides how it looks and stays; the idea decides what is in it. Also in a classical or crowded picture one thing is found first and remembered: a lantern fish as long as two people beat a whole riverside procession, 4 to 0.
+
+## 3. If something happens: find the verb
 
 | What happens | Seen in professional work | Strong for |
 |---|---|---|
@@ -30,46 +44,52 @@ For the person, and for things that behave.
 | **Body or matter answers** | hair, cloth, water or skin shows what just touched it | force, touch, weather |
 | **Somebody has just left** | a table for twelve, the candles still smoking | absence, time |
 
-The examples are taken: use neither them nor their props. The proof (both feet flat on the road, no smear, a real beginner) is large and covered by nothing, not even by the joke: a faint hem line and a new sole nobody could see lost.
+The examples are taken: use neither them nor their props. The proof is large and covered by nothing, not even by the joke.
 
-**Which feeling?** Funny is one of many. Joy, hunger, tenderness, pride, relief, awe, longing: the one the brief asks for.
-
-## 4. Cast it, then clear the stage
-- Somebody the trade would not book: age, build, one habit. They are busy with it, not with us. In front of a nice view a smile at the lens is stock.
-- **One event.** Strike every person, prop and detail that doesn't cause it, do it or suffer it: three to five things in all. "Busy" was the judges' commonest fault.
-- Say how many people and whose hands. A camera where a body would be grows a third hand.
-- It must be able to stand, hang or balance for real: what touches what, what bears the weight. Things in mid-air look pasted.
-
-**One ground, one colour idea.** It has to work as a poster from across the street: one field of colour or tone, a third of the frame or more, and one thing standing out against it. Name the relation: *same colour, other material*; *opposites*; *quiet ground, one loud thing*; or a real place whose lines compose the picture. The same errand past a sunny turquoise wall beat a true, dull roadside 4 to 0.
-**A quarter of the frame, in one piece, stays calm** for the words, and belongs to the scene: sky, water, asphalt, a table from above, tiles, a shadow side, a plain wall. (Nano Banana 3 paints walls clean; 2.1 cracks them.)
+## 4. Set, people, space
+- **The place is a decision:** its architecture, period, wall colour and one material that answers the product's. It tells where we are, opposes the subject or continues its colour. Wear only where the story has it.
+- **People:** age, build, one habit, clothes one could describe. Say how many and whose hands. They do something, or they look at us and mean it.
+- **Props** cause it, suffer it, or set the world. In a rich still life each has a rank: one first, two or three second, the rest texture.
+- It must be able to stand, hang or balance for real: what touches what, what bears the weight.
+- **Room for the words** where the composition has it: sky, a shadow side, a table top, a wall. A picture with short words or none may be full to the edges.
+- **Balance:** symmetry for ceremony, authority, architecture, jokes with a straight face, and then exact to the pixel. Off centre when something moves, looks or falls. Empty space needs a tension in it: a direction, a gaze, a far small thing.
 
 ## 5. Light, by what it should do
 | It should | Set it like this |
 |---|---|
 | give shape, be graphic | small hard source, high from one side; the shadow is a second shape, say where it falls |
-| make glass, oil, leaves glow | large source behind and to one side, the thing lit through |
-| show metal or lacquer | long soft strips reflected along its edges, dark between them |
+| make glass, oil, leaves glow | large source behind and to one side, the thing lit through; black cards draw the edges of glass |
+| show metal, lacquer, a car | long soft strips reflected along its lines, dark between them |
+| make stones and gold sparkle | soft tent, black cards for contrast, one small hard point for the fire |
 | show skin, cloth, wood | light grazing from the side; pores and weave stay |
+| flatter a face | large source above the lens, a white card under the chin, a hair light if the ground is dark |
+| make food fresh | window behind at ten o'clock, white card in front, dark card at the side |
 | catch somebody in the act | flash beside the lens, a hard thin shadow |
+| show speed and muscle | two edge lights from behind, a weak one in front |
 | make a strange thing believable | overcast noon, no effect at all |
-| hold back | one lamp in the scene, the rest readable dark |
+| build a room | daylight through the window, its lamps a stop below and warmer, nothing from nowhere |
+
+One source or five: they agree on one story, one leads, and every thing that stands has its contact shadow. Say what stays dark.
 
 ## 6. The camera is somebody
-Near and low with a wide lens: the thing is a giant. From above: a plan, a judge. A long lens from far away: a witness. At the height of a child, a dog, a drawer. Quiet, cool, spacious: somebody small in a large empty room. Let the frame cut something: a whole object in the middle with air on every side is a catalogue. The main thing fills at least a third of the height.
+Near and low with a wide lens: the thing is a giant. From above: a plan, a judge. A long lens from far away: a witness; it stacks ridges, cars, crowds. Straight on: a statement. At the height of a child, a dog, a drawer. Somebody small in a large room: quiet, cool, alone. Walk round the four edges and decide each: cut boldly or leave whole, never graze. Sharp to the back when the place matters, soft when only one thing does.
 
-## 7. Write it as the form
-`scripts/picture_prompt.py new <job>/prompts/<name>.sql` writes a clause per decision, from CONCEPT to OUTPUT, and what earlier pictures taught; `check` finds gaps, contradictions and repeats; `log` keeps wins and failures. The form is a checklist, not a style: 100 to 300 words of things one can see. Not "cinematic", "8k", "premium", golden hour, haze. RESTRICTIONS stays short: naming a thing can add it.
+## 7. Colour
+Name the relation, not only the hues: one hue in steps; two neighbours and a stranger; opposites, one of them dulled; everything loud with one family in charge; quiet ground, one pure thing. Take it from product, place or period. Then the finish: which tone the shadows lean to, whether whites are paper or cream, how far saturation goes for this matter (food and lacquer bear more than skin). A different finish per brand; teal shadows with orange skin belong to nobody.
 
-**A reference is described, not attached.** The generator rebuilds an attached picture, down to the cracks in its wall and the shadow of its tree, whatever you tell it to leave. Write what you learned from it into LIGHTING, COMPOSITION and COLOR_PALETTE. Attach only the picture you are correcting, the first one of a series, or the real product.
+## 8. Write it as the form
+`scripts/picture_prompt.py new <job>/prompts/<name>.sql` writes a clause per decision, from CONCEPT to OUTPUT, and what earlier pictures taught; `check` finds gaps, contradictions and repeats; `log` keeps wins and failures. The form is a checklist, not a style: 100 to 300 words of things one can see. "Cinematic", "premium", "8k" are not decisions. RESTRICTIONS stays short: naming a thing can add it.
 
-## 8. Before you send it
-What can still go? Would the rival have it? Over several jobs: another verb, ground, viewpoint, feeling and kind of person than last time.
+**A reference is described, not attached.** The generator rebuilds an attached picture, down to the cracks in its wall. Write what you learned from it into LIGHTING, COMPOSITION and COLOR_PALETTE. Attach only the picture you are correcting, the first one of a series, or the real product.
+
+Every job: another kind, place, light, viewpoint, feeling and person than last time.
 
 ## 9. When it comes back
-**The first set is a draft.** Somebody who didn't write the prompts marks each picture from 1 to 10 and says what is wrong and where, why it weakens the ad, what it should be. Its six lowest contained the five our judges liked least, and new pictures for the weakest took 15 of 16 votes.
-- **A fault a stranger would notice** (a second tie, a third hand, a product that denies its promise): the picture as the reference, "The same photograph. One thing is different: …", never a copy of a copy. Skip smaller ones.
-- **Below 7, or lost at phone size:** back to section 2. Another picture, not another wording.
-- **It looks made up:** several odd things at once, haze, everything brand new, everybody smiling at us, things without a shadow. Keep one, give the rest weight and wear.
-- **Still weak after three rounds:** change the idea, use the brand's own photograph or type, and tell the client why.
+Somebody who didn't write the prompts answers `check.py pick`'s questions.
+- **Strong:** say why, leave it alone.
+- **One thing is wrong** (a maker's mark, a third hand, one size): the picture as the reference, "The same photograph. One thing is different: …", with a measure ("half as large, it fits the empty cup"), never a copy of a copy.
+- **The whole frame loses the product or its point:** write the cure into the prompt and make it afresh. Correcting such frames lost to trying again.
+- **Correct and ordinary:** another kind of picture (§2). The same prompt again gives the same picture. Compare; the first may still win.
+- **All weak:** choose none. After three rounds use the brand's own photograph, or type, and tell the client why.
 
-**Every format from the approved picture:** "Same place, people, objects and light. Only the framing changes: …". Count what must not get lost. 9:16: words in the upper middle, the event below them, plain ground in the lower 35%. 1.91:1: the event in one half. A 4:1 strip is five 4:5 slides: one long real thing crosses the cuts at 20, 40, 60 and 80%, no face or hand on them.
+**Every format from the approved picture:** "Same place, people, objects and light. Only the framing changes: …". Count what must not get lost. 9:16: words in the upper middle, plain ground in the lower 35%. 1.91:1: the event in one half. A 4:1 strip is five 4:5 slides: one long real thing crosses the cuts at 20, 40, 60 and 80%, no face or hand on them. **A series** keeps light, finish and world; it changes kind, distance and person.

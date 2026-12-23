@@ -4,6 +4,7 @@
   py picture_prompt.py new   <job>/prompts/coat.sql [--about "raincoat, repair, Bergen"]   the empty form, with what earlier pictures taught
   py picture_prompt.py check <job>/prompts/*.sql                                           what is missing, contradicts itself or repeats your last pictures
   py picture_prompt.py log   <job>/prompts/coat.sql --verdict kept --lesson "wind did the work" [--fault "..."] [--fix "..."] [--model "..."]
+                                      [--holds once|generator|trade|general]   how far the lesson reaches: one lucky picture (default), this generator only, this trade, everybody (needs --tested "...")
   py picture_prompt.py learned [words]                                                     kept and rejected experiments, yours and the skill's own
 
 The form is a checklist, not a style. A clause holds what was decided for this brief, in things one can see; two prompts of one
@@ -22,18 +23,19 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import KB_DIR, USER_DIR, cli, expand, read_jsonl  # noqa: E402
 
+HOLDS = {"once": "one case", "generator": "this generator only", "trade": "this trade", "general": "tested on several briefs"}
 LOG = USER_DIR / "pictures.jsonl"  # yours: every picture you logged
 OURS = KB_DIR / "picture-experiments.jsonl"  # the skill's own experiments, wins and failures
 FORM = {
-    "CONCEPT": "what one sees, in one sentence with a verb, and what it has to do with the claim; then the feeling",
+    "CONCEPT": "what one sees, in one sentence, what it has to do with the claim, and what it has that the average picture of this subject lacks; then the feeling",
     "SUBJECT": "who and what exactly: how many, age, build, clothes, whose hands, what touches what; the product, its size and place",
-    "ART_DIRECTION": "the kind of picture and whose eye: reportage, still life, fashion story, plan from above; what sets it apart from the trade",
-    "COMPOSITION": "the one thing that stands out and the one field of colour or tone behind it; what is cut off; which quarter stays calm for the words",
+    "ART_DIRECTION": "the kind of picture and whose eye: reportage, luxury still life, fashion story, crowded feast, plan from above, a built or computer-made world; what sets it apart from the trade",
+    "COMPOSITION": "what the whole frame is built from (one form, a rhythm, lines that meet, near against far, a symmetry); what is found first and why it comes away from its ground; the four edges; where words go, if any",
     "CAMERA": "where it stands and how near, lens, what is sharp",
-    "LIGHTING": "one source: its kind, its side, its height; where the shadow falls",
-    "COLOR_PALETTE": "three or four colours by thing (wall, coat, sky); the one accent and where it sits",
+    "LIGHTING": "what it should show of the materials; every source with kind, side, height and strength, the leading one first; where the shadows fall, what stays dark",
+    "COLOR_PALETTE": "the relation (one hue in steps, opposites with one dulled, everything loud with one family in charge), colour by thing, and the finish: shadows, whites, saturation",
     "TEXTURE": "materials close up; the trace of use that shows life",
-    "BACKGROUND": "the place, the ground everything stands on, how far away it is",
+    "BACKGROUND": "the place or set as a decision: architecture, period, material; how far away, how sharp",
     "REFERENCE_INTERPRETATION": "what you learned from a reference, in words; attach the picture itself only to correct it, for the next one of a series, or for the real product",
     "RESTRICTIONS": "only what this generator really adds here: three to six, short",
     "OUTPUT": "Aspect ratio 4:5, 2K resolution",
@@ -150,9 +152,13 @@ def cmd_check(a):
 
 
 def cmd_log(a):
+    if a.holds == "general" and not a.tested:
+        raise ValueError("a lesson for everybody needs a comparison: --tested \"what was compared, on how many briefs, with what result\"; until then it holds once")
+    if a.holds == "generator" and not a.model:
+        raise ValueError("say which generator: --model")
     c = parse(a.file.read_text(encoding="utf-8"))
     row = {"name": a.file.stem, "date": time.strftime("%Y-%m-%d"), "model": a.model, "verdict": a.verdict, "concept": c.get("CONCEPT", ""), "traits": traits(c),
-           "fault": a.fault, "fix": a.fix, "lesson": a.lesson}
+           "fault": a.fault, "fix": a.fix, "lesson": a.lesson, "holds": a.holds, "tested": a.tested}
     LOG.parent.mkdir(parents=True, exist_ok=True)
     with LOG.open("a", encoding="utf-8") as f:
         f.write(json.dumps({k: v for k, v in row.items() if v}, ensure_ascii=False) + "\n")
@@ -164,8 +170,9 @@ def tell(words: str, n: int):
     want = {w[:5] for w in re.findall(r"[a-z]{4,}", words.lower())}
     rows = [x for x in read_jsonl(LOG) + read_jsonl(OURS) if x.get("lesson")]
     near = lambda x: len(want & {w[:5] for w in re.findall(r"[a-z]{4,}", json.dumps(x, ensure_ascii=False).lower())})  # noqa: E731
-    for x in sorted(rows, key=near, reverse=True)[:n]:
-        print(f"- {x['verdict']}: {x['lesson']}" + (f" ({x['name']})" if x.get("name") else ""))
+    for x in sorted(rows, key=lambda x: (near(x), x.get("holds") == "general"), reverse=True)[:n]:
+        level = HOLDS[x.get("holds", "once")].replace("this generator", x.get("model") or "this generator")
+        print(f"- {x['verdict']}: {x['lesson']} [{level}{'; ' + x['name'] if x.get('name') else ''}]")
 
 
 def main():
@@ -175,6 +182,7 @@ def main():
     c = s.add_parser("check"); c.add_argument("files", nargs="+")
     g = s.add_parser("log"); g.add_argument("file", type=Path); g.add_argument("--verdict", choices=["kept", "refined", "rejected"], required=True)
     g.add_argument("--lesson", required=True, help="what the next picture should do because of this one"); g.add_argument("--fault"); g.add_argument("--fix"); g.add_argument("--model")
+    g.add_argument("--holds", choices=list(HOLDS), default="once"); g.add_argument("--tested")
     k = s.add_parser("learned"); k.add_argument("words", nargs="*")
     a = ap.parse_args()
     {"new": cmd_new, "check": cmd_check, "log": cmd_log, "learned": lambda a: tell(" ".join(a.words), 12)}[a.cmd](a)

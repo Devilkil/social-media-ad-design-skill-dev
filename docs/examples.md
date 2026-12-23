@@ -55,6 +55,23 @@ Made on 23 December 2026 for briefs written by somebody who hadn't seen the guid
 </tr>
 </table>
 
+## Four clients, four worlds
+
+Made on 23 December 2026 for briefs that each describe a visual world, in Photoshop with live text. One loud, one opulent, one classic, one printed by hand: the guides used to advise against all four. The brands are invented, the photographs, the faces and the print are AI-made (Nano Banana 3, through Higgsfield). The Pidgin and the Slovene need a native reader before anybody runs them.
+
+<table>
+<tr>
+<td width="25%" valign="top"><img src="../assets/examples/floodlight-fives.jpg" alt="Floodlight Fives: 42 shouts from the touchline packed round a green pitch, five players on it, one of them you"><br><b>Floodlight Fives, football league, Lagos</b><br>"Bring your five." The crowd is made of what it shouts. The only calm place is the pitch, and the only empty place in the team is yours.</td>
+<td width="25%" valign="top"><img src="../assets/examples/four-pairs.jpg" alt="Family jewellers, Jaipur: four people's hands at one bridal necklace, cloth to every edge"><br><b>Family jewellers, Jaipur</b><br>"Four pairs of hands before yours." Full to the edges, because the house says empty space looks poor. Hands and tools lead to the necklace.</td>
+<td width="25%" valign="top"><img src="../assets/examples/un-pour-vous.jpg" alt="Chocolatier, Lyon: a box of 24 with one gold cup empty, the missing piece cut open in front"><br><b>Chocolatier, Lyon</b><br>"We opened one for you." A classic still life, centred. The empty cup counts the pieces, the cut one shows the filling.</td>
+<td width="25%" valign="top"><img src="../assets/examples/tri-noci-luci.jpg" alt="Tri noči luči: a block print of a lantern procession along the river below Ljubljana castle"><br><b>Lantern festival, Ljubljana</b><br>"Three nights of light." Letters cut with scissors, two inks that don't quite meet, like the print they stand on.</td>
+</tr>
+</table>
+
+An independent reviewer named the faults of the first versions; four blind judges gave the corrected ones 14 of 16 votes.
+
+<img src="../assets/review-before-after.jpg" alt="The four ads, first version above, after one review below" width="100%">
+
 ## Something happens: three posts with the new picture guide
 
 Made on 23 December 2026 from three of the briefs the new [photo-direction.md](../skills/social-media-ad-design/references/photo-direction.md) was developed with, in Photoshop with live text. One picture per prompt; the first of each was taken. The brands are invented, the photographs AI-made with Google Flow.

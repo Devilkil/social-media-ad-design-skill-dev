@@ -79,40 +79,18 @@ More from the December 2026 searches **[seen repeatedly, not counted]**: white l
 | Light–dark contrast | 52 | 54 |
 | Shape | 4:5 | 4:5 |
 
-Stronger work is **quieter, not brighter**. Adding saturation or contrast does not separate good from average; removing things does. (I did the grading, and I favour restraint, so treat this as a description of the standard, not proof that calm sells.)
+In this shortlist the stronger work is **calmer and holds fewer colours**. I graded it and favour restraint, and Pinterest boards do too: it describes one kind of good, not the only one. When a draft is far busier, ask which rule orders the crowd; when none does, take things out. Food, festival and cinema run busier.
 
-Targets to check a draft against: about **60%** calm area and **10** colours or fewer for concept and product work; **75%+** calm and about **4** colours for true minimal. Food and cinematic work runs busier (about 50% calm, 16 colours) and that is fine.
+Diagonals come from the subject (road, pour, limb), not from a graphic swoosh.
 
-**Rules [judgement]**
-- One hero, one answering element. Anything third is small.
-- Commit the headline: either it is the picture, or it is a caption. Templates sit in between.
-- Centre only when the object is the idea. Otherwise use a corner, diagonal or meaningful split.
-- Diagonals come from the subject (road, pour, limb), not from a graphic swoosh.
-- Field colour comes from the product: match it or invert it.
-- Design a series: fixed format, one variable.
-
-**Type and colour pairings [judgement]**
-
-| Register | Type | Colour |
-|---|---|---|
-| Copy-led wit | heavy tight sans, large, sentence case or caps | one field, or cream/yellow over a photo |
-| Editorial premium | large thin serif, tiny sans body | greys, off-white, one muted accent |
-| Swiss / cultural | neo-grotesk, small, strict grid | two flat primaries on pale grey |
-| Japanese | vertical headline as a column, small Latin line | two or three flat colours, much white |
-| Korean | custom Hangul lettering as the image | saturated pairs |
-| Retro | script plus slab, one ink | cream plus one warm colour |
-| Luxury | spaced capitals, thin | tone on tone; gold only as a material |
-| Automotive | extended sans wordmark, or a long headline | the car's colour repeated in the field |
-| Social cause | heavy condensed capitals as an object | one hard colour, black, white |
+Type and colour by visual language: `styles.md`.
 
 ---
 
-## 4. Light and camera [judgement]
+## 4. Light and camera
+By purpose: `photo-direction.md` §5 and §6. By engine: flat colour sweep for E1 and E21, raking macro for E14, available light for E5 and E6, even light from above for E3 and E19.
 
-Name one setup per concept. Lens details are suggestions for recreating the look, not facts about how the references were shot.
-
-| Look | Setup | For |
-|---|---|---|
+---|---|---|
 | Seamless studio | soft key, contact shadow, flat colour sweep | E1, E21 objects |
 | Hard window light | one hard source, shadow stripes, glossy floor | tech, home |
 | Macro raking light | low hard light across texture, falloff to dark | cold, crisp, material |
@@ -138,8 +116,8 @@ Ask yourself these before the review panel sees the work. Fewer than five yeses:
 3. Not in §2, or it has a real twist.
 4. Swap test: a competitor's logo would break it.
 5. Type is part of the idea, or is confidently quiet.
-6. Calm area and colour count near the §3 targets, or a reason not to be.
-7. One nameable light setup.
+6. Calm, or full by a rule one can name.
+7. The light does something one can name.
 8. Extends to three executions.
 
 Two or more faults from `quality-control.md` §3: also go back to the idea.

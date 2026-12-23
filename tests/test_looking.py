@@ -217,7 +217,8 @@ OUTPUT: Aspect ratio 4:5, 2K resolution;
         self.assertRegex(out, r"OK +bergen\.sql: .*from below, wide lens, overcast.*aspect_ratio 4:5, resolution 2k")
         self.assertNotIn("think", out)
         run("picture_prompt.py", "log", f, "--verdict", "kept", "--lesson", "the gust did the work of ten props")
-        self.assertIn("gust did the work", run("picture_prompt.py", "learned", "bergen").stdout)
+        self.assertIn("gust did the work of ten props [one case; bergen]", run("picture_prompt.py", "learned", "bergen").stdout)
+        self.assertNotEqual(run("picture_prompt.py", "log", f, "--verdict", "kept", "--lesson", "always wind", "--holds", "general").returncode, 0)  # not without a comparison
         g = d / "again.sql"
         g.write_text(full % ("35 mm lens at knee height", "no other people"), encoding="utf-8")
         self.assertIn("like your 'bergen'", run("picture_prompt.py", "check", g).stdout)
@@ -429,6 +430,8 @@ class Guides(unittest.TestCase):
         """Run 7 of the benchmark: one smooth wall, one light, three quiet colours came behind prompts written without any guide."""
         for f in [SKILL / "SKILL.md", *(SKILL / "references").glob("*.md"), *(SKILL / "templates").glob("*.md"), *(SKILL / "scripts").glob("*.py")]:
             self.assertNotRegex(f.read_text(encoding="utf-8"), r"(?i)one smooth wall|three quiet colou?rs only|plain wall in (one|a) chosen", f.name)
+        for f in ("references/photo-direction.md", "scripts/pick_picture.py"):  # nor any other fixed look: the brief decides
+            self.assertNotRegex((SKILL / f).read_text(encoding="utf-8"), r"(?i)\b(always|never|must) (be )?(one light|a single (light|source)|centred|minimal|symmetr)", f)
         self.assertIn("references/photo-direction.md", (SKILL / "templates/picture-and-build.md").read_text(encoding="utf-8"))
         self.assertIn("large source behind", run("guide.py", "which light makes oil and glass glow").stdout)
 
@@ -456,6 +459,11 @@ class Memory(unittest.TestCase):
         self.assertIn(rule, run("check.py", "start", T / "lk-start", "--category", "bakery", "--depth", "fast").stdout)
         bm("promote", rule, "--retire", "a new test said otherwise")
         self.assertNotIn(rule, run("check.py", "start", T / "lk-start", "--category", "bakery", "--depth", "fast").stdout)
+        trade = "Lk: name the baker"
+        self.assertEqual(bm("promote", trade, "--because", "lk-sender", "--tested", "blind pairs", "--trade", "bakery").returncode, 0)
+        for category, there in (("bakery", True), ("motorcycles", False)):  # one trade's habit is not everybody's
+            self.assertEqual(trade in run("check.py", "start", T / "lk-start", "--category", category, "--depth", "fast").stdout, there)
+        bm("promote", trade, "--retire", "test over")
 
     def test_a_bad_week_is_not_a_worn_ad(self):
         run("brand_memory.py", "init", "Lk Weeks")

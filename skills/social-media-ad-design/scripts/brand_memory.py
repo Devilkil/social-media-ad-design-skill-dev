@@ -20,6 +20,7 @@ Stored per brand in ~/.social-media-ad-design/brands/<brand>.json (SMAD_HOME mov
   py brand_memory.py lessons                      what was said more than once, with the same client or with several
   py brand_memory.py promote "Say the price in the headline of a sale" --because "price" --tested "blind pairs on 6 briefs: 5 of 6"
         a general rule for every client: only with 3 jobs of 2 clients behind it and a comparison that proved it; --retire "why" takes it back
+        --trade "skincare": it holds for that trade only (2 clients are enough) and shows up only there
   py brand_memory.py brief "Mitti Nursery"         short summary to read before any new job (costs few tokens)
   py brand_memory.py check "Mitti Nursery" exports/x.layout.json [more…]   fonts, colours and banned words against memory
   py brand_memory.py list
@@ -288,7 +289,7 @@ def cmd_lessons(a):
     if not seen:
         print("Nothing was said in two jobs yet. One remark is one person's taste on one day: it stays with that job.")
     for x in general():
-        print(f"general rule {x['version']}{' (retired: ' + x['retired'] + ')' if x.get('retired') else ''}: {x['rule']} [{x['tested']}]")
+        print(f"{'rule for ' + x['trade'] if x.get('trade') else 'general rule'} {x['version']}{' (retired: ' + x['retired'] + ')' if x.get('retired') else ''}: {x['rule']} [{x['tested']}]")
 
 
 def cmd_promote(a):
@@ -302,11 +303,11 @@ def cmd_promote(a):
     else:
         found = [x for x in remarks() if alike(x["note"], a.rule) or a.because and (alike(x["note"], a.because) or a.because in x["tags"])]
         jobs, brands = {x["job"] for x in found}, {x["brand"] for x in found}
-        if len(jobs) < 3 or len(brands) < 2:
-            raise ValueError(f"{len(jobs)} jobs of {len(brands)} clients say so: a general rule needs 3 jobs of 2 clients. Keep it with the client (brand_memory.py rule) until then")
+        if len(jobs) < (2 if a.trade else 3) or len(brands) < 2:
+            raise ValueError(f"{len(jobs)} jobs of {len(brands)} clients say so: a general rule needs 3 jobs of 2 clients, a trade's rule 2 of 2. Keep it with the client (brand_memory.py rule) until then")
         if not a.tested:
             raise ValueError("test it first: the same briefs with and without the rule, judged blind; then say what came out with --tested \"...\"")
-        rules.append({"rule": a.rule, "version": f"{len(rules) + 1}, {date.today()}", "tested": a.tested, "jobs": len(jobs), "clients": len(brands),
+        rules.append({"rule": a.rule, "version": f"{len(rules) + 1}, {date.today()}", "tested": a.tested, "jobs": len(jobs), "clients": len(brands), **({"trade": a.trade} if a.trade else {}),
                       "evidence": [f"{x['date']} {x['verdict']}" for x in found]})  # no names, no quotes: the next client may read this
     GENERAL.parent.mkdir(parents=True, exist_ok=True)
     tmp = GENERAL.with_suffix(".tmp")
@@ -434,6 +435,7 @@ def main():
     pr.add_argument("rule")
     pr.add_argument("--because", help="the remarks behind it: a tag, or a few of their words")
     pr.add_argument("--tested", help="what was compared, on how many briefs, with what result")
+    pr.add_argument("--trade", help="one industry instead of everybody")
     pr.add_argument("--retire", metavar="WHY")
     b = s.add_parser("brief")
     b.add_argument("brand")

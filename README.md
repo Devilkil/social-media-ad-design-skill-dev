@@ -149,7 +149,7 @@ A quick post skips most of the research. A critique or a resize runs only the st
 | [Examples](docs/examples.md) | Practice pieces with idea, medium and type |
 | [Scripts](docs/scripts.md) | What each script does, and which use the network |
 | [Research](docs/research.md) | Where the 2,907 references came from, and their limits |
-| [Benchmark](benchmark/results.md) | Test results against work made without the skill, and [how to run the test](benchmark/protocol.md) |
+| [Benchmark](benchmark/results.md) | Test results against work made without the skill, [how to run the test](benchmark/protocol.md), and [what the skill can and can't see](docs/visual-audit-2026-12-23.md) |
 | [Changelog](CHANGELOG.md) | What changed in each version |
 
 The design guides are useful on their own, even without an AI agent:

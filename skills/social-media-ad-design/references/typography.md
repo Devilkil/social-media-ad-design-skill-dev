@@ -21,9 +21,9 @@ Type is a visual element with a voice. Choose it like casting an actor.
 
 ## 2. Pairing rules
 
-- Default to **one family**, using weight and size for contrast. Two families maximum.
+- Start with **one family**, weight and size for contrast; a second for a second voice. More only when the mixture is the idea (fairground, zine, bazaar).
 - Pair by contrast of structure, harmony of proportion: serif display + grotesk text; condensed headline + regular-width body.
-- Never pair two similar grotesks or two display faces.
+- Two similar grotesks look like a mistake.
 - Mono works as a third "voice" for specs/numbers only.
 - Italic serif inside a grotesk headline (one word) is a strong editorial move — once per ad.
 
@@ -50,7 +50,7 @@ At 1080px width (the asset), seen on a ~375pt phone (≈35% scale):
 - **Oversized:** crop at the edge but keep the word readable (top half and x-height must survive).
 - **Variable fonts:** vary width or weight across a word to show growth or pressure. **Masking:** only when the image inside the letters adds meaning.
 - **Type × product:** behind, in front, on a baseline, replacing a letter, casting a believable shadow.
-Never as defaults: mixed typefaces, outlines, glows, gradient text, emoji, text on a path.
+Never as defaults: outlines, glows, gradient text, emoji, text on a path.
 
 ## 5b. Type by register
 Premium minimal: one grotesk or a high-contrast serif, wide scale contrast. Loud retail: condensed heavy sans, numerals as large as the headline. Editorial: a text serif with a display cut, small caps, real captions. Vernacular: a regional display face or sign lettering with a clean partner. Meme-native: the platform's own UI type or handwriting, set as it really appears. Festive: one ornamental display face, everything else plain. Technical: a grotesk with tabular numerals, or a mono for data. Avoid defaulting to Inter, Poppins or Montserrat: they read as no decision unless the brand uses them.

@@ -1,6 +1,6 @@
 # 3D still life in Blender
 
-Load only when the brief asks for 3D. People believe a photograph, and a generator makes one in less time (`art-direction.md` §8b).
+For a world that is openly made: impossible scale, a model set, a brand that already looks like this. Not as a stand-in for a photograph people should believe (`art-direction.md` §8b). A picture generator can make such worlds too: name the material, the maker's hand and the light.
 
 `scripts/blender_kit.py` runs inside Blender (free): `blender -b -P your_scene.py`. It has real glass, light and depth, paper, labels and rough surfaces.
 

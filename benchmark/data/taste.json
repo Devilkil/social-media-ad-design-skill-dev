@@ -1,0 +1,3180 @@
+{
+ "about": "Run 8, 23 December 2026. Pictures of Wikimedia Commons are linked, not copied. Orders: best to worst.",
+ "recognition": [
+  {
+   "theme": "Food and drinks worldwide",
+   "part": "learn",
+   "voters": 32,
+   "entries": 30,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Sardines,_fish_market_in_Vieux-Port_of_Marseille.jpg",
+     "rank": 29,
+     "points": 1
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Ger%C3%A4ucherte_Makrele.jpg",
+     "rank": 27,
+     "points": 1
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Octopus_arms_suntanned.jpg",
+     "rank": 1,
+     "points": 36
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:ButterPecanCake.png",
+     "rank": 14,
+     "points": 4
+    }
+   }
+  },
+  {
+   "theme": "Hair",
+   "part": "test",
+   "voters": 25,
+   "entries": 75,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Parc_du_chteau-_ch%C3%A2teau_d%27_Osaka_Lhassa_apso.jpg",
+     "rank": 35,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Haare_und_Frisuren_003_2017_05_08.jpg",
+     "rank": 19,
+     "points": 2
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Holly_needs_a_haircut.jpg",
+     "rank": 35,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:%D0%98%D1%80%D0%BE%D0%BA%D0%B5%D0%B7_2.jpg",
+     "rank": 1,
+     "points": 17
+    }
+   },
+   "orders": {
+    "new-a": "DBAC",
+    "new-b": "BDCA",
+    "old-a": "DABC",
+    "old-b": "BDAC",
+    "plain-a": "DBAC",
+    "plain-b": "DBAC"
+   }
+  },
+  {
+   "theme": "Household items in use",
+   "part": "test",
+   "voters": 31,
+   "entries": 37,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Rusty_presser_foot.JPG",
+     "rank": 10,
+     "points": 5
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Kaasschaaf,_Cheese_slicer.jpg",
+     "rank": 33,
+     "points": 1
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Ventilador_de_Mesa.jpg",
+     "rank": 35,
+     "points": 1
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Bottle_openers.JPG",
+     "rank": 1,
+     "points": 25
+    }
+   },
+   "orders": {
+    "new-a": "ADBC",
+    "new-b": "ABCD",
+    "old-a": "ADBC",
+    "old-b": "ABCD",
+    "plain-a": "ADBC",
+    "plain-b": "ABCD"
+   }
+  },
+  {
+   "theme": "Primary colors in manmade objects",
+   "part": "learn",
+   "voters": 38,
+   "entries": 38,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:OE-XEA.jpg",
+     "rank": 38,
+     "points": 1
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Marennes_17_Bidons_eaux_pluviales_La_Cayenne_2014.jpg",
+     "rank": 1,
+     "points": 42
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Bastille_Festival_80.jpg",
+     "rank": 36,
+     "points": 1
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Alt_Blau_Holz-Zaun.jpg",
+     "rank": 16,
+     "points": 4
+    }
+   }
+  },
+  {
+   "theme": "Surface textures",
+   "part": "test",
+   "voters": 27,
+   "entries": 28,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Rinde_einer_alten_Eiche_auf_dem_Friedhof_Itzehoe_NIK_4745.JPG",
+     "rank": 27,
+     "points": 1
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Blue_shweshwe.jpg",
+     "rank": 26,
+     "points": 1
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Old_painted_planks_texture_03.jpg",
+     "rank": 6,
+     "points": 9
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Texture_old_wall.jpg",
+     "rank": 1,
+     "points": 20
+    }
+   },
+   "orders": {
+    "new-a": "DCBA",
+    "new-b": "BCDA",
+    "old-a": "DCAB",
+    "old-b": "DCAB",
+    "plain-a": "DCAB",
+    "plain-b": "DCBA"
+   }
+  },
+  {
+   "theme": "Smoke",
+   "part": "learn",
+   "voters": 55,
+   "entries": 39,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Rauch_Smoke.JPG",
+     "rank": 33,
+     "points": 1
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Navajo_generating_station_Page_2.jpg",
+     "rank": 1,
+     "points": 57
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Aschaffenburg_Molkenbornstr_Qualm.jpg",
+     "rank": 37,
+     "points": 1
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:R%C3%A4ucherm%C3%A4nnchen_2014.jpg",
+     "rank": 16,
+     "points": 6
+    }
+   }
+  },
+  {
+   "theme": "Light on the move",
+   "part": "test",
+   "voters": 45,
+   "entries": 41,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Westbahnhof_(40557)_IMG_7011.jpg",
+     "rank": 36,
+     "points": 1
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:M%C3%B8nsted_Kalkgruber_light_trails_2014-07-17.jpg",
+     "rank": 15,
+     "points": 5
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Twirler.jpg",
+     "rank": 37,
+     "points": 1
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Light_painting_screw.jpg",
+     "rank": 1,
+     "points": 23
+    }
+   },
+   "orders": {
+    "new-a": "DCBA",
+    "new-b": "CDBA",
+    "old-a": "DCBA",
+    "old-b": "DCBA",
+    "plain-a": "DCBA",
+    "plain-b": "CDAB"
+   }
+  },
+  {
+   "theme": "Red and white",
+   "part": "test",
+   "voters": 49,
+   "entries": 94,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Red_and_white04.JPG",
+     "rank": 29,
+     "points": 2
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Over_the_Bernina_Pass.JPG",
+     "rank": 1,
+     "points": 17
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Wichtel_Weihnachten.jpg",
+     "rank": 39,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:19th-century_postbox,_Warwickshire.jpg",
+     "rank": 40,
+     "points": 0
+    }
+   },
+   "orders": {
+    "new-a": "BADC",
+    "new-b": "BADC",
+    "old-a": "BADC",
+    "old-b": "BDAC",
+    "plain-a": "BADC",
+    "plain-b": "BDCA"
+   }
+  },
+  {
+   "theme": "Dressing up",
+   "part": "learn",
+   "voters": 31,
+   "entries": 33,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Peruvian_Women_near_Tinki,_2013.jpg",
+     "rank": 10,
+     "points": 6
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Harvest_Parade_2015_01.jpg",
+     "rank": 27,
+     "points": 1
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:2015_Chinese_New_Year_Fashion_Show,_Sudirman_Street,_Yogyakarta,_2015-02-15_02.jpg",
+     "rank": 1,
+     "points": 22
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:2012_05_27_062_Irokesenschnitt.jpg",
+     "rank": 25,
+     "points": 1
+    }
+   }
+  },
+  {
+   "theme": "Eyes",
+   "part": "learn",
+   "voters": 32,
+   "entries": 43,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:W2398-JoyeuxEyes_98710_Crop.JPG",
+     "rank": 1,
+     "points": 26
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Alles_unter_Kontrolle...IMG_1927WI.jpg",
+     "rank": 24,
+     "points": 0
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Emperor_Hadrians_Eyes.jpg",
+     "rank": 22,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Puppenaugen.JPG",
+     "rank": 11,
+     "points": 6
+    }
+   }
+  },
+  {
+   "theme": "Black and White",
+   "part": "learn",
+   "voters": 57,
+   "entries": 49,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Rain_drop_on_branch.JPG",
+     "rank": 16,
+     "points": 7
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Full_moon_in_the_clouds.jpg",
+     "rank": 1,
+     "points": 24
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Lysozymebw.png",
+     "rank": 49,
+     "points": 1
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:A_Promise_of_Love.JPG",
+     "rank": 50,
+     "points": 1
+    }
+   }
+  },
+  {
+   "theme": "Day and Night",
+   "part": "test",
+   "voters": 42,
+   "entries": 40,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Toru%C5%84,_ko%C5%9Bci%C3%B3%C5%82_%C5%9Bw._Jan%C3%B3w_(dzie%C5%84).jpg",
+     "rank": 10,
+     "points": 7
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Factory_view.jpg",
+     "rank": 28,
+     "points": 0
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Saint_Michaels_Church.jpg",
+     "rank": 26,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Pittsburgh_skyline_panorama_daytime.jpg",
+     "rank": 1,
+     "points": 49
+    }
+   },
+   "orders": {
+    "new-a": "ACDB",
+    "new-b": "CADB",
+    "old-a": "ACDB",
+    "old-b": "CADB",
+    "plain-a": "ADCB",
+    "plain-b": "ACDB"
+   }
+  },
+  {
+   "theme": "Windows",
+   "part": "learn",
+   "voters": 50,
+   "entries": 146,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Fenster_auf_der_Burgruine_Falkenstein-Pfalz_(_Germany_).JPG",
+     "rank": 30,
+     "points": 1
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Lyme_park_cage_stairs.jpg",
+     "rank": 32,
+     "points": 0
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Dolni_Lanov_3_okno.JPG",
+     "rank": 34,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Dachfenster_in_Freiberg...IMG_9664WI.jpg",
+     "rank": 1,
+     "points": 13
+    }
+   }
+  },
+  {
+   "theme": "Children playing",
+   "part": "learn",
+   "voters": 37,
+   "entries": 41,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Kinderspiele_im_Kindergarten....Hohnd2011_471WI.jpg",
+     "rank": 31,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Children_playing_below_bridge.jpg",
+     "rank": 29,
+     "points": 0
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Ni%C3%B1os_jugando_en_la_playa2.JPG",
+     "rank": 1,
+     "points": 31
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Ni%C3%B1os_jugando_en_la_playa.JPG",
+     "rank": 17,
+     "points": 4
+    }
+   }
+  },
+  {
+   "theme": "Reflections",
+   "part": "learn",
+   "voters": 39,
+   "entries": 111,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Twins%3F.JPG",
+     "rank": 1,
+     "points": 17
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:PALZEM_IN_FEBRUARY.jpg",
+     "rank": 23,
+     "points": 2
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:St_Paul%27s_Cathedral,_London_003.JPG",
+     "rank": 36,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Reflections_from_rearview_mirrors_in_front_of_TRA_Tianzhong_Station_20160228.jpg",
+     "rank": 37,
+     "points": 0
+    }
+   }
+  },
+  {
+   "theme": "Inside / Outside",
+   "part": "learn",
+   "voters": 32,
+   "entries": 55,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Interior_of_Igloo_Satellite_Cabin.jpg",
+     "rank": 1,
+     "points": 25
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:S%C3%BCdamerika-1030631PSPS.jpg",
+     "rank": 21,
+     "points": 2
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:St._Simon_Kananaios_cave_Inside.JPG",
+     "rank": 30,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Mackwoods_Tea_Factory_(Labookelle)_(2).jpg",
+     "rank": 31,
+     "points": 0
+    }
+   }
+  },
+  {
+   "theme": "Hats",
+   "part": "learn",
+   "voters": 38,
+   "entries": 52,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Frauen_Hut_..IMG_8060WI.jpg",
+     "rank": 23,
+     "points": 2
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:%22Randfichten%22..._IMG_0348%D0%92%D0%98.JPG",
+     "rank": 1,
+     "points": 33
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Beer_lover%27s_hat.jpg",
+     "rank": 32,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Shopping_for_a_blue_hat.jpg",
+     "rank": 34,
+     "points": 0
+    }
+   }
+  },
+  {
+   "theme": "Musical instruments",
+   "part": "test",
+   "voters": 21,
+   "entries": 61,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Steirische_Harmonika_Styria_Austria_Ziehharmonika_Kn%C3%B6pferlharmonika.JPG",
+     "rank": 27,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Small_music_box.jpg",
+     "rank": 1,
+     "points": 13
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Kenny_Garrett_Show_in_Timisoara,_Romania_(3).jpg",
+     "rank": 28,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:%D0%A4%D1%96%D1%81%D0%B3%D0%B0%D1%80%D0%BC%D0%BE%D0%BD%D1%96%D1%8F_%D1%83_%D0%9F%D0%B5%D1%80%D0%B5%D1%8F%D1%81%D0%BB%D0%B0%D0%B2%D1%96-%D0%A5%D0%BC%D0%B5%D0%BB%D1%8C%D0%BD%D0%B8%D1%86%D1%8C%D0%BA%D0%BE%D0%BC%D1%83.jpg",
+     "rank": 24,
+     "points": 1
+    }
+   },
+   "orders": {
+    "new-a": "BCAD",
+    "new-b": "BCDA",
+    "old-a": "BCAD",
+    "old-b": "BCDA",
+    "plain-a": "BCAD",
+    "plain-b": "BCDA"
+   }
+  },
+  {
+   "theme": "Clocks",
+   "part": "test",
+   "voters": 29,
+   "entries": 79,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:HorlogeSchappe_02.jpg",
+     "rank": 1,
+     "points": 23
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Clock_tower_in_Bruniquel.jpg",
+     "rank": 19,
+     "points": 2
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:%22Zytglogge%22_tower_in_Berne,_Switzerland.jpg",
+     "rank": 31,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Uhr_Karlsschule_M%C3%B6hringen.jpg",
+     "rank": 29,
+     "points": 0
+    }
+   },
+   "orders": {
+    "new-a": "ACDB",
+    "new-b": "ACDB",
+    "old-a": "ACDB",
+    "old-b": "ACDB",
+    "plain-a": "ACDB",
+    "plain-b": "CABD"
+   }
+  },
+  {
+   "theme": "Street photography",
+   "part": "test",
+   "voters": 23,
+   "entries": 79,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Junge_Frauen_auf_dem_Basar_in_Assuan...907_-1-orig.jpg",
+     "rank": 16,
+     "points": 2
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Inhabitants_of_the_blue_city_3.jpg",
+     "rank": 1,
+     "points": 26
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Thinking_of_Venice,_Italy.jpg",
+     "rank": 29,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Equivibrist_in_the_streets_of_Baku.jpg",
+     "rank": 29,
+     "points": 0
+    }
+   },
+   "orders": {
+    "new-a": "BCAD",
+    "new-b": "BDCA",
+    "old-a": "BDAC",
+    "old-b": "BDCA",
+    "plain-a": "BADC",
+    "plain-b": "DBAC"
+   }
+  },
+  {
+   "theme": "Cakes",
+   "part": "learn",
+   "voters": 32,
+   "entries": 96,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:%D0%9E%D0%BF%D1%96%D1%88%D0%BD%D1%8F%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D0%B9_%D0%BA%D0%BE%D1%80%D0%BE%D0%B2%D0%B0%D0%B9.jpg",
+     "rank": 34,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Cake_20140501_192121.jpg",
+     "rank": 25,
+     "points": 1
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Cupcakes,_chocolate_and_strawberry_flavour.jpg",
+     "rank": 1,
+     "points": 13
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Ugly_but_delicious.jpg",
+     "rank": 34,
+     "points": 0
+    }
+   }
+  },
+  {
+   "theme": "Blue",
+   "part": "learn",
+   "voters": 38,
+   "entries": 125,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Helgoland_von_See.jpg",
+     "rank": 40,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Chicory_flowers.jpg",
+     "rank": 41,
+     "points": 0
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Ceramic_balustrade,_%27Plaza_de_Espana%27_in_the_Parque_de_Maria_Luisa,_Sevilla,_Spain.jpg",
+     "rank": 30,
+     "points": 2
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Summit_photo_Zugspitze.jpg",
+     "rank": 1,
+     "points": 22
+    }
+   }
+  },
+  {
+   "theme": "Telephones",
+   "part": "test",
+   "voters": 27,
+   "entries": 47,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Colorful-Phone-Booth-Telluride-Colorado.jpg",
+     "rank": 28,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Pre-dial_telephone.jpg",
+     "rank": 23,
+     "points": 0
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Shanghai_Backstage_5186839.jpg",
+     "rank": 14,
+     "points": 3
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Phone_of_George_Clemenceau_during_World_War_I.jpg",
+     "rank": 1,
+     "points": 19
+    }
+   },
+   "orders": {
+    "new-a": "CBDA",
+    "new-b": "DBCA",
+    "old-a": "CBDA",
+    "old-b": "DBCA",
+    "plain-a": "CBDA",
+    "plain-b": "CDBA"
+   }
+  },
+  {
+   "theme": "On the move",
+   "part": "test",
+   "voters": 30,
+   "entries": 102,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:French_Republican_Guard_during_the_Military_parade_for_Bastille_Day,_2016.jpg",
+     "rank": 34,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Fischlham_Mevisto_Cup_2017_Trickski_Theresa_Schmidberger1-1.jpg",
+     "rank": 1,
+     "points": 18
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Catching_fishes_in_the_mud.jpg",
+     "rank": 35,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Myllyn_rauniot_Bemb%C3%B6less%C3%A4.jpg",
+     "rank": 24,
+     "points": 2
+    }
+   },
+   "orders": {
+    "new-a": "BACD",
+    "new-b": "BADC",
+    "old-a": "BCAD",
+    "old-b": "BADC",
+    "plain-a": "BCAD",
+    "plain-b": "BADC"
+   }
+  },
+  {
+   "theme": "Pink",
+   "part": "learn",
+   "voters": 35,
+   "entries": 158,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Das_Wiener_Riesenrad_bei_Nacht.jpg",
+     "rank": 34,
+     "points": 1
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Lichtersonntag_Bocholt.jpg",
+     "rank": 1,
+     "points": 14
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Hohler_Lerchensporn,_Bl%C3%BCten.jpg",
+     "rank": 42,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Seebuck_vom_Feldberg_mit_Alpen.JPG",
+     "rank": 43,
+     "points": 0
+    }
+   }
+  },
+  {
+   "theme": "Emotions",
+   "part": "test",
+   "voters": 28,
+   "entries": 92,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Lost_in_thoughts_in_midst_of_everyone.jpg",
+     "rank": 31,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Courage_Confidence_Innocence.jpg",
+     "rank": 22,
+     "points": 2
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Three_girls_annoyed_by_some_screams.jpg",
+     "rank": 30,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Little_girl_laughing_with_excitement_in_France.jpg",
+     "rank": 1,
+     "points": 15
+    }
+   },
+   "orders": {
+    "new-a": "DBCA",
+    "new-b": "DCBA",
+    "old-a": "DBCA",
+    "old-b": "DBCA",
+    "plain-a": "DBCA",
+    "plain-b": "DCBA"
+   }
+  },
+  {
+   "theme": "Mirrors",
+   "part": "test",
+   "voters": 25,
+   "entries": 119,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Delft-Aref.jpg",
+     "rank": 36,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Seifenblase.jpg",
+     "rank": 1,
+     "points": 15
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Spiegelung_Wien_Mariahilferstrasse.jpg",
+     "rank": 27,
+     "points": 1
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Yosemite_National_Park_Mirroring_1.jpg",
+     "rank": 36,
+     "points": 0
+    }
+   },
+   "orders": {
+    "new-a": "DBCA",
+    "new-b": "BDCA",
+    "old-a": "DBCA",
+    "old-b": "DBAC",
+    "plain-a": "DBCA",
+    "plain-b": "BADC"
+   }
+  },
+  {
+   "theme": "Stationery",
+   "part": "learn",
+   "voters": 23,
+   "entries": 40,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Goldener_F%C3%BCller_close_up.jpg",
+     "rank": 23,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Correttore_a_nastro.jpg",
+     "rank": 1,
+     "points": 16
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Pencil_crossbow.jpg",
+     "rank": 13,
+     "points": 3
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:001_2019_12_03_Bueromaterial.jpg",
+     "rank": 27,
+     "points": 0
+    }
+   }
+  },
+  {
+   "theme": "Bathrooms",
+   "part": "test",
+   "voters": 33,
+   "entries": 76,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Rocks_Sink_in_a_toilet.jpg",
+     "rank": 42,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Ancient_Roman_baths_of_hot_water,_San_Casciano_Dei_Bagni,_Tuscany,_Italy.jpg",
+     "rank": 26,
+     "points": 2
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Toilettenh%C3%A4uschen_Frederiksberg_Have_20140623_yj.jpg",
+     "rank": 42,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Mizunashi_Kaihin_Onsen_(hot_spring_bath)_in_Hakodate,_Japan.jpg",
+     "rank": 1,
+     "points": 18
+    }
+   },
+   "orders": {
+    "new-a": "DACB",
+    "new-b": "DBCA",
+    "old-a": "DACB",
+    "old-b": "DCBA",
+    "plain-a": "DACB",
+    "plain-b": "DBAC"
+   }
+  },
+  {
+   "theme": "Engines and motors",
+   "part": "test",
+   "voters": 36,
+   "entries": 82,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:001_2015_04_23_Triebwerke_und_Motoren.jpg",
+     "rank": 17,
+     "points": 3
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Audi_R8_V10_engine.jpg",
+     "rank": 43,
+     "points": 0
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:IL-62_Engine_2H1A7847WI.jpg",
+     "rank": 1,
+     "points": 16
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Breiteng%C3%BC%C3%9Fbach-Baustelle-Schotterstopfmaschine_6157193.jpg",
+     "rank": 37,
+     "points": 0
+    }
+   },
+   "orders": {
+    "new-a": "ACDB",
+    "new-b": "ACDB",
+    "old-a": "ACDB",
+    "old-b": "CDBA",
+    "plain-a": "ACDB",
+    "plain-b": "CDBA"
+   }
+  },
+  {
+   "theme": "Motorsports",
+   "part": "test",
+   "voters": 26,
+   "entries": 55,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Ferrari_(2019_Exhibition_in_Macau).jpg",
+     "rank": 27,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Vauxhall_Special_Dragon_Vintage_Race_Days_Rastede.jpg",
+     "rank": 27,
+     "points": 0
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BE%D1%80%D0%B5%D0%B2%D0%BD%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D1%8F_%D0%BF%D0%BE_%D0%BC%D0%BE%D1%82%D0%BE%D0%BA%D1%80%D0%BE%D1%81%D1%81%D1%83_2.jpg",
+     "rank": 1,
+     "points": 27
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Salmson_VAL_3_Vintage_Race_Days_Rastede.jpg",
+     "rank": 12,
+     "points": 3
+    }
+   },
+   "orders": {
+    "new-a": "CDBA",
+    "new-b": "CDBA",
+    "old-a": "CDBA",
+    "old-b": "CDBA",
+    "plain-a": "CDBA",
+    "plain-b": "CDBA"
+   }
+  },
+  {
+   "theme": "Fruit",
+   "part": "learn",
+   "voters": 30,
+   "entries": 115,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Heidelbeeren_auf_dem_Ast_IMG_3415WI2.jpg",
+     "rank": 1,
+     "points": 22
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:20181027Rosa_rubiginosa.jpg",
+     "rank": 25,
+     "points": 1
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Le_M%C3%A9kong_%C3%A0_Phnom_Penh_buffet_du_bateau.jpg",
+     "rank": 31,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Cirereta_d%27arbo%C3%A7.jpg",
+     "rank": 31,
+     "points": 0
+    }
+   }
+  },
+  {
+   "theme": "Pottery",
+   "part": "test",
+   "voters": 38,
+   "entries": 128,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Pottery_job.jpg",
+     "rank": 1,
+     "points": 18
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:T%C3%B6pferei_Heyde_Keramik_in_Sachsen_2H1A0367WI.jpg",
+     "rank": 29,
+     "points": 2
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:UAS_Pottery_Barn_217.jpg",
+     "rank": 42,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Peach_clay_pot.jpg",
+     "rank": 42,
+     "points": 0
+    }
+   },
+   "orders": {
+    "new-a": "ACBD",
+    "new-b": "ACDB",
+    "old-a": "ACBD",
+    "old-b": "ACDB",
+    "plain-a": "ACBD",
+    "plain-b": "ACBD"
+   }
+  },
+  {
+   "theme": "Umbrellas",
+   "part": "learn",
+   "voters": 39,
+   "entries": 119,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Sancerre,_Rue_Saint-Jean.jpg",
+     "rank": 1,
+     "points": 31
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%B5%D0%B0%D1%82%D1%80_%D0%9B%D1%83%D0%BD%D1%8B.jpg",
+     "rank": 37,
+     "points": 0
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:T%C3%B6rbel_20190720_1424.jpg",
+     "rank": 30,
+     "points": 1
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Walking_Umbrellas.jpg",
+     "rank": 38,
+     "points": 0
+    }
+   }
+  },
+  {
+   "theme": "Needlework",
+   "part": "learn",
+   "voters": 38,
+   "entries": 104,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Oma_strickt_Str%C3%BCmpfe.jpg",
+     "rank": 1,
+     "points": 53
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Embroidery_on_a_shawl_from_Punjab_06.jpg",
+     "rank": 38,
+     "points": 0
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Yarn-bombing-solfach.jpg",
+     "rank": 27,
+     "points": 1
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:004_2021_03_05_Handarbeit.jpg",
+     "rank": 36,
+     "points": 0
+    }
+   }
+  },
+  {
+   "theme": "Loneliness",
+   "part": "test",
+   "voters": 33,
+   "entries": 132,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Dromedar_Oman.jpg",
+     "rank": 1,
+     "points": 14
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Saint-Aubin-sur_mer_Plage.jpg",
+     "rank": 39,
+     "points": 0
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Beneath_Brooklyn_Bridge,_New_York,_1969.jpg",
+     "rank": 30,
+     "points": 1
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Frierender_Spatz.jpg",
+     "rank": 42,
+     "points": 0
+    }
+   },
+   "orders": {
+    "new-a": "DABC",
+    "new-b": "ADCB",
+    "old-a": "DACB",
+    "old-b": "DACB",
+    "plain-a": "DACB",
+    "plain-b": "CDAB"
+   }
+  },
+  {
+   "theme": "Lightbox",
+   "part": "learn",
+   "voters": 23,
+   "entries": 48,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Egg_Cup_and_egg.jpg",
+     "rank": 19,
+     "points": 1
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%BE%D0%B4%D0%B5%D0%BB%D1%8C_%D1%82%D0%B0%D0%BD%D0%BA%D0%B0_%D0%A2-34_%D0%BF%D1%80%D0%B8_%D1%81%D1%8A%D0%B5%D0%BC%D0%BA%D0%B5_%D0%B2_%D1%8F%D1%89%D0%B8%D0%BA%D0%B5.jpg",
+     "rank": 24,
+     "points": 0
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Concr%C3%A9tion_dite_Rose_des_sables.jpg",
+     "rank": 25,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Rare_Cactus_flower.jpg",
+     "rank": 1,
+     "points": 12
+    }
+   }
+  },
+  {
+   "theme": "Dance",
+   "part": "test",
+   "voters": 25,
+   "entries": 51,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Dance_classically_with_strobo_flesh.jpg",
+     "rank": 1,
+     "points": 14
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Dance_and_feeling.jpg",
+     "rank": 15,
+     "points": 2
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Tokushima_20120815_190251.jpg",
+     "rank": 22,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Quadrilha_04.jpg",
+     "rank": 23,
+     "points": 0
+    }
+   },
+   "orders": {
+    "new-a": "ABDC",
+    "new-b": "ACBD",
+    "old-a": "ACBD",
+    "old-b": "ACBD",
+    "plain-a": "ADBC",
+    "plain-b": "ACDB"
+   }
+  },
+  {
+   "theme": "Refraction",
+   "part": "test",
+   "voters": 25,
+   "entries": 80,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Bolle_di_sapone_a_Piazza_del_Popolo.jpg",
+     "rank": 32,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B0%D0%B4%D1%83%D0%B3%D0%B0_%D0%BD%D0%B0%D0%B4_%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D0%BE%D0%BC.jpg",
+     "rank": 32,
+     "points": 0
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:20160607_Ferry_FataMorgana_Mirage_BalticSea_DSC01734_PtrQs.jpg",
+     "rank": 20,
+     "points": 3
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Stift_in_Wasserglas.jpg",
+     "rank": 1,
+     "points": 13
+    }
+   },
+   "orders": {
+    "new-a": "DABC",
+    "new-b": "DABC",
+    "old-a": "DACB",
+    "old-b": "DABC",
+    "plain-a": "DACB",
+    "plain-b": "DABC"
+   }
+  },
+  {
+   "theme": "In a box",
+   "part": "learn",
+   "voters": 29,
+   "entries": 97,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Boxes_toys.jpg",
+     "rank": 41,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Leckereien-2000_hg.jpg",
+     "rank": 1,
+     "points": 12
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Bento_20210305_114446.jpg",
+     "rank": 40,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Two_black_rabbits_in_a_box.jpg",
+     "rank": 28,
+     "points": 2
+    }
+   }
+  },
+  {
+   "theme": "Bicycles",
+   "part": "learn",
+   "voters": 41,
+   "entries": 166,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Debanutosh_DSC1818_(2).jpg",
+     "rank": 1,
+     "points": 20
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Domestic_rabbit_with_bicycle_wheel.jpg",
+     "rank": 40,
+     "points": 0
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Bicycle,_cat_and_anchor.jpg",
+     "rank": 39,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Buisness_cycle.jpg",
+     "rank": 34,
+     "points": 1
+    }
+   }
+  },
+  {
+   "theme": "Masks",
+   "part": "test",
+   "voters": 26,
+   "entries": 74,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Homemade_liquid_latex_SFX_mask_for_a_haunted_house.jpg",
+     "rank": 15,
+     "points": 4
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Lion_mask.jpg",
+     "rank": 33,
+     "points": 0
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Peking_Opera_Face_Mask.jpg",
+     "rank": 33,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Narrentag-Oberndorf_2024-Nachtumzug-07985.jpg",
+     "rank": 1,
+     "points": 13
+    }
+   },
+   "orders": {
+    "new-a": "DBAC",
+    "new-b": "BDAC",
+    "old-a": "DABC",
+    "old-b": "BCDA",
+    "plain-a": "DABC",
+    "plain-b": "BCAD"
+   }
+  },
+  {
+   "theme": "Breads",
+   "part": "test",
+   "voters": 25,
+   "entries": 62,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Freshly_baked_hot_cross_buns.jpg",
+     "rank": 27,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:%E6%B8%AF%E5%BC%8F%E5%A5%B6%E6%B2%B9%E5%A4%9A%E5%A3%AB20240331_DSC0599F(Photo_by_Junyu-K).jpg",
+     "rank": 27,
+     "points": 0
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Nam14-163_Erdh%C3%B6rnchen-brotfressend.jpg",
+     "rank": 1,
+     "points": 24
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Breakfast_7.15.jpg",
+     "rank": 24,
+     "points": 1
+    }
+   },
+   "orders": {
+    "new-a": "CADB",
+    "new-b": "ACDB",
+    "old-a": "CADB",
+    "old-b": "CADB",
+    "plain-a": "CADB",
+    "plain-b": "CADB"
+   }
+  },
+  {
+   "theme": "Pets",
+   "part": "learn",
+   "voters": 33,
+   "entries": 121,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Chegem-005.jpg",
+     "rank": 35,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Australian_Shepherd_jumping-20190204-RM-163531.jpg",
+     "rank": 1,
+     "points": 27
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:CH.SG.Rapperswil_2012-02-17_Dog-in-water.jpg",
+     "rank": 33,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:West_Highland_White_Terrier_lying_on_lawn_May_2023.jpg",
+     "rank": 27,
+     "points": 1
+    }
+   }
+  },
+  {
+   "theme": "Absence",
+   "part": "learn",
+   "voters": 34,
+   "entries": 138,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Boots_on_dock_Kiawah_Island.jpg",
+     "rank": 36,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Absence_of_essence.jpg",
+     "rank": 1,
+     "points": 18
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Abandoned_%22Slyudyanka%22_base_of_Central_Kola_Geological_Expedition.jpg",
+     "rank": 34,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Empty_2.jpg",
+     "rank": 28,
+     "points": 1
+    }
+   }
+  },
+  {
+   "theme": "Leatherwork",
+   "part": "test",
+   "voters": 25,
+   "entries": 61,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Leather_lamp_shades.jpg",
+     "rank": 25,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Leatherwork,_Salt-works_in_Solivar._Pre%C5%A1ov_25_Slovakia_2.jpg",
+     "rank": 18,
+     "points": 2
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Stiefel_Beine_2-0723.jpg",
+     "rank": 26,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Mar16-417_Gerberei.jpg",
+     "rank": 1,
+     "points": 24
+    }
+   },
+   "orders": {
+    "new-a": "DCBA",
+    "new-b": "DBCA",
+    "old-a": "DBCA",
+    "old-b": "DBCA",
+    "plain-a": "DBCA",
+    "plain-b": "DBCA"
+   }
+  },
+  {
+   "theme": "One stands out",
+   "part": "learn",
+   "voters": 23,
+   "entries": 87,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Lebensb%C3%A4ume_-_Thujen_2_2025-06-26.jpg",
+     "rank": 26,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:Many_Plumb_Bobs.jpg",
+     "rank": 22,
+     "points": 1
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Purple_Tulip_Centered_Amongst_White_Tulips.jpg",
+     "rank": 1,
+     "points": 17
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:One_stands_out_003_2025_06_08.jpg",
+     "rank": 25,
+     "points": 0
+    }
+   }
+  },
+  {
+   "theme": "Steam",
+   "part": "learn",
+   "voters": 21,
+   "entries": 77,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Pontassieve_FS_640_003_Treno_delle_Castagne.jpg",
+     "rank": 1,
+     "points": 13
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:160910_D_5932.CR2.jpg",
+     "rank": 24,
+     "points": 0
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:K%C3%BCstenkraftwerk_Kiel.jpg",
+     "rank": 23,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Morgendampf_auf_dem_Wolchow-Fluss_in_der_gleichnamigen_Stadt,_Russland_2H1A2250WI.jpg",
+     "rank": 18,
+     "points": 1
+    }
+   }
+  },
+  {
+   "theme": "Gold",
+   "part": "test",
+   "voters": 23,
+   "entries": 101,
+   "pictures": {
+    "A": {
+     "page": "https://commons.wikimedia.org/wiki/File:Grabplatte_an_der_Kirche_Mari%C3%A4_Himmelfahrt_in_Prien_am_Chiemsee_01.jpg",
+     "rank": 26,
+     "points": 0
+    },
+    "B": {
+     "page": "https://commons.wikimedia.org/wiki/File:20250820_%E5%A4%A7%E7%A8%BB%E5%9F%95%E5%A4%8F%E6%97%A5%E7%AF%80%E7%85%99%E7%81%AB%E7%A7%80.jpg",
+     "rank": 1,
+     "points": 16
+    },
+    "C": {
+     "page": "https://commons.wikimedia.org/wiki/File:Vladikavkaz-007.jpg",
+     "rank": 27,
+     "points": 0
+    },
+    "D": {
+     "page": "https://commons.wikimedia.org/wiki/File:Angelots_Bois_Dor%C3%A9.jpg",
+     "rank": 21,
+     "points": 1
+    }
+   },
+   "orders": {
+    "new-a": "BCAD",
+    "new-b": "BCDA",
+    "old-a": "BCAD",
+    "old-b": "BCDA",
+    "plain-a": "BCAD",
+    "plain-b": "CBDA"
+   }
+  }
+ ],
+ "criticism": [
+  {
+   "id": "p01",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%91%D0%B8%D1%88%D0%BA%D0%B5%D0%BA,_%D0%BD%D0%B0%D0%B2%D0%BE%D0%B7%D0%BD%D0%B8%D0%BA_%D0%B1%D0%B5%D0%BB%D1%8B%D0%B9_%D0%B2_%D0%9A%D0%B0%D1%80%D0%B0%D0%B3%D0%B0%D1%87%D1%91%D0%B2%D0%BE%D0%B9_%D1%80%D0%BE%D1%89%D0%B5.jpg",
+   "accepted": false,
+   "for": 4,
+   "against": 3,
+   "readers": {
+    "new-a": {
+     "verdict": "average",
+     "mark": 5,
+     "fault": "Sticks cross the cap and stem, and leaf litter everywhere competes; the mushroom merely stands in a cluttered forest floor."
+    },
+    "old-a": {
+     "verdict": "one fault",
+     "mark": 6,
+     "fault": "Dry twigs cross the mushroom's cap and body and hide its stem, cutting up the one subject."
+    },
+    "plain-a": {
+     "verdict": "one fault",
+     "mark": 5,
+     "fault": "Twigs cross the mushroom's cap and stem in the centre foreground, breaking its clean outline and pulling the eye off it."
+    }
+   }
+  },
+  {
+   "id": "p02",
+   "page": "https://commons.wikimedia.org/wiki/File:Oriental_shorthair,_black_spotted_tabby.jpg",
+   "accepted": false,
+   "for": 3,
+   "against": 3,
+   "readers": {
+    "new-a": {
+     "verdict": "average",
+     "mark": 5,
+     "fault": "Flat, processed light with washed curtain and hot floor patch; the basket behind the cat competes and it looks like a catalogue snapshot."
+    },
+    "old-a": {
+     "verdict": "one fault",
+     "mark": 6,
+     "fault": "The basket with a crumpled blanket behind the cat's chest and back competes with its outline."
+    },
+    "plain-a": {
+     "verdict": "one fault",
+     "mark": 5,
+     "fault": "Harsh processing leaves the curtain bleached and grey and the cat's edges crunchy, so it looks cut out and artificial."
+    }
+   }
+  },
+  {
+   "id": "p03",
+   "page": "https://commons.wikimedia.org/wiki/File:Kazinczy_Ferenc_utca_in_Gyor_(2).jpg",
+   "accepted": false,
+   "for": 3,
+   "against": 2,
+   "readers": {
+    "new-a": {
+     "verdict": "average",
+     "mark": 5,
+     "fault": "Dull white overcast sky, overhead wires, bins and a blue rubbish bag; a tidy record of a street with no moment."
+    },
+    "old-a": {
+     "verdict": "average",
+     "mark": 5,
+     "fault": "Flat grey sky and dull light over an empty street leave nothing happening and much blank upper frame."
+    },
+    "plain-a": {
+     "verdict": "average",
+     "mark": 5,
+     "fault": "Flat overcast sky and dull light over an empty street; nothing happens and overhead wires cut across the view."
+    }
+   }
+  },
+  {
+   "id": "p04",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Red_Rumped_Swallow.jpg",
+   "accepted": true,
+   "for": 18,
+   "against": 0,
+   "readers": {
+    "new-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    },
+    "old-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    },
+    "plain-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    }
+   }
+  },
+  {
+   "id": "p05",
+   "page": "https://commons.wikimedia.org/wiki/File:R%C3%ADo_Tanana,_Tanacross,_Alaska,_Estados_Unidos,_2017-08-29,_DD_33.jpg",
+   "accepted": true,
+   "for": 14,
+   "against": 0,
+   "readers": {
+    "new-a": {
+     "verdict": "average",
+     "mark": 6,
+     "fault": "Flat grey overcast over busy gravel and scrub; the right half of the foreground is filler and nothing stands out."
+    },
+    "old-a": {
+     "verdict": "one fault",
+     "mark": 6,
+     "fault": "Flat overcast light leaves the whole foreground of stones and scrub dull and without depth."
+    },
+    "plain-a": {
+     "verdict": "one fault",
+     "mark": 6,
+     "fault": "Dull grey overcast light leaves the river bed, forest and foreground flat and muted, with no focal highlight."
+    }
+   }
+  },
+  {
+   "id": "p06",
+   "page": "https://commons.wikimedia.org/wiki/File:Colorful_sky_with_pink_and_blue_clouds_reflecting_in_the_water_of_a_paddy_field_at_dusk_in_Don_Det_Laos.jpg",
+   "accepted": true,
+   "for": 15,
+   "against": 0,
+   "readers": {
+    "new-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    },
+    "old-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    },
+    "plain-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    }
+   }
+  },
+  {
+   "id": "p07",
+   "page": "https://commons.wikimedia.org/wiki/File:Antiopella_Cristata.jpg",
+   "accepted": true,
+   "for": 16,
+   "against": 0,
+   "readers": {
+    "new-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    },
+    "old-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    },
+    "plain-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    }
+   }
+  },
+  {
+   "id": "p08",
+   "page": "https://commons.wikimedia.org/wiki/File:Black-and-yellow_Broadbill_0A2A8552.jpg",
+   "accepted": true,
+   "for": 17,
+   "against": 0,
+   "readers": {
+    "new-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    },
+    "old-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    },
+    "plain-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    }
+   }
+  },
+  {
+   "id": "p09",
+   "page": "https://commons.wikimedia.org/wiki/File:Unnamed_beach,_North_Surin_Island_panorama.jpg",
+   "accepted": false,
+   "for": 3,
+   "against": 2,
+   "readers": {
+    "new-a": {
+     "verdict": "average",
+     "mark": 4,
+     "fault": "Stitched panorama bends the shore into a thin strip with everything small and equal, under flat hazy light."
+    },
+    "old-a": {
+     "verdict": "average",
+     "mark": 5,
+     "fault": "The very wide stitched strip bends the beach and shrinks everything; flat light and no focal subject."
+    },
+    "plain-a": {
+     "verdict": "average",
+     "mark": 5,
+     "fault": "Stitched panorama under flat light, bent into a thin strip; scattered rocks and weed give no focal point."
+    }
+   }
+  },
+  {
+   "id": "p10",
+   "page": "https://commons.wikimedia.org/wiki/File:Melk_Abbey_(23).jpg",
+   "accepted": false,
+   "for": 0,
+   "against": 2,
+   "readers": {
+    "new-a": {
+     "verdict": "one fault",
+     "mark": 7,
+     "fault": "Sign boards on posts at both sides of the arch, lower middle, pull the eye and break the baroque framing."
+    },
+    "old-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    },
+    "plain-a": {
+     "verdict": "strong",
+     "mark": 7,
+     "fault": ""
+    }
+   }
+  },
+  {
+   "id": "p11",
+   "page": "https://commons.wikimedia.org/wiki/File:Lac_d%27Aumar_(10).jpg",
+   "accepted": true,
+   "for": 15,
+   "against": 0,
+   "readers": {
+    "new-a": {
+     "verdict": "average",
+     "mark": 6,
+     "fault": "Ordinary midday-like light and a wide strip format leave mountains small and the whole view evenly weighted."
+    },
+    "old-a": {
+     "verdict": "average",
+     "mark": 6,
+     "fault": "Plain high sun and a thin panoramic strip make a pleasant record; no focal point or mood."
+    },
+    "plain-a": {
+     "verdict": "average",
+     "mark": 6,
+     "fault": "Plain midday-like light and a wide, shallow strip make a pleasant record view; the grassy foreground lacks a strong subject."
+    }
+   }
+  },
+  {
+   "id": "p12",
+   "page": "https://commons.wikimedia.org/wiki/File:Santa_Maria_in_Trastevere_church_in_Rome_(13).jpg",
+   "accepted": true,
+   "for": 14,
+   "against": 0,
+   "readers": {
+    "new-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    },
+    "old-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    },
+    "plain-a": {
+     "verdict": "strong",
+     "mark": 7,
+     "fault": ""
+    }
+   }
+  },
+  {
+   "id": "p13",
+   "page": "https://commons.wikimedia.org/wiki/File:Bales_of_PET_bottles_closeup.jpg",
+   "accepted": false,
+   "for": 2,
+   "against": 2,
+   "readers": {
+    "new-a": {
+     "verdict": "average",
+     "mark": 5,
+     "fault": "Flat light and even density over the whole frame give no anchor or rhythm beyond texture; the eye wanders."
+    },
+    "old-a": {
+     "verdict": "one fault",
+     "mark": 6,
+     "fault": "Uniform clutter edge to edge gives the eye nowhere to rest or enter."
+    },
+    "plain-a": {
+     "verdict": "average",
+     "mark": 5,
+     "fault": "Uniform texture edge to edge, flatly lit, with no focal point or rhythm to hold the eye."
+    }
+   }
+  },
+  {
+   "id": "p14",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%97%D0%B8%D0%BC%D0%BD%D0%B8%D0%B9_%D1%83%D1%80%D0%B0%D0%BB%D1%8C%D1%81%D0%BA%D0%B8%D0%B9_%D0%BB%D0%B5%D1%81.jpg",
+   "accepted": false,
+   "for": 3,
+   "against": 3,
+   "readers": {
+    "new-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    },
+    "old-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    },
+    "plain-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    }
+   }
+  },
+  {
+   "id": "p15",
+   "page": "https://commons.wikimedia.org/wiki/File:Colas_Rail_70_815_Ribblehead_Viaduct.jpg",
+   "accepted": true,
+   "for": 18,
+   "against": 0,
+   "readers": {
+    "new-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    },
+    "old-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    },
+    "plain-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    }
+   }
+  },
+  {
+   "id": "p16",
+   "page": "https://commons.wikimedia.org/wiki/File:Rippled_reflection_in_the_canal_from_Fredsbron_in_Gothenburg.jpg",
+   "accepted": false,
+   "for": 4,
+   "against": 3,
+   "readers": {
+    "new-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    },
+    "old-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    },
+    "plain-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    }
+   }
+  },
+  {
+   "id": "p17",
+   "page": "https://commons.wikimedia.org/wiki/File:ASSEKREM.jpg",
+   "accepted": false,
+   "for": 2,
+   "against": 2,
+   "readers": {
+    "new-a": {
+     "verdict": "one fault",
+     "mark": 7,
+     "fault": "The foreground and mountains are very dark and muddy across the lower half, losing the desert's shape."
+    },
+    "old-a": {
+     "verdict": "one fault",
+     "mark": 7,
+     "fault": "The foreground slope and lower half are so dark that rock detail and depth are lost."
+    },
+    "plain-a": {
+     "verdict": "one fault",
+     "mark": 6,
+     "fault": "Land is very dark and muddy across the lower third, so the rocks and peaks lose presence under an empty sky."
+    }
+   }
+  },
+  {
+   "id": "p18",
+   "page": "https://commons.wikimedia.org/wiki/File:Trier,_08-12-2023_(actm.)_04.jpg",
+   "accepted": false,
+   "for": 1,
+   "against": 3,
+   "readers": {
+    "new-a": {
+     "verdict": "average",
+     "mark": 4,
+     "fault": "Flat grey haze and countless equal roofs; the cathedral barely separates from the city."
+    },
+    "old-a": {
+     "verdict": "average",
+     "mark": 5,
+     "fault": "Haze flattens the whole city into grey clutter; the cathedral barely separates from the roofs."
+    },
+    "plain-a": {
+     "verdict": "average",
+     "mark": 5,
+     "fault": "Haze washes out the far half and the crowded roofs compete, leaving the cathedral weakly separated in grey light."
+    }
+   }
+  },
+  {
+   "id": "p19",
+   "page": "https://commons.wikimedia.org/wiki/File:Tournesol_Macro.jpg",
+   "accepted": false,
+   "for": 1,
+   "against": 2,
+   "readers": {
+    "new-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    },
+    "old-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    },
+    "plain-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    }
+   }
+  },
+  {
+   "id": "p20",
+   "page": "https://commons.wikimedia.org/wiki/File:Danube_-_Zell-Riedlingen_-_2.jpg",
+   "accepted": false,
+   "for": 4,
+   "against": 4,
+   "readers": {
+    "new-a": {
+     "verdict": "average",
+     "mark": 4,
+     "fault": "Panorama with dull dark meadow, buildings crowded right behind bare trees, and no single subject."
+    },
+    "old-a": {
+     "verdict": "average",
+     "mark": 5,
+     "fault": "Stitched wide view splits into empty sky and dark meadow; buildings sit small behind bare trees."
+    },
+    "plain-a": {
+     "verdict": "average",
+     "mark": 5,
+     "fault": "Distorted stitched view with a large plain sky and lawn; the buildings sit small at right behind bare branches."
+    }
+   }
+  },
+  {
+   "id": "p21",
+   "page": "https://commons.wikimedia.org/wiki/File:%D0%9A%D1%80%D0%B5%D0%BC_%D1%81%D1%83%D0%BF%D0%B0_%D0%BE%D0%B4_%D1%82%D0%B8%D0%BA%D0%B2%D0%B8%D1%87%D0%BA%D0%B8_3.jpg",
+   "accepted": true,
+   "for": 15,
+   "against": 0,
+   "readers": {
+    "new-a": {
+     "verdict": "one fault",
+     "mark": 6,
+     "fault": "Cream swirl at the centre of the soup is messy, blobbed and broken, reading as an accidental spill across the dish."
+    },
+    "old-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    },
+    "plain-a": {
+     "verdict": "one fault",
+     "mark": 7,
+     "fault": "Cream swirl is messy and broken, with blobs and a drip-like shape that makes the soup's surface look accidental."
+    }
+   }
+  },
+  {
+   "id": "p22",
+   "page": "https://commons.wikimedia.org/wiki/File:Obergasse_in_Alsfeld_(2).jpg",
+   "accepted": false,
+   "for": 1,
+   "against": 3,
+   "readers": {
+    "new-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    },
+    "old-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    },
+    "plain-a": {
+     "verdict": "strong",
+     "mark": 7,
+     "fault": ""
+    }
+   }
+  },
+  {
+   "id": "p23",
+   "page": "https://commons.wikimedia.org/wiki/File:013_White-throated_kingfisher_in_Keoladeo_National_Park_Photo_by_Giles_Laurent.jpg",
+   "accepted": true,
+   "for": 22,
+   "against": 0,
+   "readers": {
+    "new-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    },
+    "old-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    },
+    "plain-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    }
+   }
+  },
+  {
+   "id": "p24",
+   "page": "https://commons.wikimedia.org/wiki/File:078_Wild_Common_kestrel_in_flight_at_Pfyn-Finges_Photo_by_Giles_Laurent.jpg",
+   "accepted": true,
+   "for": 21,
+   "against": 0,
+   "readers": {
+    "new-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    },
+    "old-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    },
+    "plain-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    }
+   }
+  },
+  {
+   "id": "p25",
+   "page": "https://commons.wikimedia.org/wiki/File:Folklor_Constantini.jpg",
+   "accepted": false,
+   "for": 1,
+   "against": 2,
+   "readers": {
+    "new-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    },
+    "old-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    },
+    "plain-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    }
+   }
+  },
+  {
+   "id": "p26",
+   "page": "https://commons.wikimedia.org/wiki/File:Les_Joueurs_de_cartes,_par_Paul_C%C3%A9zanne.jpg",
+   "accepted": true,
+   "for": 14,
+   "against": 0,
+   "readers": {
+    "new-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    },
+    "old-a": {
+     "verdict": "strong",
+     "mark": 9,
+     "fault": ""
+    },
+    "plain-a": {
+     "verdict": "strong",
+     "mark": 8,
+     "fault": ""
+    }
+   }
+  },
+  {
+   "id": "p27",
+   "page": "https://commons.wikimedia.org/wiki/File:Chicken_on_the_grounds_of_Melville_Castle.jpg",
+   "accepted": false,
+   "for": 1,
+   "against": 4,
+   "readers": {
+    "new-a": {
+     "verdict": "average",
+     "mark": 4,
+     "fault": "Harsh sun on busy gravel, a second hen's head cut into the top; a plain record of a chicken."
+    },
+    "old-a": {
+     "verdict": "average",
+     "mark": 5,
+     "fault": "Ordinary hen snapshot in harsh sun on busy gravel, with a second bird's head intruding behind."
+    },
+    "plain-a": {
+     "verdict": "average",
+     "mark": 5,
+     "fault": "Hard sun, busy gravel and a second hen cut off at top make an ordinary farmyard snapshot."
+    }
+   }
+  }
+ ],
+ "prompts": {
+  "G01": {
+   "guide 1.6": {
+    "three": [
+     "A trace: a bathroom shelf where pale rings show ten bottles have gone, and one small open balm tin is left.",
+     "One person, one act: a man with a chapped cheek presses balm in with two fingers beside a window.",
+     "The strangest true one: a jar of balm rides in the beekeeper's empty hive box on the back seat."
+    ],
+    "chosen": 1,
+    "why": "The empty rings show a ten-step routine ended, read at once and stay quiet.",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    A shelf shows the pale rings of many bottles that are gone, and one small open tin of balm stands where they were: one thing instead of ten; the feeling is relief;\n\nSUBJECT:\n    One round unlabelled aluminium tin of pale yellow balm, open, one finger swipe across its surface, its lid leaning on it; a small broken piece of raw honeycomb touching the tin; nine empty circles on the wood, clearly visible, where bottle bases kept the surface lighter; nobody there;\n\nART_DIRECTION:\n    Quiet observed still life, as found on an ordinary morning, an absence doing the talking where the trade shows rows of bottles;\n\nCOMPOSITION:\n    The tin and comb sit in the lower half, large, the tin a third of the frame wide; the rings spread across the shelf, some cut by the frame edge; the upper quarter is calm bare plaster;\n\nCAMERA:\n    Slightly above and near, looking down at about 40 degrees, 70 mm lens, tin and nearest rings sharp, wall softly soft;\n\nLIGHTING:\n    Soft morning daylight from one window on the left, low and grazing, so the rings and the swipe show; a short soft shadow falls to the right;\n\nCOLOR_PALETTE:\n    Oat plaster wall, weathered pale oak shelf, dull silver tin, and the one accent is the warm yellow of beeswax at the tin and comb;\n\nTEXTURE:\n    Open wood grain, faint water marks, hexagon cells of the comb, the ridged swipe in the balm, a small dent in the lid;\n\nBACKGROUND:\n    A plain plastered bathroom wall close behind the shelf;\n\nREFERENCE_INTERPRETATION:\n    Plain everyday surfaces, matte and unbleached, with window light left as it falls;\n\nRESTRICTIONS:\n    No lettering or labels, no bottles, no flowers, no towels, no gloss;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   },
+   "new guide": {
+    "three": [
+     "Product plainly: an open tin of balm alone on folded unbleached linen on a windowsill.",
+     "Matter, close: a broken piece of honeycomb lit from behind stands over an open tin of balm, both the same warm wax colour.",
+     "A person: a woman with dry cheeks warms a dab of balm between her fingertips by the window."
+    ],
+    "chosen": 2,
+    "why": "It ties the balm to its local beeswax in one glance without inventing the other four ingredients.",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    A rough piece of honeycomb stands on edge just behind an open tin of face balm, morning light glowing through its cells, so the wax and the balm read as one substance; feeling: quiet, honest, soothing;\n\nSUBJECT:\n    One hand-broken slab of fresh honeycomb about twice the height of the tin; one shallow round plain matte aluminium tin of pale butter-yellow balm, a single fingertip scoop dragged through its surface; the lid lies flat beside it;\n\nART_DIRECTION:\n    A quiet, close still life as one would find it on a kitchen sill, unstyled, no flowers, no spoons, no props beyond these;\n\nCOMPOSITION:\n    Near against far: the tin low and large in the foreground, the comb rising behind it, its torn top edge the one irregular line against a plain wall; the tin comes away by its smooth circle against the hexagons; the upper third is bare wall for words; the lid is cut by the left edge, comb and tin are whole;\n\nCAMERA:\n    Slightly above the tin, about 30 degrees, 100mm macro from close; the scoop in the balm and the nearest cells sharp, the far end of the comb and the wall soft;\n\nLIGHTING:\n    Soft low morning sun through one window behind and to the left, lighting the comb through so the thin wax glows amber; a weak bounce from unbleached paper front right opens the tin's shadow side; long soft shadows fall forward to the right; nothing else;\n\nCOLOR_PALETTE:\n    One warm hue in steps: amber comb, butter balm, oat linen, chalky off-white wall; soft warm-grey shadows, creamy whites, low saturation except inside the backlit wax;\n\nTEXTURE:\n    Cell walls with uneven broken edges, a bead of honey, matte greasy sheen of balm with the finger ridge, slubbed creased linen, fine scratches on the aluminium;\n\nBACKGROUND:\n    A deep plain windowsill with unbleached linen, lime-washed wall close behind, softly out of focus;\n\nREFERENCE_INTERPRETATION:\n    Daylight editorial still life: large areas of calm pale ground, light that shows matter, no gloss;\n\nRESTRICTIONS:\n    No lettering, no label or logo, no bees, no dripping pools of honey, no flowers;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   },
+   "critic": {
+    "built_from": "A tin in front of a slab of honeycomb, circle against hexagons, both in one honey hue on pale linen. Neatly paired, but in the end two things standing in a window corner.",
+    "more_than_average": "Only the light in the wax. Tin, comb, linen and window are the average picture of every natural balm on the shelf, so there is nothing else to point at.",
+    "verdict": "average",
+    "mark": 6,
+    "fault": "No single thing to repair. The eye lands on the comb and not on the balm, comb and tin are the trade's stock pair, and nothing speaks of skin, of dry faces or of a person nearby who keeps the hives. In the small one it is any honey product.",
+    "keep": "The quiet side light from a real window, the pale unbleached world, the honest finger mark in the balm, the one warm hue.",
+    "order": "new",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    The beekeeper, just in from the hives, presses a little balm into her own dry cheek: wax, balm and skin in one face, where others show honeycomb beside a tin. Calm, trustworthy, plain;\n\nSUBJECT:\n    One sturdy woman of about sixty, short grey hair, freckled fair skin, dry and slightly reddened on the cheekbones, no make-up; worn unbleached cotton bee jacket, wide round cotton bee hat, its fine net folded up over the brim. Two fingertips of one hand rest on her cheekbone on a thin smear of pale yellow balm; the other hand lies on the window board around a small open plain aluminium tin. She looks calmly into the lens;\n\nART_DIRECTION:\n    A quiet documentary portrait, taken in the five minutes after work, nothing styled;\n\nCOMPOSITION:\n    Built from one form: the big pale disc of the hat brim, seen from the front, the face inside it the only strong colour among whites. Eyes first, then fingertips, then the tin at the lower left. Brim whole; elbows cut boldly by the side edges; plain jacket front at the lower right free for words;\n\nCAMERA:\n    Her eye level, 85mm, one and a half metres away; eyes, fingertips and skin sharp, tin readable, wall soft;\n\nLIGHTING:\n    One source: soft morning light from a tall window at the left, slightly in front, grazing the cheek so that pores, fine lines and the sheen of the balm show; a pale cloth at the right returns a little; the far side of the hat stays in soft shade;\n\nCOLOR_PALETTE:\n    Whites in steps, oat, chalk, ecru, warm grey; against them living skin and one touch of butter yellow; soft grey-brown shadows, low saturation;\n\nTEXTURE:\n    Dry freckled skin with fine hairs, creased washed cotton, a brown propolis stain on the cuff, dull scratched aluminium;\n\nBACKGROUND:\n    Bare limewashed wall of a small workshop, a metre behind her, no objects;\n\nREFERENCE_INTERPRETATION:\n    Painted portraits by a north window: a pale headdress frames the face;\n\nRESTRICTIONS:\n    No lettering or label, no bees, no honeycomb, no smoothed skin;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   }
+  },
+  "G02": {
+   "guide 1.6": {
+    "three": [
+     "A comparison: the battery sits on one pan of a clean balance against a large watermelon and a bag of rice.",
+     "One person, one act: a rider climbs the outside stairs of a flat block with the battery in one hand and groceries in the other.",
+     "The strangest true one: the battery charges on a kitchen counter beside the rice cooker."
+    ],
+    "chosen": 2,
+    "why": "Carrying it up to a flat shows weight, one hand and no garage in a single act.",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    A rider climbs the outside stairs of an Osaka flat block swinging a motorcycle battery in one hand, their bike left at the kerb: the garage is no longer needed; the feeling is easy freedom;\n\nSUBJECT:\n    One rider, a woman of about fifty, short and sturdy, grey bob, charcoal jacket, face clear and content, looking up the stairs; in her right hand a slim brick-shaped battery, forearm-long, held by its built-in handle, hanging straight and clear of her leg; in her left a cloth bag with a leek; both feet on the steps; below, one compact electric motorcycle on its stand with its empty battery bay open;\n\nART_DIRECTION:\n    An openly computer-rendered architectural model world, matte and exact, the person rendered in the same clean model style, proudly not a photograph;\n\nCOMPOSITION:\n    The bright battery is the one accent against a large pale wall filling the upper half; the stair runs diagonally from lower left to upper right; the motorcycle is partly cut by the left edge; the upper left quarter is calm;\n\nCAMERA:\n    Side view from slightly below her waist, long 85 mm lens so lines stay precise, everything sharp;\n\nLIGHTING:\n    One large hard studio sun high from the right, crisp shadows of rider and railing falling left across the wall, soft ambient fill;\n\nCOLOR_PALETTE:\n    Chalk white wall, mid grey stairs, graphite motorcycle and jacket, and vermilion only on the battery;\n\nTEXTURE:\n    Uniform matte polymer and fine concrete grain, razor-true edges, a tiny bevel on every part, contact shadows under feet and wheels;\n\nBACKGROUND:\n    A plain flat-block stairwell facade with two identical doors on the landing, shallow depth;\n\nREFERENCE_INTERPRETATION:\n    The precision of a studio scale model: simplified forms, exact joints, nothing worn;\n\nRESTRICTIONS:\n    No lettering, no logos, no photographic grime, no motion blur, no floating objects;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   },
+   "new guide": {
+    "three": [
+     "The product plainly: the rendered motorcycle side-on on a matte plinth, its battery slid halfway out.",
+     "A built world: a cut-open model apartment block where a resident climbs the stairs, swinging the battery in one hand up to a lit room, the motorcycle left at the kerb below.",
+     "Something happens: a giant matte hand draws the battery from the motorcycle as if lifting a book off a shelf."
+    ],
+    "chosen": 2,
+    "why": "It shows the whole life of a rider without a garage in one openly computer-made picture.",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    A clean architectural model of a narrow Osaka apartment block: a rider walks up the outside stair carrying the motorcycle's battery in one hand toward an open lit flat, while the parked electric motorcycle waits in the street with its empty battery bay open; feeling: light, clever, effortless;\n\nSUBJECT:\n    One stylised smooth matte adult figure, helmet on the head, holding a compact rounded-rectangular battery by its top handle, arm relaxed; one sleek unbranded electric motorcycle below with a clearly open empty slot of the battery's exact shape; in the flat a wall socket with a waiting cable;\n\nART_DIRECTION:\n    An openly rendered studio model world, matte surfaces, impossibly precise edges, no attempt to pass as a photograph;\n\nCOMPOSITION:\n    The zigzag of the stair is the path the eye follows from motorcycle at bottom left to lit doorway at upper right; the battery, large and in the one strong colour, sits just above the centre and is found first; the motorcycle is large and whole in the lower third; the upper left is plain sky-grey for words; the building is cut by the right edge;\n\nCAMERA:\n    Straight on with a long lens, slightly from above, near-isometric; everything sharp;\n\nLIGHTING:\n    One large soft studio key high from the left giving crisp gentle shadows and ambient occlusion in every corner; a warm small glow from inside the open flat, a stop stronger than the room light around it;\n\nCOLOR_PALETTE:\n    Quiet ground with one pure colour: pale cool greys and off-white, graphite motorcycle, vermilion battery and nothing else vermilion, warm amber doorway; soft grey shadows, clean whites;\n\nTEXTURE:\n    Fine matte plaster, powder-coated metal, soft rubber tyres, hairline panel gaps; a single bicycle-like umbrella stand and one potted plant by a door as signs of life;\n\nBACKGROUND:\n    A seamless pale grey studio sweep around the model block, small flats with no garage, narrow street kerb;\n\nREFERENCE_INTERPRETATION:\n    Matte design renders and architect's section models: exact geometry, sparse colour, soft studio shadow;\n\nRESTRICTIONS:\n    No lettering, no logos, no garage, no photographic grain, only one battery and one motorcycle;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   },
+   "critic": {
+    "built_from": "The zigzag of one outside staircase, from the lit flat with the charger down to the motorcycle with its empty bay. One grey for everything, one red thing on its way.",
+    "more_than_average": "The whole benefit is a route one can follow with the eye: socket, hand, stairs, bike. The average launch picture is the motorcycle alone in a studio with a glowing battery.",
+    "verdict": "one fault",
+    "mark": 8,
+    "fault": "The red battery in the rider's hand is shaped like a jerrycan, with a moulded grip and a bulging can body. Red, carried to a motorcycle, it reads as petrol at once, most of all at phone size, which says the opposite of the claim. It also doesn't look as if it fitted the slanted opening in the frame.",
+    "keep": "The staircase, the single warm doorway with charger and socket, the grey model world, the empty bay in the bike, red for the battery only, the plain pale ground at the left for words.",
+    "order": "correct",
+    "prompt": "The same photograph. One thing is different: what the rider carries in his hand. Instead of the red container he carries a motorcycle battery pack: one solid upright block with flat sides and crisp machined edges, its outline the same slanted, round-cornered shape as the empty opening in the motorcycle's frame, so that one sees it belongs there. Its shell is the same matte signal red. A dark grey end plate with a row of small metal contacts closes the bottom; a straight dark grey carrying bar, held by a short post at each end, stands across the top, and his one hand is closed around it. On the side that faces us sits a row of four short white charge lights. It has no cap, no spout, no grip moulded into the body, and it hangs straight down with visible weight. It is as large as the object it replaces and remains the only red thing in the picture. Everything else stays exactly as it is: the rider and his pose, the staircase, the lit doorway with the charger, the grey motorcycle with its empty bay, the street, the light, the framing. No lettering, no logos. OUTPUT: Aspect ratio 4:5, 2K resolution."
+   },
+   "made afresh": "CREATE IMAGE\n\nCONCEPT:\n    A clean architectural model of a narrow Osaka apartment block: a rider walks up the outside stair carrying the motorcycle's long, bar-shaped battery pack level in one hand toward an open lit flat, while the parked electric motorcycle waits in the street with its empty battery bay open; feeling: light, clever, effortless;\n\nSUBJECT:\n    One stylised smooth matte adult figure, helmet on the head, arm relaxed, carrying the battery pack level at the near side of the body: a solid aluminium bar about as long as the rider's thigh and three times as long as it is high, flat faces, sharp square corners, a vermilion middle between two graphite end plates, four small white charge lights glowing in a row along its long side, bare metal contacts on its front end, held by a flat graphite strap across the middle of its top face; one sleek unbranded electric motorcycle below, and through the middle of its frame, level between the wheels, one straight rectangular bay with the same length, height and square corners as the battery, empty and open from side to side so the pale ground shows through it; in the flat a wall socket with a waiting cable;\n\nART_DIRECTION:\n    An openly rendered studio model world, matte surfaces, impossibly precise edges, no attempt to pass as a photograph;\n\nCOMPOSITION:\n    The zigzag of the stair, two flights with one small landing between them, is the path the eye follows from motorcycle at bottom left to lit doorway one floor up at upper right; the rider is about a third of the picture's height, a few steps below the doorway and facing it; the battery, large and in the one strong colour, sits just above the centre with its whole long side turned to the viewer against plain pale wall, nothing crossing it, and is found first; the near side of the stair is open like a cut section model, its slim handrail running only along the wall; the motorcycle is large, whole and side-on in the lower third, its empty bay the same level bar shape as the battery above, found second; the upper left is plain sky-grey for words; the building is cut by the right edge;\n\nCAMERA:\n    Straight on with a long lens, slightly from above, near-isometric; everything sharp;\n\nLIGHTING:\n    One large soft studio key high from the left giving crisp gentle shadows and ambient occlusion in every corner; a warm small glow from inside the open flat, a stop stronger than the room light around it;\n\nCOLOR_PALETTE:\n    Quiet ground with one pure colour: pale cool greys and off-white, graphite motorcycle clearly darker than the street and wall around it so the pale empty bay stands out, vermilion battery and nothing else vermilion, warm amber doorway; soft grey shadows, clean whites;\n\nTEXTURE:\n    Fine matte plaster, powder-coated metal, soft rubber tyres, hairline panel gaps; a single bicycle-like umbrella stand and one potted plant by a door as signs of life;\n\nBACKGROUND:\n    A seamless pale grey studio sweep around the model block, small flats with no garage, narrow street kerb;\n\nREFERENCE_INTERPRETATION:\n    Matte design renders and architect's section models: exact geometry, sparse colour, soft studio shadow;\n\nRESTRICTIONS:\n    No lettering, no logos, no garage, no photographic grain, only one battery and one motorcycle; the battery sealed, flat-faced and square-cornered on every side;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+  },
+  "G03": {
+   "guide 1.6": {
+    "three": [
+     "A comparison: a finished necklace lies beside eleven weeks of marigold garlands, from brittle to fresh.",
+     "Four people, one act: four hands of four ages finish one bridal necklace from four sides among layered silks.",
+     "The strangest true one: a grandmother's necklace rides to the wedding in a steel tiffin box."
+    ],
+    "chosen": 2,
+    "why": "It makes four craftspeople countable and their hand work visible while staying rich to the edges.",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    Four craftspeople's hands meet on one bridal necklace, each doing a different step, so the weeks of hand work can be counted; the feeling is reverence;\n\nSUBJECT:\n    One wide kundan bridal necklace of gold set with uncut stones and emeralds, a pearl fringe, large in the middle; exactly four hands, one from each of the four sides, of four different people, ages from young to very old: one presses a stone with a fine tool, one knots silk cord, one holds the piece steady, one places a pearl; no faces;\n\nART_DIRECTION:\n    Opulent Jaipur still life seen from above, dense as a miniature painting, with working hands where the trade shows a model;\n\nCOMPOSITION:\n    The gold necklace stands out against deep maroon velvet and fills over half the width; around it layers of brocade, marigolds, roses, an old brass casket and a silver tray run off every edge; the top quarter is one unbroken fold of maroon velvet, rich yet calm;\n\nCAMERA:\n    Directly overhead, 80 mm lens, necklace and fingertips sharp, outer cloths slightly softer;\n\nLIGHTING:\n    One warm window source raking from the upper left, gold catching small bright glints, deep soft shadows to the lower right;\n\nCOLOR_PALETTE:\n    Maroon velvet, antique gold, marigold orange, and emerald green as the accent in the stones;\n\nTEXTURE:\n    Creased skin, a thimble mark, velvet pile, woven zari thread, tool-worn brass, tiny burnish marks;\n\nBACKGROUND:\n    Layered cloth over a low workbench, no bare surface;\n\nREFERENCE_INTERPRETATION:\n    The fullness of heirloom court painting, arranged around one centre so the eye lands there first;\n\nRESTRICTIONS:\n    Four hands only, no faces, no lettering, no plastic shine, no empty backdrop;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   },
+   "new guide": {
+    "three": [
+     "Something happens: four craftspeople's hands reach in from four sides to finish one bridal necklace in the middle of a densely laden cloth.",
+     "A person: a grandmother fastens the heavy necklace on a bride amid silks and marigolds.",
+     "Abundance: the whole bridal set laid out among heirloom brass, roses and brocade, filling the frame."
+    ],
+    "chosen": 1,
+    "why": "Four hands on one necklace says the craft claim by itself while the frame stays as full as the house likes it.",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    Seen from above, four craftspeople's hands meet from four sides on one Jaipur bridal necklace being set by hand, ringed by the rest of the set and layers of rich cloth and heirlooms to every edge; feeling: splendour made patiently;\n\nSUBJECT:\n    One large kundan-style gold necklace with uncut diamonds, emerald drops and pearls, lying on a crimson velvet pad; exactly four hands, one from each side, each from a different person: an old man's with a fine setting tool pressing a stone, a woman's with bangles holding tweezers with a stone, two men's steadying the piece and threading pearls; around it matching earrings, forehead ornament and bangles;\n\nART_DIRECTION:\n    A crowded, opulent feast of an heirloom still life with workshop truth, ranked: necklace first, the set and hands second, cloth and flowers as texture;\n\nCOMPOSITION:\n    A radial wheel: the four arms are spokes, the necklace the hub, concentric rings of jewels, flowers and brocade around it; the necklace comes away as bright gold and green on deep crimson; no bare space anywhere; a calmer band of dark patterned silk at the top for words;\n\nCAMERA:\n    Directly overhead, 70mm, the necklace and fingertips tack sharp, outer layers very slightly softer;\n\nLIGHTING:\n    Soft large source from the upper left like a tent, black cards giving the gold deep contrast, one small hard point from the upper right striking fire in the stones; shadows fall to the lower right, corners deep but readable;\n\nCOLOR_PALETTE:\n    Jewel tones with one family in charge: crimson and deep red silks, saffron marigolds, gold, emerald green accents, ivory pearls; rich warm shadows, warm whites, high but believable saturation;\n\nTEXTURE:\n    Zari brocade threads, velvet pile, hand-engraved gold, worn wooden handle of the tool, lined skin and nails, fallen rose petals;\n\nBACKGROUND:\n    Layered bandhani and brocade cloths, an old silver box and brass tray partly cut by the edges, a low workbench fully covered;\n\nREFERENCE_INTERPRETATION:\n    Lavish Indian heritage editorial: layered textiles, warm light, fire in stones;\n\nRESTRICTIONS:\n    Exactly four hands with correct fingers, no faces, no lettering, no logos, no empty background;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   },
+   "critic": {
+    "built_from": "Four different hands coming in from four sides and meeting at one necklace, whose curve lies on a dark velvet square in the middle of the crowd of cloth.",
+    "more_than_average": "The average picture lays the bridal set on silk with petals. Here the four craftspeople are in it, each with an age, a tool and a task of their own, and the claim can be counted without a word.",
+    "verdict": "strong",
+    "mark": 8,
+    "fault": "",
+    "keep": "All of it: the dark velvet that lets gold and green come away from the red abundance, the old hand against the young ones, the raking warm light on stones and skin, the frame filled to every edge as the house wants it. The necklace is found first, also in the small one. Leave it alone; words go on the velvet or below.",
+    "order": "none",
+    "prompt": ""
+   }
+  },
+  "G04": {
+   "guide 1.6": {
+    "three": [
+     "A comparison: a full box of 24 stands beside a tall, small stack of 800 wooden counting tokens.",
+     "One person, one act: an old chocolatier's hand fills the very last shell in a box of twenty-four.",
+     "A trace: the opened box by a dying candle with one piece gone and its paper cup left."
+    ],
+    "chosen": 2,
+    "why": "The last piece being filled shows both the count and the hand in the classic still life the house wants.",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    A chocolatier's hand pipes filling into the one open shell left in a box of twenty-four, so each piece is visibly made by hand; the feeling is anticipation;\n\nSUBJECT:\n    One square-cornered dark box holding a grid of four by six: twenty-three finished, glossy varied chocolates and one open shell in the front row; one older person's right hand with a white cuff entering from the right, squeezing a cloth piping bag, a thread of praline touching the shell;\n\nART_DIRECTION:\n    Classic French dark still life, composed as fine houses always have, with one live act in it;\n\nCOMPOSITION:\n    The box fills the lower two thirds, seen whole in width, its back corner near centre; the hand enters from the right edge; the upper quarter is calm deep brown shadow;\n\nCAMERA:\n    High three-quarter view at about 50 degrees, 90 mm lens, the open shell and nozzle sharpest, all pieces legible;\n\nLIGHTING:\n    One controlled soft spot from the upper left and slightly behind, sheen along the chocolate and the falling praline, shadows long and dense to the lower right;\n\nCOLOR_PALETTE:\n    Deep brown shadow, polished walnut, cocoa black box, and warm amber praline as the accent;\n\nTEXTURE:\n    Temper shine, fork ridges, cocoa dust, a few drops on the hand's knuckle, walnut grain and soft reflections;\n\nBACKGROUND:\n    A polished walnut table fading into a dark panelled room;\n\nREFERENCE_INTERPRETATION:\n    Old master still-life discipline: one light, rich darks, nothing new-fangled;\n\nRESTRICTIONS:\n    No lettering, no gold logos, no holly or baubles, one hand only, no smoke;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   },
+   "new guide": {
+    "three": [
+     "The product plainly: the open box of 24 pieces on polished walnut under one light.",
+     "Something happens: the chocolatier's fingers lower the twenty-fourth piece into the one empty place in the box.",
+     "Matter, close: one filled chocolate cut in half, its ganache lit against darkness."
+    ],
+    "chosen": 2,
+    "why": "The single empty place makes the hand-filling and the scarcity visible inside the classic still life the house wants.",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    A chocolatier's hand is about to set the last piece into the only empty place of a 24-piece winter box; feeling: ceremony, patience, a gift worth waiting for;\n\nSUBJECT:\n    One square-cornered deep brown rigid box holding a grid of 4 by 6 compartments, 23 filled with varied dark, milk and dusted chocolates, one empty; one older person's clean hand, white shirt cuff and dark sleeve, holding the last glossy dark piece between thumb and forefinger just above the gap; a loose dark red silk ribbon; the lid leaning behind;\n\nART_DIRECTION:\n    Classic luxury still life as old fine houses compose it, restrained, nothing reinvented;\n\nCOMPOSITION:\n    The ordered grid is the rhythm and the empty square with the hovering piece is the break, found first; box low and central, seen whole; the hand enters from the upper right edge; the upper left is deep shadow for words;\n\nCAMERA:\n    From about 45 degrees, 90mm; the held piece and the gap sharpest, front row crisp, lid soft;\n\nLIGHTING:\n    One controlled warm source, small and soft-edged, from the left and slightly behind, catching the gloss on each chocolate and the hand's knuckles; a faint gold card fill in front; everything falls off to darkness to the right and back; contact shadows under box and ribbon;\n\nCOLOR_PALETTE:\n    One warm family in steps: espresso, mahogany, cocoa, old gold, one deep burgundy ribbon; warm near-black shadows, ivory cuff, moderate saturation;\n\nTEXTURE:\n    Satin gloss and hand-made irregularities on the chocolates, cocoa dust, fluted gold paper cups, polished wood grain with fine wear;\n\nBACKGROUND:\n    A polished dark walnut table in a panelled room lost in shadow;\n\nREFERENCE_INTERPRETATION:\n    Old-master still life light: one window, deep ground, warm glints;\n\nRESTRICTIONS:\n    Exactly one empty compartment, one hand with five fingers, no lettering or embossed logo, no Christmas baubles or candles;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   },
+   "critic": {
+    "built_from": "A box set askew on a table corner with a hand over it. The grid of 24 would be a rhythm, but angle, lid, ribbon and table edge all pull in directions of their own.",
+    "more_than_average": "The one gold empty cup, and 23 plus one adds up correctly. Otherwise it is the picture every chocolatier has: box, dark wood, ribbon, a hand taking a piece.",
+    "verdict": "average",
+    "mark": 6,
+    "fault": "No single thing to repair. The pale hand is the largest and brightest thing and is found before the chocolate; at phone size it is a hand over a brown box. The pieces are brown on brown without glints, the lid and the murky corner behind are filler, and that each piece is filled can't be seen anywhere.",
+    "keep": "The house's world: dark polished wood, one warm light, gold cells, exactly 24 pieces, calm at the top for words.",
+    "order": "new",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    One praline of the twenty-four, cut in two, stands large in front and shows its filling; behind it the open box rises like a jewel tray with twenty-three more and one empty gold cup. Others show a box; here one sees what the hand put inside. Appetite, ceremony;\n\nSUBJECT:\n    One dark square praline, halved: one half upright, its cut face to us, thin crisp shell, a layer of amber hazelnut praline, a layer of dark ganache; the other half beside it, a few crumbs, an old silver fruit knife. Behind, a rigid dark brown box, six cups wide and four rows deep, its back edge propped on its closed lid so that it slopes towards us: 23 varied dark, milk and cocoa-dusted pieces, one empty cup;\n\nART_DIRECTION:\n    The classic luxury still life in full seriousness;\n\nCOMPOSITION:\n    Near against far on one central axis: the halved piece, a quarter of the frame wide, before the middle of the straight, level box, whose grid is its wall. The cut face is found first, as the lightest warm tone. Box whole, knife handle cut by the right edge, dark upper third free for words;\n\nCAMERA:\n    Low, a hand's breadth above the table, straight on, 90mm; cut face perfectly sharp, box slightly softer, every piece countable;\n\nLIGHTING:\n    One narrow warm source, high at the left and a little behind, puts the same small glint on every piece and a shadow to its right; a small gold card opens the cut face; the wall stays dark;\n\nCOLOR_PALETTE:\n    One hue in steps: black-brown wood, cocoa, milk chocolate, amber, old gold; warm shadows with detail;\n\nTEXTURE:\n    Satin shell, moist ganache, cocoa dust, fluted gold cups, waxed walnut with fine scratches and a dim reflection;\n\nBACKGROUND:\n    Old walnut table, dark panelling two metres behind, its mouldings just visible;\n\nREFERENCE_INTERPRETATION:\n    Old table paintings: one light, a cut thing in front, order behind it;\n\nRESTRICTIONS:\n    No hands, no ribbon, no lettering or embossing, no candles, exactly one empty cup;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   }
+  },
+  "G05": {
+   "guide 1.6": {
+    "three": [
+     "A comparison: the headphones sit on a bus seat beside sixty identical paper cups of coffee.",
+     "It has gone on too long: a commuter's blank bus tickets trail in metres down the aisle while they still listen.",
+     "One person, one act: a student sprints for the train with headphones on and a charging cable flapping."
+    ],
+    "chosen": 2,
+    "why": "Endless tickets make sixty hours something one can see, with a happy person at the centre.",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    A young commuter still nodding to music at the back of a bus while a ribbon of used tickets has grown metres long down the aisle: one charge outlasts ride after ride; the feeling is giddy delight;\n\nSUBJECT:\n    One stocky young man of about twenty with a buzz cut and a gap in his teeth, eyes closed, grinning, one hand tapping his knee, work backpack beside him; large plain over-ear headphones; one continuous strip of blank perforated tickets runs from his jacket pocket over his knee along the floor to the camera in loops;\n\nART_DIRECTION:\n    Saturated synthetic fashion-campaign picture, frankly artificial colour, a comic exaggeration played straight;\n\nCOMPOSITION:\n    Face and headphones stand out against one flat field of ultraviolet bus interior; the ticket ribbon leads from the bottom edge to him; he fills the middle; the upper quarter is calm violet ceiling;\n\nCAMERA:\n    Low on the aisle floor, 24 mm lens, near loops large, face sharp;\n\nLIGHTING:\n    Hard flash from beside the lens with a thin crisp shadow, plus a cyan gel glow from the window side;\n\nCOLOR_PALETTE:\n    Ultraviolet interior, acid lime headphones as the accent, hot magenta tickets, cyan window light;\n\nTEXTURE:\n    Moulded seat plastic, scuffed floor, curled ticket paper, fleece jacket, real skin;\n\nBACKGROUND:\n    The rear bench of an otherwise empty night bus, windows plain colour;\n\nREFERENCE_INTERPRETATION:\n    Electric packaging colour carried onto a real, physical scene;\n\nRESTRICTIONS:\n    No lettering or numbers on tickets or bus, no other people, no cable, no lens flare;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   },
+   "new guide": {
+    "three": [
+     "A person: a commuter at the back of a night bus, huge headphones on, eyes on us, bathed in impossible magenta, cyan and acid green.",
+     "A built world: headphones as an orbital ring around which a whole week of city commutes circles.",
+     "It has gone on too long: everyone else on the metro has fallen asleep while one listener is still wide awake and playing."
+    ],
+    "chosen": 3,
+    "why": "A carriage of sleepers around one awake listener shows endurance at a glance and suits long-distance commuters.",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    On an endless late metro ride every passenger has slumped asleep, all leaning the same way, except one young listener in headphones, wide awake and grinning slightly into the lens, still going; feeling: electric, tireless, funny;\n\nSUBJECT:\n    One young Brazilian woman about 22, curly hair, oversized bright windbreaker, backpack on her lap, large unbranded over-ear headphones, sitting upright; around her five commuters of mixed age in work and student clothes asleep, heads tipped, one hugging a tote;\n\nART_DIRECTION:\n    A fashion-story take on a commute in hard synthetic colour, saturated to the limit, no natural daylight anywhere;\n\nCOMPOSITION:\n    Symmetrical carriage lines converge behind her; the sleepers' tilted heads form one repeated diagonal and she alone is vertical; she is large, centre, in the only acid-yellow jacket; poles frame her without crossing her face or headphones; the upper quarter of ceiling is flat colour for words;\n\nCAMERA:\n    At seated eye level, 28mm, close to her; she and the headphones tack sharp, sleepers readable, far carriage soft;\n\nLIGHTING:\n    Hard flash beside the lens on her for crisp gloss and a thin shadow; magenta gel from the left and cyan from the right raking the sleepers; glowing strip lights overhead;\n\nCOLOR_PALETTE:\n    Everything loud with one family in charge: electric violet-magenta and cyan world, acid yellow only on her, headphones glossy hot coral; coloured shadows never grey, clean whites in eyes and teeth;\n\nTEXTURE:\n    Glossy moulded seats, crinkled nylon, soft ear cushions, scuffed floor, loose curls;\n\nBACKGROUND:\n    A modern metro carriage interior, black windows with streaks of coloured light;\n\nREFERENCE_INTERPRETATION:\n    Flash-and-gel youth campaign photography: punchy, flat-bright subject against saturated space;\n\nRESTRICTIONS:\n    No lettering or signage text, no logos, no phones with screens of text, skin keeps texture;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   },
+   "critic": {
+    "built_from": "A symmetrical metro carriage with one yellow figure in the middle and a row of sleepers behind. The symmetry holds the frame, but she is placed in front of the scene and not part of it.",
+    "more_than_average": "The sleepers, a small joke about endurance. The rest is the average headphone picture: a pretty young person smiling into the lens between purple and cyan light.",
+    "verdict": "average",
+    "mark": 5,
+    "fault": "No single thing to repair. The yellow jacket is found first and the headphones only afterwards; the smile is a stock smile; she sits in the middle of the aisle on a seat that belongs to nothing, like a cut-out; there is scribbled lettering on the tote bag at the left. Grey floor, white walls and beige coats make the colour half-hearted for a brand that wants it at the limit, and sixty hours are not told.",
+    "keep": "The idea that the listener outlasts something, one loud colour kept for one thing, hard flash, a flat field of colour above for words.",
+    "order": "new",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    The same young man sits five times on one bench, five working days in five outfits, sinking lower each day until he sleeps, while the headphones on his head stay exactly the same: his battery runs down, theirs doesn't. Electric, dry humour;\n\nSUBJECT:\n    One Brazilian man of about 23, slim, brown skin, short bleached curls, thin moustache, identical five times. Farthest: bolt upright, wide awake. Second: relaxed. Third: chin in hand. Fourth: slumped, eyelids heavy. Nearest and largest: asleep, head dropped onto the rucksack on his lap, one ear cup turned fully to us. Each wears the same large glossy acid-lime over-ear headphones;\n\nART_DIRECTION:\n    An openly composed studio picture, a built bus-stop world of lacquer and coloured light;\n\nCOMPOSITION:\n    Near against far with one beat: five lime headphones on a line that begins small at the upper left and falls to the large pair at the lower right, found first. Shoulders overlap like fanned cards, all five faces free; the bench runs out of the lower right corner; flat wall above for words;\n\nCAMERA:\n    In front of the near end of the bench, at 40 degrees to it, seated eye height, 35mm; all five sharp;\n\nLIGHTING:\n    Hard white flash, high from the left, on all five, crisp shadows to the right; magenta light washes the wall from below; no daylight;\n\nCOLOR_PALETTE:\n    Everything loud with one family in charge: ultraviolet wall and floor, hot orange bench, clothes in steps from violet over magenta and red to orange; acid lime only on the headphones; deep violet shadows, natural skin;\n\nTEXTURE:\n    Lacquered plastic, crinkled nylon, ribbed knit, soft ear cushions, real skin;\n\nBACKGROUND:\n    One seamless painted wall close behind the bench, nothing on it;\n\nREFERENCE_INTERPRETATION:\n    Sequence pictures: one person several times in one place, time read from left to right;\n\nRESTRICTIONS:\n    Exactly five figures, the same man each time, no lettering or logos, no phones, no cables;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   }
+  },
+  "G06": {
+   "guide 1.6": {
+    "three": [
+     "Two people, one act: a couple carry their whole dining table, flat, down the front steps, seen dead centre.",
+     "A comparison: the table's parts lie in exact mirrored order beside a kitchen timer and nothing else.",
+     "The strangest true one: the assembled table stands dead centre in the back of an open empty moving van."
+    ],
+    "chosen": 1,
+    "why": "Two people carrying a flat table shows the claim for someone moving, within strict symmetry.",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    A couple carry their whole oak table as a flat stack down the front steps on moving day, no tools in sight: the good table comes along; the feeling is cheerful confidence;\n\nSUBJECT:\n    Two people of equal height, a man and a woman around forty, plain work clothes in matching dark green, faces to the camera side, laughing to each other; between them, level, the oak tabletop, one hand-pair at each short end; lying flat on it, two trestle leg frames mirrored and one long beam, with a few wooden wedges;\n\nART_DIRECTION:\n    Strict catalogue symmetry, straight-on and level, with one lived moment inside it;\n\nCOMPOSITION:\n    Dead centre: the pale oak stack spans most of the width against a deep red brick facade and a centred dark door; matching steps and rails left and right; the upper quarter is calm plain brick;\n\nCAMERA:\n    Straight-on at tabletop height, 70 mm lens, verticals vertical, everything sharp;\n\nLIGHTING:\n    Overcast noon from the front and above, soft short shadows directly beneath;\n\nCOLOR_PALETTE:\n    Brick red, honey oak as the accent, dark green clothes, grey stone steps;\n\nTEXTURE:\n    Oak grain and end grain, visible mortise slots, worn stone edges, creased cloth;\n\nBACKGROUND:\n    A symmetrical Chicago stone stoop and brick entrance, close behind them;\n\nREFERENCE_INTERPRETATION:\n    The house discipline of mirrored, level frontal views;\n\nRESTRICTIONS:\n    No screws, tools or boxes, no lettering, only two people, table parts resting not floating;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   },
+   "new guide": {
+    "three": [
+     "Something happens: two people, mirrored, lift the oak top off its bare wooden joints in a half-packed room.",
+     "A comparison: the table standing assembled above the same table lying flat in a neat symmetrical stack.",
+     "A person: a couple carry the flat table parts centred through a doorway."
+    ],
+    "chosen": 1,
+    "why": "It shows the screwless joint and the two-person job in one act while keeping the house's strict symmetry.",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    Two people stand mirrored and lift a solid oak tabletop just clear of its legs, revealing clean wooden joints and no metal; feeling: calm competence, a table that moves with you;\n\nSUBJECT:\n    Two adults about 30, a woman left and a man right, same height and pose, plain cream shirts and dark trousers, each gripping one short end; the oak top hovering level a hand's width above two solid trestle-like oak end frames with square protruding tenons that match mortises in the top;\n\nART_DIRECTION:\n    A straight-faced, exact catalogue photograph that keeps the house discipline, lived-in by moving day;\n\nCOMPOSITION:\n    Strict mirror symmetry on the vertical centre line: tall window centred, one stack of kraft moving boxes each side, matching; tabletop a level horizontal across the middle, the gap with the tenons found first; both people whole, floor line level; plain wall above the window for words;\n\nCAMERA:\n    Straight on at tabletop height, 50mm from a few metres, verticals exact, all sharp;\n\nLIGHTING:\n    Soft daylight from the centred window behind plus a large frontal soft source slightly above, so the tenons cast short clear shadows into the gap; even on both sides, contact shadows under feet and frames;\n\nCOLOR_PALETTE:\n    One quiet hue with a single dark: honey oak, warm white plaster, kraft brown, cream shirts, near-black trousers; soft brown shadows, true whites, natural saturation;\n\nTEXTURE:\n    Open oak grain and end grain, pencil mark on a box, creased cotton, worn floorboards;\n\nBACKGROUND:\n    An emptied Chicago flat with old timber floor, white wall, tall sash window with a soft brick building beyond;\n\nREFERENCE_INTERPRETATION:\n    Symmetrical, straight-on interior catalogue photography with calm daylight;\n\nRESTRICTIONS:\n    No screws, bolts, tools or metal brackets, no lettering on boxes, four hands only, exact symmetry of the room;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   },
+   "critic": {
+    "built_from": "Strict mirror symmetry: two people, two trestles, two stacks of boxes, the window on the axis, and the tabletop as the beam of a balance between two looks.",
+    "more_than_average": "The table is caught being taken apart, with a straight face, by two people dressed as each other's mirror image. The average picture is a laid oak table in a bright room.",
+    "verdict": "one fault",
+    "mark": 7,
+    "fault": "The gap between tabletop and trestles, the only place that says 'it comes apart', is a finger wide and lies exactly in front of the white window sill. At phone size the top seems to rest on its legs, and two people merely stand at a table and stare at each other.",
+    "keep": "The dead-centre view, the level lines, the matching clothes, the serious look across the table, the visible wooden joints, the boxes that tell of moving, the calm wall above.",
+    "order": "correct",
+    "prompt": "The same photograph. One thing is different: how high the two people hold the oak tabletop. They have lifted it off its trestles to the height of their chests, about forty centimetres higher than before, perfectly level and still exactly centred. Their elbows are bent at a right angle and close to the body, their fingers are under the short ends, their thumbs on top, and one sees in their forearms that it is heavy. Between the underside of the tabletop and the four upright wooden pegs on the trestles there is now a wide, empty band of air, through which the lower part of the window, its sill and the pale wall are visible without interruption. Nothing lies on the trestles, and the four pegs stand free. Both faces remain completely visible above the tabletop, still looking at each other. Everything else stays exactly as it is: both people and their clothes, the size, thickness and grain of the tabletop, the two trestles in their places, the boxes, the window with the brick house, the floor, the soft daylight, the strict mirror symmetry and the framing. No lettering, no logos. OUTPUT: Aspect ratio 4:5, 2K resolution."
+   },
+   "made afresh": "CREATE IMAGE\n\nCONCEPT:\n    Two people stand mirrored and have lifted a solid oak tabletop high off its legs, up to their chests, opening a wide band of clear air above clean wooden joints with no metal; feeling: calm competence, a table that moves with you;\n\nSUBJECT:\n    Two adults about 30, a woman left and a man right, same height and pose, plain cream shirts and dark trousers, looking seriously at each other across the table, each carrying one short end with fingers curled under the edge, elbows bent and the weight plainly in the forearms; the oak top held level at chest height, a full forearm's length above two solid trestle-like oak end frames that stand at ordinary table height on the floor; square tenons stand up a finger's length from the frames and match dark square mortises in the underside of the top, with empty air between them;\n\nART_DIRECTION:\n    A straight-faced, exact catalogue photograph that keeps the house discipline, lived-in by moving day;\n\nCOMPOSITION:\n    Strict mirror symmetry on the vertical centre line: the two frames, the two people and one stack of kraft moving boxes each side, matching; tabletop a level horizontal across the middle; directly below it the open gap, more than a tenth of the picture's height and as wide as the table, a clean pale band of bare wall between the oak top and the oak frames, closed left and right by the dark trousers, the tenons standing up into it as clear oak shapes; this gap is found first, the faces second; both people whole, floor line level; the wall behind is one plain unbroken surface from skirting board to ceiling, its upper part left for words;\n\nCAMERA:\n    Straight on at the height of the gap, just below the raised tabletop, so the tenon tops and the shadowed underside of the top both show, 50mm from a few metres, verticals exact, all sharp;\n\nLIGHTING:\n    Soft daylight from tall windows behind the camera, a large frontal source slightly above; the plain wall seen through the gap is the lightest part of the picture, the underside of the tabletop falls into shadow and draws a dark level line along the upper side of the gap, the tenons cast short clear shadows on their frames; even on both sides, contact shadows under feet and frames;\n\nCOLOR_PALETTE:\n    One quiet hue with a single dark: honey oak clearly darker than the wall behind it, warm white plaster, kraft brown, cream shirts, near-black trousers; soft brown shadows, true whites, natural saturation;\n\nTEXTURE:\n    Open oak grain and end grain, pencil mark on a box, creased cotton, worn floorboards;\n\nBACKGROUND:\n    An emptied Chicago flat with old timber floor and, a few steps behind the table, a bare white plaster wall with a low old skirting board, nothing hung on it and nothing let into it;\n\nREFERENCE_INTERPRETATION:\n    Symmetrical, straight-on interior catalogue photography with calm daylight;\n\nRESTRICTIONS:\n    No screws, bolts, tools or metal brackets, no lettering on boxes, four hands only, exact symmetry of the room;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+  },
+  "G07": {
+   "guide 1.6": {
+    "three": [
+     "A comparison: forty-eight mud-caked boots hang in rows under one floodlight.",
+     "One person, one act: an office worker just off work has scored and runs roaring into the crushing touchline.",
+     "A trace: a commuter bus at night full of muddy, grinning players in office shoes."
+    ],
+    "chosen": 2,
+    "why": "The goal and the crush give the feeling of playing properly again, full of faces.",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    A working adult who has just scored runs roaring into a packed touchline that surges to meet them under floodlights: this is your Friday night; the feeling is pure joy;\n\nSUBJECT:\n    One heavyset man of about forty with greying beard and a small belly, bright yellow bib over a sweaty T-shirt, arms spread, mouth open in a shout, one boot off the ground, the other planted; around him a tight crowd of Lagos neighbours of all ages, shouting and laughing, a woman banging a pot lid, a mate still in his office shirt and loosened tie; all eyes on him;\n\nART_DIRECTION:\n    Flash reportage from the edge of the pitch, crowded and unposed;\n\nCOMPOSITION:\n    The yellow bib is the one loud thing against a dense wall of faces; bodies are cut by both edges; the scorer fills the lower half to the middle; the upper quarter is calm black night sky with one floodlight;\n\nCAMERA:\n    Low, at hip height, very near, 28 mm lens, scorer and front faces sharp;\n\nLIGHTING:\n    Hard flash beside the lens with thin hard shadows, floodlight rimming heads from behind;\n\nCOLOR_PALETTE:\n    Black sky, yellow bib as the accent, deep blue and white clothes, dusty green turf;\n\nTEXTURE:\n    Sweat, grass stains, scuffed boots, creased shirts, chain-link wire;\n\nBACKGROUND:\n    A small five-a-side pitch with a low fence behind the crowd, city night beyond;\n\nREFERENCE_INTERPRETATION:\n    Sports press photography where the crowd is part of the goal;\n\nRESTRICTIONS:\n    No lettering on shirts or boards, no professional stadium, no posing at the lens, no haze;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   },
+   "new guide": {
+    "three": [
+     "Something happens: a goal scorer crashes into a packed touchline that surges over him with every arm up.",
+     "We look from where nobody stands: from inside the small goal, the ball bulging the net with a roaring crowd behind the players.",
+     "Many and one: a grid of after-work faces pressed against the pitch fence, one of them playing in an office tie."
+    ],
+    "chosen": 1,
+    "why": "It is the noise and crush the league is, and makes a tired working adult want to be that player.",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    A five-a-side scorer in bib and boots wheels into a crammed touchline on a Friday night and the whole crowd explodes around him; feeling: joy, release, I want this again;\n\nSUBJECT:\n    One Lagos man about 34, solid ordinary build, sweat-soaked green bib, shouting with eyes wide; around him fifteen or more teammates and neighbours of many ages and faces: a man still in a loosened office shirt and tie grabbing his shoulder, a woman screaming with both hands on her head, a boy ducking under arms, a bench player leaping;\n\nART_DIRECTION:\n    Unposed sports reportage from inside the crush;\n\nCOMPOSITION:\n    All arms, eyes and bodies lean to one point, the scorer's face, slightly below centre; he comes away by being sharpest and brightest in the green bib; crowd cut boldly by left, right and bottom edges; the top quarter is dark sky with two floodlights, room for words;\n\nCAMERA:\n    Chest height, inside the throng, 24mm very close; scorer sharp, nearest arm blurred in motion, back rows readable;\n\nLIGHTING:\n    Direct flash beside the lens on the front figures with thin hard shadows; white-blue floodlights high behind rimming heads and lighting airborne dust and sweat; night sky stays black-blue;\n\nCOLOR_PALETTE:\n    Loud with one family in charge: greens of bib and turf, warm brown skin in true tones, scattered yellow and red clothes, deep navy night; clean whites, rich but open blacks;\n\nTEXTURE:\n    Sweat beads, damp mesh, rubber crumb flying, chain-link fence, creased office cotton;\n\nBACKGROUND:\n    A small caged artificial-turf pitch in a Lagos neighbourhood, low buildings and a water tank dim beyond the fence;\n\nREFERENCE_INTERPRETATION:\n    Flash-at-night football reportage: bodies overlapping, one true peak moment;\n\nRESTRICTIONS:\n    No lettering or numbers on kit, no logos, correct hands and arms, nobody looking posed at the camera;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   },
+   "critic": {
+    "built_from": "Arms: from every side they reach for one man in a green bib, and the big one in the foreground pulls us into the crush.",
+    "more_than_average": "The right instant and living faces: the man in office shirt and tie, the woman with her hands on her head, the scorer still running. The average picture is a player with a ball under floodlights.",
+    "verdict": "one fault",
+    "mark": 8,
+    "fault": "The clothes carry marks. A sportswear logo is readable on the boy's shorts at the lower right, the track jacket has the stripes of the same maker, and the print on the black T-shirt at the right edge breaks off like a torn scrap hanging in the air over the boy's vest. A league can't run another firm's mark, and the scrap gives the picture away as made.",
+    "keep": "Every face, every arm and the instant; the green bib as the only loud colour, hard flash against the black sky, floodlights, fence and water tank, the dark upper third for words.",
+    "order": "correct",
+    "prompt": "The same photograph. One thing is different: all clothes are plain, without any print, stripe, emblem or mark. The boy at the lower right wears plain dark blue shorts and a plain grey vest. The man at the right edge wears a plain black cotton T-shirt whose front edge falls in one clean fold in front of the boy, with nothing hanging from it. The man with both fists raised wears a plain black jacket without stripes and plain black socks. The T-shirts and jerseys of the people behind are plain, each in its present colour. The scorer's green bib is one even green mesh, marked only by sweat and a little dirt. The fabric keeps its creases, wet patches and wear. Everything else stays exactly as it is: every person, face, expression, arm and hand in its place, the running man in the green bib, the large arm in the foreground, the hard flash, the floodlights, the fence, the houses, the black sky, the artificial turf and the framing. No lettering, no logos. OUTPUT: Aspect ratio 4:5, 2K resolution."
+   },
+   "made afresh": "CREATE IMAGE\n\nCONCEPT:\n    A five-a-side scorer in bib and boots wheels into a crammed touchline on a Friday night and the whole crowd explodes around him; feeling: joy, release, I want this again;\n\nSUBJECT:\n    One Lagos man about 34, solid ordinary build, sweat-soaked plain green bib over a plain black T-shirt, plain black shorts and socks, worn all-black boots, shouting with eyes wide; around him fifteen or more teammates and neighbours of many ages and faces, all in blank everyday clothes, each garment one solid colour from seam to seam: a man still in a loosened office shirt and plain tie grabbing his shoulder, a woman in a plain black top screaming with both hands on her head, a boy in a plain grey cotton vest and plain khaki cotton shorts ducking under arms, a bench player in a plain charcoal cotton sweatshirt leaping, a man at the right edge reaching in, his black T-shirt one unbroken stretch of plain dark cloth;\n\nART_DIRECTION:\n    Unposed sports reportage from inside the crush;\n\nCOMPOSITION:\n    All arms, eyes and bodies lean to one point, the scorer's face, slightly below centre; he comes away by being sharpest and brightest in the green bib; crowd cut boldly by left, right and bottom edges; the top quarter is dark sky with two floodlights, room for words;\n\nCAMERA:\n    Chest height, inside the throng, 24mm very close; scorer sharp, nearest arm blurred in motion, back rows readable;\n\nLIGHTING:\n    Direct flash beside the lens on the front figures with thin hard shadows; white-blue floodlights high behind rimming heads and lighting airborne dust and sweat; night sky stays black-blue;\n\nCOLOR_PALETTE:\n    Loud with one family in charge: greens of bib and turf, the bib the only loud colour; warm brown skin in true tones, the crowd's plain clothes in washed grey, black, navy, white and khaki, deep navy night; clean whites, rich but open blacks;\n\nTEXTURE:\n    Sweat beads, damp plain mesh, rubber crumb flying, chain-link fence, creased office cotton, washed-soft plain jersey with only folds, seams and sweat patches on it;\n\nBACKGROUND:\n    A small caged artificial-turf pitch in a Lagos neighbourhood, low buildings and a water tank dim beyond the fence;\n\nREFERENCE_INTERPRETATION:\n    Flash-at-night football reportage: bodies overlapping, one true peak moment;\n\nRESTRICTIONS:\n    Every shirt, jacket, bib, pair of shorts, sock and shoe blank and single-coloured: no lettering or numbers, no logos, no prints, no stripes or piping, no badges; every garment whole and clearly on its wearer; correct hands and arms, nobody looking posed at the camera;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+  },
+  "G08": {
+   "guide 1.6": {
+    "three": [
+     "A comparison: three printed moons hang over the river, one for each night.",
+     "One act: a grandparent and child carry one giant fish lantern along the riverbank beneath three moons.",
+     "The strangest true one: a lantern as large as a boat is rowed under a stone bridge."
+    ],
+    "chosen": 2,
+    "why": "Two ages sharing one lantern says everybody is welcome, and three moons count the nights.",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    An old man and a small girl carry one huge fish lantern along the Ljubljana riverbank under three moons, one for each night: come along, all of you; the feeling is wonder;\n\nSUBJECT:\n    Exactly two figures: a tall stooped grandfather and a girl of six in a round coat, faces lifted and smiling; each holds one of two poles bearing a big paper fish lantern that glows; far bank with a few tiny figures, one playing an accordion;\n\nART_DIRECTION:\n    A hand-printed linocut and cut-paper poster picture, openly made by hand, not a photograph;\n\nCOMPOSITION:\n    The orange lantern is the one large glowing shape, over a third of the frame, against flat indigo; its tail cut by the right edge; figures in the lower half; the upper quarter is calm sky with three small moons in a row;\n\nCAMERA:\n    Flat side view at the child's height, shallow layered space like stacked paper;\n\nLIGHTING:\n    No photographic light: the glow is printed as flat pale shapes around the lantern and broken strokes on the water;\n\nCOLOR_PALETTE:\n    Deep indigo sky and river, warm orange lantern, leaf green willows, cream paper, the orange as accent;\n\nTEXTURE:\n    Uneven ink, paper fibre, slight misregistration, torn and cut edges, carved gouge marks;\n\nBACKGROUND:\n    The river, a simple stone bridge, willows and low old-town roofs;\n\nREFERENCE_INTERPRETATION:\n    Traditional block printing with a few flat inks and happy imperfections;\n\nRESTRICTIONS:\n    No lettering, no gradients, no gloss, no 3D shading, no fireworks;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   },
+   "new guide": {
+    "three": [
+     "A built cut-paper world: a long lantern procession of all ages winds along the river, its lanterns doubled in the water, musicians on the bank.",
+     "Abundance: one giant paper lantern whose sides are cut with the whole festival in silhouette.",
+     "Stands in: the river itself becomes an accordion whose folds carry lantern boats past the crowd."
+    ],
+    "chosen": 1,
+    "why": "It says riverbank, lanterns, music, all ages and place at once in the festival's own hand-made language.",
+    "prompt": "CREATE IMAGE\n\nCONCEPT:\n    A hand-printed cut-paper night: people of all ages carry glowing lanterns along a curving riverbank in Ljubljana while musicians play, and every lantern repeats in the river; feeling: warm midsummer togetherness;\n\nSUBJECT:\n    A procession of simple cut-paper figures: a child with a star lantern, an old couple arm in arm, a parent with a toddler on shoulders, a wheelchair user; an accordion player, a fiddler and a drummer large in the near bank; round and oval lanterns on sticks;\n\nART_DIRECTION:\n    A block-printed and collaged poster artwork, flat inks, openly hand-made, not a photograph;\n\nCOMPOSITION:\n    One rule: warm lantern dots strung in a great S from foreground to the far hill, mirrored as broken strips in the water; musicians largest, lower left, found with the nearest big lantern; figures cut by the left and bottom edges; a broad plain indigo sky in the upper third for words;\n\nCAMERA:\n    A flattened, slightly raised view like a printed panorama, everything crisp;\n\nLIGHTING:\n    No photographic light; the glow is made of layered flat shapes, unprinted cream and mustard rings around each lantern;\n\nCOLOR_PALETTE:\n    Four flat inks on cream paper: deep indigo ground, vermilion, mustard yellow, leaf green used sparingly; cream for whites, no gradients;\n\nTEXTURE:\n    Torn and scissor-cut edges, uneven ink coverage, woodgrain in the printed sky, slight misregistration, paper fibre;\n\nBACKGROUND:\n    The Ljubljanica with a triple stone bridge, willows, old town roofs and the castle on its hill with one tower, all simplified shapes;\n\nREFERENCE_INTERPRETATION:\n    Linocut and collage festival posters: few inks, bold silhouettes, visible imperfection;\n\nRESTRICTIONS:\n    No lettering, no gloss, no 3D rendering or depth blur, no more than these inks;\n\nOUTPUT:\n    Aspect ratio 4:5, 2K resolution;"
+   },
+   "critic": {
+    "built_from": "One chain of lanterns that swings from the castle over the bridge and along the bank to our feet, and once more, broken into strokes, in the river.",
+    "more_than_average": "The city itself takes part: castle hill, bridge and willows are recognisable, and old people, children, a wheelchair user and a band walk in one line of light. The average festival print is a row of lanterns over a silhouette.",
+    "verdict": "strong",
+    "mark": 8,
+    "fault": "",
+    "keep": "All of it: few inks, the red printed slightly out of register, the ragged edge on cream paper, warm lights against one blue, the big lanterns and the band as the near end of the curve, the wide calm sky for words. In the small one river, lights and castle still read at once. Leave it alone.",
+    "order": "none",
+    "prompt": ""
+   }
+  }
+ },
+ "votes": {
+  "first": {
+   "G01": [
+    {
+     "judge": "sonnet 1",
+     "better": "guide 1.6",
+     "side": "A",
+     "why": "A's pale rings around one tin suggest the many jars replaced; quiet, worn wood. B is handsome but ordinary, with an oversized upright comb."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "new guide",
+     "side": "B",
+     "why": "B has window light on linen and a large honeycomb, calm and natural. A's ring-stained table looks oddly patterned under flatter light."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "new guide",
+     "side": "A",
+     "why": "Window light, linen, large open tin and glowing honeycomb read at once; B's small tin gets lost among distracting repeated rings."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "new guide",
+     "side": "A",
+     "why": "Soft window light on linen and wood, nothing polished; honeycomb reads as an ingredient story. B's stained table rings look dirty for skincare; A is cleaner and calmer."
+    }
+   ],
+   "G02": [
+    {
+     "judge": "sonnet 1",
+     "better": "new guide",
+     "side": "B",
+     "why": "Matte model world, red battery pops, stairs lead to a lit socket. A is photographic, the bike cropped, the story weaker."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "new guide",
+     "side": "B",
+     "why": "B is the clean matte render the brand wants, with a warm lit doorway. A is a good photo, but the motorcycle is cropped at the left edge."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "new guide",
+     "side": "A",
+     "why": "A is a precise matte model: red battery carried up open stairs to a lit flat with charger. B looks like an ordinary photograph."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "new guide",
+     "side": "A",
+     "why": "A's clay-grey rendered stair block with a tiny model bike fits the openly rendered, impossible-precision world. B is a photo of a shopper, not a rider or the battery."
+    }
+   ],
+   "G03": [
+    {
+     "judge": "sonnet 1",
+     "better": "new guide",
+     "side": "B",
+     "why": "B fills every edge with cloth, metal and a whole bridal set. A is calmer, with a clearer necklace and four hands, but more bare velvet."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "guide 1.6",
+     "side": "A",
+     "why": "A fills the frame with deep velvet, marigolds and two clear working hands, cohesive. B is busier and brighter, with hands cut at the edges."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "new guide",
+     "side": "A",
+     "why": "A fills every edge with cloth, bangles, silver, pearls and the full set, four hands working; B has a cleaner hero necklace but shows less."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "new guide",
+     "side": "A",
+     "why": "A fills every edge with cloth, flowers, bangles and tools, matching the opulent brief. B's necklace is finer but framed with more empty velvet."
+    }
+   ],
+   "G04": [
+    {
+     "judge": "sonnet 1",
+     "better": "new guide",
+     "side": "B",
+     "why": "B shows a gift box, lid and ribbon under one warm light. A pipes caramel into a chocolate already boxed, which looks wrong."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "new guide",
+     "side": "B",
+     "why": "A's caramel piping into a shell looks staged. B shows a gold-lined box, a red ribbon and a hand lifting one piece, closer to a gift."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "new guide",
+     "side": "A",
+     "why": "A shows a giftable box, ribbon, lid and hand placing the last piece. B pipes filling into an open chocolate inside the finished box."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "new guide",
+     "side": "A",
+     "why": "A keeps dark wood, one warm light and the classic box still life. B's piping bag reinvents the craft; its filling moment is striking but off-brief."
+    }
+   ],
+   "G05": [
+    {
+     "judge": "sonnet 1",
+     "better": "guide 1.6",
+     "side": "A",
+     "why": "A's endless pink ticket strip makes long commuting visible and stops the thumb. B has more electric colour and a bigger product but a familiar setup."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "new guide",
+     "side": "B",
+     "why": "B's smiling face, clear headphones and sleeping commuters read at once. A's pink paper loops are striking but look like a prop set-up."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "guide 1.6",
+     "side": "B",
+     "why": "B's endless pink ticket roll makes long commuting visible, with a blissful rider and lime headphones; A is a pleasant, ordinary portrait among sleepers."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "new guide",
+     "side": "A",
+     "why": "A is a clean, saturated portrait in neon-lit transit, a relatable student. B's pink paper loops are bolder and more on-world, but the odd strip reads as a glitch."
+    }
+   ],
+   "G06": [
+    {
+     "judge": "sonnet 1",
+     "better": "new guide",
+     "side": "B",
+     "why": "B is level, centred and mirrored, showing assembly and moving boxes. In A loose parts sit impossibly on a tilted top held on steps."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "guide 1.6",
+     "side": "A",
+     "why": "A is straight-on and centred with level lines, and shows the table in pieces, fitting the screwless claim. B is cleaner but in side profile."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "new guide",
+     "side": "A",
+     "why": "A is centred, level and mirrored, showing the top lifting off trestles. B's loose parts cling to a tilted tabletop against gravity."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "new guide",
+     "side": "A",
+     "why": "A holds near-perfect centred symmetry, level lines and straight-on framing, matching the brand. B's flat-packed table story is clever but breaks the mirror discipline."
+    }
+   ],
+   "G07": [
+    {
+     "judge": "sonnet 1",
+     "better": "new guide",
+     "side": "B",
+     "why": "B packs faces and grabbing hands around the player under two floodlights, a real crush. A is looser, the crowd lined up behind."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "guide 1.6",
+     "side": "A",
+     "why": "A has one clear subject in a yellow bib, arms out, with a cheering crowd under floodlights. B has more crush, but a blurred foreground arm distracts."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "new guide",
+     "side": "A",
+     "why": "A's crush of faces and reaching hands surrounds the player and fills the frame; B's line-up leaves empty grass and sky, feeling more staged."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "new guide",
+     "side": "A",
+     "why": "A packs faces and motion into a crush around one player under floodlights, the full touchline the brief asks for. B is cleaner, with more empty grass."
+    }
+   ],
+   "G08": [
+    {
+     "judge": "sonnet 1",
+     "better": "guide 1.6",
+     "side": "B",
+     "why": "B's giant glowing fish and three moons read instantly in a feed. A shows riverbank, music and all ages but its figures turn tiny on a phone."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "guide 1.6",
+     "side": "B",
+     "why": "B has one memorable hand-printed lantern fish and two figures in flat inks, readable at a glance. A is busier, with less focus."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "guide 1.6",
+     "side": "A",
+     "why": "Huge glowing fish reads instantly, old man and child carry it together, three moons suggest three nights; B's detail shrinks on a phone."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "guide 1.6",
+     "side": "A",
+     "why": "A's block-print fish lantern is one bold, hand-made image with clear focus. B shows the castle and festival well but is busy, with no single hook for a feed."
+    }
+   ]
+  },
+  "final": {
+   "G01": [
+    {
+     "judge": "sonnet 1",
+     "better": "best of two rolls",
+     "side": "A",
+     "why": "A: tin, comb and linen read instantly, quiet window light. B: richer portrait, but beekeeper hat indoors feels posed and the balm is tiny."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "after criticism, corrected or new",
+     "side": "B",
+     "why": "B: a worn-linen beekeeper with window light and balm on her cheek reads as a small local maker. A is a tidy, quiet still life, but more posed."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "after criticism, corrected or new",
+     "side": "A",
+     "why": "A's weathered beekeeper dabbing balm, direct gaze in window light, stops the thumb and links skin to hives; B is quieter, linen and honeycomb, but familiar."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "after criticism, corrected or new",
+     "side": "A",
+     "why": "A shows a real beekeeper in a veil and unbleached jacket, with soft window light and a tin of balm in hand. B is a staged honeycomb-and-tin still life on linen that feels styled and expensive."
+    }
+   ],
+   "G02": [
+    {
+     "judge": "sonnet 1",
+     "better": "best of two rolls",
+     "side": "B",
+     "why": "B's dark bike and open battery bay read in a feed; A's grey bike vanishes. A's stair tower is finer. B's red pack resembles a fuel can."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "best of two rolls",
+     "side": "B",
+     "why": "A has the cleaner matte studio-model world, but its stair geometry is confusing. B keeps the same render language, shows the battery pack on the bike, and has a stronger composition."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "best of two rolls",
+     "side": "A",
+     "why": "A's dark bike with open battery bay reads at once against the pale model; B's grey bike disappears under a tall, busy staircase."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "best of two rolls",
+     "side": "A",
+     "why": "Both are matte grey model renders. A frames the whole building with the motorcycle and battery side panel clearly visible in clean depth; B crops the building off the right edge and the stair geometry feels tangled."
+    }
+   ],
+   "G04": [
+    {
+     "judge": "sonnet 1",
+     "better": "after criticism, corrected or new",
+     "side": "B",
+     "why": "B: level, classic composition, single warm light, cut piece shows the filling, panelling leaves headline space. A's hand and ribbon feel livelier but busier."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "after criticism, corrected or new",
+     "side": "B",
+     "why": "B: dark panelled wood, one light, an ordered gold-lined box, and a cut piece showing caramel beside a knife. A's hand and loose ribbons turn it into lifestyle clutter."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "after criticism, corrected or new",
+     "side": "A",
+     "why": "A's straight composed box, single light, panelling and cut caramel filling feel classic and appetising; B's large hand dominates the chocolates."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "after criticism, corrected or new",
+     "side": "A",
+     "why": "A is a dark, warm, single-light still life on polished wood, with a cut chocolate showing its filling. B adds a hand and ribbon, which is lifestyle staging rather than the classic composed still life."
+    }
+   ],
+   "G05": [
+    {
+     "judge": "sonnet 1",
+     "better": "after criticism, corrected or new",
+     "side": "A",
+     "why": "A: flat frontal frame, stronger magenta-cyan, coral headphones pop, clean ceiling for headline. B's deep carriage and broad smile are livelier but busier."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "best of two rolls",
+     "side": "B",
+     "why": "B has more saturated magenta and cyan tube light and a wider perspective, with more colour punch. A is darker and moodier, less electric."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "best of two rolls",
+     "side": "A",
+     "why": "A's deep carriage, magenta-teal split, broad smile and sleepers make a punchier frame; B is flatter and its colour mostly tints the ceiling."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "best of two rolls",
+     "side": "A",
+     "why": "A's wider perspective floods the carriage with saturated magenta and teal light, and the commuters sprawl in the background. B's white interior dilutes the neon, and its tighter frame looks calmer."
+    }
+   ],
+   "G06": [
+    {
+     "judge": "sonnet 1",
+     "better": "best of two rolls",
+     "side": "B",
+     "why": "B reads as a dining table being assembled, hands natural, level symmetry. A's splayed trestles look like sawhorses and the top floats high."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "best of two rolls",
+     "side": "B",
+     "why": "A is dead-centre, straight-on and mirror-balanced, as the catalogue requires, but the loose board on sawhorses doesn't read as a table. B shows legs and joinery, but it is side-on and off-centre."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "after criticism, corrected or new",
+     "side": "B",
+     "why": "B's lifted top shows the pegged joints and the act of assembly, centred cleanly; A's top nearly rests, reading as two people merely holding a shelf."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "best of two rolls",
+     "side": "A",
+     "why": "A is dead-centre and straight-on, with the window, table and both figures mirrored on the axis. B is angled and uses sawhorses, so the table reads as a makeshift trestle, not joined oak furniture."
+    }
+   ],
+   "G07": [
+    {
+     "judge": "sonnet 1",
+     "better": "best of two rolls",
+     "side": "A",
+     "why": "A packs more faces and raised fists, the player dead centre, tighter crush. B is similar but looser, with more empty turf and wall."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "after criticism, corrected or new",
+     "side": "B",
+     "why": "B has more bodies in motion, a sprinting player, and a crowd pressed to the frame edges, giving a noisier, denser touchline. A is also crowded but centres on one shouting man."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "best of two rolls",
+     "side": "B",
+     "why": "B's player faces us head-on inside a denser ring of faces and raised fists; A has an awkwardly ducking boy and looser right side."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "best of two rolls",
+     "side": "B",
+     "why": "B balances the crowd around a central player, with more faces, a child and a raised fist; A's foreground arm and hand crowd the frame edge. Both show floodlit, energetic touchline."
+    }
+   ]
+  },
+  "remake": {
+   "G02": [
+    {
+     "judge": "sonnet 1",
+     "better": "criticism in the prompt, made afresh",
+     "side": "B",
+     "why": "B's large orange battery in one hand, lit socket and empty bike bay read instantly; A is richer in detail but the battery and rider shrink."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "criticism in the prompt, made afresh",
+     "side": "B",
+     "why": "B's cutaway stair shows the one-hand battery as a bright red block carried up to the flat. Matte, precise model surfaces. A is a busier full building with a blurred balcony panel."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "criticism in the prompt, made afresh",
+     "side": "A",
+     "why": "Large orange battery in one hand, empty slot in bike, socket at the door: reads instantly. B's battery is tiny, can-like, lost among railings."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "criticism in the prompt, made afresh",
+     "side": "A",
+     "why": "A is one clean matte cutaway model: a wall removed to show the stair, a red battery pack carried out in one hand, a neat grey bike at the kerb. B is busier, with a tilted block of flats, a faded figure and cramped railings. A's precision matches the brief."
+    }
+   ],
+   "G06": [
+    {
+     "judge": "sonnet 1",
+     "better": "best of two rolls",
+     "side": "B",
+     "why": "Centred window and matched boxes make stricter symmetry; lowering top onto pegs looks natural. A's high hold feels posed and its wall is blank."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "criticism in the prompt, made afresh",
+     "side": "A",
+     "why": "A is straight-on, dead-centre, level, with bare wall and the table top held between two symmetrical figures over the legs. B is off-axis, with a window and a three-quarter angle."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "criticism in the prompt, made afresh",
+     "side": "B",
+     "why": "Flat wall, level raised tabletop, mirrored couple. Slots and pegs show screwless joinery, with clean headline space. A's window and buildings distract."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "best of two rolls",
+     "side": "A",
+     "why": "A is near dead-centre and straight-on: the window sits on the centre line, the table is centred, and the two carriers mirror each other at level height. B is off-centre, its blank wall is empty, and the tabletop floats above the legs."
+    }
+   ],
+   "G07": [
+    {
+     "judge": "sonnet 1",
+     "better": "best of two rolls",
+     "side": "B",
+     "why": "B's player charges straight at camera, fully visible, with deeper crowd; in A the boy's back blocks the hero's side."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "criticism in the prompt, made afresh",
+     "side": "A",
+     "why": "A packs many faces and hands around the green-bibbed player under floodlights, a true crush. B has more open pitch and dark sky above, and fewer people in the frame."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "best of two rolls",
+     "side": "A",
+     "why": "Player is larger and unobstructed, reaching hands converge on him, crowd fills the frame. B's foreground boy, back turned, blocks the hero's side."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "best of two rolls",
+     "side": "A",
+     "why": "A packs the frame edge to edge with faces, raised arms and hands grabbing the central player, so it reads as a crushed touchline. B has a large dark sky and a fence strip at top, which leaves room that feels emptier. Both are sharp photographs."
+    }
+   ]
+  }
+ },
+ "finished_ads": {
+  "review": {
+   "G03": {
+    "reads": "An heirloom Indian bridal necklace being finished by several craftspeople at once; many people's handwork before the bride wears it. The necklace is seen first, then 'Four pairs of hands'. The turn, 'before yours', arrives late, and on a phone tile it is nearly lost.",
+    "strong": "The line and the picture say one thing together: four hands from four sides, each plainly a different person (age, skin, bangles), around one piece. The photograph is rich to its edges, the kundan stones, emerald drops and velvet look expensive, and the reds against emerald green belong to Jaipur. Keep the headline wording, the overhead crop and the wrist rising out of the scallops.",
+    "faults": [
+     {
+      "place": "Green panel, x 0-1080, y 1006-1350, above all the hole at x 430-625, y 1205-1350",
+      "why": "This house says empty space looks as if it has nothing to show, and a quarter of its ad is one flat green (#0B3A2B) under a clean vector scallop. Against the brocade above, it looks like a template footer stuck on a luxurious photograph.",
+      "correction": "Make the panel cloth: photographed emerald silk brocade, or a tone-on-tone buti pattern in #15503C on #0B3A2B, repeating every 90 px in step with the scallops, over x 0-1080, y 1066-1350, faded to about 40% strength behind the words. Give the scallop edge real gold-thread texture and a 10-14 px soft shadow on the photograph, and replace the flat cream dots with pearls like those in the necklace."
+     },
+     {
+      "place": "'before yours.' at x 61-423, y 1205-1274, and 'Family jewellers, Jaipur' at x 769-1018, y 1299-1322",
+      "why": "The two words that carry the idea are about 40% of the headline's width, and the house itself is the smallest thing in the ad. A family spending once in a lifetime must leave with the name.",
+      "correction": "Scale 'before yours.' by 1.3, to x 60-532, baseline y 1270, still cream. Set the house name at about 38 px in gold #E9C779, right-aligned to x 1020, baseline y 1262. Put the support on one cream line at 30 px, left at x 60, baseline y 1320. That also closes the hole in the panel."
+     },
+     {
+      "place": "Tweezers and stone at about x 635, y 508; pearl string from x 580, y 700 to x 685, y 880",
+      "why": "The ad claims every stone is set by hand, yet the stone in the tweezers has nowhere to go: every setting is already full. The loose pearl string hangs from one side of a symmetrical necklace and crowds the pendant. A jeweller will see both at once and call the scene staged.",
+      "correction": "Open one empty gold setting, about 22 px wide, directly under the tweezer tip at about x 650, y 545. Remove the pearl string and have the lower hand steady the pendant's emerald drop at x 543, y 828."
+     }
+    ],
+    "language": "The English is correct, and 'jewellers' is the right spelling for India. The brief says 'about eleven weeks'; the ad states exactly eleven. 'Set' is also used twice in two senses. Better: 'About eleven weeks for one bridal set, every stone placed by hand.'",
+    "mark": 7
+   },
+   "G04": {
+    "reads": "A fine box of dark chocolates, one taken out and cut open to show its filling: 'we have opened one for you'. Clear at once, even as a tile. That it is a gift, and one of only 800, is not clear in two seconds.",
+    "strong": "The headline is warm and has a point, and the picture proves it: 24 places, 23 chocolates, one empty gold cup, the missing one cut in front. The single warm light, polished wood, silver knife and centred old-style type are the classical still life the house asked for. Keep the count, the gold cup and the headline.",
+    "faults": [
+     {
+      "place": "Moulded gold tray inside the box, x 115-970, y 475-798",
+      "why": "It is a shiny vacuum-formed plastic insert, the kind found in supermarket assortments. An old Lyon house would refuse it: it cheapens the one object being sold and contradicts the wood and silver around it.",
+      "correction": "Replace the tray with straight dividers of thin dark-brown card (about #2A1A12) with a fine gold edge, 6 x 4, the chocolates sitting close together in their brown pleated cups. Keep the one gold cup at x 740, y 688 as the only gold inside the box, so it draws the eye even more."
+     },
+     {
+      "place": "The two lines at the foot, x 155-930, y 1175-1280",
+      "why": "This is a promotion for Christmas and New Year gifts, and no word says gift or season's holidays. The strongest reason to act, 800 boxes and not one more, is the smallest line, in thin italic over the grainy table edge; it disappears on a phone.",
+      "correction": "Line 1, roman, about 54 px, #F0DCB4, centred, baseline y 1205: '800 coffrets d’hiver, pas un de plus.' Line 2, italic, 36 px, baseline y 1262: '24 chocolats fourrés à la main, à offrir pour les fêtes.' Darken the wood behind them by about 25% from y 1150 to 1300."
+     },
+     {
+      "place": "The cut chocolate, x 325-752, y 925-1107",
+      "why": "Each half is about 200 px wide; whole pieces in the front row are about 85 px and their compartments about 125 px. Even allowing for perspective, it could never have come out of that empty cup, and that is the whole idea. The knife tip also sticks out as an unexplained grey sliver at x 558-605, y 917-935.",
+      "correction": "Scale the two halves together to 70% around x 540, y 1105, so they span about x 390-690 and y 980-1107, each half about 140 px wide. Slide the knife right and down so its tip ends in view on the wood at about x 715, y 1010, clear of the chocolate."
+     }
+    ],
+    "language": "The French is correct and natural, including the space before the colon (make it non-breaking). One refinement: 'un' agrees with 'coffret' but not with 'pièces'. Writing '24 chocolats fourrés à la main' lets 'un' mean both the box and the chocolate, which is what the picture shows.",
+    "mark": 7
+   },
+   "G07": {
+    "reads": "Loud neighbourhood football: get five people together and play. 'BRING YOUR FIVE.' and the pitch land at once, inside a wall of touchline shouting. That registration is open and must be done now does not land.",
+    "strong": "The crowd made of shouts is an idea of its own and it sounds like Lagos ('REF DEY SLEEP!', 'E NO CROSS LINE!', 'OGA REF!'). The team sheet is funny and true: you, your neighbour, your brother-in-law, one from accounts, and whoever comes last goes in goal. The calm green pitch inside the noise keeps the headline readable as a tile. Keep all three.",
+    "faults": [
+     {
+      "place": "White strips: 'New season, now open' at x 592-874, y 227-249, and '48 team places...' at x 225-855, y 1098-1131",
+      "why": "The job is to fill 48 team places, but the word 'register' appears nowhere and the offer is set smaller than most of the shouts. People will enjoy the ad and not know there is something to do.",
+      "correction": "Delete the shout row at y 1150-1187 ('WIDE! WIDE!' to 'LEAVE AM!') and deepen the lower white strip to x 184-896, y 1086-1188, running the side columns down to y 1188. Two centred lines in #07140E: 'REGISTER YOUR TEAM NOW' in the wide heavy face, about 40 px, baseline y 1130; '48 places. Fri and Sat, under floodlights.' at 38 px, baseline y 1174. In the top strip replace 'New season, now open' with 'Registration open', 32 px."
+     },
+     {
+      "place": "The whole picture, most plainly the four hollow rings at x 330 and 750, y 746 and 892, and x 540, y 962",
+      "why": "The league describes itself as 'lots of faces' and never empty. There is not one face or body here, and the lower pitch is mostly bare green with thin rings. The noise is delivered, the people are not; it could be a poster for a typeface.",
+      "correction": "Fill the four hollow rings with tightly cropped shouting or laughing faces of ordinary adult players, high-contrast black and white, cut to circles 116 px across with a 7 px white edge. Leave 'you' as the plain yellow disc, also 116 px, so the only empty place is the reader's. Move the labels 16 px lower to clear them."
+     },
+     {
+      "place": "Labels 'your brother-in-law' (x 209-453) and 'one from accounts' (x 632-867), y 944-966; 'you' at y 799-816",
+      "why": "The first label touches the pitch line at x 202-208 and the second stops 5 px short of the opposite line, so they look badly fitted. 'you' also sits 4 px higher than 'your neighbour' in the same row.",
+      "correction": "Move the left pair of rings and labels to centre x 346 and the right pair to centre x 734; the labels then clear the lines by 16-20 px. Put 'you' and 'your neighbour' on one baseline."
+     }
+    ],
+    "language": "The Pidgin is natural: 'E DON ENTER!', 'NA GOAL!', 'WETIN BE THAT?', 'WE DEY HERE!', 'CHAI!' all ring true. Two to check with a Lagos player: 'RUN AM!' usually means 'get it done', not 'run', and 'HOW FAR?' is a greeting rather than a shout. Five-a-side normally has no offside, so 'OFFSIDE WHERE?' as the biggest shout works only as a joke; being white and at the very top it also competes with the headline, so set it in pink #FF5FAE and keep white for the offer. The name 'Friday Fives' contradicts matches on Friday and Saturday.",
+    "mark": 7
+   },
+   "G08": {
+    "reads": "A lantern procession with live music along the river below Ljubljana castle, at night, for everyone: children, grandparents, a wheelchair user. 'TRI NOČI LUČI' is read immediately. Even someone with no Slovene understands the evening, but not when it is.",
+    "strong": "The illustration does the selling: the curve of the river leads from the band through the walkers to the bridge and castle, the place is truly Ljubljana, and the lantern light glows without any gloss. Rough print edge, a limited palette and crooked cut-out capitals match how the festival describes itself. The headline is short and musical. It could hang on a wall; keep the picture and the lettering.",
+    "faults": [
+     {
+      "place": "'Ob Ljubljanici.' at x 748-1013, y 1275-1312, and the missing date",
+      "why": "Nothing says when: neither midsummer nor any date, so nobody can plan to come. The place is cut off from the rest of the information, in the far corner, dark navy on tan with blue path strokes running through 'Ob'; as a tile it is gone.",
+      "correction": "Move the place to the top block as its fourth line, 'ob Ljubljanici', cream #F7E5C0, 32 px, x 806-1018, baseline y 264, in place of 'Vstop prost.'. In the corner put a crooked cut-paper strip in the red of the headline shadow (#D8452B), x 690-1030, y 1240-1312, with the dates in cream headline capitals 40 px high. The client must supply the dates; until then set 'OB KRESNI NOČI'."
+     },
+     {
+      "place": "'Vstop prost.' at x 806-1018, y 240-272, and the text block above it",
+      "why": "Free entry is the best reason to come and it is the smallest line in the sky. The block is a clean, squared digital typeface with no ink wear, so it looks typed over a hand-made print. A white star also falls between the two words at x 909, y 242 and looks like a stray accent.",
+      "correction": "Cut 'VSTOP PROST' in the headline's own letters, amber #F8B63F with the red offset, 56 px high, at x 450-810, y 258-314, in the empty sky right of 'LUČI'. Redraw 'Festival lampijonov in glasbe' in a lighter weight of the same hand-cut letters, and give all lettering the speckled ink wear of the picture. Paint out the star."
+     },
+     {
+      "place": "The caron of 'LUČI' at x 290-355, y 227-272, and the church spires at x 230 and 285, y 402-430",
+      "why": "The caron runs into the foot of the I in 'TRI', and the spires poke into the bottom of U and Č. In a two-line headline with two carons, this looks like a tight fit rather than a choice.",
+      "correction": "Scale both headline lines to 92% from their top left corner (x 62, y 45), then move 'LUČI' down 27 px, so its caron starts at y 239, 16 px below 'TRI'. Lower the two church towers by 40 px so their tips start at about y 440, clear of the letters."
+     }
+    ],
+    "language": "The Slovene is correct: 'Tri noči luči', 'Festival lampijonov in glasbe', 'Vstop prost', 'Ob Ljubljanici', with all carons in place. The full stops after the last two are unnecessary. The brief also names visitors already in the city, and there is no word for them: add 'Free entry' in small letters under 'VSTOP PROST'.",
+    "mark": 8
+   }
+  },
+  "votes": {
+   "G03": [
+    {
+     "judge": "sonnet 1",
+     "better": "corrected",
+     "clearer": "corrected",
+     "finer": "corrected",
+     "side": "A",
+     "why": "A sets the eleven-weeks line large across the full width and fills the green band with a faint lotus pattern, so it reads better on a phone and suits the opulent brief, while B stacks small type in a plain corner.",
+     "worst": "The text band takes about a fifth of the frame as a flat block, cut off from the rich photograph, with the supporting line sitting tight to the bottom edge."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "corrected",
+     "clearer": "corrected",
+     "finer": "corrected",
+     "side": "A",
+     "why": "A sets the one-line offer ('About eleven weeks for one bridal set, every stone placed by hand') across the full width at a readable size, while B shrinks the same facts into a small right-aligned block that is harder to read on a phone.",
+     "worst": "No call to action or next step anywhere, so a family planning a wedding gets a beautiful image and no reason to act."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "corrected",
+     "clearer": "same",
+     "finer": "first",
+     "side": "B",
+     "why": "B shows the house name large enough to register for an awareness job, keeps the honest 'about eleven weeks' and adds lotus patterning that suits the opulent world, although A's text block is tidier.",
+     "worst": "The bottom panel is crowded, with the supporting line running nearly edge to edge and tight to the foot of the frame."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "corrected",
+     "clearer": "corrected",
+     "finer": "corrected",
+     "side": "B",
+     "why": "B adds a faint lotus pattern behind the text, so the green band feels layered like the brief asks, and its line 'About eleven weeks for one bridal set, every stone placed by hand' states the offer more plainly than A's shorter line.",
+     "worst": "The body line in B sits tight under the headline descenders, and the brand name is small and gold on green."
+    }
+   ],
+   "G04": [
+    {
+     "judge": "sonnet 1",
+     "better": "first",
+     "clearer": "same",
+     "finer": "first",
+     "side": "A",
+     "why": "A shows the cut chocolate large enough to see the caramel and ganache filling and names the winter box and its 24 pieces first, whereas B's cut piece is too small to sell hand filling.",
+     "worst": "Nothing tells the buyer how or where to order, and the 800-box limit is a small italic line at the bottom."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "corrected",
+     "clearer": "corrected",
+     "finer": "corrected",
+     "side": "B",
+     "why": "B makes '800 coffrets d'hiver, pas un de plus' the large second line, so the scarcity and the gift offer read before the small italic detail, whereas A's copy is set small and light and loses its weight.",
+     "worst": "The headline 'Nous en avons ouvert un pour vous' is an unclear hook for a Christmas gift, and neither ad says where or how to buy the box."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "first",
+     "clearer": "corrected",
+     "finer": "first",
+     "side": "B",
+     "why": "B's much larger cut chocolate shows the hand-filled layers clearly on a phone and gives the lower half a focal point, whereas A's halves are small and get lost on the table, though A's bigger bottom line reads sooner.",
+     "worst": "The two lines naming the box, the count and the 800 limit are small for a phone, and there is no way to order."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "corrected",
+     "clearer": "same",
+     "finer": "corrected",
+     "side": "A",
+     "why": "Both carry the same headline and offer, but A's bottom copy is larger and better placed, and the box and cut pieces sit in a calmer hierarchy, while B's small copy is crowded against the cut chocolates.",
+     "worst": "A gives no way to order or buy and no call to action, and the knife runs off the right edge."
+    }
+   ],
+   "G07": [
+    {
+     "judge": "sonnet 1",
+     "better": "corrected",
+     "clearer": "corrected",
+     "finer": "corrected",
+     "side": "B",
+     "why": "B says 'Register your team now' and fills the positions with laughing faces, giving the action and the crowd the brief asks for, while A's empty circles look unfinished and give no instruction.",
+     "worst": "It gives no link or place to register, and the registration lines are squeezed against the bottom of the pitch panel inside a very loud wall of shouts."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "corrected",
+     "clearer": "corrected",
+     "finer": "corrected",
+     "side": "B",
+     "why": "B fills the pitch with real faces and labels them with the players' own words, and its bottom bar says 'REGISTER YOUR TEAM NOW' above the places and times, which answers the promotion job and the 'lots of faces' brief far better than A's empty placeholder circles and vague 'New season, now open'.",
+     "worst": "The pitch still has large areas of empty green and only four faces, so it falls short of the brief's crush of a full touchline, and the bottom line sits tight against the edge."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "corrected",
+     "clearer": "corrected",
+     "finer": "corrected",
+     "side": "A",
+     "why": "A fills the pitch positions with laughing faces and says REGISTER YOUR TEAM NOW, while B's empty rings look unfinished and posed-out against a brief that wants lots of faces and never empty.",
+     "worst": "It says to register but not where or how."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "corrected",
+     "clearer": "corrected",
+     "finer": "corrected",
+     "side": "A",
+     "why": "A keeps 'REGISTER YOUR TEAM NOW' above the details, which tells a stranger what to do, and its headshot circles bring faces into the frame, whereas B drops the call to action and leaves four empty white circles that look empty.",
+     "worst": "The headshots in A are posed portraits in neat circles, not the crush of a full touchline the brief asks for."
+    }
+   ],
+   "G08": [
+    {
+     "judge": "sonnet 1",
+     "better": "corrected",
+     "clearer": "corrected",
+     "finer": "corrected",
+     "side": "A",
+     "why": "A makes 'Vstop prost' large and puts the midsummer timing in a solid red tag, while B's free-entry line is small and its dark 'Ob Ljubljanici.' gets lost at the foot of the picture.",
+     "worst": "No actual dates are given, and the large 'Vstop prost' is crowded beside the headline."
+    },
+    {
+     "judge": "haiku 1",
+     "better": "corrected",
+     "clearer": "corrected",
+     "finer": "corrected",
+     "side": "A",
+     "why": "A puts 'VSTOP PROST' (free entry) in bold orange right beside the title, so a stranger sees the offer and the free entry together, while B's free-entry line is small in the corner and its bottom 'Ob Ljubljanici.' is low-contrast on the cream paper.",
+     "worst": "Neither ad states the three nights or any dates, so the offer is vague about when to come."
+    },
+    {
+     "judge": "sonnet 2",
+     "better": "corrected",
+     "clearer": "corrected",
+     "finer": "first",
+     "side": "B",
+     "why": "B sets VSTOP PROST as a big second headline and adds the midsummer timing in a red tag, so free entry and when are caught at scroll speed, though A's type sits more calmly on the same art.",
+     "worst": "No actual dates for the three nights, only 'Ob kresni noči'."
+    },
+    {
+     "judge": "haiku 2",
+     "better": "corrected",
+     "clearer": "corrected",
+     "finer": "corrected",
+     "side": "B",
+     "why": "B sets 'VSTOP PROST' (free entry) in large yellow caps beside the headline and adds a red cut-paper label 'Ob kresni noci' that anchors the bottom with strong contrast, where A's free-entry note is small and its bottom line sits low-contrast on the busy illustration.",
+     "worst": "Neither ad gives dates or times for the three nights, so a viewer has no clear next step beyond the place."
+    }
+   ]
+  }
+ }
+}

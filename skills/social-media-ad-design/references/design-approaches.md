@@ -27,7 +27,7 @@ Load before layout. The page printed after the idea check already holds the sect
 | Mixed media | 31% | 57% |
 | **Ours that looked generated** | **17%** | **28%** |
 
-One designed colour field, two or three hues, one light, one object. Type is huge and tight or small and quiet, never in between. The idea sits in the object or in the treatment, not in the caption.
+Read the table as a warning, not as a target: ours were busy without a rule. A full page works when one rule orders it (`photo-direction.md` §1). Type is usually huge and tight or small and quiet. The idea sits in the object or in the treatment, not in the caption.
 
 *Kit* lines are for `photoshop_kit.jsx`; capitals are your decisions. In HTML build the same structure. *Seen* is an example, not a template: never reuse it.
 
@@ -89,7 +89,7 @@ One designed colour field, two or three hues, one light, one object. Type is hug
 
 ## product photograph
 **For** an object that is handsome, new or proudly cheap.
-**How:** one surface, one wall, one light, one prop, and the prop makes the argument. The product stands in one third, under half the height, and touches something real. Three colours: the product's, its quiet opposite on the wall, bone or black. Darken the wall behind the words, as a printer burns in a sky; never a box.
+**How:** light made for its material (`photo-direction.md` §5), one exact angle, and a set that makes the argument: a single prop, a rich still life with ranks, or strict symmetry for a classic house. It touches something real. Colours start from the product's. Darken the wall behind the words, as a printer burns in a sky; never a box.
 **Fails as** podium, splash, petals, a glow behind a floating pack.
 **Kit:** `rect("shade | wall", 0, 0, 1080, 560, ["#17211cb0", "#17211c00"], {angle: -90})` in the wall's own dark, then `grain(4)` over everything.
 **Seen:** a clay water bottle on a steel counter, damp and beaded, beside a socket it doesn't need: "Runs on nothing."

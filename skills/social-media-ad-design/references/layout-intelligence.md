@@ -4,17 +4,17 @@ Composition is argument. Choose the layout that makes the idea land; never the o
 
 ---
 
-## 1. The banned default
-**Centred product + headline above + logo below** reads as "ad" before it reads as an idea. Use it only when the symmetry *is* the concept.
+## 1. The default nobody decided
+**Centred product, headline above, logo below** reads as "ad" before it reads as an idea. Symmetry chosen for ceremony, authority or a straight-faced joke is strong, and then exact to the pixel.
 
 ## 2. Fundamentals for small screens
 
-- **One dominant element.** At 375px wide in a feed you get one read. Scale contrast between the biggest and second element should be ≥3:1.
+- **One first read.** At 375px wide in a feed you get one. A big element (3:1 or more), a rhythm, a colour or a crowd that obeys one rule can give it.
 - **Optical vs. mathematical centre.** Optical centre sits ~3–5% above geometric; heavy elements need more space beneath.
 - **Edges are active.** Cropping at the frame edge creates tension and implies a world beyond. Margins of 0 (full-bleed) or generous (≥6% of width) — the middle (2–3%) looks accidental.
 - **Thirds and power points** are a starting point, not a law. Golden section (0.382/0.618) feels calmer than thirds.
 - **Reading path.** Western readers enter top-left, but a strong focal point overrides that. Design the path: focal → message → brand. End on the brand or the message, not on legal copy.
-- **Tension.** Something should feel deliberately unbalanced, oversized, close or interrupted. Total calm = invisible.
+- **Tension.** Unbalanced, oversized, close, interrupted, or so exact that it hums. Calm that nobody made is invisible.
 
 ## 3. Archetypes
 
@@ -28,7 +28,7 @@ Each: *when to use it. How. Risk.*
 6. **Modular grid** — for range, variety, systems (e-commerce, menus, collections). 2×2, 3×3 or irregular modules; one module breaks scale or content. **Risk:** catalogue blandness — the broken module is mandatory.
 7. **Broken grid** — for editorial energy. Establish a grid, then let one element violate it purposefully (overlap a gutter, bleed off, overlap type). **Risk:** looks messy if the grid was never established.
 8. **Cinematic** — for emotion, launches, automotive, entertainment. Wide framing (letterbox inside square/vertical frame or 2.39:1 crop), a narrative moment, small type like a title card. **Risk:** small product; make the moment unmistakably about the brand.
-9. **Product-centric hero** — when the product is beautiful and new. Product large, *not centred*, interesting angle, environment minimal; type subordinate and aligned to a product edge. **Risk:** packshot boredom — needs an angle, crop or light idea.
+9. **Product-centric hero** — when the product is beautiful and new. Product large, an exact angle, centred only for ceremony; a bare or a rich set, but a decided one; type aligned to a product edge. **Risk:** packshot boredom — needs an angle, crop or light idea.
 10. **Extreme close-up** — for material, craft, texture, food, beauty. Macro fills frame; identity revealed by a detail; type tiny and precise. **Risk:** unreadable product — the detail must be signature.
 11. **Split screen** — for before/after, contrast, duality, A vs B. Hard divide (vertical, horizontal or diagonal), matched framing across halves so the difference reads. **Risk:** cliché; make the split itself carry the idea (the seam is the message).
 12. **Layered composition** — for depth and richness. Foreground/midground/background with overlap; type sandwiched between layers (behind product, in front of background). **Risk:** mud — keep tonal separation.
@@ -39,8 +39,8 @@ Each: *when to use it. How. Risk.*
 17. **Forced perspective** — for exaggeration, humour, product scale. Product near lens, environment far; scale relationship becomes the joke or claim. **Risk:** execution must be photographically convincing.
 18. **Magazine cover / editorial** — for fashion, lifestyle, personalities. Masthead-scale wordmark, cover lines as hierarchy, subject overlapping masthead. **Risk:** parody if overdone; borrow the hierarchy not the costume.
 19. **Contemporary brutalism** — for streetwear, culture, anti-luxury, tech edge. System fonts or raw grotesks, hard borders, default-feeling colours, visible structure, deliberate "un-design". **Risk:** lazy if not precise; brutal ≠ careless.
-20. **Minimal luxury** — for fashion, jewellery, premium hospitality. Serif or refined grotesk at small size, wide tracking on caps, huge margins, tonal palette, single light source. **Risk:** generic luxury; add one unexpected element.
-21. **Graphic collage** — for youth, music, festivals, culture. Cut-outs, torn edges, mixed scales, flat colour; a strict typographic anchor. **Risk:** chaos — limit to 3 materials.
+20. **Minimal luxury** — for fashion, jewellery, premium hospitality. Serif or refined grotesk at small size, wide tracking on caps, huge margins, tonal palette. **Risk:** generic luxury; add one unexpected element.
+21. **Graphic collage** — for youth, music, festivals, culture. Cut-outs, torn edges, mixed scales, flat colour; a strict typographic anchor. **Risk:** chaos — give the pieces one rule (scale, hue, cut).
 22. **Mixed media** — to merge photo with drawing or 3D for a metaphor. One world intrudes into the other with purpose (a drawn line completing a photographed object). **Risk:** gimmick if the intrusion has no meaning.
 23. **Spatial typography** — for architecture, automotive, events. Type placed *in* the scene — on surfaces, in perspective, casting shadows, occluded by objects. **Risk:** render realism; needs correct perspective and light.
 24. **Product × type interaction** — for launches, food, beauty. Product sits on, leans against, cuts through, replaces a letter, or is masked by type. **Risk:** kitsch; the interaction should say something about the product.

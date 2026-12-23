@@ -2,6 +2,29 @@
 
 Versions follow [Semantic Versioning](https://semver.org). A major version changes how you install or call the skill, a minor version adds something, and a patch fixes something.
 
+## [1.7.0] - Unreleased
+
+Judgement instead of house style. The guides no longer prescribe one light, one accent, calm space or an odd event; they say what each choice does and when it fits. No new dependencies, no new scripts, and the guides are no longer than before.
+
+### Measured
+[Run 8](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/benchmark/results.md), for the first time against votes by people (Wikimedia Commons), and an [audit](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/docs/visual-audit-2026-12-23.md) of what the skill can see.
+- **First pictures:** the new guide won 6 of 8 briefs against 1.6, lost 1, tied 1 (chance 0.13; votes 22 to 10). In 24 of 32 judgements its picture was more in the client's own world, in 4 the old one.
+- **Seeing:** the model puts the people's favourite first in 18 of 24 contests. With our critic's page it does no better.
+- **Criticism against another try, same number of pictures: lost, 2 briefs to 4.** Both new ideas that reached the judges won, all three corrections lost.
+- **On finished ads criticism pays:** four ads corrected after one review got 14 of 16 blind votes against their first versions.
+- **What people turned down,** the critic still calls strong in a third of the cases.
+
+### Added
+- **Lessons know how far they reach.** `picture_prompt.py log --holds once|generator|trade|general`; `general` needs `--tested`, `generator` the model's name. `brand_memory.py promote --trade` keeps a rule for one trade once two of its clients have shown it, and the start page shows it only there.
+- Four [examples](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/docs/examples.md) for clients with loud, classic, opulent and hand-printed worlds.
+
+### Changed
+- [photo-direction.md](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/skills/social-media-ad-design/references/photo-direction.md) is written anew from 25 contests: what winners had and the others didn't, seven kinds of picture including plain product, abundance and openly built worlds, light by purpose with one to four sources, colour as relations.
+- **After a criticism:** a correction for one thing, ordered with a measure ("half as large, it fits the empty cup"). A frame that loses the product or its point means a changed prompt and a fresh picture; an ordinary picture, another idea.
+- `check.py pick` asks what the frame is built from and what the average picture of the subject would look like. If none is strong, choose none.
+- 20 fixed rules in eight guides became choices: centred and symmetrical layouts, several typefaces, more than one accent, CGI, crowded frames.
+- "All text centred" is no longer called a fault when symmetry is the idea.
+
 ## [1.6.0] - Unreleased
 
 Photographs in which something happens because of the product. The old picture recipe is gone: in a blind test it did worse than no advice at all. No new dependencies, and the guides didn't get longer.

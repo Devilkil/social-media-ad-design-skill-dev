@@ -41,22 +41,8 @@ There is one numbered list: **E1–E24 in `pinterest-ad-intelligence.md` §1 and
 
 Generate fast: run the insight through at least 8 engines, 2–3 raw ideas each, before judging. Then cross with an unrelated industry's visual language (see industry-playbooks).
 
-## 3. The ten exploration lanes
-
-At Advanced depth, the 6–10 directions must spread across these lanes so they are genuinely different:
-
-| # | Lane | What makes it this lane | Default archetypes |
-|---|---|---|---|
-| 1 | Concept-driven | an idea you could describe on the phone | any, idea-led |
-| 2 | Premium editorial | magazine-grade restraint and type | minimal luxury, magazine, Swiss |
-| 3 | Bold typography-led | type is the image | oversized, type-led, experimental |
-| 4 | Cinematic photography | a frame from a film; narrative moment | cinematic, full-bleed |
-| 5 | Experimental composition | a layout that surprises | broken grid, unexpected framing, collage |
-| 6 | Minimal visual metaphor | one object, one meaning | negative space, optical |
-| 7 | Product-focused art direction | the product is beautiful and the craft shows | product hero, macro, product × type |
-| 8 | Cultural / human insight | a recognisable human truth | lifestyle, documentary, split |
-| 9 | Unconventional graphic design | flat, graphic, poster-like systems | brutalism, collage, Swiss gone wrong |
-| 10 | High-impact performance | built to convert; clarity + hook | split screen, before/after, oversized offer |
+## 3. Directions that really differ
+At Advanced depth the 6 to 10 directions spread over the ten approaches in `design-approaches.md` and at least four languages in `styles.md`, a full or loud one among them; one is built to convert.
 
 Difference test: if two directions share the same idea **or** the same archetype **and** the same image type, merge them and generate a new one.
 

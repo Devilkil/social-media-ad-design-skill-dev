@@ -4,77 +4,49 @@ Every image must look *decided*: a camera position, a lens, a light, a surface, 
 
 ---
 
-## 1. Art-direction spec
-
-```
-Subject & action:
-Setting / surface / background:
-Camera angle & height:
-Lens feel (mm equiv.) & aperture/DoF:
-Framing & crop (what's cut, where's the space for type):
-Key light (type, direction, hardness, colour temp):
-Fill / rim / practicals:
-Shadows (shape, length, density):
-Materials & textures to feel:
-Colour palette & grade:
-Mood in three words:
-Reference principle (from research):
-Type zone (where copy will sit, kept clean in the image):
-```
+## 1. The spec
+The form in `scripts/picture_prompt.py new` serves a shoot as well as a generator: idea, subject, set, light, camera, colour, finish, output. Light by purpose, set, people, balance and colour relations: `photo-direction.md` §4–7. Below is what it doesn't say.
 
 ## 2. Camera
 
 | Choice | Effect | Use |
 |---|---|---|
-| Low angle (camera below subject) | power, monumentality | automotive, sportswear, architecture, hero products |
-| High / overhead (flat lay, 90°) | order, graphic, catalogue | food, accessories, kits, modular grids |
+| Low angle | power, monumentality | automotive, sportswear, architecture, hero products |
+| Overhead, 90° | order, graphic | food, accessories, kits, grids |
 | Eye level | honesty, documentary | people, lifestyle, testimonials |
-| Dutch tilt | instability, energy | only with a reason (sport, youth) |
-| Worm's eye | drama, scale exaggeration | forced perspective, sneakers, cars |
-| 14–24mm wide | distortion, immersion, dynamic | action, interiors, forced perspective close to lens |
+| Dutch tilt | instability, energy | only with a reason |
+| 14–24mm wide | distortion, immersion | action, interiors, forced perspective close to the lens |
 | 35mm | natural storytelling | lifestyle, street, editorial |
-| 50mm | neutral, true | product with context |
 | 85–135mm tele | compression, flattering, isolating | portraits, beauty, cars on roads, fashion |
-| 100mm macro | texture, material, intimacy | close-ups, cosmetics, food, watches |
-| f/1.4–2.8 | shallow DoF, isolation | lifestyle, beauty, hero detail |
-| f/8–16 | everything sharp, graphic | packshots, flat lays, architecture |
+| 100mm macro | texture, intimacy | cosmetics, food, watches |
 
-## 3. Light
+## 3. Light with a mood
+- **Gobo (blinds, leaves):** time of day; worn on beige walls. **Coloured gels:** two that mix into a third on the subject; more for a stage, a club, a festival. **Golden or blue hour:** travel and cars, when the sun's place in the frame is decided. **Lamps in the frame:** they must light what stands beside them.
+- Softness is the size of the source against its distance; it is the same for everything in the picture.
 
-- **Hard single source (sun / bare strobe):** graphic shadows, contemporary, confident. Fashion, beverages, summer, Mediterranean.
-- **Large soft source (softbox / window):** gentle wraparound, premium, clean. Beauty, tech, skincare.
-- **Rim / edge light on black:** silhouette, luxury, mystery. Automotive, spirits, watches, launch teasers.
-- **Top light with fall-off:** sculptural, museum-like. Hero products.
-- **Gobo / patterned shadow (blinds, leaves):** narrative, time-of-day, warmth.
-- **Coloured gels:** night, nightlife, gaming, tech — two-colour split (complementary) at most.
-- **Golden hour / blue hour:** emotion, aspiration — automotive, travel, lifestyle.
-- **Practicals (lamps, screens in frame):** realism, cinematic interiors.
-- Shadows must agree with the light: direction, softness (source size ÷ distance), contact shadow under every object.
-
-## 4. Colour grading
-- Palette: brand colours (fixed) → environment colour (supports) → one accent.
-- **Tonal:** luxury, calm. **Complementary split:** energy; orange/teal is overused, so try muted red/green, violet/yellow, blue/ochre. **Desaturated with one saturated object:** points at the product.
-- **Film references:** Portra (warm skin, soft highlights), Ektachrome (saturated, cool), Cinestill (halation, night).
+## 4. Grade
+- **Tonal:** calm, luxury. **Complementary:** energy; orange and teal is overused, so muted red and green, violet and yellow, blue and ochre. **One saturated thing in a dulled world:** points at it. **Everything saturated:** joy, needs one family in charge and clean whites.
+- **Film:** Portra (warm skin, soft highlights), Ektachrome (saturated, cool), Cinestill (halation, night).
 - Blacks rich but not crushed; highlights rolled off, not clipped.
 
 ## 5. Materials and product fidelity
+- Proportions, label, logo, colour, materials and part count match the real product. Compare side by side with the brand's own packshot.
+- **Glass:** dark lines from black cards at its edge, believable refraction. **Metal:** clean gradients from studio cards. **Liquid:** droplets of varied size that fit the temperature. **Cloth:** visible weave, folds that obey gravity. **Skin:** pores stay. Reflections show the room that is there.
 
-- Product proportions, label, logo, colour, materials, part count must match the real product. Compare side by side with the brand's own packshot before approval.
-- Glass: needs a defined edge (dark lines from black cards) and believable refraction.
-- Metal: reflects environment — show gradients from studio cards, not random noise.
-- Liquid: condensation droplets of varied size, consistent with temperature story.
-- Fabric: visible weave at macro; drape responds to gravity.
-- Skin: pores and texture retained — no plastic smoothing.
-- Reflections must match the environment shown.
-
-## 6. Genre playbook
-- **Product hero:** one light idea, a surface with character (stone, paper, metal, coloured acrylic), 15–30° off front, type zone kept clear.
-- **Fashion:** attitude over product; hard light; crop at the shoulder or the hand.
-- **Food:** appetite is texture, moisture and motion (pour, crumb, steam); overhead for graphic, 45° for hero, macro for craving. No fake steam.
-- **Automotive:** low angle, tele compression, rim light in studio, blur only on background or wheels, reflections that tell where it is.
-- **Beauty:** large soft light, macro of the product's texture, real skin.
-- **Tech:** cool-neutral, edge light on the silhouette, real UI on screens.
-- **Lifestyle:** real moments, natural light, 35mm, the product used, not posed.
+## 6. What good pictures in the trade have
+The trade's clichés: `industry-playbooks.md`.
+- **Cars, motorcycles:** one body line drawn by a strip of light; ground, reflection and speed belong to the same place.
+- **Beauty:** skin one could touch; the product's own matter (smear, gel, powder) as the landscape.
+- **Fashion:** an attitude, a gesture nobody is asked to make, cloth in motion or under strain.
+- **Jewellery, watches:** fire in one stone, black lines on metal, real scale, a set that has nerve.
+- **Food, drink:** moisture, crumb, char, the moment before the bite; light from behind.
+- **Technology:** what it does to a person or a room; the object treated as architecture.
+- **Architecture, interiors:** exact verticals, one hour of light, a person or a trace of use for scale.
+- **Industry:** scale, heat, dust, order; the worker as an equal.
+- **Healthcare:** a particular person doing what they couldn't do before.
+- **Sport:** the instant the body gives everything, or the silence after it.
+- **Shops, offers:** abundance with an order, the thing at its real, delicious size.
+- **Culture, entertainment:** a world with its own rules, or the poster as an artwork.
 
 ## 7. The picture
 What happens in it, whom to cast, ground, light, camera, prompt and corrections: `photo-direction.md`.
@@ -89,13 +61,13 @@ When product fidelity matters, generate the *environment* with a matching camera
 
 **Words inside the picture** belong to a surface: a wall, a bench, the back of a truck, a page. The best one is the place the idea leaves empty: an ad for a second car that is never at home put its line on the bare asphalt beside a snowed-in one. Leave that surface empty in the picture and set the words live on it. In the Photoshop kit `onto` follows a road or wall seen at an angle, `worn` breaks painted letters where the surface is scratched, `blend: "multiply"` lets a wall's light and stains through dark ink, `turned()` follows a card that hangs askew. For print on a bright page or label, put the picture on top with `multiply` (`mix-blend-mode` in HTML) and the print underneath: it takes the scene's light, and white ink is bare paper.
 
-**No photo and no generator?** Say so, then let what the viewer must believe decide: a licensed photograph, type alone, a plan or diagram, rendered material (`form-that-behaves.md`), scanned or cut-paper texture. Flat vector objects standing in for a photograph are the weakest choice. 3D only when the brief asks for it (`still-life-3d.md`).
+**No photo and no generator?** Say so, then let what the viewer must believe decide: a licensed photograph, type alone, a plan or diagram, rendered material (`form-that-behaves.md`), scanned or cut-paper texture. Flat vector objects standing in for a photograph are the weakest choice. An openly made world, 3D or model: `still-life-3d.md`.
 
 **Flat drawing:** correct but lifeless unless the line has a hand. Use `templates/hand-line.html` (pen wobble + paper grain, on the drawing only) and draw what identifies the object (pipes, handles), not just its outline.
 
 ## 8b. Photography route: choose before you design
 1. **Real photos exist:** art-direct the crop, grade and placement; retouch only light, dust and colour. Where the picture is the proof (a photographer's work, a flat, a dish, a result), this or a shoot is the only honest route; a generated one may only show a scene that is plainly staged.
-2. **A shoot is possible:** write a one-page shoot brief: idea in one line, shot list per format, camera height and lens, light (§3), surface and props, wardrobe, what must be real, the three frames that matter most. Shoot every format's crop, not only the hero.
+2. **A shoot is possible:** write a one-page shoot brief: idea in one line, shot list per format, camera height and lens, light, surface and props, wardrobe, what must be real, the three frames that matter most. Shoot every format's crop, not only the hero.
 3. **Generated**, with Google Flow, Firefly or whatever is connected (ask before anything that costs money):
    - Prompt, criticism and corrections from `photo-direction.md`; commands, sizes and model are on the page after the idea check (`templates/picture-and-build.md`).
    - `check.py photo … --fill corner` takes the generator's logo out (only the star itself, so a hand under it survives), `--fill x,y,w,h` a stray object, `--plain` small marks without AI. After `--grow`, look for things that weren't there, like a track that leads nowhere. Generative Fill needs an Adobe account and may use its credits.
@@ -104,7 +76,7 @@ When product fidelity matters, generate the *environment* with a matching camera
 Whatever the route, the photo must carry the idea in a 200 px thumbnail.
 
 ## 9. AI-tell checklist — reject the image if:
-- Plastic skin, too-perfect symmetry, extra fingers, melted text or logos
+- Plastic skin, faces mirrored left to right, extra fingers, melted text or logos
 - Glow/rim light from nowhere, shadows pointing different ways, no contact shadow
 - Over-sharpened edges, HDR halos, oversaturated teal-orange
 - Random bokeh orbs, floating particles, lens flare as decoration

@@ -195,3 +195,97 @@ Eight of the twelve fresh briefs. AI-made photographs.
 - **Reading the picture cold.** Two readers said what each of 24 pictures advertises, without the brief. How well they guessed didn't predict which one the judges chose.
 
 **Limits.** The judges are AI models, four per brief, and the two models can disagree completely, as on F09. No human has voted. Nobody tested a second try without criticism: some of the gain on the six weakest would have come from simply trying again. Of the 36 pictures first ordered for the second set 20 had arrived when work with Google Flow was stopped; they were never judged, and the set was made again with Higgsfield. In all 63 of its pictures were used, at 0.75 credits each.
+
+## Run 8, 23 Dec 2026: does it see, does it judge, and does criticism beat another try?
+Three questions Run 7 left open. The people here are real: visitors of Wikimedia Commons who voted in photo contests and reviewers who accepted or turned down nominated photographs. The AI judges are named as such. Every order, verdict, prompt and vote is in [taste.json](data/taste.json); the Commons pictures are linked, not copied.
+
+**In short:** the model already sees which picture people love, with or without our page. Our new guide made better first pictures on 6 of 8 briefs (1 lost, 1 tied; chance 0.13). Criticism did not beat simply trying again: 2 briefs won, 4 lost. It wins where it orders another idea and loses where it repairs. On finished ads it's another matter: after one review the corrected ads got 14 of 16 votes.
+
+### 1. Recognition, measured against people
+25 contests were studied, 24 others kept for the test. Each sheet holds the winner, one from the middle and two pictures almost nobody chose, as letters in random order. Two models put them in order, with no page, with the critic's page of 1.6 and with the new one.
+
+| Reader | Page | People's winner put first (chance 25%) | Winner above the unloved (chance 50%) | All pairs |
+|---|---|---|---|---|
+| Sonnet | none | 18 of 24 | 45 of 48 | 80% |
+| Sonnet | 1.6 | 18 | 44 | 78% |
+| Sonnet | new | 18 | 44 | 76% |
+| Haiku | none | 15 | 38 | 69% |
+| Haiku | 1.6 | 18 | 41 | 71% |
+| Haiku | new | 16 | 41 | 72% |
+
+**No page made a difference.** Telling loved from unloved is something the model can do; no instructions improved it. What all six readers missed: a very wide panorama that was tiny on our sheet, and a bottle opener that looks like a mouth full of teeth. In "Mirrors" people took a soap bubble, four of the six readers a postcard lake. It looks as if they lean towards the tidy picture; three themes don't prove it.
+
+### 2. Criticism, measured against people
+27 photographs nominated as outstanding: 12 accepted, 15 turned down with written reasons. One reader per page (Sonnet), pictures one at a time, without the outcome.
+
+| Page | Accepted marked above turned down | Accepted called strong | Turned down still called strong | Fault named is the fault people named |
+|---|---|---|---|---|
+| none | 79% of pairs | 9 of 12 | 6 of 15 | 7 of 9, 2 partly |
+| 1.6 | 78% | 10 | 6 | 6 of 9, 2 partly |
+| new | 78% | 9 | 5 | 8 of 10, 2 partly |
+
+When it finds a fault, it is nearly always the one people name. **But it passes a third of what people turned down.** It overlooked dark corners added afterwards, blur as an effect and softness that only shows at full size. The first two are in the questions now; the third needs the full-size file.
+
+### 3. First pictures: guide 1.6 against the new guide
+Eight briefs by an agent that knew neither guide. Each client has a world of its own, from quiet daylight to a frame filled to the edges, from openly rendered to strict symmetry. One prompt each, the first picture, Nano Banana 3 at 2K. Four judges (two models), sides swapped for the second pair.
+
+| | Briefs | Votes of 32 | More in the client's world | Called excellent |
+|---|---|---|---|---|
+| guide 1.6 | 1 | 10 | 4 | 13 of 32 |
+| **new guide** | **6** | **22** | **24** | **25** |
+
+One tie. Asked for the more exceptional picture whatever the brief says, the judges split 17 to 15 for the old one: the gain is that the picture belongs to the client, not that it is more astonishing.
+
+![Eight briefs, guide 1.6 on the left, the new guide on the right, with the judges' votes](../assets/taste-before-after.jpg)
+
+- **The clear loss (0 to 4)** was the lantern festival. A paper fish as long as two people beat our whole riverside procession: also in a full picture one thing has to be found first. It is in the guide now.
+- **The test favours the new guide.** The briefs ask for worlds the old one advised against. That was the point of the change, but it isn't proof for briefs without a world of their own.
+
+### 4. Criticism against another try
+A critic (Opus) with the new questions saw the eight new pictures: two strong and left alone, three with one fault, three ordinary. The six got one more picture each: a correction or a new idea. The other arm got one more picture from the unchanged prompt. A neutral picker chose between first and second in both arms, and four judges compared the results.
+
+| | Skincare | Motorcycle | Chocolate | Headphones | Table | League | Briefs | Votes |
+|---|---|---|---|---|---|---|---|---|
+| ordered by the critic | new idea | correction | new idea | new idea | correction | correction | | |
+| criticism : another try | **3 : 1** | 0 : 4 | **4 : 0** | 1 : 3* | 1 : 3 | 1 : 3 | **2 : 4** | 10 : 14 |
+
+\* The picker had kept the first picture, not the new idea.
+
+- **A new idea wins, a correction doesn't.** Both new ideas that reached the judges won. All three corrections lost, although the generator had done what was asked: the gap was there, the logos were gone. What stayed was the frame.
+- So the three corrected briefs were made once more, **with the criticism written into the prompt and no picture attached: 1 won, 1 lost, 1 tied, 7 of 12 votes.** The corrections had 2 of 12 on the same briefs. The picker, however, still preferred the first picture on two of the three. A hint, no proof.
+- **What only the critic saw:** a real sports logo on a boy's shorts and a battery that read as a petrol can. The winning second try of the league has such logos too. The picker saw them, none of the four judges mentioned them. Whoever counts votes only would have published them.
+
+![Five briefs: first picture, same prompt again, after criticism, criticism written into the prompt](../assets/criticism-or-again.jpg)
+
+**What changed because of it.** Corrections are for one thing (a mark, a hand, a size, ordered with a measure). A frame that loses the product or its point means a changed prompt and a fresh picture, an ordinary picture another idea. The first one may still win.
+
+### 5. Criticism of the finished ad
+Four of the briefs became finished ads in Photoshop. A reviewer (Opus) who had made none of them named up to three faults each, with place and correction. Ten of the twelve were corrected, and four judges compared the first with the corrected version, sides swapped.
+
+| | Jewellery | Chocolate | League | Festival | Votes |
+|---|---|---|---|---|---|
+| corrected : first | 4 : 0 | 2 : 2 | 4 : 0 | 4 : 0 | **14 : 2** |
+
+Clearer: the corrected version 13 times, the first never, 3 the same. The finer design: 12 to 4, three of the four from one judge.
+
+- **Here criticism pays, unlike with photographs.** The faults were decisions, not details: nowhere did the league's ad say "register", free entry was the smallest line of the festival's poster, the holidays were missing from a gift box.
+- **It doesn't show that a review beats a second attempt.** Nobody made the ads a second time without one.
+- **The tie was a true fault, rightly corrected and yet a loss.** The cut chocolate was twice the size of its cup. At the right size two judges missed the filling. The final version has a size in between; nobody has judged it.
+- **One size can be corrected by reference** when the order gives a measure ("half as large, it would fit into the empty cup"): nothing else in the frame moved.
+
+![Four ads: first version above, after one review below](../assets/review-before-after.jpg)
+
+### 6. What it cost
+| Step | Pictures | Tokens | Time |
+|---|---|---|---|
+| Eight prompts, guide 1.6 / new | 8 / 8 | 94,000 / 96,000 | 68 / 78 s |
+| Another try, six briefs | 6 | none | none |
+| Criticism and six orders | 6 | 154,000 | 4.5 min |
+| Three prompts rewritten | 3 | 109,000 | 2.5 min |
+| One judge, eight pairs | | about 105,000 | 45 to 60 s |
+| One review of four ads | 2 | 137,000 | 4 min |
+| One judge, four pairs of ads | | about 101,000 | 33 to 48 s |
+
+33 pictures at 0.75 credits. The new guide's prompts are longer (315 words against 266).
+
+**Limits.** Contest visitors are photographers, not buyers, and they vote on photographs, not on ads. One reader per page. Eight briefs, six and three: small numbers. The two smaller judges often chose by side (8 of 8 left, 6 of 6 right); swapping cancels that out but makes their votes weak. Without them the new guide has 11 of 16 votes, the other try 7 of 12. No designer has judged any of these pictures.

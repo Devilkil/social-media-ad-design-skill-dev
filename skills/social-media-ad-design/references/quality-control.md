@@ -17,20 +17,20 @@ Look at every design as somebody who has seen ten thousand ads and is bored by n
 | **Owner** | cover the logo and it is still theirs | a rival could sign it |
 | **Order** | first, second, third are plain in a second | two things shout; or all is equal, however tidy |
 | **Letters** | the face is a decision, the spacing is set by hand | the default face, sizes almost alike |
-| **Picture** | one light, real matter, a trace of life | stock, AI tells, mood instead of meaning |
+| **Picture** | the frame is built from one thing, the light shows the matter, the place is a decision | correct and ordinary, AI tells, mood instead of meaning |
 | **Use** | it stops this audience and says what to do or remember | pretty, and nobody knows what it wants |
 
 Quiet, loud, symmetrical, crowded: none of these is a fault or a merit. The question is what it does for the idea.
 
-## 3. Anti-generic rules (hard fails)
-Reject any of these without a stated reason in the idea:
-- **Template layout:** centred product, headline above, logo below; everything centred or the same size
+## 3. Habits to question
+Habits of the machine. Each can be right: then say what it does for this idea. Without that, change it:
+- **Template layout:** centred product, headline above, logo below, because nobody decided; everything the same size
 - **Web-page look:** rounded cards, pill buttons, icon rows, chat bubbles, glass or frosted panels
 - **Effects as ideas:** purple-blue or orange-pink gradients, mesh gradients, glows, text shadows, outlined text, flares, bokeh, blobs, sparkles, floating spheres
 - **Stuck-on selling:** badges, starbursts, stickers, ribbons, "premium quality" lines, red swooshes or price bursts on premium goods, sticker mascots
 - **Stock thinking:** handshakes, laptops on desks, wireframe globes, floating product with random splash, fruit or leaves, festival clutter, a licensed character as the idea
-- AI tells (`art-direction.md` §9); more than ~25 words outside a carousel; more than 2 typefaces
-- An existing campaign's idea or composition
+- AI tells (`art-direction.md` §9); more than ~25 words where nobody will stop to read
+- An existing campaign's idea or composition (never right)
 
 `scripts/slop_check.py` flags generated-looking copy and styling, `scripts/concept_check.py` common ideas. Both find habits; neither replaces looking. **Another fashionable look is not the cure:** replace a cliché by something from this brand, product or street.
 

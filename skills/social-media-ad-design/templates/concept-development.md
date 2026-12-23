@@ -44,4 +44,4 @@ Concept check verdict (FRESH / FAMILIAR / WORN) and nearest ad:
 ## Direction specs for the shortlist
 - Typography direction:
 - Colour direction:
-- Photography / art-direction spec (references/art-direction.md §1):
+- Picture: kind, set, light, colour (references/photo-direction.md §2, 4, 5, 7):

@@ -687,7 +687,9 @@ def cmd_start(a):
     if not bf:
         print("Save the request in the user's own words as research/brief.md: the ad may only claim what is in it.")
     import brand_memory
-    if held := [x["rule"] for x in brand_memory.general() if not x.get("retired")]:
+    from semantic import related, tokens
+    trade = {w for t in tokens(a.category) for w in {t} | related(t)}
+    if held := [x["rule"] for x in brand_memory.general() if not x.get("retired") and (not x.get("trade") or trade & set(tokens(x["trade"])))]:
         print("Proved with several clients: " + "; ".join(held[-5:]) + ".")
     if a.brand:
         if brand_memory.path(a.brand).exists():
