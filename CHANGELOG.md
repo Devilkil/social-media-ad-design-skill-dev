@@ -2,6 +2,31 @@
 
 Versions follow [Semantic Versioning](https://semver.org). A major version changes how you install or call the skill, a minor version adds something, and a patch fixes something.
 
+## [1.6.0] - Unreleased
+
+Photographs in which something happens because of the product. The old picture recipe is gone: in a blind test it did worse than no advice at all. No new dependencies, and the guides didn't get longer.
+
+### Measured
+[Run 7](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/benchmark/results.md) compares photographs alone, one picture per prompt, judged blind by two AI models. Every brief and every prompt is published.
+- **Twelve fresh briefs, guide frozen before.** Against a simple order form without a guide: 7 won, 4 lost, 1 tied. That can be chance. After criticism and a second picture for the six weakest: 8 won, 1 lost, 3 tied (chance 0.04), with 18 pictures instead of 12.
+- **The first version of this guide drew level, 5 to 5.** It asked for a story every time, and a comparison one can read at a glance often beat it. The guide now asks for both and takes the clearer one.
+- **Our own recipe was the problem.** One smooth wall, one light, three quiet colours: prompts written without any guide beat it 6 briefs to 2, with 4 ties.
+- **What professionals did and we didn't:** build a scene for the picture. 34% of 56 professional pictures had one, 10% of our 60. Distance, angle and light were alike.
+- **Repair what a stranger would notice, replace what is weak.** One of four small repairs was better for all four judges, three ended level. Four new pictures for the weakest took 15 of 16 votes against the first ones.
+- **An attached reference is rebuilt,** down to the cracks in its wall. Described in words, it gives a picture of its own.
+- **Tried and left out:** a ten-step checklist for the critic, enlargements for the critic, and automatic measures for grain, tilt and skin.
+
+### Added
+- **One form for every picture prompt.** `picture_prompt.py new` writes a clause per decision, from CONCEPT to OUTPUT, and what earlier pictures taught. `check` finds gaps, contradictions and a repeated picture before it costs anything, `log` keeps wins and failures. 41 experiments are in it.
+- **Higgsfield with Nano Banana 3** beside Google Flow. Its pictures carry no logo.
+- **A picture memory per client.** `brand_memory.py feedback ... --picture scene.png` keeps what the client took and refused; the next job starts with a board of both.
+- **Twelve industries from work we looked at:** the picture everybody in the trade already has, and what goes on in the good ones.
+
+### Changed
+- [photo-direction.md](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/skills/social-media-ad-design/references/photo-direction.md) is new: strike the obvious picture, choose a verb, make the product the reason, clear the stage, put the calm part where the scene has one. It replaces three versions of the old recipe.
+- `check.py pick` asks what happens in a picture and whether the product keeps its own promise. Then it wants one fault, why it hurts, and the sentence that puts it right, or nothing. Three rounds at most, and the client hears what couldn't be reached.
+- The warning about crowded pictures no longer recommends a plain wall.
+
 ## [1.5.0] - 2026-12-23
 
 Finds ideas that already exist in other words, compares your product with your own photo, builds campaigns in Figma and looks at ads close up. No new dependencies.

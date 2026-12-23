@@ -125,7 +125,7 @@ It names what Figma can't take over, such as gradients. A free Figma plan allows
 
 ## Photographs
 
-The main picture of an ad is a photograph. Give the skill your own, or connect a picture generator such as Google Flow and it writes the prompts. Photoshop then makes the generated picture usable:
+The main picture of an ad is a photograph. Give the skill your own, or connect a picture generator such as Google Flow or Higgsfield and it writes the prompts. Photoshop then makes the generated picture usable:
 
 ```bash
 python3 scripts/check.py photo my-job scene.png --fill corner --name scene
@@ -134,9 +134,19 @@ python3 scripts/check.py photo my-job market.png --cut 120,300,600,900=tomato --
 python3 scripts/check.py photo my-job --make "A clay bottle on a pale stone shelf, soft light from the left" --name bottle
 ```
 
+Every prompt is written on one form, a clause per decision: concept, subject, composition, camera, light, colours, materials, background, what a reference taught, restrictions, format.
+
+```bash
+python3 scripts/picture_prompt.py new my-job/prompts/dogs.sql
+python3 scripts/picture_prompt.py check my-job/prompts/dogs.sql
+python3 scripts/picture_prompt.py log my-job/prompts/dogs.sql --verdict kept --lesson "witnesses beat a thermometer"
+```
+
+`check` finds empty clauses, contradictions and a picture you already made, before it costs anything. `log` keeps what worked and what failed for the next job. Expect to throw the first set away: replacing the weakest pictures helped more than anything else in [our test](../benchmark/results.md).
+
 To choose between new pictures, `check.py pick my-job --from <the generator's folder> --new 2` waits for them and lays them side by side: whole, as small as on a phone, and their busiest and calmest place at full size.
 
-The first line above takes the generator's logo out, the second makes a Story picture out of a post. Both use Generative Fill, which needs an Adobe account and may use its credits. The picture is still AI-made: say so, and set the platform's AI label when you post it.
+The first `photo` line above takes the generator's logo out (Higgsfield prints none), the second makes a Story picture out of a post. Both use Generative Fill, which needs an Adobe account and may use its credits. The picture is still AI-made: say so, and set the platform's AI label when you post it.
 
 **Google Flow's daily limits**, as [Google stated them](https://support.google.com/flow/answer/16729550?hl=en) on 22 December 2026: Nano Banana 2.1 and 2 Lite together make 400 pictures a day without a plan and 1,000 with one; Nano Banana 3 makes 20 without a plan and 150 with Plus or Pro. A day starts with your first picture, and failed ones don't count. The ten posts in our [examples](examples.md) took 22 pictures, so one account is enough for most campaigns. In a team, everybody can use their own. Don't open extra accounts to get round a limit: Google's [terms](https://policies.google.com/terms?hl=en) forbid fake accounts and bypassing its protective measures. For more, there is a higher plan.
 

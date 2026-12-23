@@ -5,7 +5,7 @@ description: >-
 license: MIT
 compatibility: Works with Claude Code, Codex and other agents that read SKILL.md. Scripts need Python 3.10+ with Pillow, numpy and Playwright, plus Edge, Chrome or Playwright Chromium for rendering. Internet access is needed for live research and web fonts. Photoshop, Figma and an image generator such as Google Flow are optional.
 metadata:
-  version: "1.5.0"
+  version: "1.6.0"
   homepage: https://github.com/Devilkil/social-media-ad-design-skill
 ---
 

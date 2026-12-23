@@ -29,7 +29,7 @@ Does the small one say the brief's point? Does the product contradict its own pr
 Could it have been taken: a shadow under everything that stands, the right size for a hand, what bears the weight, whose hands these are?
 Which prop could go? Then for the better one, as its critic: what exactly is wrong and where; why it weakens this ad; the one sentence that puts it right
 ("The same photograph. One thing is different: ..."), saying what is there afterwards. Nothing a stranger would notice: leave it alone.
-Both weak: throw both away and change what happens, not the wording. After three rounds stop, and tell the client what you couldn't reach."""
+Then a mark from 1 to 10. Below 7 it is a draft: change what one sees, not the wording (new pictures for the weakest took 15 of 16 votes). After three rounds stop, and tell the client what you couldn't reach."""
 
 
 def room(calm: np.ndarray) -> tuple[float, str]:

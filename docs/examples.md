@@ -43,6 +43,18 @@ Made by a new session that had only the skill and a short brief for Rafu, an inv
 </tr>
 </table>
 
+## Three ways to show a service
+
+Made on 23 December 2026 for briefs written by somebody who hadn't seen the guide, in Photoshop with live text. Each photograph is the first one its prompt gave (Nano Banana 3 at 2K, through Higgsfield), and all four blind judges preferred it to a picture made without the guide. The brands are invented.
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="../assets/examples/rodete.jpg" alt="Rodete: a worn grey pump goes up and a yellow one comes down on the same crane beam"><br><b>Rodete, pump repairs, Antofagasta</b><br>"Yours goes up. Ours comes down." Both halves of the offer hang on one beam. The words stand where each pump is going, and the lent one has the colour.</td>
+<td width="33%" valign="top"><img src="../assets/examples/lydhoer.jpg" alt="Lydhør: an old woman on her back on a red rug, feet on an armchair, laughing into a telephone"><br><b>Lydhør, telephones, Aarhus</b><br>"No app. No password. Just Mum." She phones the way a teenager does. No help, no hearing aid, no pity.</td>
+<td width="33%" valign="top"><img src="../assets/examples/salon-nakhle.jpg" alt="Salon Nakhlé: a street vendor asleep in the barber's chair, his megaphone hanging from his hand"><br><b>Salon Nakhlé, barber, Beirut</b><br>"Hush", one letter to a tile. The quiet is shown by the loudest man in the street, asleep, his megaphone switched off.</td>
+</tr>
+</table>
+
 ## Something happens: three posts with the new picture guide
 
 Made on 23 December 2026 from three of the briefs the new [photo-direction.md](../skills/social-media-ad-design/references/photo-direction.md) was developed with, in Photoshop with live text. One picture per prompt; the first of each was taken. The brands are invented, the photographs AI-made with Google Flow.

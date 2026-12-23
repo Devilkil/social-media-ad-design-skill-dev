@@ -30,4 +30,5 @@ The same, for photographs alone. Briefs: [briefs-pictures.md](briefs-pictures.md
 1. **One prompt per brief,** by fresh agents with the same model and the same task. Only the guide they read differs, or there is none.
 2. **One picture per prompt, the first one.** Same generator, same model, same format, nothing chosen, nothing repaired. When a download fails, the picture that was made is fetched, not a new one.
 3. **Judges** from two different models see the pictures of a brief side by side in random order, without a name, put them in order, give 1 to 10 and name the worst fault of each.
-4. The guide may be changed after the development set. After the held-out set it may not: a new version needs new briefs.
+4. **No near-twins on one sheet.** A picture and its corrected version side by side make each other look staged: one that had beaten its rival 4 to 0 lost to the same rival 0 to 4 when its twin lay beside it.
+5. The guide may be changed after the development set. After the held-out set it may not: a new version needs new briefs.

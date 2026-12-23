@@ -117,3 +117,81 @@ In runs 4 and 5 every maker kept the first idea it had written and built no othe
 Left without the skill, right with 1.5. The numbers say how many of the four judges put each one higher. Invented brands, AI-made photographs.
 
 **Limits:** as in run 5. The version tested three times is commit `95e7419`. The released one gives the maker the same guides and templates, word for word, but its checks are newer. That combination was run twice (briefs 022 and 046) to see that nothing stops it: both ads passed the gate after 14 calls, in 2.9 and 3.6 minutes. Nobody has judged them.
+
+## Run 7, 23 Dec 2026: photographs
+Until now the picture guide had only been tried, never compared. The question this time was the photograph alone, before any headline: 36 briefs in three sets ([briefs](briefs-pictures.md), [every prompt](data/picture-prompts.json)). One prompt per brief, the first picture, nothing chosen, nothing repaired, unless it says so. The first set was made with Google Flow (Nano Banana 2.1), the other two with Higgsfield (Nano Banana 3, 2K).
+
+**In short:** our old recipe was worse than no advice. The new guide with a simple order form won 7 of 12 fresh briefs and lost 4, which can still be luck. Criticism and a second picture for the six weakest turned that into 8 won, 1 lost, 3 tied.
+
+**What was missing.** One blind labeller sorted 60 of our pictures and 56 by working photographers. Distance, angle, light and crop were alike. Three things were not: a scene somebody had built for the picture (ours 10%, theirs 34%), nobody in the picture (57% and 32%), people who act (18% and 29%).
+
+**Development, first round:** no guide, the guide of 1.5, a first draft of a new one. Twelve briefs, four judges (two models), 36 pictures.
+
+| Prompt written with | Mean place of 3 | First of 48 | Mean mark |
+|---|---|---|---|
+| **first draft** | **1.65** | **28** | **7.0** |
+| no guide | 1.96 | 14 | 6.7 |
+| the guide of 1.5 | 2.40 | 6 | 6.1 |
+
+By brief: draft against 1.5 9 won, 2 lost, 1 tied. Draft against no guide 8, 3, 1. **1.5 against no guide 2 won, 6 lost, 4 tied:** our own recipe (one smooth wall, one light, three quiet colours) made pictures worse than no advice.
+
+**Why the draft lost where it lost:** the joke hid the product (a rider fed a snack while her sari covers the low seat), the stage was full, and "a beginner" climbed like an expert. The next version asks for a product that is the reason for what happens, one event, and an emptier stage.
+
+**Development, second round:** the same with the new version. Nine briefs; three pictures were still on their way when the judges began.
+
+| Prompt written with | Mean place of 4 | First of 36 | Mean mark |
+|---|---|---|---|
+| **1.6** | **1.92** | **16** | **7.3** |
+| first draft | 2.17 | 13 | 6.9 |
+| no guide | 2.69 | 4 | 6.5 |
+| the guide of 1.5 | 3.22 | 3 | 6.1 |
+
+1.6 against no guide 7 won, 1 lost, 1 tied; against 1.5 6, 1, 2; against its own draft 3, 2, 4, which is no difference anybody could rely on. Its weakest picture was the watchmaker: a craftsman at work, seen over the shoulder, is still everybody's picture.
+
+**Second set: the form alone is good.** From here on every prompt is written on one form, from CONCEPT to OUTPUT (`picture_prompt.py`). Twelve new briefs, two arms: the form with one filled example, and the form with our guide. Four judges, two models.
+
+| Prompt written with | Briefs won | Of 48 votes | Mean mark | Looks artificial |
+|---|---|---|---|---|
+| form only | 5 | 24 | 7.0 | 0 |
+| guide and form | 5 | 24 | 6.9 | 2 |
+
+Two ties. **The guide added nothing.** It had asked for a story every time. The form alone won where one comparison could be read at once (a 480-gram jacket on a scale against four lemons, 4 to 0), the guide where one person did one odd thing on a calm ground (tea, chest-deep in the sea, 4 to 0). So it now asks for three pictures, a comparison, an act and a strange one, and takes the one that reads at the size of a stamp.
+
+**Fresh set:** twelve briefs by somebody else, guide and prompts frozen before a picture existed.
+
+| Prompt written with | Briefs won | Of 48 votes | Mean mark | Looks artificial |
+|---|---|---|---|---|
+| form only | 4 | 15 | 6.6 | 1 |
+| **guide and form** | **7** | **33** | **7.2** | 3 |
+
+One tie. Seven to four alone could be chance (0.55). Six of the seven were unanimous, all four losses 3 to 1. Three of the four lost ones show somebody posing with the thing and smiling at the camera; that is in the guide now.
+
+**Criticism and a second picture.** A critic with the guide, but without the votes, marked the twelve pictures of the guide. Its order agreed with the judges' (rank correlation 0.86), and its six lowest contained the five the judges liked least. Four of the six got another picture, two a single correction. Then all three versions lay side by side:
+
+| | F02 | F06 | F07 | F10 | F11 | F12 | Mean mark |
+|---|---|---|---|---|---|---|---|
+| second version against the first | 4:0 | 3:1 | 4:0 | 4:0 | 4:0 | 4:0 | 7.0 and 5.6 |
+| second version against form only | 2:2 | 3:1 | 4:0 | 3:1 | 2:2 | 2:2 | 7.0 and 6.4 |
+
+F11 and F12 are the corrections, and their 4:0 says little: near-twins on one sheet hurt each other (the first version of F11 had beaten its rival 4 to 0 and now lost to it 0 to 4). The four new pictures count.
+
+**All twelve fresh briefs with this step: 8 won, 1 lost, 3 tied** against the form alone (chance 0.04). The cost: 18 pictures against 12.
+
+![Eight fresh briefs: form only against guide and form, then the first against the second version](../assets/pictures-before-after.jpg)
+
+Eight of the twelve fresh briefs. AI-made photographs.
+
+**The one that stayed lost** (F09, an architect's cool rooms) got three more, as different as we could make them: a melted and a whole kulfi on either side of the threshold, a grandmother buttoning her cardigan at noon, five street dogs asleep up to the edge of the shade. Two judges put dogs and kulfi first, two the child asleep on the stone floor that the form alone had made. Mean places of five: child 2.25, dogs 2.5, kulfi 3.25, our first 3.25, cardigan 3.75. Not won.
+
+**References.** Six pictures. An attached picture is rebuilt, down to the cracks in its wall and the shadow of its tree, also when the prompt lists what to take and what to leave. The same lesson in words gives a picture of its own.
+
+**Small repairs** (second development round). A separate critic looked at the twelve pictures of the new version and had to name one fault, why it hurts, and the sentence that puts it right, or leave the picture alone. It left seven alone. Four of the five corrections had arrived in time and were compared blind with their originals: one was better for all four judges (a second tie on a man who had taken his off), three ended level, none was worse. Nothing but the named thing had changed. So the rule is: repair what a stranger would notice, skip the rest.
+
+### Tried and left out
+- **A longer checklist for the critic.** 24 pictures, twelve with a planted fault, eight of those unmistakable. The short page already in the skill found 7 of 8 and never blamed a clean picture. Ten steps found the same seven, two under a wrong name.
+- **Enlargements and level lines for the critic:** 5 of 8, worse than without.
+- **Measuring grain, tilt and skin.** The first measurement said our pictures had four times the grain. It was the compression of the others; under equal conditions 0.52 and 0.35, and none of 292 pictures had a real problem.
+- **"Professional or ours" as a test of taste.** Dropped before it ran: a professional's picture isn't the better one by itself.
+- **Reading the picture cold.** Two readers said what each of 24 pictures advertises, without the brief. How well they guessed didn't predict which one the judges chose.
+
+**Limits.** The judges are AI models, four per brief, and the two models can disagree completely, as on F09. No human has voted. Nobody tested a second try without criticism: some of the gain on the six weakest would have come from simply trying again. Of the 36 pictures first ordered for the second set 20 had arrived when work with Google Flow was stopped; they were never judged, and the set was made again with Higgsfield. In all 63 of its pictures were used, at 0.75 credits each.

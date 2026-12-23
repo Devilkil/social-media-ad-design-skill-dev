@@ -25,16 +25,16 @@ from _common import KB_DIR, USER_DIR, cli, expand, read_jsonl  # noqa: E402
 LOG = USER_DIR / "pictures.jsonl"  # yours: every picture you logged
 OURS = KB_DIR / "picture-experiments.jsonl"  # the skill's own experiments, wins and failures
 FORM = {
-    "CONCEPT": "one sentence with a verb: what happens, and why only because of the product; then the feeling",
+    "CONCEPT": "what one sees, in one sentence with a verb, and what it has to do with the claim; then the feeling",
     "SUBJECT": "who and what exactly: how many, age, build, clothes, whose hands, what touches what; the product, its size and place",
     "ART_DIRECTION": "the kind of picture and whose eye: reportage, still life, fashion story, plan from above; what sets it apart from the trade",
-    "COMPOSITION": "what fills the frame, what is cut off, where the eye goes; which quarter stays calm for the words, and what it is made of",
+    "COMPOSITION": "the one thing that stands out and the one field of colour or tone behind it; what is cut off; which quarter stays calm for the words",
     "CAMERA": "where it stands and how near, lens, what is sharp",
     "LIGHTING": "one source: its kind, its side, its height; where the shadow falls",
     "COLOR_PALETTE": "three or four colours by thing (wall, coat, sky); the one accent and where it sits",
     "TEXTURE": "materials close up; the trace of use that shows life",
     "BACKGROUND": "the place, the ground everything stands on, how far away it is",
-    "REFERENCE_INTERPRETATION": "per reference: what is taken (light, distance, rhythm) and what is left alone; without one, the principle you follow",
+    "REFERENCE_INTERPRETATION": "what you learned from a reference, in words; attach the picture itself only to correct it, for the next one of a series, or for the real product",
     "RESTRICTIONS": "only what this generator really adds here: three to six, short",
     "OUTPUT": "Aspect ratio 4:5, 2K resolution",
 }
@@ -112,7 +112,7 @@ def problems(c: dict, before: list[dict]) -> tuple[list[str], list[str]]:
     if len(hollow := sorted({w.lower() for w in re.findall(HOLLOW, body, re.I)})) > 1:
         think.append(f"{', '.join(hollow)}: no camera can do these; say what one would see instead")
     if len(c.get("CONCEPT", "").split()) < 8:
-        think.append("CONCEPT is a label, not something that happens" if c.get("CONCEPT") else "no CONCEPT: what happens in this picture, and why because of the product?")
+        think.append("CONCEPT is a label, not something that happens" if c.get("CONCEPT") else "no CONCEPT: what does one see, in one sentence, and what has it to do with the claim?")
     if not 90 <= (w := len(body.split())) <= 330:
         think.append(f"{w} words: " + ("the generator decides the rest for you" if w < 90 else "it will drop some of them"))
     mine = traits(c)

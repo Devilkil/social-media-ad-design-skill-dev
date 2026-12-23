@@ -105,7 +105,7 @@ Left without the skill, right with it, and how many judges preferred each. The j
 - **Protects your product.** Give it your own product photo: it compares the ad with it and stops when the pack was stretched, recoloured, covered or redrawn.
 - **Designs properly.** Guides for layout, type (including Hindi and other Indian scripts), light, colour and art direction.
 - **Finds usable fonts.** It lists the installed typefaces that have every letter your ad needs, such as ₹ or Hindi.
-- **Uses photographs.** Yours first. Otherwise it writes the prompts for a picture generator you connect, takes the generator's logo out in Photoshop and makes the other formats. Words can stand on a road or a wall in the picture, in its perspective, and stay live text.
+- **Uses photographs in which something happens.** Yours first. Otherwise it decides what happens because of your product, writes the prompts for a picture generator you connect, criticises what comes back, takes the generator's logo out in Photoshop and makes the other formats. Words can stand on a road or a wall in the picture, in its perspective, and stay live text.
 - **Builds in Photoshop or HTML.** With Photoshop open on a Windows computer it draws a PSD with live text, vector shapes and named layers, and runs the same checks on it. Otherwise it builds in HTML. From an HTML ad, one script builds every format in Figma: live text, colour variables, text styles, the sign-off as a component.
 - **Makes carousels.** One wide design is cut into the slides, so a picture can run across the swipe.
 - **Recomposes each format.** 1080×1350, 1080×1080, 1080×1920 and 1920×1080, with Story and Reel safe zones.
@@ -137,7 +137,7 @@ A quick post skips most of the research. A critique or a resize runs only the st
 |---|---|
 | Agents | Built for Claude Code and packaged for Codex. Other agents that support [Agent Skills](https://agentskills.io) should work, but are not tested |
 | Design tools | HTML to PNG out of the box. Photoshop on Windows, directly (written for the Mac too, not tested). Figma through an MCP server you connect |
-| Pictures | Your own photographs first. Otherwise a generator you connect, such as Google Flow; Photoshop takes its logo out and makes the other formats |
+| Pictures | Your own photographs first. Otherwise a generator you connect, such as Google Flow or Higgsfield; Photoshop takes a generator's logo out and makes the other formats |
 | Systems | Windows, macOS, Linux, with Python 3.10+ |
 
 ## Documentation
@@ -160,7 +160,8 @@ The design guides are useful on their own, even without an AI agent:
 | Avoid overused ideas in your category | [saturation-map.md](skills/social-media-ad-design/knowledge-base/saturation-map.md), [industry-playbooks.md](skills/social-media-ad-design/references/industry-playbooks.md) |
 | Plan the layout | [layout-intelligence.md](skills/social-media-ad-design/references/layout-intelligence.md), [layout-patterns.md](skills/social-media-ad-design/knowledge-base/layout-patterns.md) |
 | Choose and set type | [typography.md](skills/social-media-ad-design/references/typography.md) |
-| Direct photos, light and colour | [art-direction.md](skills/social-media-ad-design/references/art-direction.md) |
+| Direct photos | [photo-direction.md](skills/social-media-ad-design/references/photo-direction.md) |
+| Colour, grading and real products in a scene | [art-direction.md](skills/social-media-ad-design/references/art-direction.md) |
 | Choose a visual language (Swiss, brutalist, modern Indian, loud retail and 14 more) | [styles.md](skills/social-media-ad-design/references/styles.md) |
 | Match the approach to the goal | [advertising-strategy.md](skills/social-media-ad-design/references/advertising-strategy.md) |
 | Check what Meta and Indian law allow | [ad-rules.md](skills/social-media-ad-design/references/ad-rules.md) |
@@ -170,7 +171,7 @@ The design guides are useful on their own, even without an AI agent:
 
 **Does it need Figma or Photoshop?** No. Without them it builds ads as HTML and exports PNGs. If Photoshop is open on your Windows computer, it builds there and you get the layered file too; say "in HTML" if you'd rather not.
 
-**Does it create photos?** Not by itself. It uses your photos first. If your agent has an image generator, such as Google Flow, it writes the prompts and cleans the results in Photoshop. Those pictures are AI-made, and it tells you to declare them.
+**Does it create photos?** Not by itself. It uses your photos first. If your agent has an image generator, such as Google Flow or Higgsfield, it writes the prompts, criticises what comes back and cleans the results in Photoshop. Those pictures are AI-made, and it tells you to declare them.
 
 **Does it copy other ads?** It's built not to. It studies principles, then compares each design with its references. That check can miss redrawn or heavily changed copies, so look too.
 
