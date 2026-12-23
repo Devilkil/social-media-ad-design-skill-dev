@@ -164,6 +164,17 @@ def families(texts: list) -> dict[str, set]:
     return by
 
 
+def together(issues: list[dict]) -> list[dict]:
+    """A wall of 120 chalked numbers is one finding: as 120 lines it hid the two real faults of that ad."""
+    same, out = {}, []
+    for i in issues:
+        same.setdefault((i["level"], i["check"]), []).append(i)
+    for k in same.values():
+        names = [m.group() for i in k if (m := re.search(r'".+?"', i["msg"]))]
+        out += k if len(names) < 6 else [{**k[0], "msg": f"{k[0]['msg']}. The same for {len(k) - 1} more: {', '.join(names[1:5])} ... (data-art if this is lettering in a drawing)"}]
+    return out
+
+
 def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | None) -> dict:
     im = load_image(str(png))
     W, H = im.size
@@ -407,6 +418,7 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
     else:
         add("WARN", "layout", "no layout map, so text, contrast and safe zones were NOT checked (render with render.py to get one)")
 
+    issues = together(issues)
     errors = sum(1 for i in issues if i["level"] == "ERROR")
     warns = sum(1 for i in issues if i["level"] == "WARN")
     return {"file": str(png), "size": [W, H], "placement": placement, "errors": errors, "warnings": warns,

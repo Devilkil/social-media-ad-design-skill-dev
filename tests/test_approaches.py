@@ -65,7 +65,7 @@ class Approaches(unittest.TestCase):
         (job / "research" / "brief.md").write_text("Bread sells out by noon", encoding="utf-8")
         run("check.py", "budget", job, "--depth", "fast")
         ideas("ap-one", IDEAS)
-        run("check.py", "design", job, "--one", "the baker chose it")
+        run("check.py", "design", job)
         read(job)
         code, out = gate(job)
         self.assertEqual(code, 0, out)

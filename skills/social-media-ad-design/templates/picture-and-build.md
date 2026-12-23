@@ -1,6 +1,6 @@
 Next: how to make it, then the picture, then the build. This page is enough for one ad (all of it: references/design-approaches.md, art-direction.md §7–9, editable-output.md §1).
 
-APPROACH. Write your two best ideas as two rough files, each made its own way, then run the check: it lays them side by side, and you choose by looking. "Seen" lines are examples, never reuse them.
+APPROACH. Take the one the best idea asks for. "Seen" lines are examples, never reuse them.
 <APPROACHES>
 
 PICTURE, only if the approach needs one. The brand's own photographs come first. Where the picture is the proof (a photographer's work, a flat, a dish, a before and after), a generated one is a false promise: use theirs, or make it plain that the scene is staged, and write "replace with your own" in the delivery note.

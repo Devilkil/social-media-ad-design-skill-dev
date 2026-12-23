@@ -88,9 +88,11 @@ Does it work for somebody who didn't build it? A new session got the skill and o
 
 ## Does it help?
 
-On eight briefs the skill had never seen, the same model made each ad once with it and once without. Four AI judges ranked the ads without knowing which was which. With the skill the ad was better on six briefs, level on two and worse on none, for about 10% more tokens and 40 seconds more. Versions 1.3.0 and 1.4.0 were no better than no skill at all.
+On twelve briefs nobody had worked with, the same model made each ad once with the skill and once without. Four AI judges ranked the ads without knowing which was which. With the skill the ad was better on nine briefs, level on three and worse on none, for about 8% more tokens and 30 seconds more. Versions 1.3.0 and 1.4.0 were no better than no skill at all.
 
-Eight briefs are few, and no people have judged them yet. [All results, losses included](benchmark/results.md)
+<p align="center"><img src="assets/without-and-with.jpg" alt="Twelve briefs, each made once without the skill (left) and once with it (right), with the judges' votes" width="100%"></p>
+
+Left without the skill, right with it, and how many judges preferred each. The judges are models, and no people have voted yet. [All results, losses included](benchmark/results.md)
 
 ## What it does
 
@@ -123,7 +125,7 @@ Eight briefs are few, and no people have judged them yet. [All results, losses i
 1. **Brief:** objective, audience, placement and the one message.
 2. **Start page:** what is worn out, what exists and which rules apply.
 3. **Ideas:** different concepts, checked against overused ones.
-4. **Design:** the two best ideas built roughly, one chosen by looking and finished, in Photoshop or HTML.
+4. **Design:** the best direction, built in Photoshop or HTML.
 5. **Check:** automatic checks, a two-second test, and reviewers for bigger jobs.
 6. **Delivery:** the gate, then PNGs, editable sources and a short rationale.
 

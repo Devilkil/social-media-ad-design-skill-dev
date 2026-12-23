@@ -113,6 +113,32 @@ class Product(unittest.TestCase):
         ready(job)
         self.assertRegex(gate(job)[1], "note: .*pack.png, but nothing in designs/tin.* is marked as the product")
 
+    def test_a_clients_photograph_of_people_is_no_pack(self):
+        """7 of 20 benchmark makers put the client's scenes into assets/client/ and the whole check stopped until they took them out again."""
+        import numpy as np
+        job = T / "lk-scene"
+        for d in ("designs", "assets/client"):
+            (job / d).mkdir(parents=True)
+        noise = np.random.default_rng(3).integers(0, 255, (90, 72, 3)).astype("uint8")
+        Image.fromarray(noise).resize((1080, 1350), Image.BICUBIC).save(job / "assets" / "client" / "friends.jpg")
+        page = PAGE % "six"
+        f = job / "designs" / "box-1080x1350.html"
+        f.write_text(page, encoding="utf-8")
+        ready(job)
+        out = run("check.py", "design", job, "--force").stdout
+        self.assertNotRegex(out, "error:|friends.jpg|wasn't compared")  # no product in the ad: nothing to say
+        self.assertEqual(gate(job)[0], 0)
+        carton().save(job / "assets" / "box.png")
+        img = "<img data-role=product src=../assets/box.png style='position:absolute;left:300px;top:640px'></body>"
+        f.write_text(page.replace("</body>", img), encoding="utf-8")
+        ready(job)
+        self.assertIn("the product wasn't compared: friends.jpg in assets/client/ shows a scene", run("check.py", "design", job, "--force").stdout)
+        code, out = gate(job)
+        self.assertEqual(code, 0, out)
+        self.assertRegex(out, r"note: the product in designs/box.* wasn't compared")
+        carton().save(job / "assets" / "client" / "pack.png")  # with a real pack beside it the comparison is made
+        self.assertIn('"SAME"', json.dumps(json.loads((job / "checks.json").read_text(encoding="utf-8")) if run("check.py", "design", job, "--force").returncode == 0 else {}))
+
 
 class Pictures(unittest.TestCase):
     def test_every_ad_gets_a_sheet_with_its_joins_and_letters(self):
@@ -169,55 +195,59 @@ class Pictures(unittest.TestCase):
             self.assertIn("names no trade", r.stdout + r.stderr, words)
         self.assertFalse(job.exists())
         for words in ("ad agency", "in-ear headphones", "\u0938\u093e\u092c\u0941\u0928"):
-            self.assertIn("to its end", run("check.py", "start", job, "--depth", "fast", "--category", words).stdout.splitlines()[0], words)
+            r = run("check.py", "start", job, "--depth", "fast", "--category", words)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         page = '<!doctype html><body style="margin:0;width:1080px;height:1350px;background:#0b3d26"></body>'
         (job / "designs" / "a-1080x1350.html").write_text(page, encoding="utf-8")
         (T / "lk-alone.html").write_text(page, encoding="utf-8")
         self.assertIn(f"Next: check.py design {job.resolve().as_posix()}", run("render.py", job / "designs" / "a-1080x1350.html", "--outdir", job / "exports").stdout)
         self.assertIn("starts with check.py start", run("render.py", T / "lk-alone.html", "--outdir", T / "lk-out").stdout)
 
-    def test_ideas_are_compared_by_looking(self):
-        """In a blind test 7 of 7 makers kept the idea they had written first. The second one is asked for once, and both come on one sheet."""
-        job = T / "lk-two"
-        run("check.py", "start", job, "--depth", "fast", "--category", "bakery", "--like", "The bread is gone when you arrive")
-        (job / "research" / "brief.md").write_text("Bakery. The bread is sold out by nine.", encoding="utf-8")
-        ideas = job / "concepts" / "concepts.md"
-        ideas.write_text("First thought: a loaf.\n- We see an empty shelf with one loaf's floury outline. Odd: the loaf is missing. Approach: minimal.\n"
-                         "- The word GONE with a bite out of the O. Odd: one letter is eaten. Approach: typography-led.\n", encoding="utf-8")
-        run("check.py", "concepts", job)
-        def page(name, words):
-            f = job / "designs" / f"{name}-1080x1350.html"
-            f.write_text(f'<!doctype html><body style="margin:0;width:1080px;height:1350px;background:#f3e2c0;color:#20130a;font:bold 150px Georgia">'
-                         f'<h1 data-role="headline" style="position:absolute;left:80px;top:120px;margin:0;font:inherit">{words}</h1>'
-                         '<p data-role="logo" style="position:absolute;left:80px;top:1180px;margin:0;font-size:60px">Loaf</p></body>', encoding="utf-8")
-            return f
-        design = lambda *a: run("check.py", "design", job, *a).stdout  # noqa: E731
-        page("shelf", "Sold out<br>by nine.")
-        self.assertIn("NOT YET: one of your 2 ideas", design())
-        self.assertIn("NOT YET", design("--force"))  # until there is a second one, or a reason
-        self.assertEqual(run("check.py", "design", job).returncode, 1)
-        self.assertRegex(run("check.py", "gate", job, "--tools", 9).stdout, r"(?s)FAIL.*nobody compared two by looking")
-        out = design(page("gone", "Gone."))
-        self.assertIn("choose there, not in your list", out)
-        with Image.open(job / "look.png") as im:
-            self.assertGreater(im.width, 1400)
-        page("shelf", "All sold<br>by nine.")
-        self.assertNotIn("choose there", design())
-        (job / "designs" / "gone-1080x1350.html").unlink()
-        self.assertNotIn("NOT YET", design("--force"))
-        self.assertNotIn("nobody compared", run("check.py", "gate", job, "--tools", 9).stdout)
-        # the client chose the idea: said once, and passed on
-        r = json.loads((job / "checks.json").read_text(encoding="utf-8"))
-        r["choice"] = {"built": ["shelf"]}
-        (job / "checks.json").write_text(json.dumps(r), encoding="utf-8")
-        self.assertNotIn("NOT YET", design("--one", "the baker wants the shelf"))
-        self.assertNotIn("NOT YET", design("--force"))
-        self.assertIn("compared two by looking: the baker wants the shelf", run("check.py", "gate", job, "--tools", 9).stdout)
-        # three posts for one client are no rivals, and neither is a new format of an approved ad
-        (job / "checks.json").unlink()
-        ideas.write_text(ideas.read_text(encoding="utf-8") + "\nChosen: 1, 2 for two posts\n", encoding="utf-8")
-        run("check.py", "concepts", job)
-        self.assertNotIn("NOT YET", design())
+    def test_a_wall_of_small_numbers_costs_seconds_and_is_named_once(self):
+        """A blind-test ad with 120 chalked numbers: one or two at a time took 160 photographs and 84 seconds per check, seven times over; 120 lines
+        about their size hid two real faults; and a headline fitted with textLength was called 17% hidden, although every letter showed."""
+        import design_validation as V
+        import render as R
+        from playwright.sync_api import sync_playwright
+        numbers = "".join(f'<text x="{90 + 62 * (n % 15)}" y="{420 + 30 * (n // 15)}">{n + 1}</text>' for n in range(120))
+        f = T / "lk-wall-1080x1350.html"
+        f.write_text('<!doctype html><body style="margin:0;background:#2b2320"><svg width="1080" height="1350" style="position:absolute;left:0;top:0" font-family="Arial" fill="#f7efe0">'
+                     '<text data-role="headline" x="80" y="200" font-size="96" textLength="560" lengthAdjust="spacingAndGlyphs">1 down. 119 to go.</text>'
+                     f'<g font-size="23" style="font-family:Georgia;line-height:2">{numbers}</g>'
+                     '<text data-role="logo" x="80" y="1250" font-size="54">Raat</text></svg></body>', encoding="utf-8")
+        taken, real = [0], R.measure_text
+
+        def counted(page, shoot, layout, scale):
+            def one():
+                taken[0] += 1
+                return shoot()
+            real(page, one, layout, scale)
+        R.measure_text = counted
+        try:
+            with sync_playwright() as pw:
+                browser = R.launch_browser(pw)
+                png = R.render(f, "1080x1350", T, 1.0, False, browser)
+                browser.close()
+        finally:
+            R.measure_text = real
+        self.assertLess(taken[0], 37)
+        found = V.validate(png, "1080x1350", "feed", None)["issues"]
+        self.assertFalse([i for i in found if i["check"] == "hidden text"], found)
+        small = [i["msg"] for i in found if i["check"] == "type size"]
+        self.assertEqual(len(small), 1, small)
+        self.assertRegex(small[0], r'"1" is 23px.* The same for 119 more: "2", "3".*data-art')
+
+    def test_letters_of_neighbours_photographed_together_stay_apart(self):
+        """Blocks that share a photograph: each keeps its own contrast, and only the two lines that really touch are named."""
+        rows = [(80, "#ffffff", "First line"), (180, "#8a8a8a", "Second one"), (232, "#ffffff", "touches"), (700, "#ffffff", "Far away"), (790, "#5d5d5d", "Too dark")]
+        page = "".join(f'<p style="position:absolute;left:80px;top:{y}px;margin:0;font:70px/1.5 Arial;color:{c}">{t}</p>' for y, c, t in rows)
+        (T / "lk-near-1080x1350.html").write_text(f'<!doctype html><body style="margin:0;width:1080px;height:1350px;background:#333">{page}</body>', encoding="utf-8")
+        run("render.py", T / "lk-near-1080x1350.html", "--outdir", T / "lk-near")
+        lay = json.loads((T / "lk-near" / "lk-near-1080x1350.layout.json").read_text(encoding="utf-8"))
+        at = {e["text"]: e["measured"]["contrast"] for e in lay["elements"] if e["kind"] == "text"}
+        self.assertGreater(min(at["First line"], at["touches"], at["Far away"]), 11, at)
+        self.assertLess(max(at["Second one"], at["Too dark"]), 4, at)
+        self.assertEqual([(o["a"], o["b"]) for o in lay["overlaps"]], [("Second one", "touches")])
 
     def test_the_tail_of_a_letter_under_the_next_line_is_an_error(self):
         """The winner of a blind test had the g of August cut by the highlight of the line below it; two of four judges saw it, no check did."""

@@ -320,7 +320,7 @@ def live(job: Path, files: dict) -> dict:
 
 
 def client_pictures(job: Path) -> list[Path]:
-    """The client's own photographs of the product, in assets/client/."""
+    """The client's own photographs, in assets/client/."""
     return [f for f in sorted((job / "assets" / "client").glob("*")) if f.suffix.lower() in PICTURES]
 
 
@@ -332,15 +332,17 @@ def same_product(job: Path, png: Path, was: dict | None) -> dict | None:
     key = hashlib.sha256("".join(f.name + file_hash(f) for f in packs).encode()).hexdigest()[:16] + file_hash(png)
     if was and was.get("key") == key:
         return was
-    from product_check import best_of, sheet
+    from product_check import best_of, is_scene, sheet
+    scenes = [f for f in packs if is_scene(f)]  # people and places: 7 of 20 benchmark makers were stopped here for keeping them in this folder
+    packs = [f for f in packs if f not in scenes]
     lay = png.with_suffix(".layout.json")
     spots = [e["box"] for e in json.loads(lay.read_text(encoding="utf-8"))["elements"] if e["kind"] == "role" and e.get("role") == "product"] if lay.exists() else []
     found = []
-    for n, b in enumerate(spots, 1):
+    for n, b in enumerate(spots if packs else (), 1):
         f, r = best_of(packs, png, [b[k] for k in "xywh"])
         s = sheet(r, png.with_name(f"{png.stem}-product{n if len(spots) > 1 else ''}.png"))
         found.append({"pack": f.name, "verdict": r["verdict"], "problems": r["problems"], "sheet": rel(s, job), "sig": signature(png, b)})
-    return {"key": key, "found": found}
+    return {"key": key, "found": found, "packs": [f.name for f in packs], "scenes": [f.name for f in scenes] if spots else []}
 
 
 def unproven(job: Path, key: str, design: dict) -> list[dict]:
@@ -374,15 +376,6 @@ def board(pictures: list[Path], out: Path) -> Path:
         y += max(t.height for t in r) + gap
     sheet.save(out)
     return out
-
-
-def rivals(job: Path) -> int:
-    """How many ideas compete for this ad: none in a revision, or when the client gets several of them ("Chosen: 1, 2, 3")."""
-    from concept_check import chosen
-    r = receipts(job)
-    c = r.get("concepts", {})
-    f = job / (c.get("file") or "-")
-    return 0 if r.get("budget", {}).get("revision") or f.is_file() and len(set(chosen(f))) > 1 else c.get("count", 0)
 
 
 def drawn(job: Path) -> list[Path]:
@@ -571,8 +564,10 @@ def cmd_design(a):
             print(f"   PRODUCT {'not the same as' if x['problems'] else 'not proven to be'} the client's {x['pack']}: {'; '.join(x['problems']) or 'the ad shows no such photograph of it'}. "
                   f"Look at {(job / x['sheet']).as_posix()}, part by part. " + ("Fix it, or if it is meant: " if x["problems"] else "If it is the same product from another side: ")
                   + f"check.py product {job.as_posix()} --ok \"why\"")
-        if r["product"] and not r["product"]["found"]:
+        if (p := r["product"]) and not p["found"] and p.get("packs", True):
             print("   assets/client/ holds the client's product, but nothing in this ad is marked as the product, so it wasn't compared (a layer \"product | ...\", data-role=\"product\")")
+        elif p and not p["found"] and p["scenes"]:
+            print(f"   the product wasn't compared: {', '.join(p['scenes'][:3])} in assets/client/ shows a scene. To compare it, cut the product out (check.py photo {job.as_posix()} <picture> --cut) and put the cut-out there")
         if c["numbers"]:
             print(f"   number not in the brief, make sure it's true: {', '.join(c['numbers'])}")
     redrawn = {r["src"] for r in results.values() if psd(Path(r["src"]))}
@@ -588,26 +583,11 @@ def cmd_design(a):
                     for e in json.loads(f.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text"]):  # also the ones printed in a picture
         print(f"date: {'; '.join(when)}. As meant? And does anybody who will see it mourn on that day?")
     sheets = [f.with_name(f.stem + "-close.png") for f in looks]
-    if a.one:
-        save(job, "choice", lambda c: {**c, "one": a.one})
-    r, files = receipts(job), live(job, receipts(job).get("design", {}).get("files", {}))
-    ways = {SIZE_IN_NAME.sub("", Path(d["src"]).stem): job / d["png"] for k, d in files.items() if "#" not in k}
-    was, ideas = r.get("choice", {}).get("built", []), rivals(job)
-    if ideas > 1 and len(ways) > len(was):
-        save(job, "choice", lambda c: {**c, "built": sorted(ways)})
-    if ideas > 1 and len(ways) > max(1, len(was)) and not bad:
-        print(f"Look at {board(list(ways.values()), job / 'look.png').as_posix()} and choose there, not in your list: which one would a stranger still describe tomorrow, and which could carry a "
-              "competitor's name? Write \"Chosen: ...\" and why, delete the files of the others, then look at its -close.png: letters, edges and joins at full size.")
-    elif len(looks) > 1:
+    if len(looks) > 1:
         print(f"Look at {board(looks, job / 'look.png').as_posix()} (all {len(looks)} at once), then at the -close.png of each: its letters, edges and joins at full size.")
     else:
         print(f"Look at {(sheets[0] if sheets[0].is_file() else looks[0]).as_posix()}: the whole, as small as on a phone, and its letters, edges and joins at full size. No other crop is needed.")
-    if ideas > 1 and max(len(ways), len(was)) < 2 and not r.get("choice", {}).get("one"):
-        bad += 1
-        print(f"NOT YET: one of your {ideas} ideas is built. In blind tests every maker kept the idea written first, and a list can't show which one works. Write the best of the others "
-              "too, rough, same size, made its own way, as a second file in designs/, and run this again: both come on one sheet. (If the client fixed the idea: --one \"why\".)")
-    else:
-        print("Then run the two-second test on the -200 thumbnails.")
+    print("Then run the two-second test on the -200 thumbnails.")
     sys.exit(1 if bad else 0)
 
 
@@ -700,7 +680,6 @@ def cmd_start(a):
     if NO_TRADE.fullmatch(a.category):
         raise ValueError(f"--category {a.category!r} names no trade. Read the brief first, then say it in plain words, such as \"sunscreen\" or \"dentist\": the page is made for that trade")
     job = Path(a.job)
-    print("Read this page to its end before you think of an idea, don't cut it off: its last part is how to find one that isn't everybody's.")
     for d in ("research", "concepts", "designs", "exports"):
         (job / d).mkdir(parents=True, exist_ok=True)
     cmd_budget(a)
@@ -782,9 +761,6 @@ def cmd_gate(a):
     now = live(job, files)
     if not now:
         problems.append("designs not checked (check.py design)")
-    if len(r.get("choice", {}).get("built", [])) == 1 and rivals(job) > 1:
-        one = r["choice"].get("one")
-        (notes if one else problems).append(f"one of {rivals(job)} ideas was built, so nobody compared two by looking: " + (one or "build the best of the others roughly and run check.py design again"))
     reads = r.get("read", {}).get("designs", {})
     unread, stale, own, brief = [], [], [], brief_of(job)
     for k, d in now.items():
@@ -800,8 +776,10 @@ def cmd_gate(a):
         problems += [f"{k}: the product isn't {'the same as' if x['problems'] else 'proven to be'} the client's {x['pack']}{': ' + '; '.join(x['problems']) if x['problems'] else ''} (see {x['sheet']})" for x in left]
         if not left and any(x["verdict"] != "SAME" for x in (d.get("product") or {}).get("found", [])):
             notes.append(f"product in {k} compared by eye, not proven: {r['product'][k]['why']}")
-        if d.get("product") and not d["product"]["found"]:
-            notes.append(f"assets/client/ holds {', '.join(f.name for f in client_pictures(job)[:3])}, but nothing in {k} is marked as the product, so nobody compared it")
+        if (p := d.get("product")) and not p["found"] and p.get("packs", True):
+            notes.append(f"assets/client/ holds {', '.join((p.get('packs') or [f.name for f in client_pictures(job)])[:3])}, but nothing in {k} is marked as the product, so nobody compared it")
+        elif p and not p["found"] and p["scenes"]:
+            notes.append(f"the product in {k} wasn't compared with the client's: assets/client/ holds only photographs of scenes")
         rd = reads.get(k)
         if not rd:
             unread.append(k)
@@ -894,7 +872,7 @@ def main():
     s = ap.add_subparsers(dest="cmd", required=True)
     c = s.add_parser("concepts"); c.add_argument("job"); c.add_argument("concepts", nargs="*"); c.add_argument("--file"); c.add_argument("--category")
     d = s.add_parser("design"); d.add_argument("job"); d.add_argument("designs", nargs="*", help=".html or .psd files; default: all in <job>/designs"); d.add_argument("--format", action="append")
-    d.add_argument("--outdir"); d.add_argument("--force", action="store_true"); d.add_argument("--one", metavar="WHY", help="only one of the ideas gets built, and why: the client chose it")
+    d.add_argument("--outdir"); d.add_argument("--force", action="store_true")
     f = s.add_parser("photo"); f.add_argument("job"); f.add_argument("picture", nargs="?"); f.add_argument("--make", metavar="PROMPT", help="two new pictures from words, by Photoshop alone, in the shape of --grow (1080x1350)"); f.add_argument("--fill", action="append", help="x,y,width,height in pixels or per cent, or 'corner' for a generator's logo; 'x,y,w,h: words' puts something new there")
     f.add_argument("--grow", help="another shape, 1080x1920: Photoshop generates what is missing"); f.add_argument("--at", type=float, default=.5, help="where the old picture sits: 0 top or left, 1 bottom or right"); f.add_argument("--name")
     f.add_argument("--cut", action="append", help="x,y,width,height=name or all=name: that object on a clear ground, as assets/name.png (repeatable)")

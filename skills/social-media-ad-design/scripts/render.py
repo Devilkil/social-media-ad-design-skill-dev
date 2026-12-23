@@ -108,37 +108,41 @@ async (canvasSel) => {
     }
     return false;
   };
-  // one box per letter (first 400), to notice words that are partly hidden
-  const charBoxes = (el) => {
+  // every letter (the first 400) and its box. textLength squeezes or stretches a line of SVG after a range has its boxes: there each letter is asked itself
+  const lettersOf = (el) => {
     const o = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), r = document.createRange();
+    const m = el.getExtentOfChar && (el.closest('[textLength]') || el.querySelector('[textLength]')) && el.getScreenCTM(), keep = m && /pre/.test(getComputedStyle(el).whiteSpace);
+    let k = -1, last = ' ';
     for (let t; (t = w.nextNode()) && o.length < 400;) for (let i = 0; i < t.length && o.length < 400; i++) {
-      if (!/[\p{L}\p{N}]/u.test(t.data[i])) continue;
-      r.setStart(t, i); r.setEnd(t, i + 1); const b = r.getBoundingClientRect();
-      if (b.width > 1) o.push(box(b));
+      const c = t.data[i];
+      if (m && !keep && !(c + last).trim()) continue;  // a second space isn't drawn, so it has no number
+      k++; last = c;
+      if (!/[\p{L}\p{N}]/u.test(c)) continue;
+      let b;
+      if (m) {
+        if (k >= el.getNumberOfChars()) break;
+        const q = el.getExtentOfChar(k), at = [[q.x, q.y], [q.x + q.width, q.y], [q.x, q.y + q.height], [q.x + q.width, q.y + q.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+        const xs = at.map(p => p.x), ys = at.map(p => p.y), x = Math.min(...xs), y = Math.min(...ys);
+        b = new DOMRect(x, y, Math.max(...xs) - x, Math.max(...ys) - y);
+      } else { r.setStart(t, i); r.setEnd(t, i + 1); b = r.getBoundingClientRect(); }
+      if (b.width > 1) o.push({t, i, b});
     }
     return o;
   };
   // share of letters partly under a later, opaque box (a button over the last line): the glyph still shows, so pixels alone miss it
   const solid = (e) => { const s = getComputedStyle(e), m = s.backgroundColor.match(/[\d.]+/g) || []; return m.length >= 3 && (m.length < 4 || +m[3] > .9) && opacityOf(e) > .9; };
   // cut: letters that lose only their tail, the "g" of August under the highlight of the line below it
-  const underBox = (el) => {
-    let n = 0, hit = 0, cut = '';
-    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), r = document.createRange(), flat = upright(el);
-    for (let t; (t = w.nextNode()) && n < 400;) {
-      const s = getComputedStyle(t.parentElement), k = scaleOf(t.parentElement);
-      const over = (x, y) => { for (const e of document.elementsFromPoint(x, y)) { if (e.contains(t)) return false; if (solid(e)) return true; } return false; };
-      cx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
-      for (let i = 0; i < t.length && n < 400; i++) {
-        if (!/[\p{L}\p{N}]/u.test(t.data[i])) continue;
-        r.setStart(t, i); r.setEnd(t, i + 1); const b = r.getBoundingClientRect(), x = b.x + b.width / 2;
-        if (b.width <= 1) continue;
-        n++;
-        if ([.35, .55, .75].some(f => over(x, b.y + b.height * f))) { hit++; continue; }
-        const m = cx.measureText(s.textTransform === 'uppercase' ? t.data[i].toUpperCase() : t.data[i]), tail = m.actualBoundingBoxDescent;
-        if (flat && tail > .12 * parseFloat(s.fontSize) && over(x, b.bottom - (m.fontBoundingBoxDescent - tail * .6) * k)) cut += t.data[i];
-      }
+  const underBox = (el, letters) => {
+    let hit = 0, cut = '', node, s, k;
+    const flat = upright(el);
+    for (const {t, i, b} of letters) {
+      if (t !== node) { node = t; s = getComputedStyle(t.parentElement); k = scaleOf(t.parentElement); cx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; }
+      const x = b.x + b.width / 2, over = (y) => { for (const e of document.elementsFromPoint(x, y)) { if (e.contains(t)) return false; if (solid(e)) return true; } return false; };
+      if ([.35, .55, .75].some(f => over(b.y + b.height * f))) { hit++; continue; }
+      const m = cx.measureText(s.textTransform === 'uppercase' ? t.data[i].toUpperCase() : t.data[i]), tail = m.actualBoundingBoxDescent;
+      if (flat && tail > .12 * parseFloat(s.fontSize) && over(b.bottom - (m.fontBoundingBoxDescent - tail * .6) * k)) cut += t.data[i];
     }
-    return {under_box: n ? +(hit / n).toFixed(3) : 0, cut};
+    return {under_box: letters.length ? +(hit / letters.length).toFixed(3) : 0, cut};
   };
   const seen = new Set();
   // text blocks: elements that directly own non-empty text nodes
@@ -157,7 +161,7 @@ async (canvasSel) => {
     if (r.width < 1 || r.height < 1 || elsewhere(r)) continue;
     const s = getComputedStyle(el), txt = (svg ? el.textContent : el.innerText).replace(/\s+/g, ' ').trim();
     const roleEl = el.closest('[data-role]'), fam = s.fontFamily.split(',')[0].replace(/["']/g, '').trim();
-    const fs = parseFloat(s.fontSize) * scaleOf(el), bleed = !!el.closest('[data-bleed]'), reach = reachOf(el);
+    const fs = parseFloat(s.fontSize) * scaleOf(el), bleed = !!el.closest('[data-bleed]'), reach = reachOf(el), letters = lettersOf(el);
     el.setAttribute('data-smad-t', id);
     const par = el.parentElement.closest('[data-smad-t]');
     textEls.push([el, out.elements.length]);
@@ -165,7 +169,7 @@ async (canvasSel) => {
       box: box(r), font_size: +fs.toFixed(2), font_family: fam, stack: s.fontFamily, font_weight: s.fontWeight, color: rgba(s.color), opacity: +opacityOf(el).toFixed(3), blur: +(blurOf(el) * scaleOf(el)).toFixed(2),
       align: s.textAlign, bleed, svg, tracking: (parseFloat(s.letterSpacing) || 0) / parseFloat(s.fontSize), line_height: parseFloat(s.lineHeight) * scaleOf(el) || null, lines: r.height / ((parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.2) * scaleOf(el)), overlap_ok: !!el.closest('[data-overlap]'), faint: !!el.closest('[data-faint]'), art: !!el.closest('[data-art]'), clipped: clippedBy(el, r, fs, reach),
       reach: reach && [Math.round(reach.top - cb.top), Math.round(reach.bottom - cb.top)],
-      chars: charBoxes(el), ...(svg ? {under_box: 0, cut: ''} : underBox(el)),
+      chars: letters.map(l => box(l.b)), ...(svg ? {under_box: 0, cut: ''} : underBox(el, letters)),
       words: txt.split(/\s+/).filter(Boolean).length});
   }
   // words that aren't text in the page: CSS content and form buttons. Read as copy, not measured (see "inside" in design_validation.py)
@@ -310,8 +314,8 @@ def measure_text(page, shoot, layout: dict, scale: float) -> None:
         return
     real = shoot()
     page.evaluate("""css => { const s = document.createElement('style'); s.id = 'smad-fill'; document.head.append(s);
-      window.__fill = (c, only) => { s.textContent = css + (only == null ? `*{-webkit-text-fill-color:${c}!important}svg text,svg tspan{fill:${c}!important}`
-        : `*{-webkit-text-fill-color:transparent!important}svg text,svg tspan{fill:transparent!important}[data-smad-t="${only}"],[data-smad-t="${only}"] *{-webkit-text-fill-color:${c}!important}svg text[data-smad-t="${only}"],svg tspan[data-smad-t="${only}"],[data-smad-t="${only}"] text,[data-smad-t="${only}"] tspan{fill:${c}!important}`); };
+      window.__fill = (c, ids) => { const only = ids && `:is(${ids.map(i => `[data-smad-t="${i}"]`)})`; s.textContent = css + (!only ? `*{-webkit-text-fill-color:${c}!important}svg text,svg tspan{fill:${c}!important}`
+        : `*{-webkit-text-fill-color:transparent!important}svg text,svg tspan{fill:transparent!important}${only},${only} *{-webkit-text-fill-color:${c}!important}svg text${only},svg tspan${only},${only} text,${only} tspan{fill:${c}!important}`); };
       for (const e of document.querySelectorAll('*')) if ((getComputedStyle(e).webkitBackgroundClip || '').includes('text')) e.style.setProperty('background-image', 'none', 'important'); }""", FILL_CSS)
 
     def fill(colour, only=None):
@@ -343,13 +347,31 @@ def measure_text(page, shoot, layout: dict, scale: float) -> None:
         y0, y1 = min(b["y"], r[0]), max(b["y"] + b["h"], r[1])
         return {"x": b["x"], "w": b["w"], "y": y0, "h": y1 - y0}
 
-    def meet(p, q):
-        return p["x"] < q["x"] + q["w"] and q["x"] < p["x"] + p["w"] and p["y"] < q["y"] + q["h"] and q["y"] < p["y"] + p["h"]
-    pairs = [(a, b) for i, a in enumerate(texts) for b in texts[i + 1:] if not related(a["id"], b["id"]) and meet(area(a), area(b))][:40]
+    def cross(p, q):  # what two windows (top, bottom, left, right) share, None when they don't meet
+        t, b, l, r = max(p[0], q[0]), min(p[1], q[1]), max(p[2], q[2]), min(p[3], q[3])
+        return (t, b, l, r) if t < b and l < r else None
+    A = np.array([[b["x"], b["y"], b["x"] + b["w"], b["y"] + b["h"]] for b in map(area, texts)])
+    touch = (A[:, None, 0] < A[None, :, 2]) & (A[None, :, 0] < A[:, None, 2]) & (A[:, None, 1] < A[None, :, 3]) & (A[None, :, 1] < A[:, None, 3])
+    pairs = [(texts[i], texts[j]) for i, j in np.argwhere(np.triu(touch, 1)) if not related(texts[i]["id"], texts[j]["id"])]
+    zones = {}  # the windows a block's letters can be in, those of the blocks inside it included
+    for e in texts:
+        x0, y0, x1, y1 = np.array([[b["x"], b["y"], b["x"] + b["w"], b["y"] + b["h"]] for b in [area(e), *e["chars"]]]).T
+        ys, xs = window({"x": x0.min(), "y": y0.min(), "w": x1.max() - x0.min(), "h": y1.max() - y0.min()}, e["font_size"] * scale / 2)
+        i = e["id"]
+        while i is not None:
+            zones.setdefault(i, []).append((ys.start, ys.stop, xs.start, xs.stop))
+            i = fam[i]
+    # Blocks far from each other share a photograph: a wall of 120 chalked numbers took 160 of them, 84 seconds, one or two blocks at a time
+    shots = []
+    for i in dict.fromkeys(e["id"] for pair in pairs for e in pair):
+        free = next((g for g in shots if not any(cross(p, q) for j in g for p in zones[i] for q in zones[j])), None)
+        if free is not None:
+            free.append(i)
+        elif len(shots) < 16:
+            shots.append([i])
     alone = {}
-    for e in (x for pair in pairs for x in pair):
-        if e["id"] not in alone:
-            alone[e["id"]] = np.abs(fill("#fff", e["id"]) - fill("#000", e["id"])).max(axis=2)
+    for g in shots:
+        alone.update(dict.fromkeys(g, np.abs(fill("#fff", g) - fill("#000", g)).max(axis=2)))
 
     for e in texts:
         ys, xs = window(area(e))
@@ -367,15 +389,26 @@ def measure_text(page, shoot, layout: dict, scale: float) -> None:
                          "hidden_letters": round(gone / max(1, len(letters)), 3), **got}
 
     # letters touching letters
+    def ink(i, at):
+        """This block's letters in that window, without those of the others on its photograph."""
+        out = np.zeros((at[1] - at[0], at[3] - at[2]), bool)
+        for t, b, l, r in filter(None, (cross(z, at) for z in zones[i])):
+            out[t - at[0]:b - at[0], l - at[2]:r - at[2]] = alone[i][t:b, l:r] > 60
+        return out
     hits = []
     for a, b in pairs:
-        small = min(a["font_size"], b["font_size"]) * scale
-        r = max(1, int(small * .06))
-        m = alone[a["id"]] > 60
-        grown = m.copy()
+        if a["id"] not in alone or b["id"] not in alone:
+            continue
+        r = max(1, int(min(a["font_size"], b["font_size"]) * scale * .06))
+        hull = [(max(0, min(z[0] for z in Z) - r), min(H, max(z[1] for z in Z) + r), max(0, min(z[2] for z in Z) - r), min(W, max(z[3] for z in Z) + r)) for Z in (zones[a["id"]], zones[b["id"]])]
+        at = cross(*hull)
+        if not at:
+            continue
+        mine = ink(a["id"], at)
+        grown = mine.copy()
         for k in range(1, r + 1):  # cheap dilation: letters closer than ~6% of the smaller size count as touching
-            grown[k:] |= m[:-k]; grown[:-k] |= m[k:]; grown[:, k:] |= m[:, :-k]; grown[:, :-k] |= m[:, k:]
-        if int((grown & (alone[b["id"]] > 60)).sum()) > 4:
+            grown[k:] |= mine[:-k]; grown[:-k] |= mine[k:]; grown[:, k:] |= mine[:, :-k]; grown[:, :-k] |= mine[:, k:]
+        if int((grown & ink(b["id"], at)).sum()) > 4:
             hits.append({"a": a["text"][:40], "b": b["text"][:40], "ok": a["overlap_ok"] or b["overlap_ok"]})
     layout["overlaps"] = hits
 

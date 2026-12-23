@@ -44,6 +44,21 @@ def grey(a: np.ndarray) -> np.ndarray:
     return a[..., :3] @ np.array([.299, .587, .114])
 
 
+def ground_of(im: Image.Image):
+    """The colour of the plain ground a product stands on, or None: a person, a street, a table."""
+    a = np.asarray(im.convert("RGB"), float)
+    rim = np.concatenate([a[:4].reshape(-1, 3), a[-4:].reshape(-1, 3), a[:, :4].reshape(-1, 3), a[:, -4:].reshape(-1, 3)])
+    ground = np.median(rim, 0)
+    return None if np.mean(np.abs(rim - ground).max(1) > 24) > .25 else ground
+
+
+def is_scene(f: Path) -> bool:
+    """Neither a cut-out nor a product on a plain ground, so there is nothing a pack could be compared with."""
+    with Image.open(f) as im:
+        cut = (im.mode in ("RGBA", "LA", "PA") or "transparency" in im.info) and im.convert("RGBA").getchannel("A").getextrema()[0] < 200
+        return not cut and ground_of(im) is None
+
+
 def product_of(f: Path) -> Image.Image:
     """The product alone, as RGBA, cropped to its outline."""
     im = Image.open(f)
@@ -55,10 +70,8 @@ def product_of(f: Path) -> Image.Image:
                 raise ValueError(f"{f.name} is empty: every pixel is transparent")
             return im.crop(box)
     im = im.convert("RGB")
-    a = np.asarray(im, float)
-    rim = np.concatenate([a[:4].reshape(-1, 3), a[-4:].reshape(-1, 3), a[:, :4].reshape(-1, 3), a[:, -4:].reshape(-1, 3)])
-    ground = np.median(rim, 0)
-    if np.mean(np.abs(rim - ground).max(1) > 24) > .25:
+    a, ground = np.asarray(im, float), ground_of(im)
+    if ground is None:
         raise ValueError(f"{f.name}: the product doesn't stand on a plain ground. Cut it out first (check.py photo <job> <picture> --cut), or give the client's cut-out")
     mask = (np.abs(a - ground).max(2) > 26).astype(np.uint8) * 255
     mask = fill(np.asarray(Image.fromarray(mask).resize((max(1, im.width // 2), max(1, im.height // 2)))) > 100)

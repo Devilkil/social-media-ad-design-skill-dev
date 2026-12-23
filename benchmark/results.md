@@ -91,6 +91,29 @@ From run 4 it looked as if the winner of every brief had a page that took its fo
 - Every maker built only one of its ideas, whatever the instructions said.
 - The most frequent complaint, about all makers: small print that drowns in the photograph. Dark letters on grey stone at 5.9:1 pass the usual contrast formula. The check now also counts the steps of grey, on restless ground only: it warns about four of the 36 ads, three of them named by the judges, and about one of 97 older pages, wrongly: soft folds of a pink cloth measure the same as paving. That is why it warns and doesn't stop.
 
-**Both runs together, eight briefs:** 1.5 against no skill 6 won, 0 lost, 2 tied (chance 0.03; single judgements 25 to 7). Against the other skill 5 won, 1 lost, 2 tied (chance 0.22; 24 to 8). The other skill against no skill: 1 won, 2 lost, 5 tied.
+**Runs 4 and 5 together, eight briefs:** 1.5 against the other skill 5 won, 1 lost, 2 tied (chance 0.22; single judgements 24 to 8). The other skill against no skill: 1 won, 2 lost, 5 tied. 1.5 against no skill is under run 6.
 
 **Limits:** the judges are models, two of them the model that made the ads. Eight briefs, one ad each. The brands are invented and the photographs AI-made. No people have voted yet. The makers had no image generator, so kites and pack labels were drawn, and judges saw that.
+
+## Run 6, 23 Dec 2026: does a second idea help?
+In runs 4 and 5 every maker kept the first idea it had written and built no other. So the check stopped until a second one was built and both lay side by side. Four validation briefs tested that (022 street-food festival, 046 electric car, 074 rice, 082 public library). Same rules, three makers, four judges.
+
+| Maker | Mean place | First of 16 | Last of 16 | Mean mark | "Looks generated" | Tokens | Calls | Minutes |
+|---|---|---|---|---|---|---|---|---|
+| **1.5 as in runs 4 and 5** | **1.50** | 8 | 0 | **7.0** | **1** | 113,349 | 13 | 3.1 |
+| no skill | 2.12 | 4 | 6 | 6.4 | 2 | 109,220 | 15 | 2.9 |
+| 1.5 with the stop | 2.38 | 4 | 10 | 5.9 | 6 | 117,448 | 17 | 6.0 |
+
+- **The stop failed and is out again.** Three makers built a second idea, one talked its way out, and all four kept the idea they had written first. It changed no choice and cost four calls. The version with it won one brief of four against the version without; since no choice changed, part of that is bad luck.
+- **Two rules in a row sounded right and did nothing.** Everything the maker reads is therefore back to the wording that came first in all three runs. What stays from later work are checks that only speak when something is wrong.
+- **Nine of one maker's thirteen minutes were our own check.** It photographed 120 small chalked numbers one or two at a time, 84 seconds per run, seven runs. It takes 13 seconds now. It had also called a readable headline hidden and listed 120 lines about the numbers before the real faults. All three are fixed. Of 149 older ads 147 measure the same, one differs by a rounded pixel and one is more exact.
+- **Seven of the 20 makers that worked with 1.5 were stopped** because the client's photographs of people lay in the folder for product pictures. Fixed too.
+- What four judges saw and no check can: an ad says "four Eids" beside a tally of five.
+
+**All three runs, twelve briefs:** 1.5 against no skill 9 won, 0 lost, 3 tied (chance 0.004; single judgements 37 to 11). Without run 4, where it was first noticed: 6 won, 0 lost, 2 tied (chance 0.03).
+
+![The twelve briefs, each made once without the skill and once with version 1.5](../assets/without-and-with.jpg)
+
+Left without the skill, right with 1.5. The numbers say how many of the four judges put each one higher. Invented brands, AI-made photographs.
+
+**Limits:** as in run 5. The version tested three times is commit `95e7419`. The released one gives the maker the same guides and templates, word for word, but its checks are newer. That combination was run twice (briefs 022 and 046) to see that nothing stops it: both ads passed the gate after 14 calls, in 2.9 and 3.6 minutes. Nobody has judged them.

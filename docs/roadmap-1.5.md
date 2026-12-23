@@ -44,22 +44,25 @@ Written on 22 December 2026, before the work began. The rule for everything here
 | 7, 8 Brand, learning | | a rule for everybody is refused without three jobs of two clients and a test | Automatic tests |
 | 10 Figma | none | 14 of 14 older ads arrive in one call, 6 without losses; a second run changes nothing | Real file in Figma, compared with the approved picture |
 | 13 Guides | about 24,000 words to search | about 280 words per question, 30 of 30 right | 30 questions somebody would ask while working |
-| 14 The ads themselves | v1.3.0 and 1.4.0: no better than the same model without a skill | 1.5: above it on 6 of 8 briefs, below it on none, 2 tied | Briefs nobody had worked with, four blind AI judges each ([runs 4 and 5](../benchmark/results.md)). No people have voted yet |
+| 14 The ads themselves | v1.3.0 and 1.4.0: no better than the same model without a skill | 1.5: above it on 9 of 12 briefs, below it on none, 3 tied | Briefs nobody had worked with, four blind AI judges each ([runs 4 to 6](../benchmark/results.md)). No people have voted yet |
 | 4, 12 A form for every page | first in 4 of 4 briefs, by hindsight | **no better: taken out again** | The rule was tested on four new briefs before it was kept |
+| 9 A second idea before choosing | every maker kept its first idea | **they still did, no better: taken out again** | A stop until two were built, tested on four more briefs |
 | 9, 12 Faults the judges named | passed every check | cut-off letters and buried offers are stopped, small print that may drown is named | 36 benchmark ads and 97 older pages: one false warning, no false stop |
-| 13 One finished ad | no skill: 106,000 tokens, 12 calls, 1.5 minutes. v1.3.0: 113,000, 14, 2.1. 1.4.0: 110,000, 14, 1.8 | 1.5: 116,000 tokens, 13 calls, 2.2 minutes | Averages of the benchmark's makers, at most 30 calls each, photographs given |
-| 13 Guide length | 27,875 words | 27,860 words | A test stops the guides from growing |
+| 13 One finished ad | no skill: 107,000 tokens, 13 calls, 2.0 minutes. v1.3.0: 113,000, 14, 2.1. 1.4.0: 110,000, 14, 1.8 | 1.5: 115,000 tokens, 14 calls, 2.5 minutes | Averages of the benchmark's makers, at most 30 calls each, photographs given |
+| 13 One check of a page with 120 small texts | 84 s | 13 s | The page of a benchmark maker, seven checks long |
+| 13 Guide length | 27,875 words | 27,790 words | A test stops the guides from growing |
 
 ## Order
 1. Judgement, originality, product: they decide what gets approved.
 2. Range, photographs, cost: they decide what gets made, and for how much.
 3. Brand, learning, campaigns, Figma.
-4. Benchmark on briefs nobody used during the work, then the report. The first run changed the skill, so a second one on new briefs decided what stays.
+4. Benchmark on briefs nobody used during the work, then the report. The first run changed the skill, so two more on new briefs decided what stays.
 
 ## Limits
-- **The judges are models,** two of the four the same model that made the ads. Eight briefs are few. A page where people can rank the same ads is ready; nobody has voted yet.
-- **We don't know which change helped.** 1.5 was tested as a whole. The one part tested alone, the form rule, did nothing.
-- **Makers follow a skill loosely.** Of twelve that worked with 1.5, one left it after the start page, three never ran the final gate and none built a second idea. The second idea is a stop now.
+- **The judges are models,** two of the four the same model that made the ads. Twelve briefs are few. A page where people can rank the same ads is ready; nobody has voted yet.
+- **We don't know which change helped.** 1.5 was tested as a whole. The two parts tested alone, the form rule and the second idea, did nothing.
+- **The released version wasn't compared as a whole.** Its guides and templates are, word for word, those that won three runs. Its checks are newer; two trial jobs passed them without a stop.
+- **Makers follow a skill loosely.** Of twenty that worked with 1.5, one left it after the start page and four never ran the final gate. None built a second idea by itself, and those that had to kept the first.
 - **Some limits rest on few cases.** The small-print warning comes from one photograph, the limit for loosely set letters from a handful of ads. The other words for the 2,907 studied ads were written by a small model.
 - **Reviewers find no more planted faults than before,** for the same cost, and list more small ones.
 - **Not tested:** Photoshop on a Mac, agents other than Claude Code, a real campaign with real results. Figma was tested on a starter plan with about 20 writing calls a month.
@@ -68,7 +71,7 @@ Written on 22 December 2026, before the work began. The rule for everything here
 ## What should come next
 1. People rank the benchmark ads. Only that shows whether the AI judges are right.
 2. New held-out briefs, written by somebody who doesn't know the skill.
-3. The parts one at a time: with and without the start page, with and without a second idea.
+3. The parts one at a time, first with and without the start page.
 4. One real job from the brief to the clicks.
 
 ## Not planned

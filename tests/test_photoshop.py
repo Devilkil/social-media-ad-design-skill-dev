@@ -104,7 +104,7 @@ class Photoshop(unittest.TestCase):
             info.write_bytes(info.read_bytes())
             return "exported again"
         with mock.patch.dict(os.environ, {"SMAD_PHOTOSHOP": "on"}), mock.patch.object(photoshop_layout, "build", drawn), mock.patch.object(photoshop_layout, "export_again", export), mock.patch("builtins.print"), self.assertRaises(SystemExit) as end:
-            check.cmd_design(argparse.Namespace(job=str(job), designs=[str(script)], outdir=None, format=None, force=False, one=None))
+            check.cmd_design(argparse.Namespace(job=str(job), designs=[str(script)], outdir=None, format=None, force=False))
         self.assertEqual(end.exception.code, 0)
         self.assertEqual(again, [f.name])
         self.assertTrue(self.layout(job, "late-1080x1350")["elements"])
@@ -538,7 +538,7 @@ class Pictures(unittest.TestCase):
             f.write_text("ad($.fileName);", encoding="utf-8")
             time.sleep(.05)
             with mock.patch.object(photoshop_layout, "build", build), mock.patch.object(check, "drawn", lambda job: []), contextlib.redirect_stdout(io.StringIO()):
-                self.assertRaises(ValueError, check.cmd_design, argparse.Namespace(job=str(job), outdir=None, format=None, designs=[], one=None))  # nothing to check yet
+                self.assertRaises(ValueError, check.cmd_design, argparse.Namespace(job=str(job), outdir=None, format=None, designs=[]))  # nothing to check yet
             return [p.name for p in check.undrawn(job)]
         self.assertEqual(draw(edit=False), [])
         self.assertEqual(draw(edit=True), [f.name])  # its PSD was saved after the change, but shows the ad as it was before
