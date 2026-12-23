@@ -43,6 +43,18 @@ Made by a new session that had only the skill and a short brief for Rafu, an inv
 </tr>
 </table>
 
+## Something happens: three posts with the new picture guide
+
+Made on 23 December 2026 from three of the briefs the new [photo-direction.md](../skills/social-media-ad-design/references/photo-direction.md) was developed with, in Photoshop with live text. One picture per prompt; the first of each was taken. The brands are invented, the photographs AI-made with Google Flow.
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="../assets/examples/gammel-rigg.jpg" alt="Gammel Rigg: a cyclist in the wind, her sailcloth coat blown out like a sail"><br><b>Gammel Rigg, coats from old sailcloth</b><br>The wind does with the coat what it always did with the cloth: "Retired from sailing." The repair patch is the only colour. She looks at the words.</td>
+<td width="33%" valign="top"><img src="../assets/examples/por-kilo.jpg" alt="Por Kilo: a girl on one side of a big shop scale, a pile of books on the other"><br><b>Por Kilo, books by weight</b><br>The unit of measure is the granddaughter: "One granddaughter in novels, please." The beam that holds the scale is the shop's sign.</td>
+<td width="33%" valign="top"><img src="../assets/examples/primer-agarre.jpg" alt="Primer Agarre: a man in office clothes clings to a climbing wall a hand's width above the mat"><br><b>Primer Agarre, first climbing course</b><br>All his strength, a hand's width above the mat: "Everybody starts this high." The critic found a second tie on him; one correction took it off and changed nothing else.</td>
+</tr>
+</table>
+
 ## Earlier, with photographs
 
 These share one recipe, a scene from edge to edge with a bold line on it, and most share the same worn walls. Seeing them side by side is why the ten approaches exist.
