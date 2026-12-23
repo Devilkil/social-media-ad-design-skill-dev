@@ -458,6 +458,23 @@ class Intelligence(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("headline face", r.stdout)
 
+    def test_brand_memory_keeps_the_pictures_a_client_took_and_refused(self):
+        from PIL import Image
+        run("brand_memory.py", "init", "Eye Co")
+        self.assertNotIn("board.jpg", run("brand_memory.py", "brief", "Eye Co").stdout)
+        for n, (colour, verdict) in enumerate((("#c02020", "approve"), ("#2020c0", "reject"))):
+            f = T / f"scene{n}.png"
+            Image.new("RGB", (1200, 1500), colour).save(f)
+            self.assertEqual(run("brand_memory.py", "feedback", "Eye Co", f"because {verdict}", "--verdict", verdict, "--picture", f).returncode, 0)
+            f.unlink()  # the job's folder may go: the memory has its own copy
+        r = run("brand_memory.py", "feedback", "Eye Co", "hm", "--picture", T / "gone.png")
+        self.assertEqual(r.returncode, 2, "a picture without a verdict teaches nothing")
+        said = run("brand_memory.py", "brief", "Eye Co").stdout
+        board = Path(said.split("Look at ")[1].split(": pictures they took")[0])
+        im = Image.open(board).convert("RGB")
+        up, down = im.getpixel((150, 150)), im.getpixel((150, 590))
+        self.assertTrue(up[0] > 150 > up[2] and down[2] > 150 > down[0], f"taken above, refused below: {up} {down}")
+
     def test_brand_memory_round_trip(self):
         run("brand_memory.py", "init", "Zebra Co", "--colours", "#141414,#ffffff", "--fonts", "Fraunces,Inter", "--avoid", "elevate")
         run("brand_memory.py", "feedback", "Zebra Co", "Too playful", "--verdict", "reject", "--tags", "tone")

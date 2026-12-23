@@ -10,6 +10,7 @@ Stored per brand in ~/.social-media-ad-design/brands/<brand>.json (SMAD_HOME mov
         --culture "Pune, Marathi and English" --limits "no health claims" --free "ground colour, crop, language of the line"
         only what the client's own material or an approval shows; everything outside --free counts as fixed
   py brand_memory.py feedback "Mitti Nursery" "Too cute. They want the gardener's honesty, not jokes." --verdict reject --campaign diwali-25 --tags tone
+        --picture scene.png keeps a small copy of the picture they liked or refused: brief then lays them side by side
   py brand_memory.py rule "Mitti Nursery" "Never show a pot without soil on it"
   py brand_memory.py approve "Mitti Nursery" --campaign graveyard --what "plant labels as gravestones; Young Serif headline top left"
   py brand_memory.py result "Mitti Nursery" --campaign graveyard --what "price in the headline vs a question" --a 412/19800 --b 268/20100
@@ -117,11 +118,57 @@ def cmd_init(a):
     print(f"saved {save(d)}")
 
 
+def keep(name: str, f: Path, n: int) -> str:
+    """A small copy, so that the job's folder may go."""
+    from PIL import Image, ImageOps
+    im = ImageOps.exif_transpose(Image.open(f)).convert("RGB")
+    im.thumbnail((700, 700))
+    to = DIR / f"{slug(name)}-pictures" / f"{n}.jpg"
+    to.parent.mkdir(parents=True, exist_ok=True)
+    im.save(to, quality=85)
+    return to.name
+
+
+def board(d) -> Path | None:
+    """The last pictures the client spoke about: what they took above, what they refused below, their words under each."""
+    from PIL import Image, ImageDraw
+    from close_look import font
+    folder = DIR / f"{slug(d['name'])}-pictures"
+    had = [x for x in d["feedback"] if x.get("picture") and (folder / x["picture"]).exists()]
+    rows = [("YES", [x for x in had if x["verdict"] == "approve"][-5:]), ("NO", [x for x in had if x["verdict"] == "reject"][-5:])]
+    rows = [r for r in rows if r[1]]
+    if not rows:
+        return None
+    w, h = 300, 440
+    out = Image.new("RGB", (max(len(r) for _, r in rows) * w + 60, len(rows) * h), "#808080")
+    d2 = ImageDraw.Draw(out)
+    for y, (word, row) in enumerate(rows):
+        d2.text((8, y * h + 12), word, font=font(22), fill="white")
+        for i, x in enumerate(row):
+            im = Image.open(folder / x["picture"])
+            im.thumbnail((w - 14, 330))
+            out.paste(im, (60 + i * w, y * h + 10))
+            line, at = "", y * h + 346
+            for t in [*x["note"].split(), None]:
+                if t is None or d2.textlength(f"{line} {t}", font=font(16)) > w - 18:
+                    d2.text((60 + i * w, at), line, font=font(16), fill="white")
+                    line, at = "", at + 20
+                    if at > (y + 1) * h - 20:
+                        break
+                line = f"{line} {t or ''}".strip()
+    to = folder / "board.jpg"
+    out.save(to, quality=88)
+    return to
+
+
 def cmd_feedback(a):
     d = load(a.brand)
+    if a.picture and a.verdict == "note":
+        raise ValueError("say whether they took it or refused it: --verdict approve or reject")
     before = [x for x in d["feedback"] if x.get("campaign") != (a.campaign or "") and (alike(x["note"], a.note) or set(x["tags"]) & set(split(a.tags)))]
     d["feedback"].append({"date": str(date.today()), "campaign": a.campaign or "", "verdict": a.verdict,
-                          "note": a.note, "tags": split(a.tags)})
+                          "note": a.note, "tags": split(a.tags),
+                          **({"picture": keep(d["name"], a.picture, len(d["feedback"]) + 1)} if a.picture else {})})
     save(d)
     print(f"{len(d['feedback'])} feedback notes for {d['name']}")
     if before:
@@ -303,6 +350,9 @@ def cmd_brief(a):
     rep = [t for t, n in tags.items() if n >= 2]
     if rep:
         out.append(f"Raised more than once: {', '.join(rep)}. Treat these as rules.")
+    if seen := board(d):
+        out.append(f"Look at {seen.as_posix()}: pictures they took (above) and refused (below). Say in one line what the two rows differ in before you direct a new one; "
+                   "meet that taste with another idea, never the same picture again.")
     print("\n".join(out))
 
 
@@ -360,6 +410,7 @@ def main():
     fb.add_argument("--verdict", choices=["approve", "reject", "note"], default="note")
     fb.add_argument("--campaign")
     fb.add_argument("--tags")
+    fb.add_argument("--picture", type=Path)
     r = s.add_parser("rule")
     r.add_argument("brand")
     r.add_argument("text")
