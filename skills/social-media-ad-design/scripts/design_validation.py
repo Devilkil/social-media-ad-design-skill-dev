@@ -214,7 +214,7 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
     stats = {"words": None, "calm": round(calm, 2), "three_colours": round(three, 2)}
     if calm < .2 and three < .3:  # 5 of our 7 ads that looked generated, 1 in 6 of the strong ones we studied
         add("WARN", "no colour plan", f"{calm:.0%} of the ad is calm and its three commonest colours cover {three:.0%}; strong ads have 44% and 44%. "
-            "A plain wall in one chosen colour, a tighter crop, one thing less. Keep it only if the crowd is the idea")
+            "One thing less, a tighter crop, a calmer ground (sky, floor, cloth, one colour). Keep it if the place or the crowd is the idea")
     thumb = im.copy()
     thumb.thumbnail((360, 360))
     g = np.asarray(thumb.convert("L"), dtype=np.float32)

@@ -23,3 +23,11 @@ For a release: the last stable version, the version before the work, the new one
 5. `python3 benchmark/compare.py score <run>` counts AI judges and people in separate tables, and a brief once per pair, however many judges looked at it.
 
 **What counts as a win:** with four briefs nothing is proved. Say how often chance would do the same (`score` prints it), and publish every ad, also the ones that lost.
+
+## Pictures
+The same, for photographs alone. Briefs: [briefs-pictures.md](briefs-pictures.md).
+
+1. **One prompt per brief,** by fresh agents with the same model and the same task. Only the guide they read differs, or there is none.
+2. **One picture per prompt, the first one.** Same generator, same model, same format, nothing chosen, nothing repaired. When a download fails, the picture that was made is fetched, not a new one.
+3. **Judges** from two different models see the pictures of a brief side by side in random order, without a name, put them in order, give 1 to 10 and name the worst fault of each.
+4. The guide may be changed after the development set. After the held-out set it may not: a new version needs new briefs.

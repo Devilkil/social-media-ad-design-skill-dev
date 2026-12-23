@@ -382,6 +382,13 @@ class Guides(unittest.TestCase):
         files = [*(SKILL / "references").glob("*.md"), *(SKILL / "templates").glob("*.md"), SKILL / "SKILL.md"]
         self.assertLessEqual(sum(len(f.read_text(encoding="utf-8").split()) for f in files), 27875)
 
+    def test_the_picture_recipe_that_lost_stays_out(self):
+        """Run 7 of the benchmark: one smooth wall, one light, three quiet colours came behind prompts written without any guide."""
+        for f in [SKILL / "SKILL.md", *(SKILL / "references").glob("*.md"), *(SKILL / "templates").glob("*.md"), *(SKILL / "scripts").glob("*.py")]:
+            self.assertNotRegex(f.read_text(encoding="utf-8"), r"(?i)one smooth wall|three quiet colou?rs only|plain wall in (one|a) chosen", f.name)
+        self.assertIn("references/photo-direction.md", (SKILL / "templates/picture-and-build.md").read_text(encoding="utf-8"))
+        self.assertIn("large source behind", run("guide.py", "which light makes oil and glass glow").stdout)
+
 
 class Memory(unittest.TestCase):
     def test_a_general_rule_needs_several_clients_and_a_test(self):

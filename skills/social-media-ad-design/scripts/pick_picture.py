@@ -24,11 +24,12 @@ from _common import cli, expand  # noqa: E402
 from close_look import font  # noqa: E402
 
 KINDS = {".png", ".jpg", ".jpeg", ".webp"}
-QUESTIONS = """For each picture, before you choose: What do you see first, and is it the odd thing the idea needs? Does the small one still say it?
-Could it have been taken: one light, a shadow under everything that stands, the right size for a hand, folds and edges that react to
-what touches them? Is there anything nobody would have put there? Would the wall pass as paint, not as a texture?
-Name each one's worst fault in a few words. Then: choose the best if its worst fault is small; repair it if one thing is wrong
-("The same photograph. One thing is different: ..."); throw both away if the idea doesn't read small, and simplify the picture, not the wording."""
+QUESTIONS = """For each picture, before you choose: say in one sentence with a verb what happens in it. Would it still happen without the product?
+Does the small one say the brief's point? Does the product contradict its own promise (oil where the claim is crunch, cream still wet on the hand)?
+Could it have been taken: a shadow under everything that stands, the right size for a hand, what bears the weight, whose hands these are?
+Which prop could go? Then for the better one, as its critic: what exactly is wrong and where; why it weakens this ad; the one sentence that puts it right
+("The same photograph. One thing is different: ..."), saying what is there afterwards. Nothing a stranger would notice: leave it alone.
+Both weak: throw both away and change what happens, not the wording. After three rounds stop, and tell the client what you couldn't reach."""
 
 
 def room(calm: np.ndarray) -> tuple[float, str]:

@@ -76,21 +76,10 @@ Type zone (where copy will sit, kept clean in the image):
 - **Tech:** cool-neutral, edge light on the silhouette, real UI on screens.
 - **Lifestyle:** real moments, natural light, 35mm, the product used, not posed.
 
-## 7. The picture prompt
+## 7. The picture
+What happens in it, whom to cast, ground, light, camera, prompt and corrections: `photo-direction.md`. Our old recipe (one wall, one light, three quiet colours) lost to prompts written without any guide.
 
-Write it like the call sheet a photographer gets: about 150 words, whole sentences, in this order.
-
-1. **Kind and camera.** "Studio still-life photograph for a design magazine, medium-format camera, 80 mm lens, straight on at the height of the object." Or an editorial portrait, a documentary photograph.
-2. **Background as a decided colour.** One smooth wall, paper sweep or cloth; its material and a quiet, named colour that sets off the product: celadon lime plaster, lilac paper, bottle-green card. Nearly plain, from edge to edge, a little darker towards one side.
-3. **Subject.** Material, make, where it stands, its share of the height. In a conceptual picture one thing is wrong, missing or out of place, everything else is boringly right: say it as a plain fact with count, size and position, and let it fill a third of the frame.
-4. **One light.** From which side, hard or soft, the shadow it throws and where that falls, "its source far outside the picture". "Window light" paints a window into the picture.
-5. **Two real traces of use on the subject:** tarnish, a damp line, a crease. None on the wall. Our first recipe asked for three marks of wear in every scene and got peeling paint in every ad.
-6. **Empty area,** named: "everything above it is calm, bare plaster".
-7. "Three quiet colours only: … Natural grain, true-to-life contrast, dry matte surfaces."
-
-Say what is there, not what isn't: naming a thing can add it, and Photoshop's Generative Fill answers "no people" with bare texture. "Surreal", "cinematic", "8k", golden hour and haze give the look people call AI.
-
-**Tested in December 2026:** nine scenes written this way gave a usable picture at the first or second try. In twenty earlier tests, nine people crowding one socket in a big room vanished at 200 px; objects, gaps, crowds and poses came out right the first time; an idea that hangs on a thin shadow or a reflection falling exactly on somebody failed about every second time.
+**Fails about every second time:** an idea that hangs on a thin shadow, or on a reflection falling exactly on somebody; a face seen only as a reflection; many people round one small thing.
 
 **Then grade it.** `grade()` in the kit gives picture and page the same black and the same white; take a little saturation out, and put one fine grain over everything last.
 
@@ -108,9 +97,8 @@ When product fidelity matters, generate the *environment* with a matching camera
 1. **Real photos exist:** art-direct the crop, grade and placement; retouch only light, dust and colour. Where the picture is the proof (a photographer's work, a flat, a dish, a result), this or a shoot is the only honest route; a generated one may only show a scene that is plainly staged.
 2. **A shoot is possible:** write a one-page shoot brief: idea in one line, shot list per format, camera height and lens, light (§3), surface and props, wardrobe, what must be real, the three frames that matter most. Shoot every format's crop, not only the hero.
 3. **Generated**, with Google Flow, Firefly or whatever is connected (ask before anything that costs money):
-   - Prompt from §7; the commands, sizes and model are on the page after the idea check (`templates/picture-and-build.md`).
-   - **The loop:** ask for two pictures that differ in one real decision (distance, light, or what is wrong in them), not in luck. `check.py pick` puts them side by side; name the weakest thing in each in words. Then correct the better one instead of starting again: "The same photograph. Two things are different: …" with that picture as the reference kept page, light and every detail and changed only what was named. Two corrections without gain: simplify the picture, or change the idea.
-   - Every other format starts from the approved picture: pass it as the reference and change only the framing, or grow it. A reference passes its generator's logo on, so look for two. A 4:1 picture is exactly five 4:5 carousel slides; keep faces and the wrong thing off the cuts.
+   - Prompt from `photo-direction.md`; the commands, sizes and model are on the page after the idea check (`templates/picture-and-build.md`).
+   - Two pictures that differ in one real decision (what happens, distance, light), not in luck; `check.py pick` puts them side by side. Criticise, correct and recompose as in `photo-direction.md` §9. A reference passes its generator's logo on, so look for two.
    - `check.py photo … --fill corner` takes the generator's logo out (only the star itself, so a hand under it survives), `--fill x,y,w,h` a stray object, `--plain` small marks without AI. After `--grow`, look for things that weren't there, like a track that leads nowhere. Generative Fill needs an Adobe account and may use its credits.
    - Real product in the ad: composite it (§8). The picture stays AI-made after cleaning: write that in the delivery note (`ad-rules.md` §2). Keep the prompts in the job folder.
 4. **No photography** when the idea is type, a diagram or a drawing with a hand, not because photos are missing.

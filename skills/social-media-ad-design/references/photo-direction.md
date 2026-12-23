@@ -1,85 +1,71 @@
-# Photo direction: pictures that carry the idea
+# Photo direction: something happens, because of the product
 
-For an ad's main picture, generated or shot. Grade: `art-direction.md`. From about 210 ads and Google Flow tests, December 2026; one reviewer's judgement.
+For an ad's main picture, generated or shot. From two blind tests in December 2026. Sorted blind, 56 pictures by working photographers and 60 of ours were alike in distance, angle and light; but they had **built a situation** in 34%, we in 10%. Then twelve brands, three pictures each, four judges: pictures in which something happens beat well-lit demonstrations 9 to 2. They lost when the joke hid the product or the stage was full.
 
-**The rule under all of it:** one thing is wrong, everything else is boringly right. The picture sets a question, the line answers it.
+## 1. Strike the demonstration
+Write down the picture that simply shows the claim: the commuter asleep in his headphones, the heaped spoon. Everybody writes the same one. It is the stock photo of your brief. Keep its truth, change what happens.
 
-## 1. Fourteen structures
+## 2. Choose the verb
+A subject, a verb, an object; it can be told on the phone.
 
-* = seldom seen: more room, less proof. Fill the [slots], then add §2.
-
-| Structure | How it works; when to use it | Skeleton |
+| What happens | Seen in professional work | Strong for |
 |---|---|---|
-| Wrong shadow | The shadow is what the object leads to. Overused for children's futures and animals | [object] in [bare room]; one low hard light throws the shadow of [other thing] on the wall |
-| Swapped part | One part of a normal scene is made of something else. For a loss or a load | [person] at [ordinary task]; [one part] is made of [material], in the same light as the rest |
-| Calm in the wrong place | An ordinary act in an impossible place. For relief | [person] calmly [doing] in the middle of [hostile place]; nobody looks |
-| The minute everyone knows | The viewer's own awkward minute at its peak. For services, habits | [person] [mid-action] at [place, hour], unaware of the camera |
-| The body shows it | A mark, crease or line on skin is the proof. For care, health, sun | Very close on [body part]; [mark] with a clean edge; low side light, pores visible |
-| Small thing as a landscape | A surface becomes ground. For texture. Tiny workers are worn out | Macro of [surface] filling the frame; one [small figure] with its own cast shadow |
-| All the same, one not | The eye finds the exception alone. For choice, scarcity | [many] in [same pose], evenly spaced; only [one] is [different] |
-| Only this is lit | For night, power, attention | [place] at [dark hour]; the only light, from [source], falls on [subject] |
-| Through your eyes | The viewer's own hands or feet are in frame. For apps, travel | Seen from [position], own [hands/feet] at the lower edge; ahead, [thing] |
-| Seen in or through | Glass, a screen or a gap shows the other half. For before and after, hidden things | [plain surface] fills the frame; reflected in it, [the real event] |
-| The missing one* | A gap shaped like what left. For constant use, absence | [row or place]; where [thing] was, only its [clean outline] |
-| Marks of time* | For age, patience | [wall, step, handle] with [marks] added over years; [product or person] beside it |
-| The amount, for real* | For distance, savings | [ordinary thing] grown to [exact amount], filling [real place] |
-| Two truths, one frame* | A real wall or door edge divides two situations. For comparison | Straight-on view of [divider]; left, [A]; right, [B]; same light |
+| **Two worlds touch** | a black dress shoe on one foot, a neon trainer on the other | two lives, worth, a change |
+| **It bears a load** | a milk carton as the counterweight of a crane made of kitchen things | strength, balance, trust |
+| **It stands in for something** | butter cut and piled like a mountain | what it does for you |
+| **It is used wrongly, in earnest** | a tube of balm held between the teeth like a knife | desire, beauty, food |
+| **It breaks in** | giant running legs cross in front of one calm woman | speed, size, noise |
+| **It has gone on for too long** | the consequence, days or metres later | endurance, savings, waiting |
+| **We look from where nobody stands** | out of the washing machine at the man bending down | households, services, technology |
+| **The wrong people wear it** | ball gowns, football helmets, a school corridor | luxury, culture, attitude |
+| **Many, and one that doesn't obey** | thirty white cups from above, four coloured | choice, range, scarcity |
+| **Body or matter answers** | hair, cloth, water or skin shows what just touched it | force, touch, weather |
+| **Somebody has just left** | a table for twelve, the candles still smoking | absence, time |
 
-## 2. The prompt
+The examples are taken: use neither them nor their props.
 
-Written like the call sheet in `art-direction.md` §7 (camera, one plain wall in a chosen colour, subject, one light, two traces of use on the subject, empty area, three quiet colours). An idea picture needs four things on top:
+**The product is the reason.** Take it out in your mind: if the scene could still happen, the joke only stands beside it. The brief's proof (both feet flat on the road, no smear, a real beginner) is the clearest thing in the frame, covered by nothing. Our three worst: a rider being fed a snack while her sari hid the low seat; papers flying round a hand cream; a "beginner" who climbed like an expert.
 
-- **State the odd thing as a fact,** never as "surreal": exact count and position, what it touches, and **its size in the frame**. In tests it came out too small or too faint, so make it the brightest or darkest thing, with nothing in front.
-- **People are busy.** Age, clothes, posture, eyes off the camera.
-- **The light explains the odd thing:** one source, where it stands, why the thing is seen.
-- **Say what is there.** Naming what should stay out can add it: "plain unprinted sack", not "no logo".
+**Which feeling?** Funny is one of many. Joy, hunger, tenderness, pride, relief, awe, longing: the one the brief asks for, and the buyer should want to be in the picture or know it from home.
 
-If two tries lose the odd thing, simplify the picture, not the wording.
+## 3. Cast it, then clear the stage
+- Somebody the trade would not book: age, build, one habit. They have a job to do and an attitude to it. Nobody looks helpful.
+- No people? Then things behave like them: lean, queue, turn away.
+- **One event.** Strike every person, prop and detail that doesn't cause it, do it or suffer it. Two people at most, unless the crowd is the idea; three to five things. Judges called nearly every staged picture of ours "busy".
+- Say how many people and whose hands. A camera where a body would be grows a third hand.
+- It must be able to stand, hang or balance for real: what touches what, what bears the weight. Things in mid-air look pasted.
 
-## 3. Light and camera
+## 4. Ground, colour, calm
+Name the relation: *same colour, other material*; *opposites*; *quiet ground, one loud thing*; or *a real place whose lines compose the picture* (a court, a corridor, a staircase). A chilli oil may shout, a watch may not. One accent, used once, where the eye should end.
+**A quarter of the frame, in one piece, stays calm** for the words, and it belongs to the scene: sky, snow, water, asphalt, a table from above, fog, a shadow side, a big coat, the flank of a lorry. Left, right or below as well as above. The painted wall in the upper third is what everybody writes, and the generator cracks and stains walls however smooth you ask for them: use tiles, boards, curtain, paper, open air.
+What shows life is on people and things: a crease, a wet edge, a worn heel.
 
-| Choice | Good for |
+## 5. Light, by what it should do
+| It should | Set it like this |
 |---|---|
-| Flat overcast day | Making a strange thing believable |
-| One patch of hard sun, or one lamp at dusk | Pointing at the wrong thing; words go in the dark |
-| Candle | Night, power, closeness; ask for readable walls |
-| Direct flash | Caught in the act |
-| Camera from the side | Watching someone face a thing |
-| From high above | Comparison, crowd, one exception |
-| From inside a window or car | The owner's view |
+| give shape, be graphic | small hard source, high from one side; the shadow is a second shape, say where it falls |
+| make glass, oil, leaves glow | large source behind and to one side, the thing lit through |
+| show metal or lacquer | long soft strips reflected along its edges, dark between them |
+| show skin, cloth, wood | light grazing from the side; pores and weave stay |
+| catch somebody in the act | flash beside the lens, a hard thin shadow |
+| make a strange thing believable | overcast noon, no effect at all |
+| hold back | one lamp in the scene, the rest readable dark |
 
-**Failed in tests:** a face seen only as a reflection (looks like a video call); people inside a thin shadow (one wide patch worked).
+## 6. The camera is somebody
+Near and low with a wide lens: the thing is a giant. From above: a plan, a judge. A long lens from far away: a witness. At the height of a child, a dog, a drawer. Let the frame cut something: a whole object in the middle with air on every side is a catalogue. The main thing fills at least a third of the height.
 
-## 4. Looks made up? Write this instead
+## 7. Write it
+100 to 180 words, whole sentences: **what happens**, in one plain sentence · who and what exactly (count, age, material, what touches what) · the product, its place and size in the frame · where, ground and surface · light, its side and its shadow · camera, distance, what is cut off · the calm area · the few colours and where the accent sits.
+Say what is there, not what isn't: naming a thing can add it. Not "cinematic", "surreal", "8k", "premium", golden hour, haze.
 
-Beyond the reject list in `art-direction.md` §9:
+## 8. Before you send it
+Can you tell it in one sentence with a verb? Does it say the brief's point without the headline, and is the product the reason? What can still go? Would the rival have it? Over several jobs: another verb, ground, viewpoint, feeling and kind of person than last time.
 
-| Sign | Write |
-|---|---|
-| Several strange things at once | One; list the rest as ordinary |
-| Haze, sunbeams, golden glow | "Overcast noon through one window" |
-| Everything brand new | Two traces of use on the subject, "clothes washed many times"; the wall stays plain |
-| Everyone smiling, facing us | What each person is busy with |
-| Things floating, exploding | What each one rests on |
-| Postcard country (forts, turbans, spices) | One district, one building, one weekday hour |
+## 9. When it comes back
+Say in words what is wrong before you touch it: what, where, why it weakens the idea, what it should be ("the third hand at the lower left; it makes the climb look staged; take it out").
+- **A fault a stranger would notice** (a second tie, a third hand, a product that denies its promise): the picture as the reference, "The same photograph. One thing is different: …", never a copy of a copy. In our test this changed nothing else; smaller repairs were lost on half the judges. Skip them.
+- **The idea is lost, or doesn't read at phone size:** new picture, simpler. Not another wording.
+- **It looks made up:** several odd things at once, haze, everything brand new, everybody smiling at us, things without a shadow. Keep one, give the rest weight and wear.
+- **After three rounds it is still weak:** change the idea, use the brand's own photograph or type, and tell the client why. Never deliver the least bad one in silence.
 
-## 5. Room for text
-
-Put words on something already empty: wall, sky, road. Safe zones: `layout-intelligence.md` §6.
-
-| Format | Ask for |
-|---|---|
-| 4:5 | Upper or one side third bare; the wrong thing on or below the middle |
-| 9:16 | Words on bare wall in the upper middle, the idea under them, plain floor in the lower 35% |
-| 1.91:1 | Subject in one half, the same wall empty in the other |
-| 4:1 strip | Five 4:5 slides, 5400×1350. One long real thing (shelf, road, queue) crosses every cut |
-
-Cuts fall at 20, 40, 60 and 80%: keep faces, hands and the wrong thing off them. Slide 1 works alone; the answer sits in 4 or 5. Flow makes 4:1 directly; elsewhere, use Generative Expand.
-
-## 6. One scene, every format and light
-
-1. Approve one picture first, usually 4:5.
-2. Pass it as the reference: "Same room, person, objects and light. Only the framing changes: [new framing, empty area]." Or: "Only the light changes: …".
-3. Repeat the wrong thing with its count; it gets lost first.
-4. Always start from the approved picture.
-5. Compare count, light direction, clothes, wear. Remove differences, stray logos and the generator's corner mark with Generative Fill.
+**Every format from the approved picture:** "Same place, people, objects and light. Only the framing changes: …". Count what must not get lost. 9:16: words in the upper middle, the event below them, plain ground in the lower 35%. 1.91:1: the event in one half. A 4:1 strip is five 4:5 slides: one long real thing crosses the cuts at 20, 40, 60 and 80%, no face or hand on them.

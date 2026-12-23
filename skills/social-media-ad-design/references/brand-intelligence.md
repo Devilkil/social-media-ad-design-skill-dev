@@ -45,7 +45,7 @@ No codes yet? Take one from what it leaves behind in real life: a service's stic
 | Food | pack and splash | macro texture, a menu in type, the hand that cooks |
 
 ## 4. Learning, without learning nonsense
-Save what the client said in their words (`feedback --verdict reject --tags sender`), approvals, corrections made by hand, and numbers (`result`, `trend`). **One remark is one person on one day** and stays with that job. Said twice: ask whether it is their rule (`rule`). `brand_memory.py lessons` shows what several clients said; it becomes a rule for everybody only with 3 jobs of 2 clients **and** a blind comparison that proved it (`promote`; `--retire` takes it back). Never carry one client's taste, numbers or secrets into another's work.
+Save what the client said in their words (`feedback --verdict reject --tags sender --picture scene.png`: pictures taken and refused come back as one board before the next job), approvals, corrections made by hand, and numbers (`result`, `trend`). **One remark is one person on one day** and stays with that job. Said twice: ask whether it is their rule (`rule`). `brand_memory.py lessons` shows what several clients said; it becomes a rule for everybody only with 3 jobs of 2 clients **and** a blind comparison that proved it (`promote`; `--retire` takes it back). Never carry one client's taste, numbers or secrets into another's work.
 
 ## 5. Before delivery
 Cover the logo. A follower of the brand should still name it. If a rival's follower thinks it is theirs, it fails.
