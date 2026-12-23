@@ -54,9 +54,8 @@ What shows life is on people and things: a crease, a wet edge, a worn heel.
 ## 6. The camera is somebody
 Near and low with a wide lens: the thing is a giant. From above: a plan, a judge. A long lens from far away: a witness. At the height of a child, a dog, a drawer. Let the frame cut something: a whole object in the middle with air on every side is a catalogue. The main thing fills at least a third of the height.
 
-## 7. Write it
-100 to 180 words, whole sentences: **what happens**, in one plain sentence · who and what exactly (count, age, material, what touches what) · the product, its place and size in the frame · where, ground and surface · light, its side and its shadow · camera, distance, what is cut off · the calm area · the few colours and where the accent sits.
-Say what is there, not what isn't: naming a thing can add it. Not "cinematic", "surreal", "8k", "premium", golden hour, haze.
+## 7. Write it as the form
+`scripts/picture_prompt.py new <job>/prompts/<name>.sql` writes a clause per decision, from CONCEPT to OUTPUT, and what earlier pictures taught; `check` finds gaps, contradictions and repeats; `log` keeps wins and failures. The form is a checklist, not a style: 100 to 300 words of things one can see. Not "cinematic", "8k", "premium", golden hour, haze. RESTRICTIONS stays short: naming a thing can add it.
 
 ## 8. Before you send it
 Can you tell it in one sentence with a verb? Does it say the brief's point without the headline, and is the product the reason? What can still go? Would the rival have it? Over several jobs: another verb, ground, viewpoint, feeling and kind of person than last time.

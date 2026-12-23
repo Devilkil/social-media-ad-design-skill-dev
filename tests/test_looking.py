@@ -187,6 +187,46 @@ class Pictures(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"the newest there is c\.png"):
             pick_picture.arrivals(came, 1, seen=time.time(), wait=0)
 
+    def test_a_picture_prompt_is_checked_before_it_costs_anything(self):
+        """Every picture is ordered on one form: gaps, contradictions and repeats are named, and what became of it is remembered."""
+        d = T / "lk-prompts"
+        shutil.rmtree(d, ignore_errors=True)
+        out = run("picture_prompt.py", "new", d / "coat.sql", "--about", "raincoat").stdout
+        self.assertRegex(out, r"(?m)^- (kept|rejected|refined): \w")  # the skill's own experiments come with the empty form
+        self.assertIn("still the form's own hint: CONCEPT", run("picture_prompt.py", "check", d / "coat.sql").stdout)
+        full = """CREATE IMAGE
+CONCEPT:
+    Wind fills a coat cut from old sailcloth, and the cyclist inside it is pulled along the quay, laughing.
+SUBJECT:
+    One woman of about fifty on a black city bike, wet grey hair, both hands on the bars. The coat, cream canvas with one red patch on the sleeve, fills a third of the frame and stands out behind her like a sail.
+ART_DIRECTION: Reportage by somebody who waited an hour for the gust; nothing arranged.
+COMPOSITION:
+    She enters from the left, the rear wheel is cut off. The upper right quarter is plain cloud for the words.
+CAMERA: %s, everything sharp from the bars to the houses.
+LIGHTING: Overcast noon, no shadow but a dark strip under the bike.
+COLOUR_PALETTE: Cream canvas, wet black stone, grey sky; the red patch is the only accent.
+TEXTURE: Creased canvas with old stitch holes, rust on the chain guard, wet stone.
+ENVIRONMENT: A stone quay in Bergen, the harbour water ten metres behind her.
+REFERENCE_INTERPRETATION: No picture attached. From documentary sailing pictures: the horizon tilted a little.
+RESTRICTIONS: No text, no logos, %s.
+OUTPUT: Aspect ratio 4:5, 2K resolution;
+"""
+        f = d / "bergen.sql"
+        f.write_text(full % ("35 mm lens at knee height", "no other people"), encoding="utf-8")
+        out = run("picture_prompt.py", "check", f).stdout
+        self.assertRegex(out, r"OK +bergen\.sql: .*from below, wide lens, overcast.*aspect_ratio 4:5, resolution 2k")
+        self.assertNotIn("think", out)
+        run("picture_prompt.py", "log", f, "--verdict", "kept", "--lesson", "the gust did the work of ten props")
+        self.assertIn("gust did the work", run("picture_prompt.py", "learned", "bergen").stdout)
+        g = d / "again.sql"
+        g.write_text(full % ("35 mm lens at knee height", "no other people"), encoding="utf-8")
+        self.assertIn("like your 'bergen'", run("picture_prompt.py", "check", g).stdout)
+        g.write_text(full % ("shallow depth of field, eye level, seen from above", "no people"), encoding="utf-8")
+        out = run("picture_prompt.py", "check", g).stdout
+        self.assertIn("eye level and another height", out)
+        self.assertIn("shallow and deep focus", out)
+        self.assertIn("RESTRICTIONS forbids people", out)
+
     def test_a_hurried_maker_is_led_back(self):
         """In a blind test one gave the trade as "see brief" and kept five lines of the page; three of twelve used the renderer and never saw a check."""
         job = T / "lk-hurry"
