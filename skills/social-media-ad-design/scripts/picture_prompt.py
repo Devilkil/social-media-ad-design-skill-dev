@@ -55,7 +55,7 @@ HOLLOW = r"\b(8k|masterpiece|stunning|breathtaking|award.winning|ultra.?realisti
 CLASH = [("CAMERA", r"eye.?level", r"overhead|from above|low angle|from below", "eye level and another height"),
          ("CAMERA", r"shallow depth|f/?1\.|wide open", r"everything (is )?sharp|deep focus|f/?(11|16|22)", "shallow and deep focus"),
          ("LIGHTING", r"overcast|diffuse|shadowless", r"hard (sun|shadow|light)|direct sun", "soft and hard light")]
-PEOPLE = r"\b(woman|man|girl|boy|child|people|person|model|hands?|couple|swimmer|worker|tailor)\b"
+PEOPLE = r"\b(wom[ae]n|m[ae]n|girls?|boys?|child(ren)?|people|person|fashion model|couple|swimmers?|workers?)\b(?!['’])"  # a man's jacket has nobody in it
 RATIOS = ("1:1", "3:2", "2:3", "4:3", "3:4", "4:5", "5:4", "9:16", "16:9", "21:9", "4:1", "1:4", "8:1", "1:8")
 
 

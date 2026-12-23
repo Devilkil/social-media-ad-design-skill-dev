@@ -226,6 +226,9 @@ OUTPUT: Aspect ratio 4:5, 2K resolution;
         self.assertIn("eye level and another height", out)
         self.assertIn("shallow and deep focus", out)
         self.assertIn("RESTRICTIONS forbids people", out)
+        still = re.sub(r"(?s)SUBJECT:.*?ART_DIR", "SUBJECT: A man's jacket, folded by hand, on one pan of a scale; four lemons on the other.\nART_DIR", full)
+        g.write_text(still % ("50 mm lens", "no people"), encoding="utf-8")
+        self.assertNotIn("forbids people", run("picture_prompt.py", "check", g).stdout)
 
     def test_a_hurried_maker_is_led_back(self):
         """In a blind test one gave the trade as "see brief" and kept five lines of the page; three of twelve used the renderer and never saw a check."""
