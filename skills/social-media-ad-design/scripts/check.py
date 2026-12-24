@@ -12,9 +12,10 @@
   py check.py review   <job> --by cd=8,ad=7,audience=9 [--blocker "claim needs proof"]
   py check.py gate     <job> --tools <calls made so far>
 
-start makes the folders, sets the budget and prints one page to read before any idea is written: what is worn and what is
-rare in the trade, ads that exist, its ad rules, your last looks, and where ideas come from. A revision or a new format of an
-approved ad needs no ideas: check.py budget <job> --depth fast --revision is enough.
+start makes the folders, sets the budget and prints one page: the trade's ad rules, the brand's memory, what judges said about
+finished ads, and the tools to build with. The idea is the designer's own. At professional and advanced depth, or with --study,
+it prints what is worn in the trade and which ads exist, and the ideas are checked before the page on building comes. A revision
+or a new format of an approved ad needs no ideas: check.py budget <job> --depth fast --revision is enough.
 
 design renders every HTML file (skipping files unchanged since their last render), validates each PNG, runs the
 copy, styling and image slop checks, compares numbers and offers with research/brief.md and the product with the client's own
@@ -26,8 +27,8 @@ Every stage writes a receipt to <job>/checks.json, tied to the content of the fi
 never checked; when exports/ holds a picture that isn't one of the checked designs (a copy in another size or file type
 is fine); when the ad makes a claim the brief doesn't; or when no usage was logged. A job over its budget gets a note to
 pass on, and usage the agent couldn't measure is reported as UNMEASURED, never as zero. Mandatory at every depth: budget,
-concepts, design, read.
-Professional and Advanced also need review (creative-review.md §3 says by whom). To drop a design, delete its HTML file.
+design, read.
+Professional and Advanced also need concepts and review (creative-review.md §3 says by whom). To drop a design, delete its HTML file.
 """
 from __future__ import annotations
 
@@ -51,6 +52,7 @@ DEPTH_BUDGET = {"fast": {"tools": 30}, "professional": {"tools": 45}, "advanced"
 
 REVIEWERS = {"cd": "creative director", "ad": "art director", "type": "typographer", "photo": "photographer", "copy": "copy chief", "strategy": "strategist",
              "audience": "audience reader", "culture": "culture and risk", "brand": "brand guardian"}
+STUDY = ("professional", "advanced")  # up to 1.12 every job was told what to avoid before its first idea; ads made without that beat ours in three blind tests
 CRAFT = "ad|type|photo"  # whichever the ad depends on
 NEEDS = {"professional": ["cd", CRAFT, "audience"], "advanced": ["cd", CRAFT, "copy|strategy", "audience", "culture", "brand"]}
 
@@ -108,7 +110,7 @@ def cmd_concepts(a):
     nameless, alike = [str(i) for i, w in enumerate(ways, 1) if w in (None, "?")], len(ways) > 1 and len(set(ways)) == 1
     untold = [str(i) for i, s in enumerate(said, 1) if len(s.split()) < 8] if file else []
     ready = not plain and not nameless and not alike and not untold and not {"WORN", "UNCHECKED"} & {r["verdict"] for r in res}
-    shown = receipts(job).get("concepts", {}).get("page", False)
+    shown = receipts(job).get("concepts", {}).get("page", False) or began.get("page", False)
     for i, r in enumerate(res, 1):
         near = r["nearest"][0] if r["nearest"] else None
         extra = f"  nearest {near['score']}: {near['note'][:110]}" if r["verdict"] != "FRESH" and near and near["score"] > .3 else ""
@@ -149,6 +151,12 @@ def cmd_concepts(a):
         print("\n" + once(ways, job))
 
 
+def studied(job: Path | None) -> bool:
+    """Does this job look at what exists before it has ideas?"""
+    r = receipts(job) if job else {}
+    return bool(r.get("start", {}).get("study", r.get("budget", {}).get("depth") in (None, "", *STUDY)))
+
+
 def once(ways, job: Path) -> str:
     """The page in full for the first job, and for others made in the same hours only what is different: three jobs in a row printed 36 KB."""
     page, own = picture_and_build(ways, job), job / "concepts" / "layout-and-build.md"
@@ -162,7 +170,7 @@ def once(ways, job: Path) -> str:
     if last.get("job") != job.resolve().as_posix() and time.time() - last.get("time", 0) < 3 * 3600 and Path(last.get("page", "")).is_file():
         before = set(Path(last["page"]).read_text(encoding="utf-8").splitlines())
         new = [x for x in page.splitlines() if x.strip() and (x not in before or x.startswith("LOOK FIRST"))]
-        return (f"Next: approach, picture, layout, build, by the same page as for {Path(last['job']).name}. Only this is different here:\n" + "\n".join(new)
+        return (f"The same page as for {Path(last['job']).name}: read it there. Only this is different here:\n" + "\n".join(new)
                 + f"\nThat page isn't in front of you? Read {own.as_posix()} now.")
     USER_DIR.mkdir(parents=True, exist_ok=True)
     seen.write_text(json.dumps({"job": job.resolve().as_posix(), "time": time.time(), "page": own.resolve().as_posix()}), encoding="utf-8")
@@ -176,6 +184,10 @@ def picture_and_build(ways=(), job: Path | None = None) -> str:
     import pin_search
     skill = Path(__file__).resolve().parent.parent
     t = (skill / "templates" / "picture-and-build.md").read_text(encoding="utf-8").strip()
+    study = studied(job)
+    if not study:  # one page, and the idea comes with it
+        t = (skill / "templates" / "idea-sheet.md").read_text(encoding="utf-8").strip() + "\n\n" + t
+    t = re.sub(r"\[study\]\n(.*?)\[end\]\n?", lambda m: m[1] if study else "", t, flags=re.S)
     about = dict(re.findall(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", (skill / "references" / "design-approaches.md").read_text(encoding="utf-8"), flags=re.M | re.S))
     said = [f"{w.upper()}\n{about[w].strip()}" for w in dict.fromkeys(ways) if w in about]
     t = t.replace("<APPROACHES>", "\n".join(said) if said else "Keep the approach the ad has (all ten: references/design-approaches.md).")
@@ -662,7 +674,7 @@ def cmd_design(a):
         print(f"Look at {board(looks, job / 'look.png').as_posix()} (all {len(looks)} at once), then at the -close.png of each: its letters, edges and joins at full size.")
     else:
         print(f"Look at {(sheets[0] if sheets[0].is_file() else looks[0]).as_posix()}: the whole, as small as on a phone, and its letters, edges and joins at full size. No other crop is needed.")
-    print("Cover the headline: does the picture say why it is there? If not, the tie is missing. Then run the two-second test on the -200 thumbnails.")
+    print("Cover the headline: does the picture say why it is there? If not, change one of the two. Then run the two-second test on the -200 thumbnails.")
     sys.exit(1 if bad else 0)
 
 
@@ -772,18 +784,25 @@ def cmd_start(a):
         else:
             print(f"No memory of {a.brand} yet. Once the user approves the ad, save what can never change: brand_memory.py init \"{a.brand}\" "
                   "--colours \"#b01f1b red\" --fonts \"...\" --voice \"...\" --avoid \"...\" --logo path --position \"...\" --photos \"...\" --free \"what may change\"")
-    print(concept_check.sheet(a.category, a.like or "", bool(offer_in(brief_of(job)))))
+    study = a.study or a.depth in STUDY
+    offer = bool(offer_in(brief_of(job)))
+    print(concept_check.sheet(a.category, a.like or "", offer, brief_of(job)) if study else "\n".join(concept_check.rules_said(a.category, offer, brief_of(job))))
     log = USER_DIR / "job-log.md"
     past = [x.split("|")[-1].strip() for x in log.read_text(encoding="utf-8", errors="replace").replace("\0", "").splitlines() if x.count("|") >= 2][-5:] if log.exists() else []
     if past:
-        print("Your last jobs, so use another medium and viewpoint: " + " / ".join(textwrap.shorten(x, 80, placeholder="…") for x in past))
-    if used := [w for r in recent(job) for w in r.get("approach", "").split(", ") if w]:
+        print("Your last jobs, so that this one looks like none of them: " + " / ".join(textwrap.shorten(x, 80, placeholder="…") for x in past))
+    if study and (used := [w for r in recent(job) for w in r.get("approach", "").split(", ") if w]):
         print(f"Approaches of your last jobs: {', '.join(used)}. Not used lately: {', '.join(x for x in concept_check.APPROACHES if x not in used)}.")
     if ps := photoshop_here():
         print("Photoshop is open here: build the ad there, in layers (references/editable-output.md §1), unless the user wants HTML." if ps == "open" else
               "Photoshop is on this computer but closed: ask the user to open it if they want the ad in layers, otherwise build in HTML.")
-    print((Path(__file__).resolve().parent.parent / "templates" / "idea-sheet.md").read_text(encoding="utf-8").strip().replace("<job>", job.as_posix()))
-    save(job, "start", {"category": a.category, "like": a.like or "", "began": receipts(job).get("start", {}).get("began") or time.time()})
+    began = receipts(job).get("start", {}).get("began") or time.time()
+    save(job, "start", {"category": a.category, "like": a.like or "", "study": study, "page": not study, "began": began})
+    if study:
+        t = (Path(__file__).resolve().parent.parent / "templates" / "idea-sheet.md").read_text(encoding="utf-8")
+        print(re.sub(r"\[study\]\n(.*?)\[end\]\n?", r"\1", t, flags=re.S).strip().replace("<job>", job.as_posix()))
+    else:
+        print("\n" + once([], job).replace("<job>", job.as_posix()))
 
 
 def usage(job: Path):
@@ -824,12 +843,16 @@ def cmd_gate(a):
     if not c and r.get("budget", {}).get("revision"):
         notes.append("the idea wasn't checked: this job revises an ad that existed before")
     elif not c:
-        problems.append("concept check not run (check.py concepts)")
+        if studied(job):
+            problems.append("concept check not run (check.py concepts)")
     else:
         if "UNCHECKED" in c["verdicts"]:
             problems.append("a concept couldn't be compared: write it as one plain English sentence and check again")
-        if "WORN" in c["verdicts"] and not a.accept_worn:
-            problems.append("a WORN concept is still in the set")
+        from concept_check import chosen
+        f = job / c["file"] if c.get("file") else None
+        taken = chosen(f, len(c["verdicts"])) if f and f.is_file() else []  # a worn idea that nobody builds stops nothing
+        if "WORN" in ([c["verdicts"][i] for i in taken] or c["verdicts"]) and not a.accept_worn:
+            (problems if studied(job) else notes).append("a WORN concept was built" if taken else "a WORN concept is still in the set: replace it, or write \"Chosen: 2\" if you built another one")
         if c.get("file") and (job / c["file"]).is_file():
             from concept_check import parse_file
             if [x for x in parse_file(job / c["file"]) if len(x.strip()) >= 8] != c["texts"]:
@@ -939,7 +962,7 @@ def cmd_gate(a):
     for p in problems:
         print(f"   missing/failed: {p}")
     if late := undrawn(job):
-        notes.append(f"changed since it was last drawn: {', '.join(f.name for f in late[:4])}. If the change belongs in the ad, run check.py design again")
+        notes.append(f"changed since it was last drawn (the script, or a picture it uses): {', '.join(f.name for f in late[:4])}. If the change belongs in the ad, run check.py design again")
     for n in notes:
         print(f"   note: {n}")
     sys.exit(1 if problems else 0)
@@ -964,7 +987,7 @@ def main():
     v = s.add_parser("review"); v.add_argument("job"); v.add_argument("--by", required=True, help="cd=8,ad=7,audience=9"); v.add_argument("--blocker")
     b = s.add_parser("budget"); b.add_argument("job"); b.add_argument("--depth", choices=list(DEPTH_BUDGET)); b.add_argument("--tools", type=int); b.add_argument("--tokens", type=int)
     b.add_argument("--revision", action="store_true", help="a new version or format of an ad that exists: no idea check")
-    t = s.add_parser("start"); t.add_argument("job"); t.add_argument("--depth", choices=list(DEPTH_BUDGET)); t.add_argument("--category", required=True, help="the trade: coffee, real estate, term insurance")
+    t = s.add_parser("start"); t.add_argument("job"); t.add_argument("--depth", choices=list(DEPTH_BUDGET)); t.add_argument("--study", action="store_true", help="look at what is worn and what exists before the first idea (always at professional and advanced)"); t.add_argument("--category", required=True, help="the trade: coffee, real estate, term insurance")
     t.add_argument("--like", help="the human situation in one sentence"); t.add_argument("--brand", help="a returning client"); t.add_argument("--tools", type=int); t.add_argument("--tokens", type=int)
     g = s.add_parser("gate"); g.add_argument("job"); g.add_argument("--tools", type=int, help="tool calls made in this job so far"); g.add_argument("--accept-unmeasured", action="store_true"); g.add_argument("--accept-worn", action="store_true", help="keep a WORN idea on purpose; say why to the user")
     a = ap.parse_args()

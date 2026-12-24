@@ -13,7 +13,6 @@ Composition is argument. Choose the layout that makes the idea land; never the o
 - **Optical vs. mathematical centre.** Optical centre sits ~3–5% above geometric; heavy elements need more space beneath.
 - **Edges are active.** Cropping at the frame edge creates tension and implies a world beyond. Margins of 0 (full-bleed) or generous (≥6% of width) — the middle (2–3%) looks accidental.
 - **Reading path:** focal point, message, brand; never end on legal copy.
-- **Tension.** Unbalanced, oversized, close, interrupted, or so exact that it hums. Calm that nobody made is invisible.
 
 ## 3. The idea whole, then contact and one light
 Eight ads rebuilt with walls, haze, bevels, reflections and a thinner idea lost 7 of 8 blind comparisons. With idea and big letters back and only honest shadows added, they won 7 of 8. So:
@@ -32,9 +31,9 @@ Nothing sits where it sat last time. In 1,077 strong ads the line was smaller th
 - **Logo, by its role.** On the thing itself (bottle, shoe, sail), following its slope and weave; split where the picture is split; the last word of the reading path; a seal on the frame. About 16% wide, sharing an edge with something.
 - **Request:** a plain button in the block with name and price, saying what happens ("Book a test ride"). As the last row of a timetable, or on a price tag, only where that thing is really there: buttons drawn as batteries and labels weren't recognised by blind judges.
 - **Type** follows what it lies on. The word with the point is never cropped; if somebody stands before it, its tops stay free.
-- **Text in two places:** headline, and one block. Ads with text in four to seven places lost to calmer ones.
-- **One tie** between line and picture, standing on what it is about: a day above each head, the price in pen on the sheet, half the line under water. In 6 pairs of 24 December 2026, mostly with the same photograph, the ad whose picture was explained that way won 5.
-- **Icons, numbers, marks, tables** only for facts that decide, two to four (`knowledge-base/graphic-elements.md`).
+- **Few places for text:** headline, one block, one graphic thing. Text in four to seven places lost, and so did small captions pushed into gaps.
+- **A fact on the thing it is about,** large enough for a phone: a day above each head, a price on the battery. Where line and picture already explain each other, leave the picture alone.
+- **Icons, numbers, marks, tables** for facts that decide, two to four (`knowledge-base/graphic-elements.md`).
 - **Space** in one large piece. Outer margin 5 to 11%.
 
 For several ads, `campaign_check.py exports/*.layout.json --varied` names what repeats.
@@ -44,12 +43,10 @@ When, how, and what goes wrong.
 
 | Layout | For | Mind |
 |---|---|---|
-| Swiss grid: flush left, rules, numbers | clarity, authority | cold without one human piece |
+| Swiss grid | clarity, authority | cold without one human piece |
 | Asymmetric: heavy mass against small dense type | energy with order | counterweight too weak |
 | Oversized word or number | the message is the hero | a poster without a brand |
 | Copy as image | a truly sharp line | needs great copy |
-| Modular grid, one module breaks it | range, menus | catalogue |
-| Broken grid | editorial energy | no grid was there to break |
 | Cinematic: a moment, title-card type | emotion, launches | the brand gets lost |
 | Product hero: exact angle, decided set | a beautiful new product | packshot boredom |
 | Extreme close-up | material, food, beauty | unrecognisable |
@@ -57,10 +54,7 @@ When, how, and what goes wrong.
 | Layers: type between ground and subject | depth | mud |
 | Full-bleed photograph | a strong picture | overlays to save a weak one |
 | Negative space, 60 to 85% | luxury, quiet | empty without precision |
-| Diagonal from the subject itself | speed, pour, slope | decoration |
 | Forced perspective | scale as joke or claim | must convince as a photo |
-| Magazine cover | fashion, people | parody |
-| Brutalist | streetwear, culture | careless |
 | Collage under one rule | youth, music | chaos |
 | Photo meets drawing | plan and reality | a gimmick without meaning |
 | Type in the scene, product through type | cars, events, food, launches | wrong light, kitsch |
@@ -72,11 +66,6 @@ When, how, and what goes wrong.
 
 All dimensions in px at 1080 width.
 - **Margins:** 64 (6%) standard; 88–108 luxury/editorial; 0 for full-bleed.
-- **Columns:** 6 or 12 columns, 24px gutters for structured layouts; 4 columns for type-led.
-- **Baseline:** 8px baseline grid; set leading to multiples of 8.
-- **1080×1350 (4:5):** the feed workhorse — 25% more height than square.
-- **1080×1920 (9:16):** design inside the safe zone (see §8).
-- **1920×1080 (16:9):** YouTube, LinkedIn, X, display. Reads sideways.
 - **Other platforms** (any size works: put it in the file name, `…-1000x1500.html`): Pinterest 1000×1500, taller gets cut off in the feed; LinkedIn 1200×1200 or 1200×628, and 4:5 only on phones (both read on the platforms' own pages, 22 December 2026). X 1200×1200 or 1200×628 (its older help page; the current one couldn't be read, so check it).
 - **A phone shows every ad about 390 points wide, whatever its pixels.** 24px type on a 1080-wide ad is 43px on a 1920-wide one. Scale margins and type with the width.
 

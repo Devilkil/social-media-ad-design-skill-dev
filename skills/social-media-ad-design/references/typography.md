@@ -21,7 +21,7 @@ Type is a visual element with a voice. Choose it like casting an actor.
 
 ## 2. Pairing rules
 
-- Start with **one family**, weight and size for contrast (18 of 23 strong ads had no more); a second for a second voice. More only when the mixture is the idea.
+- **A face that speaks, and a quiet one** for the facts. 18 of 23 strong ads managed with one family; but when five of our own six headlines stood in one heavy wide sans each, they looked like one ad and lost to a fat italic, a narrow poster face and a pen.
 - Pair by contrast of structure, harmony of proportion: serif display + grotesk text; condensed headline + regular-width body.
 - Two similar grotesks look like a mistake.
 - Mono works as a third "voice" for specs/numbers only.

@@ -63,15 +63,27 @@ def fits(phrase: str, icons: dict, n: int = 3) -> list[tuple[str, float]]:
     return [x for x in best if x[1] >= .55 * best[0][1]][:n]
 
 
+FACT = re.compile(r"\d[\d.,:]*|\b(?:two|three|four|five|six|seven|eight|nine|ten|twelve|free|(?:level|class|grade) (?-i:[A-Z]))\b", re.I)
+
+
 def of_brief(text: str, most: int = 6) -> list[tuple[str, list[str]]]:
-    """The facts in a brief an icon could carry: a number or a unit in them, and a drawing that says it. Not the format, the budget or the phone number."""
+    """The facts in a brief an icon could carry: a number, a level or something free in them, and a drawing that says it. Each fact once,
+    in its shortest wording. Not the format, the budget or the phone number."""
     icons, out = drawings()["icons"], []
     for p in phrases(text):
-        if not re.search(r"\d", p) or len(p.split()) > 12 or re.search(r"\d{3,4}\s?[x×]\s?\d{3,4}|https?:|@|\+\d{2}|\d{7}|\b(?:instagram|feed|story|format|post|ad|audience|aged?|slides?)\b", p, re.I):
+        p = re.sub(r"^(?:the|a|an|our) ", "", p)
+        said = {x.lower() for x in FACT.findall(p)}
+        if not said or len(p.split()) > 12 or re.search(r"\d{3,4}\s?[x×]\s?\d{3,4}|https?:|@|\+\d{2}|\d{7}|\b(?:instagram|feed|story|format|post|ad|audience|aged?|slides?)\b", p, re.I):
             continue
-        if (f := fits(p, icons, 2)) and f[0][1] > .4 and p.lower() not in {x.lower() for x, _ in out}:
-            out.append((p, [k for k, _ in f]))
-    return out[:most]
+        f = [x for x in fits(p, icons, 2) if x[1] > .4]
+        same = next((o for o in out if o[2] & said), None)
+        if same and (not f or len(p) >= len(same[0])):
+            continue
+        if f and same:
+            out[out.index(same)] = (p, [k for k, _ in f], said)
+        elif f:
+            out.append((p, [k for k, _ in f], said))
+    return [(p, k) for p, k, _ in out][:most]
 
 
 def svg(name: str, d: dict, size: int, pen: float, colour: str) -> str:

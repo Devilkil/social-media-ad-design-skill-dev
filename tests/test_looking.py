@@ -426,7 +426,7 @@ class Guides(unittest.TestCase):
     def test_the_guides_stay_short(self):
         """More text is not a better designer: 1.5 replaced guides instead of adding to them."""
         files = [*(SKILL / "references").glob("*.md"), *(SKILL / "templates").glob("*.md"), SKILL / "SKILL.md"]
-        self.assertLessEqual(sum(len(f.read_text(encoding="utf-8").split()) for f in files), 27875)
+        self.assertLessEqual(sum(len(f.read_text(encoding="utf-8").split()) for f in files), 27240)
 
     def test_the_picture_recipe_that_lost_stays_out(self):
         """Run 7 of the benchmark: one smooth wall, one light, three quiet colours came behind prompts written without any guide."""

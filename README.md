@@ -55,7 +55,7 @@ More in the [usage guide](docs/usage.md).
 
 ## Examples
 
-A picture with a line on it is only one way to make a post. The skill knows ten, picks one for each idea and remembers which ones your last posts used. All ten were built in Photoshop with live text; the brands, prices and dates are invented. The photographs are AI-made (Google Flow) and have to be declared as such when posted; the typography-led, experimental and design system posts contain none.
+A picture with a line on it is only one way to make a post. The skill knows ten and remembers which ones your last posts used. All ten were built in Photoshop with live text; the brands, prices and dates are invented. The photographs are AI-made (Google Flow) and have to be declared as such when posted; the typography-led, experimental and design system posts contain none.
 
 <table>
 <tr>
@@ -88,25 +88,37 @@ Does it work for somebody who didn't build it? A new session got the skill and o
 
 ## Does it help?
 
-On twelve briefs nobody had worked with, the same model made each ad once with the skill and once without. Four AI judges ranked the ads without knowing which was which. With the skill the ad was better on nine briefs, level on three and worse on none, for about 8% more tokens and 30 seconds more. Versions 1.3.0 and 1.4.0 were no better than no skill at all.
+**With the look of an ad: not yet proven.** It lost three times on 24 December 2026; the lean version since then came close to even. We make each ad twice with the same model, from the same brief and photographs, once with the skill and once without. Judges see the pairs without knowing which is which. The judges are models.
 
-<p align="center"><img src="assets/without-and-with.jpg" alt="Twelve briefs, each made once without the skill (left) and once with it (right), with the judges' votes" width="100%"></p>
+| Version | Briefs won with the skill | Votes with : without |
+|---|---|---|
+| 1.3.0 and 1.4.0 | no better than no skill | |
+| 1.5 | 9 of 12, 3 level | |
+| 1.10.0 | 2 of 6 | 4 : 14 |
+| 1.11.0 | 1 of 6 | 7 : 11 |
+| 1.12.0 | 1 of 3 | 3 : 6 |
+| 1.13.0 | 2 of 4 | 5 : 7 |
 
-Left without the skill, right with it, and how many judges preferred each. The judges are models, and no people have voted yet. [All results, losses included](benchmark/results.md)
+The skill had told the designer what to avoid before the first idea, and the ideas got weaker. Since 1.13.0 the idea is the designer's own, and the skill brings the tools and the checks. Both sides now make ads the judges call close; the ads without the skill are still a little ahead in the idea (8.2 : 7.8) and in craft (7.5 : 7.2). What the skill surely adds is the checking: prices, claims, the button, contrast, safe zones, every format.
+
+![Four briefs, each made with the lean version 1.13.0 and without any skill: chilli crisp 0 to 3 votes, physiotherapy 0 to 3, watch repair 3 to 0, work gloves 2 to 1](assets/with-and-without-1.13.jpg)
+
+The brands are invented and the photographs were made with AI.
+
+[All results, losses included](benchmark/results.md)
 
 ## What it does
 
-- **Reads before it thinks.** One page lists the worn-out ideas in your trade, ads that already exist there and, for some trades, its ad rules.
-- **Starts from an idea.** It names a human truth, then writes directions from 29 idea engines.
-- **Checks ideas, not just pictures.** It warns when a concept is already common, and shows the studied ads that may have the same idea in other words, another picture or another language.
-- **Chooses how a post is made.** Typography, magazine page, concept, minimal, story, experiment, mixed media, treatment, product photograph or system: a different one per idea, and not the one you used last.
+- **Leaves the idea to the designer.** For one ad it prints one page: ad rules, the client's memory, what judges said about finished ads, and how to build.
+- **Studies first on bigger jobs.** For a campaign it lists the worn-out ideas in your trade and ads that already exist there, and warns when a concept is already common, also in other words, another picture or another language.
+- **Knows ten ways to make a post.** Typography, magazine page, concept, minimal, story, experiment, mixed media, treatment, product photograph or system.
 - **Flags generic work.** It catches some stock copy and template styling. It misses many new stock lines.
 - **Fits the brand's style.** Eighteen visual languages, from Swiss, editorial and quiet Japanese to neo-brutalist, modern Indian and loud retail. None of them is the default.
 - **Protects your product.** Give it your own product photo: it compares the ad with it and stops when the pack was stretched, recoloured, covered or redrawn.
 - **Turns hard facts into graphics.** 221 line icons, hand-drawn circles, arrows and price tags, thin lines from a part to its label, rows of facts: as live vectors in Photoshop or SVG, chosen by what a fact says. No fact, no icon.
 - **Tries the headline first.** Several lines, each in another typeface, on your real photograph before anything is built.
 - **Designs properly.** Guides for layout, type (including Hindi and other Indian scripts), light, colour and art direction.
-- **Finds usable fonts.** It lists the installed typefaces that have every letter your ad needs, such as ₹ or Hindi.
+- **Finds usable fonts.** It draws your own words in 48 installed typefaces, as different from each other as possible, and only in those that have every letter you need, such as ₹ or Hindi.
 - **Uses photographs in which something happens.** Yours first. Otherwise it decides what happens because of your product, writes the prompts for a picture generator you connect, criticises what comes back, takes the generator's logo out in Photoshop and makes the other formats. Words can stand on a road or a wall in the picture, in its perspective, and stay live text.
 - **Builds in Photoshop or HTML.** With Photoshop open on a Windows computer it draws a PSD with live text, vector shapes and named layers, and runs the same checks on it. Otherwise it builds in HTML. From an HTML ad, one script builds every format in Figma: live text, colour variables, text styles, the sign-off as a component.
 - **Makes carousels.** One wide design is cut into the slides, so a picture can run across the swipe.
@@ -125,9 +137,9 @@ Left without the skill, right with it, and how many judges preferred each. The j
 ## How it works
 
 1. **Brief:** objective, audience, placement and the one message.
-2. **Start page:** what is worn out, what exists and which rules apply.
-3. **Ideas:** different concepts, checked against overused ones.
-4. **Design:** the best direction, built in Photoshop or HTML.
+2. **Start page:** ad rules, the client's memory, what won and lost with judges, how to build.
+3. **Ideas:** the designer's own; on campaigns, several, checked against ads that exist.
+4. **Design:** built in Photoshop or HTML.
 5. **Check:** automatic checks, a two-second test, and reviewers for bigger jobs.
 6. **Delivery:** the gate, then PNGs, editable sources and a short rationale.
 

@@ -66,6 +66,10 @@ class Calm(unittest.TestCase):
         self.assertEqual(self.places(head, *block, ("Crumb", "logo", 40, (800, 1250, 160, 40)), ("Offer ends 4 May", "legal", 22, (80, 1300, 300, 24))), 2)
         self.assertEqual(self.places(head, *block, ("new", "body", 30, (900, 600, 60, 30)), ("4.8 kg", "body", 30, (150, 640, 90, 30))), 4)
 
+    def test_the_button_belongs_to_the_block_it_stands_in(self):
+        block = [("Open house", "body", 32, (62, 1160, 177, 32)), ("Sunday 14 March, 11 to 3", "body", 54, (62, 1198, 555, 52)), ("Long Table House", "logo", 38, (152, 1268, 303, 36)), ("For people over 60", "body", 25, (499, 1277, 519, 25))]
+        self.assertEqual(self.places(("Come and see", "headline", 112, (62, 58, 924, 196)), *block, ("Get the address", "cta", 29, (772, 1192, 212, 23))), 2)
+
     def test_a_row_of_facts_is_one_place_however_wide(self):
         self.assertEqual(self.places(*[(t, "body", 48, (x, 990, 90, 40)) for t, x in (("12 h", 100), ("30 m", 540), ("4 kg", 960))]), 1)
 
@@ -115,7 +119,7 @@ class Pages(unittest.TestCase):
         self.assertLess(len(other), len(first) / 3)
         self.assertIn("EDITORIAL", other)
         self.assertIn("elements-two/concepts/layout-and-build.md", other)
-        self.assertIn("THE TIE", (T / "elements-two" / "concepts" / "layout-and-build.md").read_text(encoding="utf-8"))
+        self.assertIn("WORDS ON A THING", (T / "elements-two" / "concepts" / "layout-and-build.md").read_text(encoding="utf-8"))
 
     def test_the_tie_is_a_field_of_its_own(self):
         import concept_check as K
@@ -140,6 +144,26 @@ class Small(unittest.TestCase):
         import find_fonts as F
         for name, fits in {"Segoe Print": True, "Ink Free": True, "Caveat Brush": True, "Bradley Hand ITC": True, "Edwardian Script ITC": False, "Handel Gothic": False, "Open Sans": False}.items():
             self.assertEqual(bool(F.HAND.search(name) and not F.WEDDING.search(name)), fits, name)
+
+    def test_a_sheet_shows_the_words_in_faces_that_differ(self):
+        import find_fonts as F
+        fams = {k: v for k, v in list(F.find("Runs on")[0].items())[:60]}
+        if len(fams) < 5:
+            self.skipTest("hardly any typeface here")
+        gone = {**fams, "Gone": [{"family": "Gone", "style": "Bold", "weight": 700, "postscript": "Gone-Bold", "file": T / "gone.ttf", "axes": {}}]}
+        first = F.sheet(gone, "Runs on", T / "faces.png", each=4)
+        self.assertEqual(len(first), 4)
+        self.assertNotIn("Gone-Bold", first)  # a file that can't be drawn is left out, the sheet still comes
+        self.assertEqual(Image.open(T / "faces.png").width, 1840)
+        self.assertFalse(set(first) & set(F.sheet(fams, "Runs on", T / "faces.png", 2, 4)))
+        with self.assertRaises(ValueError):
+            F.sheet(fams, "Runs on", T / "faces.png", 99)
+
+    def test_facts_come_once_and_also_in_words(self):
+        import icons
+        got = dict(icons.of_brief("The first visit takes 45 minutes and costs €40. The estimate is free.\nMust be on it: 45 minutes, €40, three weeks, cut level E, the free estimate, a button. One Instagram feed post, 1080×1350."))
+        self.assertEqual(list(got), ["45 minutes", "€40", "free estimate", "three weeks", "cut level E"])
+        self.assertEqual((got["45 minutes"][0], got["€40"][0]), ("clock", "tag"))
 
     def test_a_symmetrical_photograph_under_ranged_letters_is_no_fault(self):
         import slop_check as S
@@ -170,6 +194,24 @@ class Sketch(unittest.TestCase):
         self.assertIn("1", r.stdout)
         self.assertIn("no picture", run("check.py", "sketch", job, "A line", "--picture", "gone.png").stderr)
 
+    def test_a_font_the_browser_cannot_read_is_left_out_and_named(self):
+        """One damaged file took the whole sheet down: "NetworkError: A network error occurred"."""
+        import sketch
+        bad = T / "bad.ttf"
+        bad.write_bytes(b"no font at all")
+        real = sketch.installed
+        good = real("It dries", None)[:2]
+        if not good:
+            self.skipTest("no typeface here")
+        sketch.installed = lambda *a: [{**good[0], "file": bad, "postscript": "Bad-Bold"}, *good]
+        try:
+            out, said = sketch.draw(T, ["It dries"], [], None, "1080x1350", "", "#0e3b2c", (.5, .5), T / "sketch-bad.jpg")
+        finally:
+            sketch.installed = real
+        self.assertTrue(out.is_file())
+        self.assertIn("Bad-Bold", said[0])
+        self.assertTrue(any(good[0]["postscript"] in x for x in said[1:]))
+
 
 class Examples(unittest.TestCase):
     def test_a_trade_is_found_by_everyday_names(self):
@@ -195,7 +237,7 @@ class Examples(unittest.TestCase):
         """How to generate a picture was printed for jobs that had their photographs; the facts of the brief weren't printed at all."""
         from check import picture_and_build
         job = T / "pagejob"
-        r = run("check.py", "start", job, "--depth", "fast", "--category", "smartphone", "--like", "the battery dies on the way home")
+        r = run("check.py", "start", job, "--depth", "fast", "--study", "--category", "smartphone", "--like", "the battery dies on the way home")
         self.assertEqual(r.returncode, 0, r.stderr)
         (job / "research" / "brief.md").write_text("- battery lasts 12 h\n- 48 MP camera\n- from € 499\n", encoding="utf-8")
         page = picture_and_build(["conceptual"], job)

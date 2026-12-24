@@ -160,7 +160,7 @@ The skill runs these itself. You can run them too, from your project folder; put
 
 | Command | What it does |
 |---|---|
-| `python3 scripts/check.py start my-job --depth fast --category coffee --like "a night nurse on her third cup"` | Makes the job folders, sets the budget and prints one page to read before any idea: worn and rare ideas in the trade, ads that exist, its ad rules and your last looks. Add `--brand "Name"` for a returning client |
+| `python3 scripts/check.py start my-job --depth fast --category coffee --like "a night nurse on her third cup"` | Makes the job folders, sets the budget and prints one page: ad rules, what judges said about finished ads, how to build. Add `--brand "Name"` for a returning client, `--study` for worn ideas in the trade and ads that exist |
 | `python3 scripts/check.py concepts my-job` | Marks each idea in `concepts/concepts.md` as FRESH, FAMILIAR, WORN or UNCHECKED |
 | `python3 scripts/check.py design my-job` | Checks every HTML or PSD design and its claims, writes small thumbnails and names one picture that shows every format |
 | `python3 scripts/check.py read my-job "what the reader said" --understood yes --by person` | Records the two-second test |

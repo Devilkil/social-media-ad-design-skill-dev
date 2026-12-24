@@ -17,6 +17,7 @@ import re
 import subprocess
 import sys
 import threading
+import time
 from functools import lru_cache
 from pathlib import Path
 
@@ -57,9 +58,12 @@ def in_photoshop(js: str, seconds: int = 900, wait: int = 240) -> str:
         raise ValueError(f"Photoshop can't be reached from here: run this on the computer it is open on, {by_hand}")
     cmd = ["powershell", "-NoProfile", "-NonInteractive", "-Command", WINDOWS] if sys.platform == "win32" else ["osascript", "-e", MAC, js]
     # an hourglass nobody sees looks like a hang: after half a minute say what is going on
-    late = threading.Timer(30, lambda: print("still waiting for Photoshop: it is drawing, busy with another chat's work, or a dialog is open in its window", file=sys.stderr, flush=True))
-    late.daemon = True
-    late.start()
+    done = threading.Event()
+
+    def waiting(since=time.monotonic()):
+        while not done.wait(30):
+            print(f"still waiting for Photoshop ({time.monotonic() - since:.0f} s): it is drawing, busy with another chat's work, or a dialog is open in its window", file=sys.stderr, flush=True)
+    threading.Thread(target=waiting, daemon=True).start()
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=seconds, env={**os.environ, "SMAD_JS": js, "SMAD_WAIT": str(wait)})
     except subprocess.TimeoutExpired:
@@ -67,7 +71,7 @@ def in_photoshop(js: str, seconds: int = 900, wait: int = 240) -> str:
     except OSError:
         raise ValueError(f"Photoshop can't be reached from here, {by_hand}") from None
     finally:
-        late.cancel()
+        done.set()
     said = (r.stdout or r.stderr).strip()
     if r.returncode == 3 or "(3)" in r.stderr:
         raise ValueError(f"Photoshop isn't open: open it and run this again, {by_hand}")

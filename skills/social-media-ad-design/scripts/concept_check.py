@@ -160,11 +160,16 @@ def approach_of(concept: str) -> str | None:
     return next((k for k, p in APPROACHES.items() if re.search(p, m[1], re.I)), "?") if m else None
 
 
+def chosen(p: Path, n: int) -> list[int]:
+    """The directions a "Chosen: 2" line names, counted from 0; none when there is no such line."""
+    m = re.search(r"^\W*(?:chosen|built|pick(?:ed)?)\b[^\d\n]{0,20}(\d+(?:[ ,&+]+(?:and )?\d+)*)", read_words(p), re.I | re.M)
+    return [int(x) - 1 for x in re.findall(r"\d+", m[1]) if 0 < int(x) <= n] if m else []
+
+
 def built(p: Path, concepts: list[str]) -> list[str]:
     """The approaches that were built: of the directions a "Chosen: 2" line names (several posts: "Chosen: 1, 3"), or the one all share."""
     ways = [approach_of(c) for c in concepts]
-    m = re.search(r"^\W*(?:chosen|built|pick(?:ed)?)\b[^\d\n]{0,20}(\d+(?:[ ,&+]+(?:and )?\d+)*)", read_words(p), re.I | re.M)
-    named = [ways[int(n) - 1] for n in re.findall(r"\d+", m[1]) if 0 < int(n) <= len(ways)] if m else ways[:1] if len(set(ways)) == 1 else []
+    named = [ways[i] for i in chosen(p, len(ways))] or (ways[:1] if len(set(ways)) == 1 else [])
     return [w for w in dict.fromkeys(named) if w and w != "?"]
 
 
@@ -375,7 +380,23 @@ def rules_for(text: str, offer: bool = False):
     return [r for r in rows if r in named or names(r[0]) & trade or (offer and r[0].startswith("Any offer"))]
 
 
-def sheet(category: str, like: str, offer: bool = False) -> str:
+INDIA = r"\u20b9|\brs\.? ?\d|\brupees?\b|\bindian?\b|\bhindi\b|\b(?:mumbai|delhi|bengaluru|bangalore|pune|chennai|kolkata|hyderabad|ahmedabad|jaipur|kochi|goa|lucknow|surat|indore|gurgaon|noida)\b"
+
+
+def home(brief: str) -> bool:
+    """Does the brief name India: a price in rupees, a city?"""
+    return bool(re.search(INDIA, brief, re.I))
+
+
+def abroad(brief: str) -> bool:
+    """Does the brief say that the ad runs outside India? Only then are the Indian rules left out."""
+    other = (r"[\u20ac\u00a3$\u00a5]|\beuros?\b|\bdollars?\b|\b(?:usa|united states|canada|uk|england|scotland|ireland|australia|new zealand|germany|austria|switzerland|france|spain|portugal|italy|netherlands|belgium|denmark|sweden|norway|"
+             r"finland|poland|japan|brazil|mexico|south africa|nigeria|kenya|singapore|indonesia|dubai|london|berlin|hamburg|vienna|zurich|paris|madrid|barcelona|lisbon|porto|rome|milan|amsterdam|brussels|copenhagen|stockholm|oslo|"
+             r"helsinki|dublin|new york|chicago|los angeles|toronto|vancouver|melbourne|sydney|hobart|brisbane|perth|auckland|wellington|cape town|johannesburg|lagos|nairobi|tokyo|jakarta|rotterdam|galicia|bergen|leeds|manchester|sheffield|birmingham|bristol|glasgow|edinburgh|munich|cologne|lyon|marseille|turin|naples|seville|valencia|ghent|antwerp|utrecht|gothenburg|warsaw|krakow|prague|budapest|athens|istanbul|san francisco|austin|seattle|boston|montreal|adelaide|cairo|accra|seoul|osaka|bangkok|manila)\b")
+    return bool(re.search(other, brief, re.I)) and not home(brief)
+
+
+def sheet(category: str, like: str, offer: bool = False, brief: str = "") -> str:
     """One page to read before any idea is written: what is worn and what exists in this trade, its ad rules, and where ideas come from."""
     out = []
     rows = [r for r in rows_for(category, table()) if not r[0].lower().startswith("trend")][:2]
@@ -389,12 +410,19 @@ def sheet(category: str, like: str, offer: bool = False) -> str:
     if ads:
         out.append("Ads that already exist in this trade. Learn the mechanism (E1 to E29 are its kinds, references/pinterest-ad-intelligence.md §1), don't repeat the ad:")
         out += [f"- {r['note'][:150]} [{r['engine']}]" if r.get("engine") else f"- {r['note'][:150]}. Why it works: {r['why']}. Laid out: {'; '.join(laid_out(r).split(' | ')[:3])}" for r in ads]
-    rules = rules_for(category, offer)
-    if not rules_for(category):
+    return "\n".join(out + rules_said(category, offer, brief))
+
+
+def rules_said(category: str, offer: bool = False, brief: str = "") -> list[str]:
+    """What the law and the platform want to see on an ad of this trade."""
+    out, rules = [], [] if abroad(brief) else rules_for(category, offer)
+    if abroad(brief):
+        out.append("It doesn't run in India, so the Indian rules on file are left out. Property, health, finance, food claims, alcohol: ask the client what the law there wants on the ad.")
+    elif not rules_for(category):
         out.append("No ad rules listed for this trade. If it is regulated (property, coaching, medicines, food, funds, insurance, money games, alcohol): references/ad-rules.md")
     for name, must, never in rules:
-        out.append(f"Ad rules in India, {plain(name).lower()}. " + " ".join(x for x in (f"Must: {must}." if must else "", f"May not: {never}." if never else "") if x))
-    return "\n".join(out)
+        out.append(f"{'Ad rules in India' if home(brief) else 'If the ad runs in India'}, {plain(name).lower()}. " + " ".join(x for x in (f"Must: {must}." if must else "", f"May not: {never}." if never else "") if x))
+    return out
 
 
 def main():

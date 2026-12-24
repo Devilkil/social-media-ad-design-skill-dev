@@ -1046,5 +1046,562 @@
     "without": 4
    }
   }
+ },
+ "1.12.0": {
+  "phone": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "with",
+     "margin": "clear",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 8,
+       "craft": 8,
+       "clarity": 9,
+       "fit": 8
+      },
+      "without": {
+       "idea": 7,
+       "craft": 5,
+       "clarity": 7,
+       "fit": 7
+      }
+     },
+     "worst": {
+      "with": "The price is said twice: €29 on the battery in the hand and again, just as large, in the footer, which makes the bottom row busier than it needs to be and weakens the nicer of the two.",
+      "without": "The orange battery bar with the button sliding out at the bottom: a heavy, artificial block pasted over the bicycle and coat, with a strip of loose contacts at its left end, that pulls the eye away from the real battery in the hands."
+     },
+     "why": "The headline makes the one minute into a moment everybody knows, and the traffic light, the €29 on the battery itself and the green button all finish the same thought in a calm layout."
+    },
+    {
+     "judge": 2,
+     "winner": "with",
+     "margin": "slight",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 8,
+       "craft": 6,
+       "clarity": 7,
+       "fit": 8
+      },
+      "with": {
+       "idea": 8,
+       "craft": 8,
+       "clarity": 9,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "without": "The traffic light at the left edge: it is cut off by the frame and its red lamp is visibly sliced in half, so the one prop the headline depends on looks broken.",
+      "with": "The bottom strip: name, price and button stand in a row on a heavy black fade like a standard footer, and the €29 there repeats the €29 already on the battery."
+     },
+     "why": "\"New battery before the light turns green\" explains the one minute by itself, the whole red light is in the picture to prove it, and the price on the battery and the green button finish the thought."
+    },
+    {
+     "judge": 3,
+     "winner": "with",
+     "margin": "slight",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 8,
+       "craft": 6,
+       "clarity": 6,
+       "fit": 7
+      },
+      "with": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 7
+      }
+     },
+     "worst": {
+      "without": "Bottom band: the orange battery-shaped plate and the cream 'See the phone' tab are jammed together over the bike, with €489 tiny beside a huge €29, so the lockup reads as a price sticker.",
+      "with": "€29 is printed twice, on the battery in the woman's hands and again in the footer, which wastes the strongest spot and looks pasted on."
+     },
+     "why": "Ad 2's headline explains the one-minute swap at a single read ('before the light turns green'), and its calmer footer and clearer button let the picture carry it."
+    }
+   ]
+  },
+  "sea-club": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "without",
+     "margin": "slight",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 8,
+       "craft": 8,
+       "clarity": 8,
+       "fit": 9
+      },
+      "with": {
+       "idea": 7,
+       "craft": 6,
+       "clarity": 8,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "without": "The free month, the reason to come once, sits at the very end of the last small line at the bottom, tacked on behind 'No tests, no lengths.'",
+      "with": "The sentence 'No tests, no lengths, / tea afterwards.' is cut in two on either side of the hat, so it floats as two loose scraps with a hanging comma and disturbs the calm of the picture."
+     },
+     "why": "'We're only in it for the tea' is a joke the picture proves at once, said in the club's own warm voice, and the pompom in front of the headline ties words and photo into one image."
+    },
+    {
+     "judge": 2,
+     "winner": "without",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 9
+      },
+      "without": {
+       "idea": 9,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "with": "The two small text blocks left and right of the hat: one sentence is torn in half across the face, so \"tea afterwards.\" floats alone and the calm sky gets cluttered.",
+      "without": "The pompom over the word \"the\" in the second headline line: it only nibbles the feet of the letters, so it looks more like a collision than a chosen overlap."
+     },
+     "why": "\"We're only in it for the tea\" is a joke only this club can make, the woman in the water with the mug proves it at once, and nothing else competes with it."
+    },
+    {
+     "judge": 3,
+     "winner": "without",
+     "margin": "clear",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 9,
+       "craft": 8,
+       "clarity": 7,
+       "fit": 9
+      },
+      "with": {
+       "idea": 7,
+       "craft": 6,
+       "clarity": 7,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "without": "The lone '6' on the mug reads as a stray numeral or a mug decoration, not as six in the morning.",
+      "with": "Middle of the frame: 'No tests, no lengths,' and 'tea afterwards.' are split either side of the hat, so one sentence floats as two unrelated captions."
+     },
+     "why": "'We're only in it for the tea' is a disarming line that gives non-sporty people a reason to come, set in an uncluttered layout with one headline and one footer."
+    }
+   ]
+  },
+  "shared-house": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "without",
+     "margin": "slight",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 9,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 9
+      },
+      "with": {
+       "idea": 7,
+       "craft": 6,
+       "clarity": 8,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "without": "At the top left the logo with its table line sits right on top of 'Quiet upstairs.', so the name and the first half of the headline crowd each other and read almost as one block.",
+      "with": "The two captions squeezed onto the steel beams, 'Nine flats, each with its own door' above all: small, off the building's middle and nearly touching the beam's lower edge, so the flat of your own is lost at phone size."
+     },
+     "why": "The headline is laid over the house exactly as the house works, quiet above and company below, so the whole offer is understood from picture and words together, and 'Save me a chair' is an invitation rather than a button label."
+    },
+    {
+     "judge": 2,
+     "winner": "without",
+     "margin": "slight",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 9,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 9
+      },
+      "with": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 9
+      }
+     },
+     "worst": {
+      "without": "The sky at the top: logo, audience line and \"Quiet upstairs.\" are pressed together, with the logo's table almost sitting on the headline, so the first half of the headline loses its force.",
+      "with": "The label on the roof beam, \"Nine flats, each with its own door\": it is squeezed into a strip barely taller than the letters and is too small to read on a phone, especially for people over 60."
+     },
+     "why": "\"Quiet upstairs. Company downstairs.\" is set above and below the very floors it describes, so words, layout and picture make one idea that sells the private flat and the shared kitchen together."
+    },
+    {
+     "judge": 3,
+     "winner": "without",
+     "margin": "clear",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 8
+      },
+      "without": {
+       "idea": 9,
+       "craft": 8,
+       "clarity": 8,
+       "fit": 9
+      }
+     },
+     "worst": {
+      "with": "The two captions laid on the dark beams ('Nine flats...' and 'One big kitchen...') are small, cramped against the steelwork and read like annotations on a plan.",
+      "without": "Top strip: the logo and 'For people over 60 in Melbourne' are pushed to opposite corners, leaving the age and city line small and easy to miss."
+     },
+     "why": "'Quiet upstairs. Company downstairs.' is placed on the floors it describes, so words and picture make one idea that answers the quiet house while keeping your own flat."
+    }
+   ]
+  }
+ },
+ "1.13.0": {
+  "crisp": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "without",
+     "margin": "clear",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 8,
+       "craft": 6,
+       "clarity": 7,
+       "fit": 7
+      },
+      "without": {
+       "idea": 8,
+       "craft": 8,
+       "clarity": 8,
+       "fit": 9
+      }
+     },
+     "worst": {
+      "with": "The jar at bottom right has no label, so the product is anonymous and 'Rackett' in the headline reads as a misspelt word before it reads as a brand; the yellow star with a third, scrawled typeface covers the jar's edge as well.",
+      "without": "The lower left is packed: headline, two lines of copy, button and a small delivery note squeezed beside it in narrow condensed type that gets tight at phone size."
+     },
+     "why": "The stepped RACKETT lettering returns on the jar's label, so the joke, the name and the thing you order become one, where the other ad leaves a nameless jar."
+    },
+    {
+     "judge": 2,
+     "winner": "without",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 8
+      },
+      "without": {
+       "idea": 8,
+       "craft": 8,
+       "clarity": 9,
+       "fit": 9
+      }
+     },
+     "worst": {
+      "with": "The jar at bottom right carries no label: the product stays anonymous, and the yellow starburst with its clumsy hand lettering covers its edge, so Rackett reads as a joke in the headline before it reads as a brand.",
+      "without": "The bottom left corner is crowded: product line, two lines of copy, the button and a small two-line delivery note squeezed in beside it, all in the same condensed face."
+     },
+     "why": "The labelled jar repeats the headline lettering, so the pun turns into a product you can recognise and order, and the stepped, louder headline tucked behind his hair ties type and picture together."
+    },
+    {
+     "judge": 3,
+     "winner": "without",
+     "margin": "slight",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 9
+      },
+      "with": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "without": "Bottom left: the delivery line and body copy are thin condensed type, crammed beside the button, and close to unreadable on a phone.",
+      "with": "Bottom right: the jar has no label, so the product on show could be anyone's chilli oil, and the yellow starburst beside it looks like a supermarket sticker."
+     },
+     "why": "It puts a branded jar labelled chilli crisp into the same funny scene, so the joke ends on something you can recognise and order."
+    }
+   ]
+  },
+  "physio": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "without",
+     "margin": "slight",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 9,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 9
+      },
+      "with": {
+       "idea": 6,
+       "craft": 8,
+       "clarity": 8,
+       "fit": 7
+      }
+     },
+     "worst": {
+      "without": "The bottom band holds too much: route line, name, trade, price line, office line and button in five sizes, so the name Studio Alta arrives late and small.",
+      "with": "The headline 'Get your back here.' at the top is a pun that stumbles on first reading and says nothing about sitting or about having put up with it for months."
+     },
+     "why": "'You've been sitting on this for months.' names the reader's exact guilt and is completed by the man on the office chair, so line and picture need each other."
+    },
+    {
+     "judge": 2,
+     "winner": "without",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 7,
+       "craft": 8,
+       "clarity": 9,
+       "fit": 8
+      },
+      "without": {
+       "idea": 9,
+       "craft": 8,
+       "clarity": 7,
+       "fit": 9
+      }
+     },
+     "worst": {
+      "with": "The headline at the top, 'Get your back here.', is an order with a slightly awkward pun; it says nothing about the months of putting up with it, and the picture carries the insight alone.",
+      "without": "The strip at the bottom is busy: route line, name, trade, price, office note and button in small sizes, so the name Studio Alta and physiotherapy arrive late at phone size."
+     },
+     "why": "'You've been sitting on this for months' locks onto the man in the office chair holding his back and names exactly what this audience has done, and the route line answers the months with 48 hours."
+    },
+    {
+     "judge": 3,
+     "winner": "without",
+     "margin": "slight",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 9
+      },
+      "with": {
+       "idea": 7,
+       "craft": 6,
+       "clarity": 8,
+       "fit": 7
+      }
+     },
+     "worst": {
+      "without": "Bottom band: the desk-to-studio route line, studio name, offer, team line and button make five items competing in a small space.",
+      "with": "Middle right: the enamel-sign logo box floats on the wall like a pasted sticker, splitting the headline from the offer."
+     },
+     "why": "Its headline names the audience's months of putting up with it, with a sitting pun that fits the picture, where 'Get your back here' is a weaker joke."
+    }
+   ]
+  },
+  "watch": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "with",
+     "margin": "slight",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 7
+      },
+      "with": {
+       "idea": 8,
+       "craft": 8,
+       "clarity": 8,
+       "fit": 9
+      }
+     },
+     "worst": {
+      "without": "The blue watch hand standing in for the 'i' in 'tick' is so thick and blunt that it looks like a spanner or a key, and no watch is seen anywhere to correct that.",
+      "with": "The middle is crowded with some two dozen parts, and 'Free estimate' and '2-year guarantee' sit small inside the case and the dial, where they get lost at phone size."
+     },
+     "why": "A plain promise with a date and a grandfather in it, set over the watch in pieces, speaks straight to the person with the stopped heirloom and proves the work at the same time."
+    },
+    {
+     "judge": 2,
+     "winner": "with",
+     "margin": "clear",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 8,
+       "craft": 8,
+       "clarity": 9,
+       "fit": 9
+      },
+      "without": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 7
+      }
+     },
+     "worst": {
+      "with": "The free estimate and the two-year guarantee sit in small type inside the case and the dial in the middle, where they compete with some twenty parts and get lost at phone size.",
+      "without": "The blue hand that stands for the i looks like a smooth rendered lever rather than a watch hand, beside a photographed hand, so the pun and the watch itself take a moment to read."
+     },
+     "why": "It speaks to the heir about Grandad's watch and shows the work itself, every part laid out down to the screws, so the promise, the proof and the feeling arrive together."
+    },
+    {
+     "judge": 3,
+     "winner": "with",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 7,
+       "craft": 8,
+       "clarity": 8,
+       "fit": 9
+      },
+      "without": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 6,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "with": "Centre: 'Free estimate' and '2-year guarantee' are stuffed inside the case and dial, turning parts of the watch into price stickers.",
+      "without": "Lower right: 'back.' is stranded below the giant 'tick', beside the body copy and two loose screws, so the headline breaks apart."
+     },
+     "why": "The laid-out parts show the service down to the last screw and the headline speaks straight to someone with an inherited watch, all read in one pass from top to bottom."
+    }
+   ]
+  },
+  "glove": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "with",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 9,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 9
+      },
+      "without": {
+       "idea": 8,
+       "craft": 8,
+       "clarity": 8,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "with": "'CUT LEVEL A B C D E F' laid in perspective on the mat is stretched and leaning, most of all in the words 'CUT LEVEL', and competes with the headline and the offer for attention.",
+      "without": "The free pair, the whole point of the ad, appears only inside the small button at bottom right and never says it is for workshops; the cut level beside it is tiny and grey."
+     },
+     "why": "It throws the complaint the workshop boss hears every day back at the complainer, with the picture as the answer, and then states the free pair for the workshop in a line of its own."
+    },
+    {
+     "judge": 2,
+     "winner": "with",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 9,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 9
+      },
+      "without": {
+       "idea": 8,
+       "craft": 8,
+       "clarity": 8,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "with": "The button at bottom right, 'Send us a pair', can be read as asking the reader to send gloves, and it does not say free.",
+      "without": "The cut level scale at bottom left is tiny and grey, so the protection, half of the product's promise, almost disappears at phone size."
+     },
+     "why": "The headline throws back the very complaint the workshop boss hears every day while the picture disproves it, and the cut level painted large on the mat puts protection next to dexterity."
+    },
+    {
+     "judge": 3,
+     "winner": "without",
+     "margin": "clear",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 9,
+       "craft": 8,
+       "clarity": 8,
+       "fit": 9
+      },
+      "with": {
+       "idea": 8,
+       "craft": 6,
+       "clarity": 6,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "without": "Bottom left: the cut-level scale is tiny, with A to D and F in faint grey that vanishes at phone size.",
+      "with": "The mat: the huge perspective 'CUT LEVEL A-F' lettering fights the blade tower and the headline, and crowds the coin and its caption."
+     },
+     "why": "'Try this in your old gloves' turns the blade tower into a direct challenge that proves dexterity, with a calm layout that lets the picture do it."
+    }
+   ]
+  }
  }
 }

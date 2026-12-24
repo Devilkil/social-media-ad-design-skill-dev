@@ -157,11 +157,11 @@ class Input(unittest.TestCase):
 class Start(unittest.TestCase):
     def test_one_page_before_any_idea(self):
         job = T / "startjob"
-        r = run("check.py", "start", job, "--depth", "fast", "--category", "term insurance", "--like", "new parents put off the paperwork")
+        r = run("check.py", "start", job, "--depth", "fast", "--study", "--category", "term insurance", "--like", "new parents put off the paperwork")
         self.assertEqual(r.returncode, 0, r.stderr)
-        for part in ("'tools': 30", "Worn in Finance, insurance", "Ads that already exist", "Ad rules in India, insurance", "First thought:"):
+        for part in ("'tools': 30", "Worn in Finance, insurance", "Ads that already exist", "If the ad runs in India, insurance", "First thought:"):
             self.assertIn(part, r.stdout)
-        self.assertNotIn("Photoshop", r.stdout)  # switched off in the tests
+        self.assertNotIn("Photoshop is", r.stdout)  # switched off in the tests
         self.assertTrue((job / "designs").is_dir())
         ideas = job / "concepts" / "concepts.md"
         ideas.write_text("First thought: a child's pencil height marks on a door frame rise while the parents put it off\n\n"
@@ -171,6 +171,33 @@ class Start(unittest.TestCase):
         self.assertIn("your first thought", out.splitlines()[0])
         self.assertNotIn("your first thought", out.splitlines()[1])
         self.assertIn("before the start page could be read", out)
+
+    def test_one_ad_starts_free_and_its_gate_asks_for_no_idea_check(self):
+        """Up to 1.12 the page listed what to avoid before the first idea. Ads made without it won three blind tests."""
+        job = T / "freejob"
+        (job / "research").mkdir(parents=True)
+        (job / "research" / "brief.md").write_text("Nine flats, one kitchen, Melbourne. Open house 14 March, from $480 a week.", encoding="utf-8")
+        r = run("check.py", "start", job, "--depth", "fast", "--category", "real estate")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for part in ("WITHOUT ANY SKILL", "WON", "LOST", "BUILD in HTML", "check.py design", "doesn't run in India"):
+            self.assertIn(part, r.stdout)
+        for part in ("Worn in", "Ads that already exist", "First thought", "APPROACH", "RERA", "[study]", "[end]", "<EXAMPLES>"):
+            self.assertNotIn(part, r.stdout)
+        self.assertNotIn("concept check not run", run("check.py", "gate", job, "--tools", "3").stdout)
+        (job / "concepts" / "concepts.md").write_text("- A loaf of bread as a clock on a white wall, the opening hours are its cuts. Line: Gone by noon. Approach: conceptual\n", encoding="utf-8")
+        self.assertNotIn("BUILD in HTML", run("check.py", "concepts", job).stdout)  # that page has been printed
+        run("check.py", "start", job, "--depth", "professional", "--category", "real estate")
+        (job / "checks.json").write_text((job / "checks.json").read_text(encoding="utf-8").replace('"concepts"', '"gone"'), encoding="utf-8")
+        self.assertIn("concept check not run", run("check.py", "gate", job, "--tools", "3").stdout)
+
+    def test_only_a_brief_from_elsewhere_drops_the_indian_rules(self):
+        sys.path.insert(0, str(SCRIPTS))
+        from concept_check import abroad, home
+        for said, away in {"Flats in Thane from \u20b985 lakh": False, "Sunscreen, no place named": False, "Open house in Melbourne, $480 a week": True, "\u20ac29 a battery, Amsterdam": True, "A Goa beach shack, $12 a night": False, "Wine bar in Porto": True}.items():
+            self.assertEqual(abroad(said), away, said)
+        self.assertTrue(home("Flats in Thane from \u20b985 lakh"))
+        self.assertFalse(home("Watch repair, no price"))  # then the page says "If the ad runs in India"
+        self.assertTrue(abroad("Lund & Datter, watch repair, Bergen"))
 
     def test_first_thoughts_are_not_directions(self):
         sys.path.insert(0, str(SCRIPTS))

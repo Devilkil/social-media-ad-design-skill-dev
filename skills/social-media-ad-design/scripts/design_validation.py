@@ -185,6 +185,8 @@ def text_places(texts: list[dict], W: float) -> list[list[dict]]:
         dy = max(p["y"], q["y"]) - min(p["y"] + p["h"], q["y"] + q["h"])
         if abs(p["y"] - q["y"]) < .012 * W and abs(a["font_size"] - b["font_size"]) < .05 * a["font_size"]:
             return True  # one row of facts, however far apart
+        if "headline" not in (a.get("role"), b.get("role")) and -dy > .5 * min(p["h"], q["h"]) and min(p["y"], q["y"]) > .9 * W:
+            return True  # the row at the foot: price at the left, button at the right
         return dx < .14 * W and -dy > .5 * min(p["h"], q["h"]) or dx < .04 * W and dy < max(.055 * W, .6 * max(a["font_size"], b["font_size"]))
     i = 0
     while i < len(groups):
@@ -194,6 +196,13 @@ def text_places(texts: list[dict], W: float) -> list[list[dict]]:
         else:
             groups[i] += groups.pop(j)
             i = 0
+    for g in [g for g in groups if len(g) == 1 and g[0].get("role") == "cta"]:  # a button beside a block of two or three lines belongs to it
+        b = g[0]["box"]
+        for h in groups:
+            if h is not g and not any(t.get("role") == "headline" for t in h) and min(t["box"]["y"] for t in h) - b["h"] < b["y"] < max(t["box"]["y"] + t["box"]["h"] for t in h):
+                h += g
+                groups.remove(g)
+                break
     return groups
 
 
@@ -294,9 +303,9 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
         if words > 25:
             add("WARN", "copy load", f"{words} words outside legal — single ads read best under ~25")
         spots = text_places(texts, lay["canvas"]["w"])
-        if len(spots) > 3:  # 20 of 205 finished ads. On 24 December 2026 blind judges named scattered text more often than any other fault
+        if len(spots) > 4:  # headline, block, one tie and one more. On 24 December 2026 blind judges named scattered text more often than any other fault
             add("WARN", "text places", f"text stands in {len(spots)} places ({', '.join(chr(34) + g[0]['text'][:18].strip() + chr(34) for g in spots[:6])}): the eye has to hunt. "
-                "One headline and one block with name, price and button; what belongs to them moves in, the rest goes")
+                "One headline, one block with name, price and button, and one fact on the thing it is about; what belongs to them moves in, the rest goes")
         icons = [e for e in roles if e["role"] == "icon"]
         if len(icons) > 5:
             add("WARN", "icons", f"{len(icons)} icons: nobody reads more than five facts. Keep the two to four that decide")
@@ -314,8 +323,8 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
         if not any(e["role"] == "logo" for e in roles):
             add("WARN", "logo", "no element marked data-role=\"logo\" — mark it so it can be checked, or confirm the ad is meant to run unbranded")
         head = max((e["font_size"] for e in texts if e.get("role") == "headline"), default=0)  # its lines may differ in size: one level
-        sizes = sorted({round(head if e.get("role") == "headline" else e["font_size"]) for e in texts}, reverse=True)
-        if len(sizes) >= 2 and sizes[0] / max(sizes[1], 1) < 1.8:
+        sizes = sorted({round(head if e.get("role") == "headline" else e["font_size"]) for e in texts if e.get("role") not in ("logo", "price") or len(texts) < 3 or e["font_size"] > head}, reverse=True)
+        if len(sizes) >= 2 and sizes[0] / max(sizes[1], 1) < 1.5:
             add("WARN", "hierarchy", f"largest type {sizes[0]}px vs next {sizes[1]}px — ratio {sizes[0]/sizes[1]:.1f}, aim ≥2")
         if len(sizes) > 5:
             add("WARN", "hierarchy", f"{len(sizes)} distinct type sizes — consolidate to ~3 levels")

@@ -290,7 +290,7 @@ var smad = (function () {
     ref.putClass(C("TxLr")); d.putReference(C("null"), ref); d.putObject(C("Usng"), C("TxLr"), t); executeAction(C("Mk  "), d, NO);
 
     var l = doc.activeLayer, ti = l.textItem, b;
-    if (o.fit && spaced && !o.arc) {  // scaling the layer would scale the line spacing with it: three lines ended up on top of each other
+    if (o.fit && spaced && !o.arc && !o.arch) {  // scaling the layer would scale the line spacing with it: three lines ended up on top of each other
       var q = fitted(parts, o, size, o.fit / box(l).w);
       l.remove();
       return text(name, q[0], x, y, q[1]);
@@ -302,6 +302,10 @@ var smad = (function () {
     }
     if (o.onto) { lay(l, o.onto); l = settle(l, name, o); b = box(l); b.size = size; b.base = b.bottom; return b; }
     if (o.arc || o.taper) { ti.warpStyle = WarpStyle.ARC; ti.warpBend = o.arc || 0; ti.warpVerticalDistortion = o.taper || 0; }
+    if (o.arch) {  // beyond 35 this warp folds the middle letters over: a designer's RACKETT read RACKFTT
+      ti.warpStyle = WarpStyle.SHELLLOWER; ti.warpDirection = Direction.HORIZONTAL; ti.warpBend = -Math.min(o.arch, 35); ti.warpHorizontalDistortion = 0; ti.warpVerticalDistortion = 0;
+      l.resize((o.fit || box(l).w) / box(l).w * 100, (o.high || box(l).h * (o.fit || box(l).w) / box(l).w) / box(l).h * 100, AnchorPosition.TOPLEFT);
+    }
     if (o.arc && o.fit) l.resize(o.fit / box(l).w * 100, o.fit / box(l).w * 100, AnchorPosition.TOPLEFT);
     var foot = o.box ? null : ti.position[1].as("px"), top_ = box(l).y;  // before it is turned or blurred
     l = settle(l, name, o); b = box(l);

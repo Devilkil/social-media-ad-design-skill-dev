@@ -389,3 +389,42 @@ The briefs differ between the two runs, so the table is a hint, not a proof.
 What decided it: on five briefs both sides had chosen the same photograph. The ads without the skill added one thing that explained it, such as the days and the hours left over five heads, or a price in pen on a signed sheet. Ours set a clear line beside a picture nobody explained. The one clear win, the table, had a line that spoke to people who move, and a picture that proved it. Both sides shared a fault: price and facts in small print at the foot.
 
 **Cost, three ads each:** with the skill 269,000 and 279,000 tokens, 39 minutes each; without 234,000 and 250,000 tokens, 34 and 42 minutes. **Limits:** as in Run 10.
+
+A person looked at the twelve ads afterwards, with the labels on, so not blind: the ones without the skill looked better.
+
+## Run 12, 24 Dec 2026: a trial of version 1.12.0, one brief of three
+1.12.0 asked for a "tie" between line and picture, because the ads that had one won Run 11. One fresh maker made three ads for briefs 1.10.0 had lost 0 : 3 in Run 10; three blind judges compared them with the ads made there without a skill. Every vote: [with-without.json](data/with-without.json).
+
+| Brief | Votes with : without |
+|---|---|
+| Phone | **3 : 0** |
+| Sea club | 0 : 3 |
+| Shared house | 0 : 3 |
+
+Mean scores, with : without: idea 7.3 : 8.4, craft 6.9 : 6.9, clear within two seconds 8.0 : 7.3, fit 8.1 : 8.3.
+
+The layouts had caught up, the ideas had not. The maker's file shows why: "Your own door. One long table." stood there as a first thought, and the guide said to avoid first thoughts; "Quiet upstairs. Company downstairs." won. For the sea club the plainer line lost to a joke ("We're only in it for the tea"). The tie won once, a price printed on the battery in her hand, and lost twice, as small captions pushed into gaps.
+
+**Cost:** 271,000 tokens and 22 minutes for three ads. **Limits:** three briefs and one maker; the judges' remarks from Run 10 had gone into 1.12.0, so the briefs weren't fresh for it.
+
+## Run 13, 24 Dec 2026: the lean version 1.13.0, about even
+From 1.10.0 to 1.12.0 the skill told the designer what to avoid before the first idea. 1.13.0 leaves the idea alone, prints one page of what judges had said about finished ads, and keeps the tools and checks. Four briefs and eight photographs no version had seen. Two makers with a frozen copy of the skill, two without any, the same model, each with two briefs. Three blind judges, the third on another model, saw every pair, sides mixed. Every vote: [with-without.json](data/with-without.json).
+
+| Brief | Votes with : without | Why |
+|---|---|---|
+| Chilli crisp | 0 : 3 | the same joke twice; the other maker had drawn a label on the jar |
+| Physiotherapy | 0 : 3 | "You've been sitting on this for months." against "Get your back here." |
+| Watch repair | **3 : 0** | "In three weeks, this will be Grandad's watch again." over the watch in pieces |
+| Work gloves | **2 : 1** | "Tell her the gloves get in the way." against "Try this in your old gloves." |
+
+**5 of 12 votes, 2 of 4 briefs.** Nine of the twelve margins were slight. Mean scores, with : without: idea 7.8 : 8.2, craft 7.2 : 7.5, clear within two seconds 7.8 : 7.6, fit 8.2 : 8.4.
+
+![Eight ads: chilli crisp, physiotherapy, watch repair and work gloves, above with version 1.13.0, below without a skill](../assets/with-and-without-1.13.jpg)
+
+**What decided.** In three pairs both makers had taken the same photograph, so the line and the facts decided. The line that says what these people have done or heard for months won three times. Facts as part of the scene were praised when they could be read (the label) and blamed when small or distorted (words inside a watch dial, the cut scale on the mat). Both sides crowd the foot of the ad.
+
+**Cost, two ads each:** with the skill 251,000 and 234,000 tokens, 63 and 50 calls; without 241,000 and 197,000 tokens, 57 and 41 calls; all four about 33 minutes, much of it waiting for one shared Photoshop.
+
+**Changed afterwards,** so the published version isn't quite the one tried: the three lessons above on the start page, a sheet of the ad's words in 48 typefaces (every maker had written one alone), an arched wordmark, a sketch that survives an unreadable font, better picked facts.
+
+**Limits:** four briefs, judges that are models, one computer. With twelve votes, 5 : 7 is no difference anyone can prove.

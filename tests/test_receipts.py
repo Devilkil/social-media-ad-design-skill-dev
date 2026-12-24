@@ -81,7 +81,7 @@ class Receipts(unittest.TestCase):
         code, out = gate(job)
         self.assertEqual(code, 0, out)
         self.assertIn("idea wasn't checked", out)
-        run("check.py", "budget", job, "--depth", "fast")
+        run("check.py", "budget", job, "--depth", "professional")
         self.assertIn("concept check not run", gate(job)[1])
 
     def test_a_lock_left_by_a_stopped_run_is_cleared(self):
@@ -278,7 +278,7 @@ class Drawing(unittest.TestCase):
         script = f.with_suffix(".jsx")
         script.write_text("// a new headline", encoding="utf-8")
         os.utime(script, (f.stat().st_mtime + 600,) * 2)
-        self.assertIn("changed since it was last drawn: tin-1080x1350.jsx", gate(job)[1])
+        self.assertIn("changed since it was last drawn (the script, or a picture it uses): tin-1080x1350.jsx", gate(job)[1])
 
     def photo(self, job, src, **more):
         """check.py photo with Photoshop imitated: the picture comes back as it went in, and what was sent is returned."""

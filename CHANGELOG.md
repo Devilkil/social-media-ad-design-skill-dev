@@ -2,9 +2,31 @@
 
 Versions follow [Semantic Versioning](https://semver.org). A major version changes how you install or call the skill, a minor version adds something, and a patch fixes something.
 
+## [1.13.0] - Unreleased
+
+The designer's own taste leads. No skill beat 1.10.0, 1.11.0 and 1.12.0 in blind comparisons, each time in the score for the idea, and a person who saw the ads of 1.11.0 with their labels preferred those without. The lean version was tried on four new briefs: two of four, 5 of 12 votes. Not better than no skill yet, but no longer clearly worse.
+
+### Added
+- **`find_fonts.py "your words" --sheet faces.png`** draws the ad's own words in 48 installed typefaces that differ as much as possible, upright and italic; `--page 2` shows the next. Every designer of the trial had written such a sheet alone.
+- **`arch` in the Photoshop kit:** a wordmark whose lower edge arches over a head, held below the point where the middle letters fold (a designer's RACKETT had read RACKFTT).
+
+### Changed
+- **One ad starts with one page** (`check.py start --depth fast`): the trade's ad rules, the brand's memory, what judges said about finished ads, and how to build. What is worn in the trade, which ads exist, the form for ideas and the idea check now belong to Professional and Advanced depth, or to `--study`. In 1.12.0's trial the maker had crossed out "Your own door. One long table." as a first thought; "Quiet upstairs. Company downstairs." then beat it.
+- **Gone from the guides:** "avoid the first three ideas", "when two are left, the plainer one", "only one of the two may be clever", "text in two places", "start with one family".
+- **New in them:** another expressive typeface for every ad beside a quiet one, one graphic thing made from a fact and big enough for a phone, colour with courage, a line that says what these people have done or heard for months, the product with its name on it; no captions squeezed into gaps, no sentence cut in two around a head, no name, facts and button lined up on a dark fade.
+- **`SKILL.md` is a quarter shorter** and has six steps for one ad.
+
+### Fixed
+- **`check.py sketch` stopped at one font the browser couldn't read.** It leaves that one out and names it.
+- **Waiting for Photoshop** is reported every half minute, with the seconds. It was said once, then silence.
+- **Facts for icons:** each once, in its shortest wording, and also in words ("three weeks", "cut level E", "free estimate").
+- **False alarms:** "text places" counted a button apart from the block it stands in, and warned at four; type sizes counted the name and the price.
+- **An idea nobody chose stops nothing.** The gate failed over a worn idea although another one had been built.
+- **Indian ad rules for ads elsewhere.** A house in Melbourne got the RERA rules. The brief's currency and places decide now.
+
 ## [1.12.0] - Unreleased
 
-TRIAL
+**Tried on 24 December 2026 on three briefs 1.10.0 had lost 0 : 3, against the same ads made without a skill: one brief of three, 3 of 9 votes.** Clearer (8.0 : 7.3), weaker in idea (7.3 : 8.4).
 
 ### Added
 - **The tie.** Cover the headline: if a stranger would ask why the picture is there, one added thing must answer, made from a fact of the brief and standing on what it is about: the hours left above each head, the price in pen on the sheet they hold, half the line above the water and half below. The start page, the idea form, the layout page and the design check ask for it. In the comparison of 1.11.0 the ad that had it won five of six briefs.

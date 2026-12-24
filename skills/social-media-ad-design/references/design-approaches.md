@@ -93,7 +93,7 @@ Load before layout. The page printed after the idea check already holds the sect
 1. **Crop.** Does anything leave the frame, or does everything sit politely inside it?
 2. **Edges.** Count the left edges: two are a layout, five are an accident.
 3. **White and black.** The page's and the picture's are the same.
-4. **Take one thing away.** Better? Leave it out.
+4. **Cover each added thing with a finger.** Worse without it? Good. No difference? It said nothing: make it bigger or leave it out.
 5. **The last three posts side by side** (`campaign_check.py --varied`). Headline in the same corner, same kind of background or letters, all of it left-aligned, every line one dry sentence with a full stop? Change the next one: a question, only a time or a price, a title without a full stop, or small words because the picture is the headline.
 6. **Between two campaigns you admire, at the same size:** what is smaller, softer or more timid in yours?
 7. **Somebody who didn't make it checks the facts.** Does the picture show the very things the words name? Does each date fall on the right weekday, and what else is that day known for? Does a business of an invented name exist in the same trade? In our ten posts their maker had missed one of each.

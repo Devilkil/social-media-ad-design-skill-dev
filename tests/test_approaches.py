@@ -81,7 +81,7 @@ class Approaches(unittest.TestCase):
         cards = "### {}\n\nWe see: a grey umbrella stand in a dry desert petrol station\n\nOdd: it is bolted down\n\nLine: Any day now\n\nWhy: rain\n\nApproach: {}\n"
         (T / "ap-cards.md").write_text(cards.format("One", "minimal") + cards.format("Two", "editorial") + "\nChosen: 2", encoding="utf-8")
         self.assertEqual(built(T / "ap-cards.md", parse_file(T / "ap-cards.md")), ["editorial"])  # the last line of a card with gaps
-        out = run("check.py", "start", T / "ap-two", "--depth", "fast", "--category", "bakery", "--like", "The bread is gone when you arrive").stdout
+        out = run("check.py", "start", T / "ap-two", "--depth", "fast", "--study", "--category", "bakery", "--like", "The bread is gone when you arrive").stdout
         self.assertIn("Approaches of your last jobs: typography-led. Not used lately: editorial, conceptual,", out)
         self.assertIn("note: typography-led: your last two jobs were made that way too", ideas("ap-two", IDEAS))
 

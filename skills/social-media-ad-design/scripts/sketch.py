@@ -189,14 +189,18 @@ def draw(job: Path, lines: list[str], pictures: list[Path], faces: str | None, s
         f = out.with_suffix(".html")
         out.parent.mkdir(parents=True, exist_ok=True)
         for ln, k in combos:
-            F = installed(ln, faces)[:per if many else 8]
+            n = per if many else 8
+            F = installed(ln, faces)[:n]
             f.write_text("<meta charset=utf-8><style>" + "".join(css(x, i) for i, x in enumerate(F)) + "</style>", encoding="utf-8")
             g.goto(f.resolve().as_uri())
             forms = breaks(ln)
             measured = g.evaluate("""async ([forms, faces, gap]) => { const out = [], c = document.createElement('canvas').getContext('2d'); c.font = '100px serif';
-              for (let i = 0; i < faces.length; i++) { await document.fonts.load('100px f' + i, forms[0]); const s = document.createElement('span'); s.style.cssText = `font:100px f${i};font-variation-settings:${faces[i]};position:absolute;white-space:pre;letter-spacing:${gap}`;
+              for (let i = 0; i < faces.length; i++) { try { await document.fonts.load('100px f' + i, forms[0]); } catch (e) { out.push(null); continue; } const s = document.createElement('span'); s.style.cssText = `font:100px f${i};font-variation-settings:${faces[i]};position:absolute;white-space:pre;letter-spacing:${gap}`;
                 document.body.append(s); out.push(forms.map(t => Math.max(...t.split('\\n').map(r => { s.textContent = r; return s.getBoundingClientRect().width; })))); s.remove(); } return out; }""",
                                   [forms, [vary(x) for x in F], "0" if INDIC.search(ln) else "-.02em"])
+            for face in [x for x, m in zip(F, measured) if m is None]:  # one damaged font file took the whole sheet down
+                said.append(f"left out: the browser can't read {face['postscript']} ({Path(face['file']).name}). Photoshop may still set it: look there")
+            F, measured = [x for x, m in zip(F, measured) if m], [m for m in measured if m]
             for i, face in enumerate(F):
                 lead = 1.0 if face.get("kind", "").endswith("serif") else .94 if ln != ln.upper() else .9
                 if INDIC.search(ln):
@@ -298,7 +302,7 @@ def page(cells, ims, W, H, out) -> str:
 
 
 ASK = ("Read each as a stranger, for two seconds: what is offered, and what does the line say about this picture? Strike every line you had to work out, then keep the face that sounds like the brand, "
-       "not the loudest. None? The line or the picture is wrong, not the font: write three more, plainer.")
+       "not the loudest. Other faces: --faces \"Name-Bold,Name-Italic\". All 48 kinds you have: find_fonts.py \"your words\" --sheet. None fits? The line or the picture is wrong, not the font.")
 
 
 def main(argv=None, job=None):
