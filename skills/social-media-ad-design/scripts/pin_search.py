@@ -1,26 +1,33 @@
 #!/usr/bin/env python3
-"""Search the studied references (Pinterest and Behance) by brief: words, taxonomy codes, idea engine. Prints links, optional visual board.
+"""Search the studied references (Pinterest and Behance) by brief: words, trade, layout, idea engine. Prints links, optional visual board.
 
   py pin_search.py "coffee ice" --limit 12
   py pin_search.py --codes FOOD,CONC --engine E4 --board out.jpg --lib <library folder>
   py pin_search.py --like "a mother checks the time while the kettle boils"   search by meaning, not keywords
+  py pin_search.py "running shoe" --headline top-left --logo bottom --bright dark    by where things stand and how the picture looks
+  py pin_search.py --trade food --where            where subject, headline and logo stand in all ads of a trade
   py pin_search.py --engines                       list engines with match counts
   py pin_search.py build --lib <library>           rebuild knowledge-base/pinterest-shortlist.jsonl after new research
 
 Searches two files in knowledge-base/ (links and notes only, no images): pinterest-shortlist.jsonl, rebuilt by "build",
 and research-shortlist.jsonl, hand-written notes from later research (Pinterest searches, Behance case studies).
---board draws the second file's images from the web; the first file's images need the local library (--lib).
+Every ad was looked at for its layout: "place" holds subject, headline and logo as letters of a 3 x 3 grid (a b c / d e f / g h i),
+"look" the kind of picture, shot, light and ground. "bright", "calm", "colours" and "letters" (height of the headline's letters,
+1 = the whole picture) are measured. Looking twice at 60 ads gave the same or the next grid field in 95% for the subject and always
+for the headline, but the same light or shot only in 6 of 10: read those two as a hint. docs/research.md has the figures.
+--board draws the images from the web, or from the local library (--lib).
 Engines were hand-assigned (one primary engine per pin) from the viewing notes, for the idea-led pins only.
 Some engines have very few examples: run --engines to see how many examples each has.
 Whole words and plurals match ("app" no longer finds "apple"), related words count for less, and weak matches are
 dropped rather than used to fill the list. Results are capped per board so one collector's taste does not fill the list.
 """
-import argparse, json, re, sys
+import argparse, json, random, re, sys
 from collections import Counter
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import positive, cli, load_image  # noqa: E402
+from _common import positive, cli, load_image, prefetch  # noqa: E402
 KB = Path(__file__).resolve().parent.parent / "knowledge-base" / "pinterest-shortlist.jsonl"
 EXTRA = KB.with_name("research-shortlist.jsonl")
 ENGINES = {
@@ -97,6 +104,16 @@ SUBJECTS = [
     ("ganesh ganpati ganesha chaturthi", "modak trunk", None), ("republic independence", "flag tricolour constitution", None),
     ("metro subway train tram bus transit commute", "railway station platform underground tube commuter passenger seat grab_rail", None),
 ]
+GRID = {"top": "abc", "middle": "def", "bottom": "ghi", "left": "adg", "centre": "beh", "center": "beh", "right": "cfi"}
+WHERE = dict(zip("abcdefghi", ("top left", "top centre", "top right", "middle left", "centre", "middle right", "bottom left", "bottom centre", "bottom right")))
+RELATION = {"o": "over the picture", "p": "on plain ground", "w": "part of the scene", "b": "woven with the subject", "s": "in its own panel"}
+SIZE = {"L": "large", "M": "medium", "S": "small", "g": "giant", "m": "medium", "s": "small"}
+LOOKS = {"photo": "fmg", "drawn": "i", "graphic": "u", "type": "t"}  # photo, composite and CGI are hard to tell apart on small pictures: one kind
+KIND = {"f": "photo", "m": "composite photo", "g": "CGI", "i": "drawing", "u": "graphic shapes", "t": "type only"}
+SHOT = {"w": "wide", "m": "medium shot", "c": "close", "x": "macro", "t": "from above", "k": "cut-out or pack"}
+LIGHT = {"h": "hard light", "s": "soft light", "d": "dark light", "b": "light from behind", "n": "coloured light", "e": "even light"}
+GROUND = {"p": "plain ground", "g": "gradient ground", "r": "real place", "x": "textured ground", "s": "built set", "w": "white ground"}
+TRADES = "food drink alcohol beauty fashion sport auto tech telecom finance health home retail travel media charity public education b2b pets energy property agency games transport toys office other".split()
 FILL = set("the a an and or of to for in on with by ad ads advert campaign post poster design creative idea brand launch social media style new".split())
 
 
@@ -186,6 +203,58 @@ def pick(rows, limit, per_board):
     return out
 
 
+def spots(said):
+    """'top-left' -> a, 'bottom' -> g h i, 'none' -> -, for the logo also 'product' (t) and 'headline' (n)."""
+    if said in ("none", "product", "headline"): return {"none": "-", "product": "t", "headline": "n"}[said]
+    if said in list("abcdefghi"): return said
+    out = set("abcdefghi")
+    for w in re.split(r"[-_ ]+", said.lower()):
+        if w not in GRID: raise argparse.ArgumentTypeError(f"'{said}': say top, middle, bottom, left, centre, right, two of them (top-left) or none")
+        out &= set(GRID[w])
+    if not out: raise argparse.ArgumentTypeError(f"'{said}' is no place on the page")
+    return "".join(sorted(out))
+
+
+def laid_out(r):
+    """What was seen and measured on one ad, in words."""
+    if not r.get("place"): return ""
+    (s, h, m), k = r["place"].split(), r["look"]
+    big = f", letters {r['letters']:.0%} of the height" if r.get("letters") else ""
+    out = ["no subject, type only" if s[0] == "0" else f"subject {WHERE[s[0]]}, {SIZE[s[1]]}{', cut by the edge' if 'x' in s else ''}{', many things' if '*' in s else ''}",
+           "no headline" if h == "-" else f"headline {WHERE[h[0]]}, {SIZE[h[2]]}, {RELATION[h[1]]}{big}",
+           {"-": "no logo", "t": "logo only on the product", "n": "the headline is the logo"}.get(m) or f"logo {WHERE[m]}",
+           ", ".join(x for x in (KIND[k[0]], GROUND.get(k[3])) if x) + (f" (roughly: {rough})" if (rough := ", ".join(x for x in (SHOT.get(k[1]), LIGHT.get(k[2])) if x)) else "")]
+    if "bright" in r: out.append(f"{'dark' if r['bright'] < .3 else 'light' if r['bright'] > .7 else 'mid-tone'}, {r['calm']:.0%} calm, {' '.join(r['colours'])}")
+    return " | ".join(out)
+
+
+def where(rows):
+    """Where subject, headline and logo stand in these ads: a 3 x 3 grid in percent each."""
+    rows = [r for r in rows if r.get("place")]
+    if not rows: return print("No ad with a described layout fits.")
+    P = [r["place"].split() for r in rows]; n = len(P); pc = lambda x: f"{100 * x / n:.0f}%"  # noqa: E731
+    C = [Counter(p[i][0] for p in P) for i in range(3)]
+    print(f"{n} ads, {sum(bool(r.get('strong')) for r in rows)} of them marked strong. Share of all ads per field of the page:\n")
+    print("subject           headline          logo")
+    for y in range(3): print("   ".join("".join(f"{pc(c['abcdefghi'[y * 3 + x]]):>5}" for x in range(3)) for c in C))
+    print(f"\nno subject, type only {pc(C[0]['0'])} | no headline {pc(C[1]['-'])} | no logo {pc(C[2]['-'])}, only on the product {pc(C[2]['t'])}, the headline is the logo {pc(C[2]['n'])}")
+    H = [p[1] for p in P if p[1] != "-"]; L = sorted(r["letters"] for r in rows if r.get("letters")); B = [r["bright"] for r in rows if "bright" in r]
+    if H: print("headline: " + ", ".join(f"{RELATION[k]} {v / len(H):.0%}" for k, v in Counter(h[1] for h in H).most_common()) + "; " + ", ".join(f"{SIZE[k]} {v / len(H):.0%}" for k, v in Counter(h[2] for h in H).most_common()))
+    if L: print(f"height of its letters: half of them between {L[len(L) // 4]:.0%} and {L[3 * len(L) // 4]:.0%} of the picture, one in ten above {L[9 * len(L) // 10]:.0%}")
+    print("picture: " + ", ".join(f"{k} {pc(sum(r['look'][0] in v for r in rows))}" for k, v in LOOKS.items()) + f"; subject cut by the edge {pc(sum('x' in p[0] for p in P))}; "
+          + (f"dark {sum(b < .3 for b in B) / len(B):.0%}, light {sum(b > .7 for b in B) / len(B):.0%}" if B else ""))
+    print("\nThis is what is usual, not what is right. In a set, give every ad another field for the logo and the headline.")
+
+
+def varied(rows):
+    """No words to rank by: another selection every day, strong ads first, and as many different layouts as there are."""
+    rows = list(rows); random.Random(date.today().toordinal()).shuffle(rows)
+    rows.sort(key=lambda r: not r.get("strong")); n, out = Counter(), []
+    for r in rows:
+        k = tuple(x[0] for x in r.get("place", "- - -").split()[1:]); out.append((n[k], r)); n[k] += 1
+    return [r for _, r in sorted(out, key=lambda x: x[0])]
+
+
 def alike(rows, text, limit):
     """Ads that mean something near this sentence, not three times the same one: a near copy of a better match is skipped."""
     from semantic import Finder, cosine, vector
@@ -209,9 +278,10 @@ def build(lib):
         if r["status"] != "shortlisted" or r["hash"] in seen: continue
         seen.add(r["hash"])
         rows.append({"ref": f"{r['board']}#{r['order']}", "url": r["pin_url"], "codes": [t for t in r["tags"] if t.isupper() or t == "3D"],
-                     "engine": eng.get(f"{r['board']}#{r['order']}"), "note": re.sub(r"\s*(â€”|â€¦)\s*", " ", r.get("note", "")), "title": r.get("title", "")[:90], "origin": r["origin"], "local": r["local"]})
-    old = {r["ref"]: r["also"] for r in (read(KB) if KB.exists() else []) if r.get("also")}  # words written once, by hand or by a model
-    rows = [{**r, "also": old[r["ref"]]} if r["ref"] in old else r for r in rows]
+                     "engine": eng.get(f"{r['board']}#{r['order']}"), "note": re.sub(r"\s*(â€”|â€¦)\s*", " ", r.get("note", "")), "title": r.get("title", "")[:90], "origin": r["origin"], "local": r["local"], "image": r.get("image", "")})
+    keep = ("also", "trade", "place", "look", "bright", "calm", "colours", "letters")  # written or measured once, not in the index
+    old = {r["ref"]: {k: r[k] for k in keep if k in r} for r in (read(KB) if KB.exists() else [])}
+    rows = [{**r, **old.get(r["ref"], {})} for r in rows]
     KB.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows), encoding="utf-8")
     print(f"{len(rows)} pins -> {KB}")
 
@@ -221,6 +291,7 @@ def board(rows, lib, out):
     except OSError: f = ImageFont.load_default()
     n, C = min(4, len(rows)), 440
     s = Image.new("RGB", (n * (C + 8) + 8, -(-len(rows) // n) * (C + 8) + 8), "#1b1b1b"); d = ImageDraw.Draw(s)
+    prefetch([r["image"] for r in rows if r.get("image") and not (lib and r.get("local") and (Path(lib) / r["local"]).exists())])
     for i, r in enumerate(rows):
         x, y = 8 + i % n * (C + 8), 8 + i // n * (C + 8); p = Path(lib) / r["local"] if lib and r.get("local") else None
         im = None
@@ -238,6 +309,11 @@ def main():
     a.add_argument("query", nargs="?", default=""); a.add_argument("--codes", default=""); a.add_argument("--engine", choices=ENGINES)
     a.add_argument("--limit", type=positive, default=12); a.add_argument("--per-board", type=positive, default=3)
     a.add_argument("--lib"); a.add_argument("--board"); a.add_argument("--engines", action="store_true")
+    a.add_argument("--trade", choices=TRADES, metavar="TRADE", help=", ".join(TRADES))
+    for x in ("subject", "headline", "logo"):
+        a.add_argument(f"--{x}", type=spots, metavar="PLACE", help="top, middle, bottom, left, centre, right, two of them (top-left) or none" + ("; also product, headline" if x == "logo" else ""))
+    a.add_argument("--look", choices=LOOKS, help="kind of picture; photo includes composites and CGI"); a.add_argument("--bright", choices=("dark", "light"))
+    a.add_argument("--strong", action="store_true", help="only the ads marked strong (third study; the first 2,907 carry no such mark)"); a.add_argument("--where", action="store_true", help="count where things stand instead of listing ads")
     a.add_argument("--like", help="a sentence describing an idea or situation; ranks by meaning (related words count)")
     a = a.parse_args()
     if a.query == "build":
@@ -248,25 +324,31 @@ def main():
     if a.engines:
         for k, n in ENGINES.items(): print(f"{k:4} {n:40} {sum(r.get('engine') == k for r in rows):4}")
         return
-    if not (a.query.strip() or (a.like or "").strip() or a.codes.strip() or a.engine):
-        raise ValueError("say what to look for: words, --like \"the situation in one sentence\", --codes or --engine")
+    by_layout = a.trade or a.subject or a.headline or a.logo or a.look or a.bright or a.strong or a.where
+    if not (a.query.strip() or (a.like or "").strip() or a.codes.strip() or a.engine or by_layout):
+        raise ValueError("say what to look for: words, --like \"the situation in one sentence\", --trade, --headline, --codes or --engine")
     want = {c.strip().upper() for c in a.codes.split(",") if c.strip()}
     rows = [r for r in rows if want <= set(r["codes"]) and (not a.engine or r.get("engine") == a.engine)]
-    if a.board and not a.lib:  # the first file's pictures live in the library, so only the second file can be drawn
-        rows = [r for r in rows if r.get("image")]
-        print(f"No --lib given: searching only the {len(rows)} references whose pictures load from the web.")
+    if a.trade: rows = [r for r in rows if r.get("trade") == a.trade]
+    if a.strong: rows = [r for r in rows if r.get("strong")]
+    if a.look: rows = [r for r in rows if r.get("look", " ")[0] in LOOKS[a.look]]
+    if a.bright: rows = [r for r in rows if "bright" in r and (r["bright"] < .3 if a.bright == "dark" else r["bright"] > .7)]
+    for i, x in enumerate((a.subject, a.headline, a.logo)):
+        if x: rows = [r for r in rows if r.get("place") and r["place"].split()[i][0] in x.replace("-", "0" if i == 0 else "-")]
+    if a.where:
+        return where(search(rows, a.query, len(rows), len(rows))[0] if a.query.strip() else rows)
     if a.like:
         out, total, missing = alike(rows, a.like, a.limit)
     elif a.query.strip():
         out, total, missing = search(rows, a.query, a.limit, a.per_board)
     else:
-        out, total, missing = pick(rows, a.limit, a.per_board), len(rows), []
+        out, total, missing = pick(varied(rows), a.limit, a.per_board), len(rows), []
     print(f"{total} matches, showing {len(out)}")
     if missing: print(f"No pin mentions: {', '.join(missing)}. {'These are related subjects; ' if out else ''}Search outside the library too.")
     elif total < 4: print("Thin coverage: search outside the library too.")
     raw = sum(r.get("checked") is False for r in out)
     if raw: print(f"{raw} of these notes were written from a small picture and not checked again: open the link before you rely on a detail.")
-    for i, r in enumerate(out, 1): print(f"{i:2}. {r['ref']}{' (related)' if r.get('related') else ''} [{' '.join(r['codes'])}{' ' + r['engine'] if r.get('engine') else ''}] {r['note'][:130]}\n    {r['url'] or '(no pin link)'}")
+    for i, r in enumerate(out, 1): print(f"{i:2}. {r['ref']}{' (related)' if r.get('related') else ''} [{' '.join(r['codes'])}{' ' + r['engine'] if r.get('engine') else ''}] {r['note'][:130]}\n    {r['url'] or '(no pin link)'}" + "".join(f"\n    {x}" for x in (laid_out(r), r.get("why") and f"why it works: {r['why']}") if x))
     if a.board and out: board(out, a.lib, a.board)
 
 if __name__ == "__main__": cli(main)

@@ -79,7 +79,7 @@ for _g in GROUPS.strip().split("\n"):
         _MAP.setdefault(_w, set()).update(_s)
 
 
-@lru_cache(maxsize=8192)  # the studied notes are read again for every idea
+@lru_cache(maxsize=65536)  # the studied notes are read again for every idea
 def _tokens(s: str) -> tuple:
     return tuple(stem(t) for t in re.findall(r"[a-z0-9]+", s.lower()) if t not in STOP and len(t) > 1)
 
@@ -92,7 +92,7 @@ def related(t: str) -> set[str]:
     return _MAP.get(t, set()) - {t}
 
 
-@lru_cache(maxsize=8192)
+@lru_cache(maxsize=65536)
 def _terms(s: str, expand: float) -> tuple:
     v: Counter = Counter()
     for t in _tokens(s):

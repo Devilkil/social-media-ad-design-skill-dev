@@ -115,7 +115,7 @@ Left without the skill, right with it, and how many judges preferred each. The j
 - **Has a gate before delivery.** It refuses if a required check is missing, failed or older than the design. It trusts the agent to count its tool calls honestly.
 - **Gets a second opinion on bigger jobs.** Separate reviewer agents, chosen by what the ad depends on (type, photograph, copy, strategy, culture), judge the whole, the phone size and the details beside twelve strong, halfway and weak examples. They never see the maker's reasons.
 - **Looks for copies and drift.** At Advanced depth it compares designs with their references and checks that campaign pieces share type, logo and colour.
-- **Searches studied work.** 2,907 ads from Pinterest and Behance, stored as links and notes.
+- **Searches studied work.** 6,114 ads from Pinterest and Behance, stored as links and notes, with where the subject, headline and logo stand and what kind of picture it is.
 - **Remembers each client.** What is fixed, what may change, feedback and approved work carry over to the next job. One client's taste never becomes a rule for everybody without proof.
 - **Reads real results.** Give it clicks and views: it says whether a difference is more than chance, and whether an ad is wearing out.
 - **Spends what the job needs.** Fast, Professional and Advanced depth.
@@ -148,7 +148,7 @@ A quick post skips most of the research. A critique or a resize runs only the st
 | [Usage](docs/usage.md) | Modes, prompts, a full workflow, what you get |
 | [Examples](docs/examples.md) | Practice pieces with idea, medium and type |
 | [Scripts](docs/scripts.md) | What each script does, and which use the network |
-| [Research](docs/research.md) | Where the 2,907 references came from, and their limits |
+| [Research](docs/research.md) | Where the 6,114 references came from, and their limits |
 | [Benchmark](benchmark/results.md) | Test results against work made without the skill, [how to run the test](benchmark/protocol.md), and [what the skill can and can't see](docs/visual-audit-2026-12-23.md) |
 | [Changelog](CHANGELOG.md) | What changed in each version |
 

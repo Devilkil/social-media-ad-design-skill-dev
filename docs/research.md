@@ -6,12 +6,45 @@
 |---|---|---|
 | Pinterest boards (first study) | 11,227 pins on 61 boards | 1,609 |
 | Pinterest searches (second study) | 7,450 pins from 110 searches | 1,249 |
+| Pinterest, third study: ads of the first study that only had a run note | 2,403 ads | 1,692 |
+| Pinterest, third study: newer searches | 2,382 ads | 1,515 |
 | Behance | 50 case studies | 49 |
 | Instagram | about 26 brand and studio accounts | lessons only, in [creative-thinking.md](../skills/social-media-ad-design/references/creative-thinking.md) |
 
 Most pins were seen at small size on boards of about 24. The 1,249 notes from the second study were then checked against larger pictures. One AI reviewer chose, coded and noted all of them, so treat the notes as one opinion.
 
+The third study (24 December 2026) added 3,207 ads, which makes 6,114. Its notes were written from boards of 35 pictures and not checked against larger ones, so the search says "not checked again" beside them. 1,129 of them are marked strong: an idea one can retell, and made well.
+
 More about the first study's weak points: [study-limits.md](../skills/social-media-ad-design/knowledge-base/study-limits.md).
+
+## Placement and picture of every ad
+
+In the third study every ad, the 2,907 older ones included, was looked at for its layout. Three have lost their picture; the other 6,111 say:
+
+- where the subject stands (one ninth of the page), how big it is, whether the edge cuts it, whether it is a crowd;
+- where the headline stands, how big it is, and what it lies on: plain ground, the picture, a thing in the scene, behind the subject, a panel;
+- where the logo is, or that it is only on the product;
+- the kind of picture, the shot, the light and the ground.
+
+Brightness, how much of the picture is calm, up to four colours and the height of the headline's letters were measured by script.
+
+**How reliable is it?** 60 ads drawn at random were described a second time without seeing the first notes, by the same AI reviewer.
+
+| What | Same answer twice |
+|---|---|
+| Subject in the same ninth, or the next one | 77%, 95% |
+| Headline or none | 93% |
+| Headline in the same ninth, or the next one (40 ads) | 78%, 100% |
+| Logo in the same ninth, on the product, or none | 77% |
+| Photographic (CGI included), or drawn, graphic, type | 98% |
+| Real place or not | 87% |
+| Photograph, composite or CGI | 62% |
+| Kind of shot | about 60% |
+| Light | about 60%, only somewhat better than chance |
+
+So search by place and by kind of picture, and read shot and light as a hint; the search prints them as "roughly". Text recognition also looked for the headlines. Where it disagreed with the notes, the ad was looked at again: 758 ads, of which 59 were corrected.
+
+What the numbers say about layout: [placement-and-pictures.md](../skills/social-media-ad-design/knowledge-base/placement-and-pictures.md). They show what is usual and what goes with ads this reviewer marked strong. Nobody measured sales or attention, and it hasn't been tested whether the bigger library leads to better ads.
 
 ## Examples of studied ads
 
@@ -28,7 +61,7 @@ More about the first study's weak points: [study-limits.md](../skills/social-med
 
 ## What is stored
 
-Links, short notes, page titles and tags. No artwork is included. The ads and trademarks belong to their owners, and the MIT licence doesn't cover them. If a link to your work should be removed, [open an issue](https://github.com/Devilkil/social-media-ad-design-skill/issues).
+Links, short notes, page titles, tags, and the described and measured layout. No artwork is included. The ads and trademarks belong to their owners, and the MIT licence doesn't cover them. If a link to your work should be removed, [open an issue](https://github.com/Devilkil/social-media-ad-design-skill/issues).
 
 Pins often lack the original credits, and links can stop working. Find the original source before you cite an ad.
 

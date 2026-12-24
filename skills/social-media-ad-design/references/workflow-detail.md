@@ -3,7 +3,7 @@
 Load the section a step names, at Professional or Advanced depth. Fast depth doesn't need this file.
 
 ## 3. Reference discovery
-**Start with what is already studied:** run `py <SKILL>/scripts/pin_search.py "<category or benefit words>"` (add `--codes` or `--engine`), or `--like "<the human situation in a sentence>"` to search by meaning across categories, and look at the results before searching the web. Then read the client's row in `knowledge-base/saturation-map.md` and in `references/industry-playbooks.md` (grep the row, don't load the whole playbook file) and search outside for what the library lacks. Search with subject + problem words; style words mostly return looks without ideas.
+**Start with what is already studied:** run `py <SKILL>/scripts/pin_search.py "<category or benefit words>"` (add `--trade`, `--strong`, `--headline left`), or `--like "<the human situation in a sentence>"` to search by meaning across categories, before searching the web. Then read the client's row in `knowledge-base/saturation-map.md` and in `references/industry-playbooks.md` (grep the row) and search outside for what the library lacks. Search with subject + problem words; style words mostly return looks without ideas.
 
 `references/creative-research.md` has the sources, the queries and the honesty rules. In short:
 - `scripts/reference_discovery.py` asks the sources that need no login and writes `research/candidates.jsonl`.
@@ -33,13 +33,13 @@ When the check stops on something intended, mark the element: `data-bleed` or `d
 
 ## Knowledge base
 
-`scripts/kb.py` searches the starter set in `knowledge-base/reference-index.jsonl` plus the user's own references, which it saves in `~/.social-media-ad-design/`. It gets better with every job.
+`scripts/kb.py` searches the starter set in `knowledge-base/reference-index.jsonl` plus the user's own references, which it saves in `~/.social-media-ad-design/`.
 ```
 py <SKILL>/scripts/kb.py add --url URL --brand "…" --agency "…" --industry automotive --approach "visual metaphor" --layout "negative-space" --why "…" [--image path] [--tags …]
 py <SKILL>/scripts/kb.py search "typography-led luxury negative space" --industry fashion --limit 15
 py <SKILL>/scripts/kb.py stats
 ```
-`add` runs visual analysis and hashing when given an image, rejects near-duplicates, and stores links and analysis, not artwork. `pin_search.py` searches 1,609 studied pins plus 1,298 later references (Pinterest, Behance) by word, category code (`--codes`) or engine (`--engine`); `--board` shows them. To study new Pinterest boards: `pinterest_board_capture.js`, `capture_server.py`, `pinterest_library.py`, then `pin_search.py build --lib <library>`.
+`add` rejects near-duplicates and stores links and analysis, not artwork. `pin_search.py --help` lists the filters for 6,114 studied ads. To study new Pinterest boards: `pinterest_board_capture.js`, `capture_server.py`, `pinterest_library.py`, then `pin_search.py build --lib <library>`.
 
 Keep durable principles in `knowledge-base/layout-patterns.md`, `creative-techniques.md`, `campaign-insights.md` (timeless vs trend is marked there).
 

@@ -27,7 +27,7 @@ Eight ads rebuilt with walls, haze, bevels, reflections and a thinner idea lost 
 Two hue families, the accent 2 to 5%, one grain over everything. Plain colour stays right for pure type and drawing. `scripts/scene.py` draws walls, shadows; `put()`, `lit()`, `behind()`, `bend()` join them (`editable-output.md` §1).
 
 ## 4. Every element by decision
-Nothing sits where it sat last time. For each, one sentence of reason:
+Nothing sits where it sat last time. In 1,129 strong ads the line was smaller than in 2,078 others, the logo lower, the ground more often a real place (`knowledge-base/placement-and-pictures.md`). For each, one sentence of reason:
 
 - **Logo, by its role.** On the thing itself (bottle, shoe, sail), following its slope and weave; split where the picture is split; the last word of the reading path; a seal on the frame. About 16% wide, sharing an edge with something.
 - **Request, in this ad's own form:** the last row of the timetable, inside the price sticker, a tag tied through the eyelet, large words with a drawn arrow. A true button (2 of 24 strong ads) when the click is the offer. A footer bar with logo, line and button is a web page. Props that hang in the air look glued on.

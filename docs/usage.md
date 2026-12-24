@@ -180,9 +180,12 @@ python3 scripts/pin_search.py "coffee"
 python3 scripts/pin_search.py "food" --engine E19
 python3 scripts/pin_search.py --engines
 python3 scripts/pin_search.py --like "a night nurse on her third cup"
+python3 scripts/pin_search.py --trade beauty --headline left --bright light
+python3 scripts/pin_search.py --trade food --strong --board food.jpg
+python3 scripts/pin_search.py --trade auto --where
 ```
 
-`--like` searches with a sentence about the situation instead of keywords.
+`--like` searches with a sentence about the situation instead of keywords. `--trade`, `--subject`, `--headline`, `--logo`, `--look`, `--bright` and `--strong` narrow any search, or work alone: then you get a different selection each day, with different layouts first. Places are `top`, `middle`, `bottom`, `left`, `centre`, `right`, two of them such as `top-left`, or `none`. `--where` prints in which ninth of the picture the subject, headline and logo stand, in percent. `--board` needs an internet connection, because the library holds links and no pictures.
 
 ## Check any ad
 

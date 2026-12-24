@@ -2,6 +2,23 @@
 
 Versions follow [Semantic Versioning](https://semver.org). A major version changes how you install or call the skill, a minor version adds something, and a patch fixes something.
 
+## [1.10.0] - Unreleased
+
+The library has 6,114 studied ads instead of 2,907, and says of each one where things stand and what kind of picture it is. **Not judged yet:** nobody has compared ads made with it against ads made without it. No new dependencies, and the guides didn't get longer.
+
+### Added
+- **3,207 ads**, each with trade, idea and search words; 1,129 are marked strong, with why they work. 1,692 come from boards of the first study that only had a run note, 1,515 from newer searches.
+- **Placement and picture for 6,111 ads:** the ninth of the page where subject, headline and logo stand, their size, what the headline lies on, the kind of picture, shot, light and ground. Brightness, colours and letter height are measured. Three older entries have lost their picture.
+- **`pin_search.py`** filters by `--trade`, `--subject`, `--headline`, `--logo`, `--look`, `--bright` and `--strong`. `--where` counts where things stand. `--board` now draws hits from the web, so it works without a local library.
+- **The start page** shows two strong ads of the trade, with why they work and how they are laid out, beside four older ones.
+- **[placement-and-pictures.md](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/skills/social-media-ad-design/knowledge-base/placement-and-pictures.md):** what is usual, trade by trade, and what goes with strong ads. Their line is small twice as often (17% against 8%), and their logo stands at the foot more often (41% against 26%).
+
+### Measured
+- **60 ads described twice, the second time blind:** subject in the same or the next ninth in 95%, headline always, photographic or drawn in 98%. The kind of shot and the light agreed only in about 6 of 10, so the search calls them rough. All figures: [research.md](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/docs/research.md).
+
+### Fixed
+- **`concept_check.py` called unusual ideas worn once the library had doubled:** with twice as many ads, two everyday words (house, street) meet by chance. A match now needs a real share of both the idea and the ad. On the 93 labelled ideas: 32 of 39 unusual ones pass as fresh (30 before) and none of the 15 repeats does, as before. Of the 39 worn ones 30 are still called worn, but 7 instead of 5 pass as fresh.
+
 ## [1.9.0] - Unreleased
 
 Letters that belong to the place in the photograph. Made after studying eight tutorials and 589 more pins, and tried on six new ads in Photoshop. **Not judged yet:** no blind comparison has been made, so nothing here claims better ads, only that these things can now be done. No new dependencies, and the guides didn't get longer.

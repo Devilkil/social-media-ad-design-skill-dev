@@ -76,7 +76,7 @@ class Package(unittest.TestCase):
         self.assertEqual(bad, [])
 
     def test_no_private_data(self):
-        pats = {"email": r"[\w.+-]+@[\w-]+\.(?:com|net|org|in|co)\b", "user folder": r"[A-Z]:[\\/]+Users[\\/]+\w",
+        pats = {"email": r"[\w.+-]+@[\w-]+\.(?:com|net|org|in|co|us|eu|uk|de|fr|info|agency)\b", "user folder": r"[A-Z]:[\\/]+Users[\\/]+\w",
                 "key": r"gh[pousr]_\w{20}|sk-[A-Za-z0-9]{20}|AKIA[A-Z0-9]{12}"}
         bad = []
         for p in text_files():
@@ -105,6 +105,41 @@ class Scripts(unittest.TestCase):
         r = run("pin_search.py", "coffee", "--limit", 5)
         self.assertIn("matches", r.stdout, r.stderr)
         self.assertIn("pinterest.com/pin/", r.stdout)
+
+    def test_every_studied_ad_says_where_things_stand(self):
+        rows = [r for f in ("pinterest-shortlist.jsonl", "research-shortlist.jsonl") for r in jsonl(SKILL / "knowledge-base" / f)]
+        seen = [r for r in rows if r.get("place")]
+        self.assertGreaterEqual(len(seen), len(rows) - 3)  # three old entries have lost their picture
+        place = re.compile(r"(0|[a-i][LMS](x\*|\*x|[x*])?) (-|[a-i][opwbs][gms]) [a-itn-]")
+        look = re.compile(r"[fmgitu][wmcxtk-][hsdbne-][pgrxsw]")
+        self.assertEqual([r["ref"] for r in seen if not place.fullmatch(r["place"]) or not look.fullmatch(r["look"])], [])
+        self.assertEqual([r["ref"] for r in seen if not 0 <= r.get("bright", 0) <= 1 or not 0 <= r.get("letters", 0) <= 1], [])
+        self.assertEqual([r["ref"] for r in rows if r.get("strong") and not r.get("why")], [])
+        sys.path.insert(0, str(SCRIPTS))
+        import pin_search
+        self.assertTrue(all(pin_search.laid_out(r).startswith(("subject ", "no subject")) for r in seen))
+
+    def test_search_by_layout(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import pin_search
+        self.assertEqual([pin_search.spots(x) for x in ("top-left", "bottom", "left", "none", "product")], ["a", "ghi", "adg", "-", "t"])
+        r = run("pin_search.py", "--trade", "food", "--headline", "left", "--logo", "bottom-right", "--strong", "--limit", 4)
+        found = [x for x in r.stdout.splitlines() if "headline " in x and "logo " in x]
+        self.assertEqual(len(found), 4, r.stdout + r.stderr)
+        for x in found:
+            self.assertRegex(x, r"headline (top|middle|bottom)[ -]left.*logo bottom[ -]right")
+        r = run("pin_search.py", "--trade", "auto", "--where")
+        self.assertRegex(r.stdout, r"\d+ ads, \d+ of them marked strong", r.stderr)
+        self.assertIn("no place on the page", run("pin_search.py", "--logo", "top-bottom").stderr)
+
+    def test_the_start_page_shows_how_strong_ads_of_the_trade_are_laid_out(self):
+        sys.path.insert(0, str(SCRIPTS))
+        import concept_check
+        ads = concept_check.near_ads("dentist", "a child is afraid of the first visit")
+        strong = [r for r in ads if r.get("strong")]
+        self.assertEqual((len(ads), len(strong), {r["trade"] for r in strong}), (6, 2, {"health"}))
+        self.assertFalse([r for r in concept_check.near_ads("pottery class", "an evening without a screen") if r.get("strong")])  # not cars of a class
+        self.assertRegex(concept_check.sheet("dentist", "a child is afraid"), r"Why it works: .*Laid out: subject .*headline.*logo")
 
     def test_your_references_stay_out_of_the_skill(self):
         shipped = SKILL / "knowledge-base" / "reference-index.jsonl"

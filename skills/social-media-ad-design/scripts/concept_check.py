@@ -2,7 +2,7 @@
 """Conceptual originality: is this IDEA already common, even if the picture would look different?
 
 originality_check.py compares pixels. This compares what the idea says. For each concept it reports:
-  - the most similar studied ads (2,907 notes in knowledge-base/), with a similarity score
+  - the most similar studied ads (the notes in knowledge-base/), with a similarity score
   - worn-out executions it repeats, from the category's row in knowledge-base/saturation-map.md
   - directions in the same set that are too close to each other
 Verdicts: FRESH, FAMILIAR (look at the matches and sharpen), WORN (replace the idea).
@@ -21,11 +21,12 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import KB_DIR, USER_DIR, cli, read_jsonl, read_words  # noqa: E402
-from pin_search import FILL, SUBJECTS, search, words_of  # noqa: E402
+from pin_search import FILL, SUBJECTS, laid_out, search, words_of  # noqa: E402
 from semantic import Finder, build_idf, cosine, coverage, damp, related, stem, tokens, vector  # noqa: E402
 
 SAT = KB_DIR / "saturation-map.md"
@@ -287,8 +288,10 @@ def check(concepts, category, top=5, embed=False, first=(), said=()):
         """How close each studied ad is. A score built from one shared word or from loosely related ones (hour/clock)
         isn't the same idea: count a match only when two of the words themselves meet."""
         q, own, out = weigh(text), set(tokens(text)) - shared, []
+        total = sum(idf.get(t, idf[""]) for t in own) or 1
         for i, (v, ts, note) in enumerate(notes):
-            s = cosine(q, v)
+            both = share_of(note, own) * sum(idf.get(t, idf[""]) for t in own & ts) / total
+            s = min(cosine(q, v), 1.25 * both ** .5)  # two everyday words in common (house, street) are not a common idea
             if meaning is not None:  # meaning across languages; embedding cosines run ~.25 higher than word cosines
                 s = max(s, float(meaning[i]) - .25)
             out.append(max(s, .7 * share_of(note, own)) if meaning is not None or len(own & ts) >= 2 else min(s, .3))
@@ -315,7 +318,7 @@ def check(concepts, category, top=5, embed=False, first=(), said=()):
         top_sim = sims[0][0] if sims else 0
         close = [s for s, _ in sims if s >= 0.42]
         near = [s for s in close if s >= 0.6]  # a shared audience (parents, office workers) alone lands around 0.5
-        verdict = "UNCHECKED" if not comparable(told[i]) else "WORN" if worn or len(near) >= 2 else "FAMILIAR" if close or top_sim >= 0.35 or peers or again else "FRESH"
+        verdict = "UNCHECKED" if not comparable(told[i]) else "WORN" if worn or len(near) >= 2 else "FAMILIAR" if close or top_sim >= 0.38 or peers or again else "FRESH"
         res.append({"concept": c, "verdict": verdict, "worn_executions": worn[:5], "too_close_to_directions": peers, "first_thought": again[:1],
                     "nearest": [{"score": round(s, 2), "note": r["note"][:160], "url": r.get("url", "")} for s, r in sims],
                     "to_read": [{"note": r["note"][:160], "url": r.get("url", "")} for _, r in (finder.best(told[i]) if said[i] else [])],
@@ -324,19 +327,24 @@ def check(concepts, category, top=5, embed=False, first=(), said=()):
 
 
 def near_ads(category: str, like: str, n: int = 6):
-    """Ads of the same trade that had an idea, the nearest situation first, at most two per engine."""
+    """Ads of the same trade that had an idea, the nearest situation first, at most two per engine. The last two places are
+    for ads marked strong in the third study, whose layout is known: with a word of this trade, or else from the wider one."""
     rows = [r for f in ("pinterest-shortlist.jsonl", "research-shortlist.jsonl") for r in read_jsonl(KB_DIR / f) if r.get("note")]
     trade = re.sub(r"\b(?:flats?|apartments?)\b", "property", category, flags=re.I)  # "flat colour" is in half the notes
-    found = [r for r in search(rows, trade, 80, 80)[0] if r.get("engine")]
-    named = [r for r in found if not r.get("related")]
-    pool = named if len(named) >= 3 else found
+    found = search(rows, trade, 160, 160)[0]
+    ideas = [r for r in found if r.get("engine")][:80]
+    named = [r for r in ideas if not r.get("related")]
     fits = dict(zip(map(id, rows), Finder(rows).scores(like)))
-    ranked = sorted(pool, key=lambda r: (-fits[id(r)], r["engine"] == "E1"))
+    near = [r.get("trade") for r in (ideas or found)[:20]]
+    wide, votes = Counter(near).most_common(1)[0] if near else ("", 0)
+    strong = [r for r in rows if r.get("strong") and r["trade"] == wide and votes >= .4 * len(near)]  # "pottery class" finds cars of a class
+    here = {r["ref"] for r in found}
+    strong = sorted(strong, key=lambda r: (r["ref"] not in here, -fits[id(r)]))[:2]
     out = []
-    for r in ranked:
-        if len(out) < n and sum(x["engine"] == r["engine"] for x in out) < 2:
+    for r in sorted(named if len(named) >= 3 else ideas, key=lambda r: (-fits[id(r)], r["engine"] == "E1")):
+        if len(out) < n - len(strong) and sum(x["engine"] == r["engine"] for x in out) < 2:
             out.append(r)
-    return out
+    return out + strong
 
 
 def rules_for(text: str, offer: bool = False):
@@ -371,7 +379,7 @@ def sheet(category: str, like: str, offer: bool = False) -> str:
     ads = near_ads(category, like or category)
     if ads:
         out.append("Ads that already exist in this trade. Learn the mechanism, don't repeat the ad:")
-        out += [f"- {r['note'][:150]} [{r['engine']}]" for r in ads]
+        out += [f"- {r['note'][:150]} [{r['engine']}]" if r.get("engine") else f"- {r['note'][:150]}. Why it works: {r['why']}. Laid out: {'; '.join(laid_out(r).split(' | ')[:3])}" for r in ads]
     rules = rules_for(category, offer)
     if not rules_for(category):
         out.append("No ad rules listed for this trade. If it is regulated (property, coaching, medicines, food, funds, insurance, money games, alcohol): references/ad-rules.md")
