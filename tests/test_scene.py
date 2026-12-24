@@ -61,6 +61,26 @@ class Place(unittest.TestCase):
         self.assertGreater(page[355:366, 110:130].max(), 120)
         self.assertGreater(page[345:356, 230:250].max(), 90)
 
+    def test_paint_gets_the_shadow_of_its_wall_and_not_its_colour(self):
+        """Letters laid flat on a photographed wall looked stuck on: the leaves' shadow stopped at their edge."""
+        folder, s = job("scene-light")
+        wall = np.full((1000, 800, 3), (60, 130, 150), float)
+        wall[:, :200] *= .4  # a shadow on the left
+        wall[300:700, 300:500] = (230, 180, 40)  # somebody in yellow before it
+        Image.fromarray(wall.astype("uint8")).save(folder / "street.png")
+        Image.new("RGBA", (200, 400), (230, 180, 40, 255)).save(folder / "figure.png")
+        s.light("light.png", "street.png", (260, 20, 390, 480), without=s.cut("figure.png", 150, 150, 100))
+        a = np.asarray(Image.open(folder / "light.png")).astype(int)
+        self.assertEqual(a.shape, (500, 400, 3))
+        self.assertTrue((a[50:450, 280:380] > 240).all(), "fully lit wall leaves paint as it is, whatever the wall's colour")
+        self.assertAlmostEqual(a[250, 40].mean() / 255, .4, delta=.04)
+        self.assertLess(np.ptp(a[200:300, 152:158].mean((0, 1))), 12)  # no yellow at the figure's edge
+        with self.assertRaisesRegex(SystemExit, "no free ground"):
+            s.light("light.png", "street.png", (160, 160, 240, 340), without=s.cut("figure.png", 150, 150, 100))
+        Image.fromarray(wall[:500].astype("uint8")).save(folder / "low.png")
+        with self.assertRaisesRegex(SystemExit, "Crop or extend"):
+            s.light("light.png", "low.png", (260, 20, 390, 240))
+
     def test_crumbs_come_from_the_thing_itself_and_errors_say_what_to_do(self):
         folder, s = job("scene-crumbs")
         s.crumbs("crumbs.png", "block.png", [(80, 80, 30), (320, 400, 20)], box=(20, 20, 180, 200))
@@ -102,12 +122,14 @@ class Kit(unittest.TestCase):
           const layer = {id: 7, boundsNoEffects: [100, 200, 400, 500].map(px)}, grid = [];
           for (let i = 0; i < 16; i++) grid.push([100 + 100 * (i % 4), 200 + 100 * Math.floor(i / 4) + (i > 3 && i < 12 ? 40 : 0)]);
           const few = says(() => smad.bend(layer, grid.slice(1))); says(() => smad.bend(layer, grid));  // stops after the warp: no page is open here
+          app.activeDocument.width = px(400); app.activeDocument.activeLayer = {name: "headline-1 | bring it back [overlap] [bleed]"}; let lamp = says(() => smad.lit("/none/light.png"));
           const w = sent.warp.v, at = w.customEnvelopeWarp.v.meshPoints.list.map(p => [p["Hrzn"], p["Vrtc"]]);
-          console.log(JSON.stringify([says(() => smad.put("ground | wall", "/none/wall.png")), says(() => smad.put("ground | wall", "/job/floor.png")), few, at, grid, w.bounds.v]));"""
+          console.log(JSON.stringify([says(() => smad.put("ground | wall", "/none/wall.png")), says(() => smad.put("ground | wall", "/job/floor.png")), few, lamp, at, grid, w.bounds.v]));"""
         got = subprocess.run(["node", "-"], input=js, capture_output=True, text=True, encoding="utf-8")
-        said = json.loads(got.stdout or json.dumps([got.stderr[:900], "", "", [], [], {}]))
+        said = json.loads(got.stdout or json.dumps([got.stderr[:900], "", "", "", [], [], {}]))
         self.assertIn("no places.jsx beside", said[0])
         self.assertIn("run its scene script again", said[1])
         self.assertIn("needs 16 points, 4 rows of 4, got 15", said[2])
-        self.assertEqual((len(said[3]), said[3]), (16, said[4]))
-        self.assertEqual(said[5], {"Top ": 200, "Left": 100, "Btom": 500, "Rght": 400})
+        self.assertIn("/none/light.png", said[3])
+        self.assertEqual((len(said[4]), said[4]), (16, said[5]))
+        self.assertEqual(said[6], {"Top ": 200, "Left": 100, "Btom": 500, "Rght": 400})

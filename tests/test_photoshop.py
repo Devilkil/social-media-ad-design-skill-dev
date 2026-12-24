@@ -311,6 +311,7 @@ class Photoshop(unittest.TestCase):
           const [x0, y0, x1, y1] = [275, 457, 1688, 599], xc = 981.5, yc = 551, high = 128.6, wide = 716;  // the ink and the frame it is warped in
           const at = ([x, y]) => [xc + (x - xc) * (1 + warp[1] * (y - yc) / high), yc + (y - yc) * (1 + warp[0] * (x - xc) / wide)];
           const ink = () => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(at);
+          const square = {boundsNoEffects: [100, 100, 260, 300].map(px)};  // one letter: the frame hardly changes it
           const layer = {get boundsNoEffects() { const p = ink(), X = p.map(q => q[0]), Y = p.map(q => q[1]); return [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)].map(px); }};
           """ + (SCRIPTS / "photoshop_kit.jsx").read_text(encoding="utf-8") + """
           const off = quad => {
@@ -321,7 +322,9 @@ class Photoshop(unittest.TestCase):
               return Math.hypot(c.v.Hrzn + o.v.Hrzn + K * Math.cos(r) - Y * Math.sin(r) - quad[i][0], c.v.Vrtc + o.v.Vrtc + K * Math.sin(r) + Y * Math.cos(r) - quad[i][1]);
             }));
           };
-          console.log(JSON.stringify({road: off([[551, 884], [826, 889], [979, 1025], [537, 1022]]), far: off([[450, 500], [650, 500], [900, 900], [200, 900]]), right: off([[400, 300], [900, 200], [900, 700], [400, 560]]),
+          const finite = q => { moved = null; smad.tested.lay(square, q); return [moved.Wdth, moved.Hght, moved.Ofst.v.Hrzn, moved.Ofst.v.Vrtc].every(isFinite); };
+          const one = finite([[400, 300], [500, 310], [500, 440], [400, 430]]) && finite([[400, 300], [500, 310], [500, 446], [400, 430]]) ? 0 : 99;
+          console.log(JSON.stringify({one, road: off([[551, 884], [826, 889], [979, 1025], [537, 1022]]), far: off([[450, 500], [650, 500], [900, 900], [200, 900]]), right: off([[400, 300], [900, 200], [900, 700], [400, 560]]),
             left: off([[200, 180], [800, 300], [800, 560], [200, 640]]), turned: off([[300, 400], [700, 300], [730, 420], [330, 520]]), van: off([[250, 300], [850, 420], [820, 640], [240, 560]])}));"""
         got = subprocess.run(["node", "-"], input=js, capture_output=True, text=True, encoding="utf-8")
         off = json.loads(got.stdout or json.dumps({"error": got.stderr}))

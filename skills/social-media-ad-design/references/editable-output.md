@@ -38,6 +38,7 @@ ad($.fileName, function () {                       // makes <direction>-1080x135
 | `snip(name, file, x, y, w, {paper, edge, rotate, lift})` | a cut-out with the paper rim scissors leave, and its shadow |
 | `grade(dark, light, {sat, curve, clip, name})` | the picture's black and white become the page's, on editable adjustment layers over everything drawn so far (`clip`: only the layer below); `curve: [[60, 52], [190, 196]]` bends the tones, points near 0 or 255 burn them out |
 | `put(name, file, o)` | a layer made by `scene.py`, where it noted it; shadows take `blend: "multiply"` |
+| `lit(file, strength)` | the photograph's light on the layer just drawn; file from `scene.py` `light()`; small lines: 40 |
 | `behind(picture, letters, [x, y, w, h])` | in that box the letters come in front: a leg through an O. End the box where the two don't meet |
 | `bend(layer, points)` | a smart object bent like a sheet: a pressed word, a label round a bottle. `bend(layer)` returns the 16 points, 4 rows of 4, to move |
 | `arrow(x, y, length, thickness, h)` | an arrow for `shape()`, ending where it should; typed arrows run out of their button |
@@ -49,7 +50,7 @@ ad($.fileName, function () {                       // makes <direction>-1080x135
 `x, y` is where the letters or the shape begin, measured, not a line box. Later calls sit on top. One layer per part a person would name, not per rectangle. Any other ExtendScript may go in the same script; it is ES3 (no `forEach`, `trim`, arrow functions) and reads `a || b && c` and nested `? :` the wrong way round, so use parentheses.
 
 ## 2. Naming and structure (both tools)
-- Layer names start with the role: `headline | …`, `body | …`, `cta | …`, `logo | …`, `product | …`, `legal | …`, `price | …`. The checks read it. Tags at the end do what the `data-` attributes do in HTML: `[bleed]` may be cut off, `[overlap]` may touch, `[art]` is lettering inside a drawing, `[faint]` is a big line in which some letters vanish on purpose (a third must read, unless the same line stands elsewhere).
+- Layer names start with the role: `headline | …`, `body | …`, `cta | …`, `logo | …`, `product | …`, `legal | …`, `price | …`. The checks read it. Tags at the end do what the `data-` attributes do in HTML: `[bleed]` may be cut off, `[overlap]` may touch, `[art]` is lettering inside a drawing, `[glow]` light that letters give off, `[faint]` is a big line in which some letters vanish on purpose (a third must read, unless the same line stands elsewhere).
 - One document or frame per format; recompose, don't scale. In Figma name it `<campaign> / <direction> / <format>`.
 - Text stays live text, never outlined or rasterised. Words inside a smart object are read as copy, but their contrast and cropping can't be measured: keep copy out of them, and tag lettering that belongs to a drawing `[art]`. Images go in as smart objects (Photoshop) or image fills in named frames (Figma), not flattened.
 - In Figma, colours are variables named by role (`ink`, `field`, `accent`), not raw hex scattered across layers.

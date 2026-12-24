@@ -26,7 +26,7 @@ from _common import SIZE_IN_NAME, cli, export_stem, parse_format, read_json, siz
 from visual_analysis import read_letters  # noqa: E402
 
 ROLES = {"headline", "body", "sub", "cta", "logo", "product", "legal", "price", "offer", "eyebrow", "caption"}
-TAG = re.compile(r"\[(bleed|overlap|faint|art|outline)\]", re.I)
+TAG = re.compile(r"\[(bleed|overlap|faint|art|outline|glow)\]", re.I)
 WEIGHTS = [("extralight", 200), ("ultralight", 200), ("semilight", 300), ("extrabold", 800), ("ultrabold", 800), ("semibold", 600), ("demibold", 600),
            ("demi", 600), ("hairline", 100), ("thin", 100), ("light", 300), ("medium", 500), ("heavy", 800), ("black", 900), ("bold", 700)]
 KIT = Path(__file__).resolve().parent / "photoshop_kit.jsx"

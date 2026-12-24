@@ -27,7 +27,7 @@ var smad = (function () {
   var doc, tree, here;  // here: the layers and groups drawn so far at this level; groups are made at the end
   var held = {};  // the words inside smart objects the kit made, by the id of their contents
   var strange = [];  // letters a face doesn't have, which Photoshop silently drew in another one
-  var wears = false, now = "";  // whether any paint was worn; the layer being drawn, for error messages
+  var wears = false, now = "", lamps = {};  // whether any paint was worn; the layer being drawn, for error messages; the light pictures already placed
 
   function hex(c) {
     var h = String(c).replace("#", "");
@@ -298,12 +298,13 @@ var smad = (function () {
     to = mid(mid(q[0], q[1]), mid(q[2], q[3]));
     if (Math.abs(h) >= Math.abs(g)) {
       warp(0, V); var low = box(l).w / a.w - 1; warp(0, -V); var high = box(l).w / a.w - 1;  // how much each edge grows
-      k = 1 / (1 + h); i = (k - 1) / (low + k * high); warp(0, Math.max(-100, Math.min(100, V * i)));
+      k = 1 / (1 + h); i = Math.abs(low + k * high) < .002 ? 0 : (k - 1) / (low + k * high); warp(0, Math.max(-100, Math.min(100, V * i)));
       ex = mean(sub(q[1], q[0]), a.w * (1 - high * i), sub(q[2], q[3]), a.w * (1 + low * i));
       ey = sub(mid(q[2], q[3]), mid(q[0], q[1])); ey = [ey[0] / a.h, ey[1] / a.h]; at = [cx, my];
     } else {
       k = 1 / (1 + g); i = (k - 1) / (k + 1); warp(100 * i, 0); b = box(l);
       k = b.h / a.h; var yc = (b.y - a.y * k) / (1 - k), kr = i > 0 ? k : 2 - k, kl = 2 - kr, yr = yc + (my - yc) * kr, yl = yc + (my - yc) * kl;  // the edge that grew, the one that shrank
+      if (Math.abs(k - 1) < .002) { kr = kl = 1; yr = yl = my; }  // one letter on a nearly straight wall: nothing grew that could be measured
       ey = mean(sub(q[3], q[0]), a.h * kl, sub(q[2], q[1]), a.h * kr);
       ex = sub(mid(q[1], q[2]), mid(q[0], q[3])); ex = [(ex[0] - ey[0] * (yr - yl)) / a.w, (ex[1] - ey[1] * (yr - yl)) / a.w]; at = [cx, (yl + yr) / 2];
     }
@@ -455,6 +456,13 @@ var smad = (function () {
     $.evalFile(list); at = AT[n];
     if (!at) throw new Error("places.jsx has no place for " + n + ": run its scene script again");
     return image(name, file, at[0], at[1], at[2], null, o);
+  }
+  /* The light of the photograph on the layer drawn last, a painted word or a printed name: shadow, folds and plaster cross it as they cross the ground.
+     file: made by scene.py light(). strength 0 to 100: small lines need less, about 40. One picture serves every word. */
+  function lit(file, strength) {
+    var d = app.activeDocument, l = d.activeLayer, name = "light | on " + l.name.replace(/^[^|]*\|\s*/, "").replace(/\s*\[[^\]]*\]/g, ""), o = {clip: true, blend: "multiply", opacity: strength || 100}, was = lamps[file];
+    if (!was) return lamps[file] = image(name, file, 0, 0, d.width.as("px"), null, o);
+    var b = box(was); return copy(was, name, b.x, b.y, 1, o);
   }
   /* Bends a smart object like a sheet: a word pressed by a weight, a label round a bottle, print on cloth. grid: 4 rows of 4 points [x, y] on the page,
      from the top left; the corners are where its corners go, the others pull like handles. Without a grid it gives the points where nothing bends,
@@ -686,11 +694,12 @@ var smad = (function () {
     if (!dir.parent.exists) dir.parent.create();
     if (!dir.exists) dir.create();
     if (!dir.exists) throw new Error("can't write to " + dir.fsName);
-    var tmp = d.duplicate(stem + " (export copy)", false), locked = [], faint = [];
+    var tmp = d.duplicate(stem + " (export copy)", false), locked = [], faint = [], glows = [];
     try {
       walk(tmp, function (l, opacity, path) {
         if (l.kind === LayerKind.TEXT && !l.textItem.contents) return;  // draws nothing
         if (l.allLocked && !l.isBackgroundLayer) locked.push(l.id);
+        if (/\[glow\]/i.test(l.name) && l.kind !== LayerKind.TEXT) glows.push(l.id);
         var b = box(l), item = {name: l.name, groups: path, opacity: opacity, box: [b.x, b.y, b.w, b.h]};
         if (l.typename === "LayerSet") item.kind = "group";
         else if (l.kind === LayerKind.TEXT) {
@@ -720,7 +729,7 @@ var smad = (function () {
         pick(locked); none.putBoolean(S("protectNone"), true); free.putObject(S("layerLocking"), S("layerLocking"), none); executeAction(S("applyLocking"), free, NO);
       }
       if (ids.length) {
-        pick(ids); executeAction(C("Hd  "), target(new ActionDescriptor(), "Lyr "), NO);
+        pick(ids.concat(glows)); executeAction(C("Hd  "), target(new ActionDescriptor(), "Lyr "), NO);  // light that the letters give off goes with them, or they would be measured against their own glow
         save(tmp, dir, stem, "-bare");
         var ground = tmp.artLayers.add(), black = new SolidColor(); black.rgb.red = black.rgb.green = black.rgb.blue = 0;
         tmp.selection.selectAll(); tmp.selection.fill(black); tmp.selection.deselect(); ground.move(tmp, ElementPlacement.PLACEATBEGINNING);
@@ -802,7 +811,7 @@ var smad = (function () {
       if (!(o && o.replace) && changed(f, mine)) throw new Error(decodeURI(f.name) + " was changed after it was built, by hand or with other tools, and building again would erase that. Change the open "
         + "document and run smad.again(), build under another name, or pass {replace: true} if those changes may go.");
       if (mine) mine.close(SaveOptions.DONOTSAVECHANGES);
-      doc = null; tree = here = []; strange = []; wears = false; now = "";
+      doc = null; tree = here = []; strange = []; wears = false; now = ""; lamps = {};
       try {
         doc = app.documents.add(px(w * n), px(h), 72, name, NewDocumentMode.RGB, DocumentFill.WHITE, 1, BitsPerChannelType.EIGHT, "sRGB IEC61966-2.1");
         for (i = 1; i < n; i++) doc.guides.add(Direction.VERTICAL, px(w * i));
@@ -910,7 +919,7 @@ var smad = (function () {
     });
   }
 
-  return {ad: ad, again: again, photo: photo, cut: cut, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, turned: turned, drop: drop, grain: grain, grade: grade, flecks: flecks, snip: snip, behind: behind, put: put, bend: bend, arrow: arrow, tested: {tones: tones, marked: marked, lay: lay, lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled, fitted: fitted}};
+  return {ad: ad, again: again, photo: photo, cut: cut, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, turned: turned, drop: drop, grain: grain, grade: grade, flecks: flecks, snip: snip, behind: behind, put: put, lit: lit, bend: bend, arrow: arrow, tested: {tones: tones, marked: marked, lay: lay, lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled, fitted: fitted}};
 })();
 var ad = smad.ad, R = smad.R, O = smad.O, shape = smad.shape, rect = smad.rect, oval = smad.oval, text = smad.text, stack = smad.stack,
-    image = smad.image, group = smad.group, smart = smad.smart, copy = smad.copy, turned = smad.turned, drop = smad.drop, grain = smad.grain, grade = smad.grade, flecks = smad.flecks, snip = smad.snip, behind = smad.behind, put = smad.put, bend = smad.bend, arrow = smad.arrow;
+    image = smad.image, group = smad.group, smart = smad.smart, copy = smad.copy, turned = smad.turned, drop = smad.drop, grain = smad.grain, grade = smad.grade, flecks = smad.flecks, snip = smad.snip, behind = smad.behind, put = smad.put, lit = smad.lit, bend = smad.bend, arrow = smad.arrow;

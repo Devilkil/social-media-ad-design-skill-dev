@@ -16,15 +16,15 @@ Composition is argument. Choose the layout that makes the idea land; never the o
 - **Tension.** Unbalanced, oversized, close, interrupted, or so exact that it hums. Calm that nobody made is invisible.
 
 ## 3. The idea whole, then contact and one light
-Eight of our ads were called "too bad" by the person who ordered them. Rebuilt with walls, haze, bevelled letters, reflections and a thinner idea, they lost 7 of 8 blind comparisons to the first versions. Rebuilt again, with the idea and the big letters back and only honest shadows added, they won 7 of 8 (17 of 24 votes). So, in this order:
+Eight ads rebuilt with walls, haze, bevels, reflections and a thinner idea lost 7 of 8 blind comparisons. With idea and big letters back and only honest shadows added, they won 7 of 8. So:
 
 1. **Nothing may cost the idea.** Every word of the sentence, all 24 chocolates, the letters at full size. Count what the line promises: a judge found 17 rows under "eighteen hours".
-2. **Weave, don't stack.** The leg goes through the O, the word is crushed by the burger, the headline is printed on the sail, the shoe carries the name. Two of these beat ten effects.
+2. **Weave, don't stack.** The leg goes through the O, the word is crushed by the burger, the headline is printed on the sail, the shoe carries the name. Paint on a photographed wall takes its perspective and shadow: `light()`, then `lit()`. Two of these beat ten effects.
 3. **Contact.** What stands has a narrow dark line at its foot, softer further out. What flies throws its shadow on letters and wall behind, all shadows to one side. It also parts white cloth from cream letters; tinted like the ground, not grey.
 4. **The ground is lit, not filled:** a little brighter towards the light, about 13 of 100 steps in 24 strong ads. Whoever notices a gradient has found a fault.
 5. **No effect instead of light.** Bevel, mirror image, glow round a face, rain laid over a dry coat: the first thing judges name. A generated cut-out with a halo is repaired or left out.
 
-Two hue families, the accent 2 to 5%, one grain over everything. Plain colour stays right for pure type and drawing. `scripts/scene.py` draws walls and shadows; `put()`, `behind()`, `bend()` join them (`editable-output.md` §1).
+Two hue families, the accent 2 to 5%, one grain over everything. Plain colour stays right for pure type and drawing. `scripts/scene.py` draws walls, shadows; `put()`, `lit()`, `behind()`, `bend()` join them (`editable-output.md` §1).
 
 ## 4. Every element by decision
 Nothing sits where it sat last time. For each, one sentence of reason:

@@ -2,6 +2,19 @@
 
 Versions follow [Semantic Versioning](https://semver.org). A major version changes how you install or call the skill, a minor version adds something, and a patch fixes something.
 
+## [1.9.0] - Unreleased
+
+Letters that belong to the place in the photograph. Made after studying eight tutorials and 589 more pins, and tried on six new ads in Photoshop. **Not judged yet:** no blind comparison has been made, so nothing here claims better ads, only that these things can now be done. No new dependencies, and the guides didn't get longer.
+
+### Added
+- **`scene.py` `light()`:** takes the shadows, folds and plaster out of a photograph and leaves the ground's own colour behind, also behind a figure standing before it.
+- **Kit `lit()`:** lays that light on a painted word or a printed name, which stays live text. On one ad the two calls gave the same picture as the hand-made layers (mean difference 0.5 of 255).
+- **`[glow]` in a layer's name** for light the letters give off themselves, such as a scoreboard's.
+
+### Fixed
+- Letters with a glow were measured against their own glow: amber lamps on black were reported at 2.2:1.
+- `onto` stopped with "Numeric value expected" for a single letter on a surface seen nearly straight on.
+
 ## [1.8.0] - Unreleased
 
 Made after the person who ordered eight ads called them "too bad". They were rebuilt until blind judges preferred them, and only what won went into the guides. No new dependencies, and the guides didn't get longer.

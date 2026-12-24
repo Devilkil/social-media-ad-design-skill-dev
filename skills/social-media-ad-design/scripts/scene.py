@@ -11,6 +11,9 @@ Drawn from numbers in seconds, no generated picture. Save this as <job>/assets/s
   s.shadow("shadow-wall.png", b, 70, 62, 34, "#4a0029", .6)   # right, down, blur, colour, strength: away from the light
   s.stand("shadow-floor.png", b, lean=.4, colour="#1a000b")   # flat on the floor from the foot of the cut-out
   s.crumbs("crumbs.png", "burger.png", [(34, 596, 34), (1040, 560, 30)], blur=.4)   # x, y, size
+  s.light("light.png", "street.png", (560, 40, 1060, 900), without=s.cut("figure.png", 120, 404, 700))   # the light in a photograph, for painted words
+
+light.png holds what sun, leaves and plaster do to paint on that wall, floor or cloth: lay it on each word with the kit's lit("../assets/light.png").
 
 Everything see-through is trimmed and its place noted in places.jsx: put("shadow | on the wall", "../assets/shadow-wall.png", {blend: "multiply"}).
 `py scene.py <picture>` measures how much life a ground has: in 24 strong ads its calm part spans about 13 brightness steps, a flat colour 0.
@@ -76,6 +79,23 @@ class Scene:
             a = np.where((self.y >= floor)[..., None], b, a)
         a += np.random.default_rng(self.seed + 3).normal(size=(h, w, 1)) * grain
         Image.fromarray(np.clip(a, 0, 255).astype("uint8")).save(self.dir / name); return a
+
+    def light(self, name, photo, ground, without=None, colour=1.0, relief=1.0):
+        """What the light of a photograph does to paint on its wall, floor or cloth: shadows, folds, plaster, without the ground's own colour. White where it is fully lit.
+        photo: as image("…", 0, 0, page width) shows it; ground: x0, y0, x1, y1 of a lit piece of that surface; without: the figure in front, from cut();
+        colour: 0 keeps only brightness (tiles and planks that differ in colour); relief: how strongly grain and cracks show."""
+        im = Image.open(self.dir / photo).convert("RGB"); hh = round(im.height * self.w / im.width)
+        if hh < self.h: raise SystemExit(f"{photo}: {hh} px high at the page's width, the page needs {self.h}. Crop or extend the picture first")
+        a = np.asarray(im.resize((self.w, hh), Image.LANCZOS).crop((0, 0, self.w, self.h))).astype(float)
+        free = np.ones((self.h, self.w)) if without is None else (np.asarray(without.getchannel("A")) < 6).astype(float)
+        x0, y0, x1, y1 = (int(v) for v in ground); part, seen = a[y0:y1, x0:x1], free[y0:y1, x0:x1] > 0
+        if seen.sum() < 400: raise SystemExit(f"{name}: no free ground in {ground}; give a lit piece of the surface that nothing stands before")
+        lit = np.percentile(part[seen], 72, axis=0); r = a / np.maximum(lit, 4)
+        if without is not None:   # behind the figure the light goes on as it is beside it
+            near = np.maximum(soft(free, 14), 1e-3); fill = np.stack([soft(r[..., i] * free, 14) for i in range(3)], -1) / near[..., None]; r = np.where(free[..., None] > 0, r, np.where(near[..., None] > .002, fill, 1))
+        grey = r.mean(-1, keepdims=True); r = grey + (r - grey) * colour; fine = r.mean(-1) - soft(r.mean(-1), 5)
+        out = np.clip(np.stack([soft(r[..., i], 3) for i in range(3)], -1) * .97 + fine[..., None] * relief, 0, 1)
+        Image.fromarray((out * 255).astype("uint8")).save(self.dir / name); return out
 
     def cut(self, name, x, y, w):
         """The see-through cut-out as the ad shows it: its visible part begins at x, y and is w wide."""
