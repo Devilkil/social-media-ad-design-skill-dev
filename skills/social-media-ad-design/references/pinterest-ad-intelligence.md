@@ -81,25 +81,12 @@ More from the December 2026 searches **[seen repeatedly, not counted]**: white l
 
 In this shortlist the stronger work is **calmer and holds fewer colours**. I graded it and favour restraint, and Pinterest boards do too: it describes one kind of good, not the only one. When a draft is far busier, ask which rule orders the crowd; when none does, take things out. Food, festival and cinema run busier.
 
-Diagonals come from the subject (road, pour, limb), not from a graphic swoosh.
-
 Type and colour by visual language: `styles.md`.
 
 ---
 
 ## 4. Light and camera
 By purpose: `photo-direction.md` §5 and §6. By engine: flat colour sweep for E1 and E21, raking macro for E14, available light for E5 and E6, even light from above for E3 and E19.
-
----|---|---|
-| Seamless studio | soft key, contact shadow, flat colour sweep | E1, E21 objects |
-| Hard window light | one hard source, shadow stripes, glossy floor | tech, home |
-| Macro raking light | low hard light across texture, falloff to dark | cold, crisp, material |
-| Documentary candid | eye level, available light, cool grade | E5, E6 |
-| Genre cinematic | practical light, warm/cool split | E7, parody |
-| Rim-lit reveal | black set, edge light on the silhouette | automotive teaser |
-| Pastel set | even soft light, two-tone sweep | E11 |
-| Overhead | straight down, even light | E3, E19, inventory |
-| Direct flash, wide lens | product pushed at the lens, saturated field | youth drinks and snacks; trend-led |
 
 ---
 

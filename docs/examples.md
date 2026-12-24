@@ -2,6 +2,25 @@
 
 Practice pieces made while building the skill. All brands are invented. Nothing here is client work.
 
+## Eight ads, rebuilt until they won
+
+Made on 24 December 2026 in Photoshop with live text. The first versions were called "too bad"; two rebuilds lost to them in blind comparisons, this one won on seven of eight ads. [How, and what the judges still hold against them](../benchmark/results.md). The photographs are AI-made; the lines in French, Spanish, Norwegian and Korean haven't been read by native speakers.
+
+<table>
+<tr>
+<td width="25%" valign="top"><img src="../assets/eight/friday-fives.jpg" alt="Out of Office in tall letters, a man in shirt and tie kicks a ball, his leg passes through the O"><br><b>Friday Fives, football league, Lagos</b><br>The automatic reply everybody knows. He kicks through the O of the office.</td>
+<td width="25%" valign="top"><img src="../assets/eight/maison-corvelle.jpg" alt="24 divided by 5 equals Noël: a box of chocolates divided by lines of icing among five names"><br><b>Maison Corvelle, chocolates, Lyon</b><br>24 ÷ 5 doesn't work out, so the icing draws the borders. Papa has already eaten one of his.</td>
+<td width="25%" valign="top"><img src="../assets/eight/rodete-loan.jpg" alt="A pump, half blueprint drawing, half yellow machine, on a white and blue page"><br><b>Rodete, pump repairs, Antofagasta</b><br>"Yours rests. Ours works." Drawing and machine meet at the seam, and so does the name.</td>
+<td width="25%" valign="top"><img src="../assets/eight/gammel-rigg-sail.jpg" alt="A woman on a quay, her coat spreads into a sail with the headline printed on it"><br><b>Gammel Rigg, coats from old sails, Bergen</b><br>"Once a mainsail. Now a coat." The headline is printed where sailors print it.</td>
+</tr>
+<tr>
+<td width="25%" valign="top"><img src="../assets/eight/klev.jpg" alt="A trail shoe tears the word GROUND, made of soil, out of the earth"><br><b>Klev, trail shoes</b><br>"The ground lets go first." The lugs hold on until the earth gives in.</td>
+<td width="25%" valign="top"><img src="../assets/eight/nidhaana.jpg" alt="A bottle whose coffee darkens in eighteen bands beside a timetable that gets bolder"><br><b>Nidhaana, cold coffee, Bengaluru</b><br>Eighteen hours, eighteen bands in the bottle, and type that gets stronger with the coffee.</td>
+<td width="25%" valign="top"><img src="../assets/eight/la-plana.jpg" alt="The word aplastada pressed flatter in every row until a burger lies on it"><br><b>La Plana, smash burgers, Mexico City</b><br>The word means crushed. The burger does it.</td>
+<td width="25%" valign="top"><img src="../assets/eight/yagan.jpg" alt="The Korean word for night shift with a cream jar as its first letter above a sleeping face"><br><b>Yagan, night cream, Seoul</b><br>야간 is the night shift. The jar is its first letter, and skin clocks in at 23:00.</td>
+</tr>
+</table>
+
 ## Ten ways to make a post
 
 Made on 22 December 2026, one for each approach in [design-approaches.md](../skills/social-media-ad-design/references/design-approaches.md), in Photoshop with live text. The photographs are AI-made with Google Flow and have to be declared when posted; the typography-led, experimental and design system posts contain none. Measured like the 120 admired posts in our study, 53% of a typical one is calm (our seven earlier ads: 17%, the studied posts 30 to 70%).

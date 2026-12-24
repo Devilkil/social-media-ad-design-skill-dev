@@ -32,6 +32,28 @@ class Campaign(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("Mukta differs from Modak", r.stdout)
 
+    def test_separate_posts_that_share_a_template_are_named(self):
+        """The ads of 24 December 2026: every idea was different, and logo and button sat in the same corner of nearly all of them."""
+        def ad(name, face, start, logo, cta, boxed=True):
+            box = lambda b: dict(zip("xywh", b))  # noqa: E731
+            f = T / f"{name}.layout.json"
+            els = [{"kind": "text", "id": 0, "role": "headline", "text": "Baked once", "font_family": face, "font_size": 200, "color": "#000", "box": box((*start, 600, 220))},
+                   {"kind": "role", "role": "logo", "box": box(logo)}, {"kind": "text", "id": 1, "role": "cta", "text": "Come early", "font_family": face, "font_size": 30, "color": "#000", "box": box(cta)},
+                   {"kind": "role", "role": "cta", "box": box(cta)}]  # Photoshop lists the text layer's own box too; that is no button
+            if boxed:
+                els.append({"kind": "role", "role": "cta", "box": box((cta[0] - 20, cta[1] - 20, cta[2] + 40, cta[3] + 40))})
+            f.write_text(json.dumps({"canvas": {"w": 1080, "h": 1350}, "elements": els}), encoding="utf-8")
+            return f
+        r = run("campaign_check.py", "--varied", *(ad(f"same{n}", "Anton", (44, 44), (44, 1240 + n, 150 + n * 40, 60), (800, 1250, 200, 30)) for n in range(3)))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for fault in ("logo sits in the same place in 3 of 3", "call to action sits in the same place", "one line in a box", "starts at the same point", "typeface is the same", "left margin"):
+            self.assertIn(fault, r.stdout)
+        r = run("campaign_check.py", "--varied", ad("own1", "Anton", (44, 44), (460, 640, 160, 60), (800, 1250, 200, 30)), ad("own2", "Bodoni", (200, 700), (980, 60, 60, 500), (90, 100, 260, 60), False),
+                ad("own3", "Futura", (150, 1000), (160, 60, 120, 60), (500, 420, 200, 90), False))
+        self.assertIn("VARIED", r.stdout)
+        r = run("campaign_check.py", "--varied", *(ad(f"bare{n}", f"Face {n}", (44 + 90 * n, 44 + 200 * n), (300 * n, 900, 60, 60), (100 + 200 * n, 500 + 250 * n, 200, 30), False) for n in range(3)))
+        self.assertNotIn("one line in a box", r.stdout)
+
 
 def tiny_font(path, family, letters, instances=()):
     """The smallest file a font reader accepts: letters, names, weight, and named instances for a variable font."""

@@ -71,6 +71,21 @@ class Photoshop(unittest.TestCase):
         for flaw in ('contrast: "Baked once"', '"Baked once" and "at five" touch', 'letters in "Crumb" can\'t be seen'):
             self.assertIn(flaw, out)
 
+    def test_outlined_letters_are_read_by_their_line(self):
+        """Letters drawn as a line round nothing were reported as hidden: inside them the ground shows, as it should."""
+        ours = ("headline | ours [outline]", "Ours works", 80, 120, 800, 170, INK, 255)
+        for drawn, words in ((True, None), (False, "can't be seen")):
+            job, f = psd(f"ps-line-{drawn}", "line-1080x1350", (1080, 1350), [ours, LOGO], covered=(ours[0],))
+            if drawn:
+                p = job / "exports" / "photoshop" / "line-1080x1350.png"
+                im = Image.open(p).convert("RGB")
+                for x in range(80, 847, 68):
+                    ImageDraw.Draw(im).rectangle([x, 120, x + 33, 289], outline=INK, width=4)
+                im.save(p)
+            out = run("check.py", "design", job, f).stdout
+            (self.assertIn if words else self.assertNotIn)("can't be seen", out)
+            self.assertEqual("PASS" in out, drawn, out)
+
     def test_an_export_of_noise_is_not_blamed_on_the_design(self):
         """With the memory full Photoshop wrote coloured noise instead of the letters, and the check found six faults in a good ad."""
         job, f = psd("ps-noise", "late-1080x1350", (1080, 1350), [HEAD, LOGO])
@@ -228,6 +243,9 @@ class Photoshop(unittest.TestCase):
             next(l for l in d["layers"] if l["name"] == "body | tape")["runs"][0].update(size=38, leading=leading)
             info.write_text(json.dumps(d), encoding="utf-8")
             self.assertEqual("printed over each other" in run("check.py", "design", job, f).stdout, wrong, words)
+        d["layers"][[l["name"] for l in d["layers"]].index("body | tape")].update(text="23:00\nClock in", runs=[{**d["layers"][1]["runs"][0], "from": 0, "to": 6, "size": 62, "leading": 38}, {**d["layers"][1]["runs"][0], "from": 6, "to": 14, "size": 30, "leading": 38}])
+        info.write_text(json.dumps(d), encoding="utf-8")
+        self.assertNotIn("printed over each other", run("check.py", "design", job, f, "--force").stdout)  # a big hour over a small line
 
     @unittest.skipUnless(shutil.which("node"), "runs the kit's own code in Node")
     def test_letters_borrowed_from_another_face_are_named(self):
@@ -285,8 +303,8 @@ class Photoshop(unittest.TestCase):
         """Photoshop's warp is imitated: each line of the frame grows or shrinks evenly about the middle, as measured in Photoshop 2027."""
         js = """
           const stringIDToTypeID = s => s, charIDToTypeID = s => s, DialogModes = {NO: 0}, px = v => ({as: () => v});
-          class Bag { constructor() { this.v = {}; } } const put = function (k, ...a) { this.v[k] = a[a.length - 1]; };
-          for (const n of ["Boolean", "Integer", "Double", "UnitDouble", "String", "Enumerated", "Object", "List", "Reference", "Class", "Path"]) Bag.prototype["put" + n] = put;
+          class Bag { constructor() { this.v = {}; } } const keep = function (k, ...a) { this.v[k] = a[a.length - 1]; };
+          for (const n of ["Boolean", "Integer", "Double", "UnitDouble", "String", "Enumerated", "Object", "List", "Reference", "Class", "Path"]) Bag.prototype["put" + n] = keep;
           const ActionDescriptor = Bag, ActionReference = Bag, ActionList = Bag;
           let warp, moved;
           const executeAction = (what, d) => { if (what === "setd") warp = [d.v["T   "].v.warp.v.warpPerspective / 100, d.v["T   "].v.warp.v.warpPerspectiveOther / 100]; else moved = d.v; };

@@ -182,6 +182,11 @@ def file_hash(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()[:16]
 
 
+def checker() -> str:
+    """The scripts that measure a design: a result from another version of them is not reused."""
+    return hashlib.sha256(b"".join((Path(__file__).parent / f).read_bytes() for f in ("design_validation.py", "photoshop_layout.py", "render.py"))).hexdigest()[:16]
+
+
 SIG = (20, 25)
 
 
@@ -287,7 +292,11 @@ def look(png: Path) -> dict:
     lay = png.with_suffix(".layout.json")
     text = [e for e in json.loads(lay.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text" and not e.get("inside")] if lay.exists() else []
     top = max(text, key=lambda e: e.get("font_size") or 0, default={})
-    return {"field": name, "hex": hexed, "font": top.get("font_family") or ""}
+    out = {"field": name, "hex": hexed, "font": top.get("font_family") or ""}
+    if text:
+        from campaign_check import places
+        out["places"] = places(json.loads(lay.read_text(encoding="utf-8")))
+    return out
 
 
 def recent(job: Path) -> list[dict]:
@@ -302,6 +311,12 @@ def repeats(job: Path, png: Path) -> list[str]:
         same = [r["job"] for r in last if r.get(k) == now[k] and now[k] not in ("", "mixed")]
         if len(same) >= 2:
             out.append(f"{now[k]} {what} again, like {', '.join(same)}. Right for the same brand; otherwise take it from this product")
+    if now.get("places"):
+        from campaign_check import meet
+        for k, what in (("logo", "logo"), ("cta", "call to action")):
+            same = [r["job"] for r in last if meet(now["places"][k], (r.get("places") or {}).get(k, []))]
+            if len(same) >= 2:
+                out.append(f"the {what} sits where it sat in {', '.join(same)}. If that is one brand's system, keep it; otherwise tie it to something in this picture")
     return out
 
 
@@ -492,13 +507,13 @@ def cmd_design(a):
                 raise ValueError(f"{src} and {taken[target]} would both export {target}: rename one")
             prev = old.get(key)
             png = job / prev["png"] if prev else None
-            if prev and png.is_file() and not a.force and prev["hash"] == digest(f, prev["deps"]) and prev["png_hash"] == file_hash(png):
+            if prev and png.is_file() and not a.force and prev.get("by") == checker() and prev["hash"] == digest(f, prev["deps"]) and prev["png_hash"] == file_hash(png):
                 results[key] = {**prev, "reused": True}  # unchanged since the last render: no browser
             else:
                 todo.append((f, fmt, key, src))
     for f, fmt, key, src in [t for t in todo if psd(t[0])]:  # Photoshop already drew these
         png = page(f.resolve(), fmt, out)
-        results[key] = {"src": src, "png": rel(png, job), "deps": [], "hash": digest(f), "png_hash": file_hash(png)}
+        results[key] = {"src": src, "png": rel(png, job), "deps": [], "hash": digest(f), "png_hash": file_hash(png), "by": checker()}
     todo = [t for t in todo if not psd(t[0])]
     if todo:
         import render as R
@@ -510,7 +525,7 @@ def cmd_design(a):
                     print(f"  lint {f.name}: {warn}")
                 png = R.render(f, fmt, out, 1.0, False, browser)
                 deps = json.loads(png.with_suffix(".layout.json").read_text(encoding="utf-8")).get("deps", [])
-                results[key] = {"src": src, "png": rel(png, job), "deps": deps, "hash": digest(f, deps), "png_hash": file_hash(png)}
+                results[key] = {"src": src, "png": rel(png, job), "deps": deps, "hash": digest(f, deps), "png_hash": file_hash(png), "by": checker()}
             browser.close()
     bad, looks = 0, [job / r["png"] for k, r in results.items() if "#" not in k]
     for key, r in results.items():

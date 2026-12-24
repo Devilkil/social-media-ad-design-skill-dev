@@ -107,6 +107,31 @@ class Measures(unittest.TestCase):
             Image.fromarray(a).save(png)
             self.assertIn(verdict, run("check.py", "design", job).stdout, name)
 
+    def test_an_echo_of_a_readable_line_may_vanish(self):
+        """A burger ad presses its headline flatter row by row; the last rows, half behind the bun, were called unreadable."""
+        for name, first, verdict in (("echo", "Papa", "INFO faint"), ("alone", "Mama", "ERROR contrast")):
+            job, _ = psd(f"echo-{name}", "tin-1080x1350", (1080, 1350), [("headline | first", first, 80, 120, 800, 170, INK, 255), ("headline | second [faint]", "Papa", 80, 400, 800, 170, INK, 255), LOGO])
+            png = job / "exports" / "photoshop" / "tin-1080x1350.png"
+            a = np.asarray(Image.open(png)).copy()
+            a[400:570, :900][(a[400:570, :900] == INK).all(2)] = (240, 182, 12)
+            Image.fromarray(a).save(png)
+            self.assertIn(verdict, run("check.py", "design", job).stdout, name)
+
+    def test_somebody_may_stand_before_a_letter_when_it_is_meant(self):
+        """A footballer kicks through OFFICE: 10% of the letters lie behind him. The tag allowed it, the next rule forbade it."""
+        for tags, lost, wrong in (({"faint": True, "overlap_ok": True}, .1, False), ({"overlap_ok": True}, .1, True), ({"faint": True, "overlap_ok": True}, .5, True)):
+            job, _ = psd(f"stand-{len(tags)}-{int(lost * 10)}", "tin-1080x1350", (1080, 1350), [("headline | papa", "Papa", 80, 120, 800, 170, INK, 255), LOGO])
+            run("check.py", "design", job)
+            f = next((job / "exports").glob("*.layout.json"))
+            d = json.loads(f.read_text(encoding="utf-8"))
+            e = next(e for e in d["elements"] if e.get("text") == "Papa")
+            e.update(tags)
+            e["measured"]["hidden_letters"] = lost
+            f.write_text(json.dumps(d), encoding="utf-8")
+            png = job / "exports" / "photoshop" / "tin-1080x1350.png"
+            out = run("design_validation.py", png, "--format", "1080x1350", "--layout", f).stdout
+            self.assertEqual("can't be seen: something covers" in out, wrong, out)
+
 
 class Kit(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "runs the kit's own code in Node")

@@ -239,6 +239,7 @@ One tie. Asked for the more exceptional picture whatever the brief says, the jud
 ![Eight briefs, guide 1.6 on the left, the new guide on the right, with the judges' votes](../assets/taste-before-after.jpg)
 
 - **The clear loss (0 to 4)** was the lantern festival. A paper fish as long as two people beat our whole riverside procession: also in a full picture one thing has to be found first. It is in the guide now.
+- **People were asked afterwards** (24 December): the maintainer, and one ranking from a group of friends, letters without names. The maintainer put each guide first 4 times of 8, the friends the new one 6 times: 10 of 16 together. That points the same way as the judges' 22 of 32, but more weakly, and chance alone could give it. The AI judges were surer than people are.
 - **The test favours the new guide.** The briefs ask for worlds the old one advised against. That was the point of the change, but it isn't proof for briefs without a world of their own.
 
 ### 4. Criticism against another try
@@ -289,3 +290,48 @@ Clearer: the corrected version 13 times, the first never, 3 the same. The finer 
 33 pictures at 0.75 credits. The new guide's prompts are longer (315 words against 266).
 
 **Limits.** Contest visitors are photographers, not buyers, and they vote on photographs, not on ads. One reader per page. Eight briefs, six and three: small numbers. The two smaller judges often chose by side (8 of 8 left, 6 of 6 right); swapping cancels that out but makes their votes weak. Without them the new guide has 11 of 16 votes, the other try 7 of 12. No designer has judged any of these pictures.
+
+## Run 9, 24 Dec 2026: eight ads that were "too bad"
+The person who had ordered eight ads said they looked too bad and asked for more references. 990 pins were looked through, 24 strong ads measured, and the eight ads rebuilt four times. Judges are AI models that saw letters, not versions; left and right were mixed. Every vote is in [ads-rounds.json](data/ads-rounds.json). **No designer and no buyer has judged them yet.**
+
+**In short:** two rebuilds that followed good advice lost to the first versions. The one that won put the idea first and added little: shadows that touch, one light, product and letters woven together.
+
+![Eight ads: first version, the rebuild that lost, the rebuild that won](../assets/three-rounds.jpg)
+
+### 1. The rounds
+| Version | What changed | Judges | New : first version |
+|---|---|---|---|
+| 2 | logo, type and button placed anew in every ad | 1 | 3 : 5 |
+| 3 | more of the same | none | not judged, dropped by eye |
+| 4 | walls, floors, haze, bevelled and reflected letters, rain, props as buttons | 1 | **1 : 7** |
+| 5 | first ideas complete again, big letters, contact shadows, one light | 3 | **7 : 1** (votes 6, 4 and 7 of 8) |
+
+Version 5 by ad, votes new : first: chocolates 3 : 0, cold coffee 3 : 0, pump, raincoat, trail shoe, burger and night cream 2 : 1, football league 1 : 2.
+
+- **Why version 4 lost.** The judge named the same things again and again: effects standing in for light, an idea that had lost a part (nine chocolates and one name where 24 had been divided among five, "GROUND lets go first" without "THE"), buttons turned into props that lay on the picture. Its maker had called it the best yet.
+- **What the winners share, in a judge's words:** message, brand and product folded into one object. The name on the bottle, the headline on the sail, price and order in one sticker.
+- **Counting is part of the idea.** Judges found 17 hours under "Eighteen hours late". It had passed every check and every look.
+- **The judges don't agree about flat or lit.** The smaller model gave 4 : 4; in two of its four votes for the old version it named the flat, loud colour as the reason.
+
+### 2. Beside real ads
+Each new ad beside two much-saved ads of its trade, ranked by finish (one judge per version; the references are private and not shown):
+
+| | First | Second | Last |
+|---|---|---|---|
+| Version 4 | 1 | 3 | 4 |
+| Version 5 | 3 | 2 | 3 |
+
+Last places: raincoat (sea, quay and tag look assembled), chocolates (icing and names lie on the photograph, not in it), football (a cut-out before a gradient; rebuilt afterwards). What the best references had and ours don't is one photograph in which everything happened together.
+
+### 3. The prompt form
+A designer's prompt written as a table, `SELECT '...' AS subject, ...`, against ours. Eight clients, one picture per form, one judge.
+
+| Form | First of 8 | Pairs won of 16 |
+|---|---|---|
+| 1.7 (CONCEPT: ..., SUBJECT: ...) | 4 | 11 |
+| the table alone | 0 | 3 |
+| the table with our seven rules | 4 | 10 |
+
+What is asked for matters, not the notation. The table replaces the old form because it also asks for the instant and for three depths; it hasn't shown better pictures.
+
+**Limits.** Eight ads by one maker, and AI judges with a taste of their own: 7 : 1 would come by chance about once in fourteen tries. The judge of version 4 and the first judge of version 5 had this project's notes in view, which favour depth and light; the other two were told to ignore them. The first judge of version 5 saw the football and night cream ads before their last correction, and the shoe's lettering and the football ad's shadow colour were changed after the last vote. All brands, prices and places are invented; the French, Spanish, Norwegian and Korean lines need a native reader.

@@ -90,7 +90,7 @@ A post has two lives: alone in the feed, and as a tile among others. What the st
 - **A speaking voice.** Copy sounds like a person who works there: scarcity, mistakes, customer messages, founder notes.
 - **Indian feeds** (Zomato, Swiggy, Amul, The Whole Truth, Royal Enfield): spoken Hinglish used for the observation, not for decoration; shared food and family behaviour; topical posts only where the brand has something to say. Write the line in the language people say it in, then check it with a native reader.
 
-For any organic brief deliver: the cover device, two named formats, one lo-fi example, one crafted example, and a nine-tile preview. Headlines must survive the 3:4 grid crop (`layout-intelligence.md` §6; the validator warns).
+For any organic brief deliver: the cover device, two named formats, one lo-fi example, one crafted example, and a nine-tile preview. Headlines must survive the 3:4 grid crop (`layout-intelligence.md` §8; the validator warns).
 
 ## 8. Decision sheet
 

@@ -791,7 +791,12 @@ class Gate(unittest.TestCase):
             self.assertNotIn("typeface again", out)
             self.assertEqual(self.gate(job)[0], 0)
             self.gate(job)
-            self.assertEqual([json.loads(x)["job"] for x in looks.read_text(encoding="utf-8").splitlines()], ["one", "two", "samey"])
+            rows = [json.loads(x) for x in looks.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual([x["job"] for x in rows], ["one", "two", "samey"])
+            place = rows[-1]["places"]["logo"]  # two other jobs with the logo in the same spot: say so; one is no habit yet
+            for others, said in (("one",), False), (("one", "two"), True):
+                looks.write_text("".join(json.dumps({"job": j, "field": "red", "places": {"logo": place, "cta": []}}) + "\n" for j in others), encoding="utf-8")
+                self.assertEqual("the logo sits where it sat in one, two" in run("check.py", "design", job, f, "--force").stdout, said)
         finally:
             looks.write_text(keep, encoding="utf-8")
 

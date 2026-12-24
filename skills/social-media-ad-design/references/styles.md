@@ -41,7 +41,7 @@ One leading decision you can say in a sentence. Something visibly first, even in
 **Colour by habit:** cream was the ground of half of 18 benchmark ads and of 13% of 1,609 real ones. Pick accents by lightness, not hue (coral on teal is 1.4:1).
 
 ## Campaign-ready
-Write down what never changes (margin, type pair, sender's place, the kind of tension), what changes (subject, word, field), three executions that prove it, each format recomposed (`layout-intelligence.md` §5), fonts with licences, colour values, picture sources.
+Write down what never changes (margin, type pair, sender's place, the kind of tension), what changes (subject, word, field), three executions that prove it, each format recomposed (`layout-intelligence.md` §7), fonts with licences, colour values, picture sources.
 
 ## Detail pass, on the `-close.png`
 Edges meet a line or another edge · the same margin everywhere it is used · large letters spaced by hand, punctuation hung, no single word on the last line · exact brand colours · no rim round cut-outs, a contact shadow, one light · even grain, no banding · sender's clear space, safe zones, legal size · the tension reads at tile size · nothing left that could go.

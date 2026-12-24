@@ -78,9 +78,16 @@ Near and low with a wide lens: the thing is a giant. From above: a plan, a judge
 Name the relation, not only the hues: one hue in steps; two neighbours and a stranger; opposites, one of them dulled; everything loud with one family in charge; quiet ground, one pure thing. Take it from product, place or period. Then the finish: which tone the shadows lean to, whether whites are paper or cream, how far saturation goes for this matter (food and lacquer bear more than skin). A different finish per brand; teal shadows with orange skin belong to nobody.
 
 ## 8. Write it as the form
-`scripts/picture_prompt.py new <job>/prompts/<name>.sql` writes a clause per decision, from CONCEPT to OUTPUT, and what earlier pictures taught; `check` finds gaps, contradictions and repeats; `log` keeps wins and failures. The form is a checklist, not a style: 100 to 300 words of things one can see. "Cinematic", "premium", "8k" are not decisions. RESTRICTIONS stays short: naming a thing can add it.
+`scripts/picture_prompt.py new <job>/prompts/<name>.sql` writes the table, `'what one sees' AS field`, and what earlier pictures taught; `check` finds gaps, contradictions and repeats; `log` keeps wins and failures. 280 to 400 words, whole sentences, things one can see: "cinematic", "premium", "8k" are not decisions. What lifts it above a correct picture:
+1. **Fill the depth:** something large and near, the hero, a named place far behind. Empty space only where the layout asks for it.
+2. **One extreme:** a height, a nearness, a scale no passer-by would have. The rest stays believable.
+3. **The decisive side** faces us: the sole for grip, the crust for crispness. If nobody could point at the selling point, take another picture.
+4. **Matter reacts:** dust, steam, a crease, a crumb, caused by what happens.
+5. **Light has a side,** and so has its shadow.
+6. **The hero owns a colour** the rest mostly lacks.
+7. **The negative list** names text and logos, then the faults this subject invites.
 
-**A reference is described, not attached.** The generator rebuilds an attached picture, down to the cracks in its wall. Write what you learned from it into LIGHTING, COMPOSITION and COLOR_PALETTE. Attach only the picture you are correcting, the first one of a series, or the real product.
+**A reference is described, not attached.** The generator rebuilds an attached picture, down to the cracks in its wall. Write what you learned from it into lighting, composition and color_grading. Attach only the picture you are correcting, the first one of a series, or the real product.
 
 Every job: another kind, place, light, viewpoint, feeling and person than last time.
 

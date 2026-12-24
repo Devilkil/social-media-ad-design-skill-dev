@@ -193,24 +193,26 @@ class Pictures(unittest.TestCase):
         shutil.rmtree(d, ignore_errors=True)
         out = run("picture_prompt.py", "new", d / "coat.sql", "--about", "raincoat").stdout
         self.assertRegex(out, r"(?m)^- (kept|rejected|refined): \w")  # the skill's own experiments come with the empty form
-        self.assertIn("still the form's own hint: CONCEPT", run("picture_prompt.py", "check", d / "coat.sql").stdout)
-        full = """CREATE IMAGE
-CONCEPT:
-    Wind fills a coat cut from old sailcloth, and the cyclist inside it is pulled along the quay, laughing.
-SUBJECT:
-    One woman of about fifty on a black city bike, wet grey hair, both hands on the bars. The coat, cream canvas with one red patch on the sleeve, fills a third of the frame and stands out behind her like a sail.
-ART_DIRECTION: Reportage by somebody who waited an hour for the gust; nothing arranged.
-COMPOSITION:
-    She enters from the left, the rear wheel is cut off. The upper right quarter is plain cloud for the words.
-CAMERA: %s, everything sharp from the bars to the houses.
-LIGHTING: Overcast noon, no shadow but a dark strip under the bike.
-COLOUR_PALETTE: Cream canvas, wet black stone, grey sky; the red patch is the only accent.
-TEXTURE: Creased canvas with old stitch holes, rust on the chain guard, wet stone.
-ENVIRONMENT: A stone quay in Bergen, the harbour water ten metres behind her.
-REFERENCE_INTERPRETATION: No picture attached. From documentary sailing pictures: the horizon tilted a little.
-RESTRICTIONS: No text, no logos, %s.
-OUTPUT: Aspect ratio 4:5, 2K resolution;
+        self.assertIn("still the form's own hint: VISUAL_STYLE, CONCEPT", run("picture_prompt.py", "check", d / "coat.sql").stdout)
+        full = """CREATE IMAGE AS SELECT
+    'Reportage for a Bergen outerwear repair shop, by somebody who waited an hour for the gust' AS visual_style,
+    'Wind fills a coat cut from old sailcloth, and the cyclist inside it is pulled along the quay, laughing: the cloth still works as a sail.' AS concept,
+    'One woman of about fifty on a black city bike, wet grey hair, both hands on the bars. The coat, cream canvas with one red patch on the sleeve, stands out behind her; it's the largest thing in the frame.' AS subject,
+    'She enters from the left, the rear wheel is cut off by the edge. The coat is found first, the harbour second. The upper right quarter is plain cloud for the words.' AS composition,
+    'A stone quay in Bergen: near, a wet iron bollard; in the middle, the bike; far off, wooden houses across the harbour water. Nobody else is there.' AS environment,
+    'The gust has just come: the canvas is taut as a drum along its seams, the front wheel lifts a finger's width, drops fly off the hem.' AS action,
+    'Overcast noon from above, no shadow but a dark strip under the bike; the wet stone returns a little light to her chin.' AS lighting,
+    '%s, everything sharp from the bars to the houses' AS camera,
+    'Creased canvas with old stitch holes, rust on the chain guard, wet stone, wool with drops on it.' AS texture,
+    'Cream canvas against wet black stone and grey sky; the red patch is the only accent, shadows neutral, saturation natural.' AS color_grading,
+    'It must pass for a newspaper's best picture of the year; cloth and hands must be faithful.' AS output_quality,
+    '4:5 vertical composition, 2K' AS aspect_ratio,
+    'No text, no logos, %s' AS negative_prompt;
 """
+        old = "CREATE IMAGE\nCONCEPT:\n    Wind fills a coat cut from old sailcloth and pulls the cyclist along the quay.\n" + "".join(f"{k}: a thing one can see\n" for k in (
+            "SUBJECT", "ART_DIRECTION", "COMPOSITION", "CAMERA", "LIGHTING", "COLOUR_PALETTE", "TEXTURE", "BACKGROUND", "REFERENCE_INTERPRETATION", "RESTRICTIONS")) + "OUTPUT: Aspect ratio 4:5, 2K resolution;\n"
+        (d / "older.sql").write_text(old, encoding="utf-8")
+        self.assertRegex(run("picture_prompt.py", "check", d / "older.sql").stdout, r"OK +older\.sql: .*aspect_ratio 4:5, resolution 2k")  # forms filled in before 1.8
         f = d / "bergen.sql"
         f.write_text(full % ("35 mm lens at knee height", "no other people"), encoding="utf-8")
         out = run("picture_prompt.py", "check", f).stdout
@@ -226,8 +228,8 @@ OUTPUT: Aspect ratio 4:5, 2K resolution;
         out = run("picture_prompt.py", "check", g).stdout
         self.assertIn("eye level and another height", out)
         self.assertIn("shallow and deep focus", out)
-        self.assertIn("RESTRICTIONS forbids people", out)
-        still = re.sub(r"(?s)SUBJECT:.*?ART_DIR", "SUBJECT: A man's jacket, folded by hand, on one pan of a scale; four lemons on the other.\nART_DIR", full)
+        self.assertIn("NEGATIVE_PROMPT forbids people", out)
+        still = re.sub(r"(?s)    'One woman.*?' AS subject", "    'A man's jacket, folded by hand, on one pan of a scale; four lemons on the other.' AS subject", full)
         g.write_text(still % ("50 mm lens", "no people"), encoding="utf-8")
         self.assertNotIn("forbids people", run("picture_prompt.py", "check", g).stdout)
 

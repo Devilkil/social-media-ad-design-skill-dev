@@ -1,0 +1,85 @@
+{
+ "about": "Run 9, 24 December 2026. AI judges only. 'old' is the first version of the ad in every round.",
+ "ads": {
+  "round 2 (typography and places varied)": [
+   {
+    "slow": "new",
+    "grip": "old",
+    "vingt-quatre": "old",
+    "night-shift": "new",
+    "out-of-office": "old",
+    "bomba": "new",
+    "aplastada": "old",
+    "frakk": "old"
+   }
+  ],
+  "round 4 (places, haze, effects)": [
+   {
+    "slow": "old",
+    "night-shift": "old",
+    "out-of-office": "old",
+    "bomba": "old",
+    "grip": "old",
+    "aplastada": "old",
+    "frakk": "new",
+    "vingt-quatre": "old"
+   }
+  ],
+  "round 5 (idea back, contact, one light)": [
+   {
+    "grip": "new",
+    "night-shift": "old",
+    "frakk": "new",
+    "vingt-quatre": "new",
+    "bomba": "new",
+    "out-of-office": "old",
+    "slow": "new",
+    "aplastada": "new"
+   },
+   {
+    "out-of-office": "new",
+    "slow": "new",
+    "bomba": "old",
+    "night-shift": "new",
+    "grip": "old",
+    "frakk": "old",
+    "aplastada": "old",
+    "vingt-quatre": "new"
+   },
+   {
+    "bomba": "new",
+    "vingt-quatre": "new",
+    "slow": "new",
+    "grip": "new",
+    "out-of-office": "old",
+    "frakk": "new",
+    "night-shift": "new",
+    "aplastada": "new"
+   }
+  ]
+ },
+ "notes": [
+  "Judge 1 of round 5 saw the football and night cream ads before their last correction.",
+  "The judge of round 4 and judge 1 of round 5 had this project's notes in their context; the last two were told to ignore them.",
+  "The names on the bottle, the shadow colour of the football ad and the lettering on the shoe were corrected after the last vote."
+ ],
+ "prompt_forms": {
+  "clients": 8,
+  "judges": 1,
+  "first": {
+   "form of 1.7": 4,
+   "table form alone": 0,
+   "table form with seven rules": 4
+  },
+  "pairs_won_of_16": {
+   "form of 1.7": 11,
+   "table form alone": 3,
+   "table form with seven rules": 10
+  }
+ },
+ "people_on_run_8": {
+  "question": "first pictures, guide 1.6 against 1.7, eight briefs",
+  "maintainer": "4 : 4",
+  "friends of the maintainer, one shared ranking": "2 : 6"
+ }
+}

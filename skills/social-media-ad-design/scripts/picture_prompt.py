@@ -7,9 +7,10 @@
                                       [--holds once|generator|trade|general]   how far the lesson reaches: one lucky picture (default), this generator only, this trade, everybody (needs --tested "...")
   py picture_prompt.py learned [words]                                                     kept and rejected experiments, yours and the skill's own
 
-The form is a checklist, not a style. A clause holds what was decided for this brief, in things one can see; two prompts of one
-week that read alike will look alike, so check compares each with the last five you logged. The generator gets the whole form
-as its prompt; aspect ratio and resolution are printed separately, because generators take those as settings.
+The form is a table of decisions, 'what one sees' AS field, whole sentences, in things one can see. It is a checklist, not a style:
+two prompts of one week that read alike will look alike, so check compares each with the last five you logged. The generator gets the
+whole form as its prompt; aspect ratio and resolution are printed separately, because generators take those as settings. Prompts in the
+older form (CONCEPT: ... SUBJECT: ...) are read as well.
 """
 from __future__ import annotations
 
@@ -27,22 +28,23 @@ HOLDS = {"once": "one case", "generator": "this generator only", "trade": "this 
 LOG = USER_DIR / "pictures.jsonl"  # yours: every picture you logged
 OURS = KB_DIR / "picture-experiments.jsonl"  # the skill's own experiments, wins and failures
 FORM = {
-    "CONCEPT": "what one sees, in one sentence, what it has to do with the claim, and what it has that the average picture of this subject lacks; then the feeling",
-    "SUBJECT": "who and what exactly: how many, age, build, clothes, whose hands, what touches what; the product, its size and place",
-    "ART_DIRECTION": "the kind of picture and whose eye: reportage, luxury still life, fashion story, crowded feast, plan from above, a built or computer-made world; what sets it apart from the trade",
-    "COMPOSITION": "what the whole frame is built from (one form, a rhythm, lines that meet, near against far, a symmetry); what is found first and why it comes away from its ground; the four edges; where words go, if any",
-    "CAMERA": "where it stands and how near, lens, what is sharp",
-    "LIGHTING": "what it should show of the materials; every source with kind, side, height and strength, the leading one first; where the shadows fall, what stays dark",
-    "COLOR_PALETTE": "the relation (one hue in steps, opposites with one dulled, everything loud with one family in charge), colour by thing, and the finish: shadows, whites, saturation",
-    "TEXTURE": "materials close up; the trace of use that shows life",
-    "BACKGROUND": "the place or set as a decision: architecture, period, material; how far away, how sharp",
-    "REFERENCE_INTERPRETATION": "what you learned from a reference, in words; attach the picture itself only to correct it, for the next one of a series, or for the real product",
-    "RESTRICTIONS": "only what this generator really adds here: three to six, short",
-    "OUTPUT": "Aspect ratio 4:5, 2K resolution",
+    "VISUAL_STYLE": "whose photograph is this: the trade, the kind of campaign or reportage, and what sets it apart from the trade; or a built or computer-made world",
+    "CONCEPT": "one sentence: the one thing in this frame nobody has seen in this trade, and which selling point it proves",
+    "SUBJECT": "who and what exactly: how many, build, age, clothes, whose hands, what touches what; the product, its material and colour; what stays outside the frame",
+    "COMPOSITION": "what the frame is built from; the hero near and large, its decisive side towards us; what is found second and where; what the four edges cut; where words go, if any",
+    "ENVIRONMENT": "a place as a decision, in three depths: near, middle, far, each with a thing or two that has a name; what is not there",
+    "ACTION": "the instant: what pulls, drips, creases, crumbles, and what hangs in the air; how much would be too much",
+    "LIGHTING": "time and source, from which side, how high; where the shadows fall and what stays dark; what the light does on each main material; the second light",
+    "CAMERA": "height and distance in centimetres, lens in mm, what is sharp, what softens and how far",
+    "TEXTURE": "six to eight surfaces one could touch, with their traces of use",
+    "COLOR_GRADING": "the hero's colour, which the rest mostly lacks; two supporting hues named by the thing that has them; tone of shadows and whites, how far saturation goes",
+    "OUTPUT_QUALITY": "the kind of picture it must pass for, and what has to be faithful",
+    "ASPECT_RATIO": "4:5 vertical composition, 2K",
+    "NEGATIVE_PROMPT": "text, logos, watermarks; then only the faults this subject invites: hands, liquids, stitching, reflections",
 }
-ALIAS = {"CREATIVE_CONCEPT": "CONCEPT", "IDEA": "CONCEPT", "ENVIRONMENT": "BACKGROUND", "SETTING": "BACKGROUND", "COLOUR_PALETTE": "COLOR_PALETTE", "COLOR": "COLOR_PALETTE",
-         "COLOUR": "COLOR_PALETTE", "MATERIALS": "TEXTURE", "TEXTURES": "TEXTURE", "LIGHT": "LIGHTING", "FRAMING": "COMPOSITION", "NEGATIVE": "RESTRICTIONS",
-         "NEGATIVE_PROMPT": "RESTRICTIONS", "REFERENCES": "REFERENCE_INTERPRETATION", "STYLE": "ART_DIRECTION"}
+ALIAS = {"CREATIVE_CONCEPT": "CONCEPT", "IDEA": "CONCEPT", "BACKGROUND": "ENVIRONMENT", "SETTING": "ENVIRONMENT", "COLOR_PALETTE": "COLOR_GRADING", "COLOUR_PALETTE": "COLOR_GRADING",
+         "COLOUR_GRADING": "COLOR_GRADING", "COLOR": "COLOR_GRADING", "COLOUR": "COLOR_GRADING", "MATERIALS": "TEXTURE", "TEXTURES": "TEXTURE", "LIGHT": "LIGHTING", "FRAMING": "COMPOSITION",
+         "RESTRICTIONS": "NEGATIVE_PROMPT", "NEGATIVE": "NEGATIVE_PROMPT", "STYLE": "VISUAL_STYLE", "ART_DIRECTION": "VISUAL_STYLE", "OUTPUT": "ASPECT_RATIO"}
 # What makes two pictures look alike, whatever is in them
 TRAITS = {
     "distance": {"close-up": r"close.?up|macro|fills the (whole )?frame", "wide": r"wide shot|far away|small in the frame|whole (street|room|landscape)", "half figure": r"waist|half.?(figure|length)|knees? up"},
@@ -62,7 +64,10 @@ RATIOS = ("1:1", "3:2", "2:3", "4:3", "3:4", "4:5", "5:4", "9:16", "16:9", "21:9
 
 
 def parse(text: str) -> dict:
-    """The clauses, whatever their order; a clause starts at the beginning of a line, in capitals, with a colon."""
+    """The clauses, whatever their order: 'what one sees' AS field, or the older form, FIELD: what one sees."""
+    if re.search(r"'\s+AS\s+\w+", text):  # an apostrophe inside a sentence is followed by something else
+        rows = re.findall(r"(?ms)^\s*'(.*?)'\s+AS\s+(\w+)", re.sub(r"(?m)^\s*--.*$", "", text))
+        return {ALIAS.get(k.upper(), k.upper()): re.sub(r"\s+", " ", v).strip() for v, k in rows}
     out, now = {}, None
     for line in text.splitlines():
         if m := re.match(r"\s*([A-Z][A-Z_ ]{3,30}):\s*(.*)", line):
@@ -77,7 +82,7 @@ def parse(text: str) -> dict:
 
 
 def traits(c: dict) -> dict:
-    said = {"distance": "COMPOSITION CAMERA", "viewpoint": "CAMERA COMPOSITION", "lens": "CAMERA", "light": "LIGHTING", "ground": "BACKGROUND"}
+    said = {"distance": "COMPOSITION CAMERA", "viewpoint": "CAMERA COMPOSITION", "lens": "CAMERA", "light": "LIGHTING", "ground": "ENVIRONMENT"}
     out = {}
     for t, kinds in TRAITS.items():
         text = " ".join(c.get(k, "") for k in said[t].split())
@@ -87,7 +92,7 @@ def traits(c: dict) -> dict:
 
 
 def settings(c: dict) -> dict:
-    text = c.get("OUTPUT", "")
+    text = c.get("ASPECT_RATIO", "")
     ratio, size = re.search(r"\b(\d{1,2}):(\d{1,2})\b", text), re.search(r"\b([1248])k\b", text, re.I)
     return {"aspect_ratio": ratio[0] if ratio else None, "resolution": size[0].lower() if size else None}
 
@@ -95,27 +100,29 @@ def settings(c: dict) -> dict:
 def problems(c: dict, before: list[dict]) -> tuple[list[str], list[str]]:
     """(to put right before anything is generated, to think about)"""
     bad, think = [], []
-    if gone := [k for k in FORM if not c.get(k) and k != "CONCEPT"]:
+    if gone := [k for k in FORM if not c.get(k) and k not in ("CONCEPT", "ACTION", "OUTPUT_QUALITY")]:
         bad.append(f"empty or missing: {', '.join(gone)}")
     if left := [k for k, v in c.items() if re.search(r"<[^>]{8,}>", v)]:
         bad.append(f"still the form's own hint: {', '.join(left)}")
     s = settings(c)
-    if c.get("OUTPUT") and s["aspect_ratio"] not in RATIOS:
-        bad.append("OUTPUT names no aspect ratio a generator takes, such as 4:5")
+    if c.get("ASPECT_RATIO") and s["aspect_ratio"] not in RATIOS:
+        bad.append("ASPECT_RATIO names no aspect ratio a generator takes, such as 4:5")
     for k, a, b, name in CLASH:
         if re.search(a, c.get(k, ""), re.I) and re.search(b, c.get(k, ""), re.I):
             bad.append(f"{k} asks for {name}")
-    no = c.get("RESTRICTIONS", "")
+    no = c.get("NEGATIVE_PROMPT", "")
     if re.search(r"\bno (people|persons?|humans?)\b", no, re.I) and re.search(PEOPLE, c.get("SUBJECT", ""), re.I):
-        bad.append("RESTRICTIONS forbids people, SUBJECT has one")
-    if (n := len([x for x in re.split(r"[,;.]\s*", no) if x.strip()])) > 7:
-        think.append(f"{n} restrictions: naming a thing can bring it into the picture; keep those this generator really needs")
-    body = " ".join(v for k, v in c.items() if k not in ("OUTPUT", "RESTRICTIONS"))
+        bad.append("NEGATIVE_PROMPT forbids people, SUBJECT has one")
+    if (n := len([x for x in re.split(r"[,;.]\s*", no) if x.strip()])) > 16:
+        think.append(f"{n} things forbidden: naming a thing can bring it into the picture; keep the faults this subject invites")
+    body = " ".join(v for k, v in c.items() if k not in ("ASPECT_RATIO", "NEGATIVE_PROMPT", "VISUAL_STYLE", "OUTPUT_QUALITY"))
     if len(hollow := sorted({w.lower() for w in re.findall(HOLLOW, body, re.I)})) > 1:
         think.append(f"{', '.join(hollow)}: no camera can do these; say what one would see instead")
     if len(c.get("CONCEPT", "").split()) < 8:
         think.append("CONCEPT is a label, not something that happens" if c.get("CONCEPT") else "no CONCEPT: what does one see, in one sentence, and what has it to do with the claim?")
-    if not 90 <= (w := len(body.split())) <= 330:
+    if not c.get("ACTION"):
+        think.append("no ACTION: what pulls, drips, creases or falls at this instant?")
+    if not 90 <= (w := len(body.split())) <= 400:
         think.append(f"{w} words: " + ("the generator decides the rest for you" if w < 90 else "it will drop some of them"))
     mine = traits(c)
     for old in before[-5:]:
@@ -129,7 +136,7 @@ def cmd_new(a):
     if a.file.exists():
         raise ValueError(f"{a.file.as_posix()} exists already")
     a.file.parent.mkdir(parents=True, exist_ok=True)
-    a.file.write_text("CREATE IMAGE\n\n" + "\n\n".join(f"{k}:\n    {v if k == 'OUTPUT' else f'<{v}>'}" for k, v in FORM.items()) + ";\n", encoding="utf-8")
+    a.file.write_text("CREATE IMAGE AS SELECT\n" + ",\n".join(f"    '{v if k == 'ASPECT_RATIO' else f'<{v}>'}' AS {k.lower()}" for k, v in FORM.items()) + ";\n", encoding="utf-8")
     print(f"Fill in {a.file.as_posix()}, then: picture_prompt.py check {a.file.as_posix()}")
     tell(a.about or a.file.stem, 4)
 

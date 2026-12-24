@@ -26,7 +26,7 @@ from _common import SIZE_IN_NAME, cli, export_stem, parse_format, read_json, siz
 from visual_analysis import read_letters  # noqa: E402
 
 ROLES = {"headline", "body", "sub", "cta", "logo", "product", "legal", "price", "offer", "eyebrow", "caption"}
-TAG = re.compile(r"\[(bleed|overlap|faint|art)\]", re.I)
+TAG = re.compile(r"\[(bleed|overlap|faint|art|outline)\]", re.I)
 WEIGHTS = [("extralight", 200), ("ultralight", 200), ("semilight", 300), ("extrabold", 800), ("ultrabold", 800), ("semibold", 600), ("demibold", 600),
            ("demi", 600), ("hairline", 100), ("thin", 100), ("light", 300), ("medium", 500), ("heavy", 800), ("black", 900), ("bold", 700)]
 KIT = Path(__file__).resolve().parent / "photoshop_kit.jsx"
@@ -449,6 +449,8 @@ def page(psd: Path, fmt: str, out: Path) -> Path:
             xs = slice(max(0, int(b["x"] * k) - 2), min(W, int((b["x"] + b["w"]) * k) + 3))
             inside = xs.stop > xs.start and ys.stop > ys.start
             cover = cover_of(view["text"][ys, xs], l.get("mark", 255))
+            if inside and "outline" in tags:  # drawn as a line round nothing: the line is what one reads
+                cover = np.where(np.abs(view["real"][ys, xs].astype(np.int16) - view["bare"][ys, xs].astype(np.int16)).max(axis=2) > 40, 255, 0).astype(np.uint8)
             got = read_letters(view["real"][ys, xs], view["bare"][ys, xs], cover, big["size"]) if inside else None
             if got:
                 ix, iy, iw, ih = got.pop("ink")
@@ -481,7 +483,7 @@ def page(psd: Path, fmt: str, out: Path) -> Path:
     hits = []
     for i, (a, ma, sa, xa, ya) in enumerate(texts):  # letters touching letters
         for z, mz, sz, xz, yz in texts[i + 1:]:
-            r = max(1, round(min(sa, sz) * .06))
+            r = max(1, round(min(sa, sz, (ya.stop - ya.start) / .7, (yz.stop - yz.start) / .7) * .06))  # by their height on the page: letters may be pressed flat
             xs, ys = slice(max(0, max(xa.start, xz.start) - r), min(xa.stop, xz.stop) + r), slice(max(0, max(ya.start, yz.start) - r), min(ya.stop, yz.stop) + r)
             if ma == mz or xs.stop <= xs.start or ys.stop <= ys.start:
                 continue

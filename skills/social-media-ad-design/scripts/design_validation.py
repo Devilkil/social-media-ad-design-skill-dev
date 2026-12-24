@@ -175,6 +175,12 @@ def together(issues: list[dict]) -> list[dict]:
     return out
 
 
+def lines_size(e: dict, lay: dict) -> float:
+    """The type size a line height is judged by: a big line over a small one in the same text needs room for the middle of the two."""
+    same = {t["font_size"] for t in lay["elements"] if t["kind"] == "text" and t.get("font_size") and t.get("line_height") and t["box"] == e["box"]}
+    return sum(same) / len(same) if same else e["font_size"]
+
+
 def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | None) -> dict:
     im = load_image(str(png))
     W, H = im.size
@@ -318,7 +324,9 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
                 add("ERROR", "contrast", f"{label} can't be seen: fully transparent or covered by something")
             elif m:
                 under = m["share_below_3" if need == 3.0 else "share_below_4_5"]
-                if e.get("faint") and need == 3.0 and under <= .6:  # some letters nearly gone on purpose, in a big line that still reads
+                if e.get("faint") and any(o is not e and o["text"] == e["text"] and not o.get("faint") for o in texts):  # an echo of a line that reads elsewhere may vanish altogether
+                    add("INFO", "faint", f"{label} is a repeat of a line that can be read elsewhere, so it may fade")
+                elif e.get("faint") and need == 3.0 and under <= .6:  # some letters nearly gone on purpose, in a big line that still reads
                     if under > .05:
                         add("INFO", "faint", f"{under:.0%} of {label} is meant to be hard to read: cover those letters and check that the ad still makes sense")
                 elif m["contrast"] < need - 0.05:
@@ -344,7 +352,7 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
                         add("WARN", "contrast", f"{label} drops to about {contrast(ink, worst)}:1 over part of its background")
                 else:
                     add("WARN", "contrast", f"couldn't measure the contrast of {label}; re-render with render.py")
-            if m and m["visible"] and m.get("hidden_letters", 0) > 0.04 and not e.get("bleed"):
+            if m and m["visible"] and m.get("hidden_letters", 0) > (.2 if e.get("faint") and e.get("overlap_ok") else .04) and not e.get("bleed"):  # tagged [faint] [overlap]: somebody stands before a letter on purpose, and the line above has said how much is gone
                 add("ERROR", "hidden text", f"{m['hidden_letters']:.0%} of the letters in {label} can't be seen: something covers or crops them")
             elif e.get("under_box", 0) > 0.04 and not e.get("overlap_ok") and not e.get("bleed"):
                 add("ERROR", "hidden text", f"{e['under_box']:.0%} of the letters in {label} sit partly under another box (a button or panel over a line?)")
@@ -360,9 +368,9 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
                 lh = e["line_height"] / e["font_size"]
                 if lh < 1.2:
                     add("ERROR" if lh < 1.1 else "WARN", "leading", f"{label} is set at {lh:.2f} line height; Indic vowel marks of one line touch the next below about 1.2 (more for Martel, Eczar, Gotu, Poppins)")
-            elif e.get("line_height") and e.get("font_size") and (e.get("lines") or 1) >= 1.6 and e["line_height"] < .7 * e["font_size"] and not e.get("overlap_ok"):
+            elif e.get("line_height") and e.get("font_size") and (e.get("lines") or 1) >= 1.6 and e["line_height"] < .7 * lines_size(e, lay) and not e.get("overlap_ok"):
                 # capitals are .7 of the size high; the tightest of 346 finished texts is set at .8
-                add("ERROR", "leading", f"the lines of {label} are printed over each other: line height {e['line_height'] / e['font_size']:.2f} of the type size")
+                add("ERROR", "leading", f"the lines of {label} are printed over each other: line height {e['line_height'] / lines_size(e, lay):.2f} of the type size")
             if INDIC.search(e["text"]) and abs(e.get("tracking") or 0) > .01:
                 add("ERROR", "tracking", f"{label} has letter-spacing {e['tracking']:+.2f}em; in Indic scripts it breaks the joined headline bar into pieces (use 0)")
             if e.get("clipped") and not e.get("bleed"):

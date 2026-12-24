@@ -4,7 +4,7 @@ Look at every design as somebody who has seen ten thousand ads and is bored by n
 
 ## 1. Process
 1. **Render, then look.** Never judge from code or a description.
-2. `check.py design`: fix what it names. Then its `-close.png`: idea at tile size, letters, joins.
+2. `check.py design`: fix what it names. Then its `-close.png`: idea at tile size, letters, joins. Read every word and count every number.
 3. **Find the weakest answer** in §2 and change that. Three loops, then replace the idea.
 4. **Let someone else judge** (`creative-review.md`). Your own score proves nothing: six earlier posts gave themselves 83 to 89 of 100, with small type nobody could read on a phone.
 
@@ -26,7 +26,7 @@ Quiet, loud, symmetrical, crowded: none of these is a fault or a merit. The ques
 Habits of the machine. Each can be right: then say what it does for this idea. Without that, change it:
 - **Template layout:** centred product, headline above, logo below, because nobody decided; everything the same size
 - **Web-page look:** rounded cards, pill buttons, icon rows, chat bubbles, glass or frosted panels
-- **Effects as ideas:** purple-blue or orange-pink gradients, mesh gradients, glows, text shadows, outlined text, flares, bokeh, blobs, sparkles, floating spheres
+- **Effects as ideas, or as light:** purple-blue or orange-pink gradients, glows, bevels, mirror images, rain or dust laid over, flares, bokeh, blobs, sparkles, floating spheres (`layout-intelligence.md` §3)
 - **Stuck-on selling:** badges, starbursts, stickers, ribbons, "premium quality" lines, red swooshes or price bursts on premium goods, sticker mascots
 - **Stock thinking:** handshakes, laptops on desks, wireframe globes, floating product with random splash, fruit or leaves, festival clutter, a licensed character as the idea
 - AI tells (`art-direction.md` §9); more than ~25 words where nobody will stop to read

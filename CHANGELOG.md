@@ -2,6 +2,32 @@
 
 Versions follow [Semantic Versioning](https://semver.org). A major version changes how you install or call the skill, a minor version adds something, and a patch fixes something.
 
+## [1.8.0] - Unreleased
+
+Made after the person who ordered eight ads called them "too bad". They were rebuilt until blind judges preferred them, and only what won went into the guides. No new dependencies, and the guides didn't get longer.
+
+### Measured
+[Run 9](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/benchmark/results.md): the same eight ads, five versions, AI judges who didn't know which was which.
+- **More varied places for logo, type and button alone: lost, 3 ads to 5.** (One judge.)
+- **Walls, haze, bevelled letters, reflections and rain: lost, 1 to 7.** (One judge.) The ideas had got thinner and the effects stood in for light.
+- **The ideas whole again, big letters, product and letters woven together, one honest shadow: won, 7 ads to 1**, 17 of 24 votes from three judges (6, 4 and 7 of 8; chance 0.07). The football ad still loses to its first version.
+- **Beside two real, much-saved ads of the same trade** ours came first three times, second twice, last three times.
+- **A prompt form written as a table (`'what one sees' AS field`)** with our seven rules drew level with the form of 1.7 (4 to 4); the bare table lost to it (1 to 7). The table replaces the old form because it also asks for the instant and the depth of the place, not because it makes better pictures.
+- **People on Run 8:** the maintainer was undecided between the guides of 1.6 and 1.7 (4 to 4), a group of friends preferred 1.7 (6 to 2).
+
+### Added
+- **`scene.py`:** a wall lit from one side, a floor, the shadow of a cut-out on either, crumbs of the thing itself. Numbers, not a generated picture. The kit's `put()` lays each piece where it belongs.
+- **Photoshop kit:** `behind()` (a leg through an O), `bend()` (a label round a bottle, a pressed word), `arrow()`, and the options `tall` and `outline`.
+- **`campaign_check.py --varied`** for separate ads: names a logo, request, headline spot, typeface or margin that repeats in too many of them.
+
+### Changed
+- [layout-intelligence.md](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/skills/social-media-ad-design/references/layout-intelligence.md) §3 and §4 are new: the idea whole, then contact and one light; every element by decision.
+- `picture_prompt.py` writes the table form. Prompts in the older form are still read.
+- An echo of a line that can be read elsewhere may fade, and somebody may stand before a letter when the layer says `[faint] [overlap]`. Both used to fail.
+
+### Fixed
+- A table without its heading in pinterest-ad-intelligence.md, and two references to sections that had moved.
+
 ## [1.7.0] - Unreleased
 
 Judgement instead of house style. The guides no longer prescribe one light, one accent, calm space or an odd event; they say what each choice does and when it fits. No new dependencies, no new scripts, and the guides are no longer than before.

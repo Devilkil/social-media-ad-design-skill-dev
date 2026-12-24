@@ -53,7 +53,7 @@ var smad = (function () {
   }
 
   /* o, for every layer: opacity 0-1 (or per cent: 46), blend ("multiply", "screen", "softlight" ...), rotate (degrees), blur (px, stays editable),
-     shade [dx, dy, colour] (hard painted shadow), lift [dx, dy, blur, colour, opacity] (the soft shadow of paper lying on paper), stroke [px, colour], clip (only shows inside the layer below),
+     shade [dx, dy, colour] (hard painted shadow), lift [dx, dy, blur, colour, opacity] (the soft shadow of paper lying on paper), stroke [px, colour], outline [px, colour] (only the line, empty inside), clip (only shows inside the layer below),
      halftone (a picture as printed dots, that many px apart; [9, 30] turns them by 30 degrees, [9, 45, 210, 1.3] keeps
      everything lighter than 210 free of dots, such as a sky, and opens the middle tones), ink (one colour for a picture's darks:
      with blend "multiply" it looks printed on what is below),
@@ -65,6 +65,7 @@ var smad = (function () {
     o.putUnitDouble(C("Hrzn"), PX, dx); o.putUnitDouble(C("Vrtc"), PX, dy); d.putObject(C("T   "), C("Ofst"), o); executeAction(C("move"), d, NO);
   }
   function settle(l, name, o, keep) {
+    if (o && o.outline && !/\[outline\]/i.test(name)) name += " [outline]";
     if (l.name !== name) l.name = name;
     if (o) {
       if (o.halftone) halftone(o.halftone instanceof Array ? o.halftone : [o.halftone, 45]);
@@ -75,7 +76,8 @@ var smad = (function () {
       if (o.rotate) l.rotate(o.rotate, AnchorPosition.MIDDLECENTER);
       if (o.opacity != null) l.opacity = o.opacity > 1 ? o.opacity : o.opacity * 100;
       if (o.blend) l.blendMode = BlendMode[o.blend.toUpperCase()];
-      if (o.shade || o.stroke || o.lift) effects(o);
+      if (o.shade || o.stroke || o.lift || o.outline) effects(o);
+      if (o.outline) l.fillOpacity = 0;
       if (o.worn) { worn(o.worn instanceof Array ? o.worn : [o.worn, o.worn + 40]); wears = true; }
       if (o.clip) l.grouped = true;
     }
@@ -208,7 +210,8 @@ var smad = (function () {
   }
   /* x, y: top left of the letters themselves (top right with align "right", top middle with "center").
      str: one string, or parts with their own looks: ["Sold out by ", ["11", {color: "#ff0"}]].
-     o: font (PostScript name), size, or fit (letters exactly this wide), color, tracking (1/1000 em), leading (px), align, caps,
+     o: font (PostScript name), size, or fit (letters exactly this wide), tall (140: letters drawn out to 140 per cent of their height, so that two
+        lines fill a page), color, tracking (1/1000 em), leading (px), align, caps,
         box [w, h] (wraps, y is still the top of the letters), arc -100..100, taper -100..100 (lettering on a road), and settle's;
         base: true makes y the line the letters stand on, so that a logo and small print of different sizes sit level.
         onto: [[x, y], [x, y], [x, y], [x, y]] paints the words on a road, a wall or a van seen at an angle: where the corners of the words go
@@ -240,7 +243,7 @@ var smad = (function () {
       var f = fontOf(get("font")), g = new ActionDescriptor(), st = new ActionDescriptor(), sz = own.size || size;
       st.putString(S("fontPostScriptName"), f.postScriptName); st.putString(C("FntN"), f.family); st.putString(C("FntS"), f.style);
       st.putUnitDouble(C("Sz  "), PX, sz); st.putInteger(C("Trck"), get("tracking", 0)); st.putObject(C("Clr "), C("RGBC"), rgbc(get("color", "#000")));
-      st.putBoolean(S("autoLeading"), !get("leading"));
+      st.putBoolean(S("autoLeading"), !get("leading")); if (get("tall")) st.putDouble(C("VrtS"), get("tall"));
       if (get("leading")) { spaced = true; st.putUnitDouble(C("Ldng"), PX, get("leading")); }
       if (get("caps")) st.putEnumerated(S("fontCaps"), S("fontCaps"), S("allCaps"));
       g.putInteger(C("From"), from); g.putInteger(C("T   "), all.length); g.putObject(C("TxtS"), C("TxtS"), st); ranges.putObject(C("Txtt"), g);
@@ -343,10 +346,10 @@ var smad = (function () {
       s.putUnitDouble(C("Ckmt"), PX, 0); s.putUnitDouble(C("blur"), PX, v[2]); s.putUnitDouble(C("Nose"), PC, 0); s.putBoolean(C("AntA"), false); s.putBoolean(S("layerConceals"), true);
       e.putObject(C("DrSh"), C("DrSh"), s);
     }
-    if (o.stroke) {
-      var f = on(new ActionDescriptor());
+    if (o.stroke || o.outline) {
+      var f = on(new ActionDescriptor()), line = o.stroke || o.outline;
       f.putEnumerated(C("Styl"), C("FStl"), C("OutF")); f.putEnumerated(C("PntT"), C("FrFl"), C("SClr"));
-      f.putUnitDouble(C("Sz  "), PX, o.stroke[0]); f.putObject(C("Clr "), C("RGBC"), rgbc(o.stroke[1])); e.putObject(C("FrFX"), C("FrFX"), f);
+      f.putUnitDouble(C("Sz  "), PX, line[0]); f.putObject(C("Clr "), C("RGBC"), rgbc(line[1])); e.putObject(C("FrFX"), C("FrFX"), f);
     }
     ref.putProperty(C("Prpr"), C("Lefx")); ref.putEnumerated(C("Lyr "), C("Ordn"), C("Trgt"));
     set.putReference(C("null"), ref); set.putObject(C("T   "), C("Lefx"), e); executeAction(C("setd"), set, NO);
@@ -445,6 +448,60 @@ var smad = (function () {
     d.putEnumerated(C("FTcs"), C("QCSt"), S("QCSIndependent")); p.putUnitDouble(C("Hrzn"), PX, x); p.putUnitDouble(C("Vrtc"), PX, y);
     d.putObject(C("Pstn"), C("Pnt "), p); d.putUnitDouble(C("Angl"), C("#Ang"), degrees); executeAction(C("Trnf"), d, NO); top();
   }
+  /* A see-through layer made by scene.py (shadow, crumbs, light): lies where places.jsx beside the picture says. */
+  function put(name, file, o) {
+    var f = new File(file), list = new File(f.parent + "/places.jsx"), n = decodeURI(f.name), at; now = name;
+    if (!list.exists) throw new Error("no places.jsx beside " + f.fsName + ": only layers made by scene.py know their place, use image()");
+    $.evalFile(list); at = AT[n];
+    if (!at) throw new Error("places.jsx has no place for " + n + ": run its scene script again");
+    return image(name, file, at[0], at[1], at[2], null, o);
+  }
+  /* Bends a smart object like a sheet: a word pressed by a weight, a label round a bottle, print on cloth. grid: 4 rows of 4 points [x, y] on the page,
+     from the top left; the corners are where its corners go, the others pull like handles. Without a grid it gives the points where nothing bends,
+     to be moved: var g = bend(l); g[1][1] += 40; g[2][1] += 40; bend(l, g). */
+  function bend(l, grid) {
+    l = layerOf(l, "bend"); pick([l.id]);
+    var b = box(l), i, p, d = target(new ActionDescriptor(), "Lyr "), w = new ActionDescriptor(), r = new ActionDescriptor(), e = new ActionDescriptor(), m = new ActionList();
+    if (!grid) { for (i = 0, grid = []; i < 16; i++) grid.push([b.x + b.w * (i % 4) / 3, b.y + b.h * Math.floor(i / 4) / 3]); top(); return grid; }
+    if (grid.length !== 16) throw new Error(now + ": bend() needs 16 points, 4 rows of 4, got " + grid.length);
+    d.putEnumerated(C("FTcs"), C("QCSt"), C("Qcsa")); w.putEnumerated(S("warpStyle"), S("warpStyle"), S("warpCustom")); w.putDouble(S("warpValue"), 0);
+    w.putDouble(S("warpPerspective"), 0); w.putDouble(S("warpPerspectiveOther"), 0); w.putEnumerated(S("warpRotate"), C("Ornt"), C("Hrzn"));
+    r.putUnitDouble(C("Top "), PX, b.y); r.putUnitDouble(C("Left"), PX, b.x); r.putUnitDouble(C("Btom"), PX, b.y + b.h); r.putUnitDouble(C("Rght"), PX, b.x + b.w);
+    w.putObject(S("bounds"), C("Rctn"), r); w.putInteger(S("uOrder"), 4); w.putInteger(S("vOrder"), 4);
+    for (i = 0; i < 16; i++) { p = new ActionDescriptor(); p.putUnitDouble(C("Hrzn"), PX, grid[i][0]); p.putUnitDouble(C("Vrtc"), PX, grid[i][1]); m.putObject(S("rationalPoint"), p); }
+    e.putList(S("meshPoints"), m); w.putObject(S("customEnvelopeWarp"), S("customEnvelopeWarp"), e); d.putObject(S("warp"), S("warp"), w); executeAction(C("Trnf"), d, NO); top();
+    return l;
+  }
+  /* Outline of an arrow to the right, for shape(): x and the middle y, length, thickness, half the height of its head. */
+  function arrow(x, y, w, t, h) {
+    var s = t * .707, p = x + w, f = function (v) { return v.toFixed(1); };
+    return [R(x, y - t / 2, w - s, t), "M" + f(p - h) + " " + f(y - h) + "L" + f(p) + " " + f(y) + "L" + f(p - h) + " " + f(y + h) + "L" + f(p - h - s) + " " + f(y + h - s) + "L" + f(p - 2 * s) + " " + f(y) + "L" + f(p - h - s) + " " + f(y - h + s) + "Z"];
+  }
+  /* The picture goes behind the letters here and stays in front of them everywhere else: a leg through an O, a hand round an F.
+     l: the picture; letters: what text() or shape() returned; parts: one box [x, y, w, h] or several, each round the piece of a letter
+     that should be in front. End a box where letter and picture don't meet, or its edge shows as a cut. */
+  function behind(l, letters, parts) {
+    l = layerOf(l, "behind"); letters = layerOf(letters, "behind");
+    if (!(parts[0] instanceof Array)) parts = [parts];
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i], d = new ActionDescriptor(), sel = new ActionReference(), from = new ActionReference(), q = new ActionReference(), black = new SolidColor();
+      sel.putProperty(C("Chnl"), C("fsel")); d.putReference(C("null"), sel);
+      from.putEnumerated(C("Chnl"), C("Chnl"), C("Trsp")); from.putIdentifier(C("Lyr "), letters.id); d.putReference(C("T   "), from); executeAction(C("setd"), d, NO);
+      doc.selection.select([[p[0], p[1]], [p[0] + p[2], p[1]], [p[0] + p[2], p[1] + p[3]], [p[0], p[1] + p[3]]], SelectionType.INTERSECT, 0, false);
+      pick([l.id]); q.putIdentifier(C("Lyr "), l.id);
+      if (executeActionGet(q).getBoolean(S("hasUserMask"))) {
+        var c = new ActionDescriptor(); black.rgb.red = black.rgb.green = black.rgb.blue = 0;
+        executeAction(C("slct"), masked(c), NO); doc.selection.fill(black);
+      } else {
+        var m = new ActionDescriptor(), at = new ActionReference();
+        m.putClass(C("Nw  "), C("Chnl")); at.putEnumerated(C("Chnl"), C("Chnl"), C("Msk ")); m.putReference(C("At  "), at); m.putEnumerated(C("Usng"), C("UsrM"), C("HdSl")); executeAction(C("Mk  "), m, NO);
+      }
+      doc.selection.deselect();
+    }
+    top();
+    return l;
+  }
+  function masked(d) { var r = new ActionReference(); r.putEnumerated(C("Chnl"), C("Chnl"), C("Msk ")); d.putReference(C("null"), r); d.putBoolean(C("MkVs"), false); return d; }
   function drop(l) { l = layerOf(l, "drop"); for (var i = here.length - 1; i >= 0; i--) if (here[i] === l.id) here.splice(i, 1); pick([l.id]); executeAction(C("Dlt "), target(new ActionDescriptor(), "Lyr "), NO); top(); }
   // The points of a tone curve from black to white. One that has reached white or black stays there: with another point behind it Photoshop's
   // spline swings past, and the picture came out whiter than the paper it lies on.
@@ -853,7 +910,7 @@ var smad = (function () {
     });
   }
 
-  return {ad: ad, again: again, photo: photo, cut: cut, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, turned: turned, drop: drop, grain: grain, grade: grade, flecks: flecks, snip: snip, tested: {tones: tones, marked: marked, lay: lay, lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled, fitted: fitted}};
+  return {ad: ad, again: again, photo: photo, cut: cut, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, turned: turned, drop: drop, grain: grain, grade: grade, flecks: flecks, snip: snip, behind: behind, put: put, bend: bend, arrow: arrow, tested: {tones: tones, marked: marked, lay: lay, lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled, fitted: fitted}};
 })();
 var ad = smad.ad, R = smad.R, O = smad.O, shape = smad.shape, rect = smad.rect, oval = smad.oval, text = smad.text, stack = smad.stack,
-    image = smad.image, group = smad.group, smart = smad.smart, copy = smad.copy, turned = smad.turned, drop = smad.drop, grain = smad.grain, grade = smad.grade, flecks = smad.flecks, snip = smad.snip;
+    image = smad.image, group = smad.group, smart = smad.smart, copy = smad.copy, turned = smad.turned, drop = smad.drop, grain = smad.grain, grade = smad.grade, flecks = smad.flecks, snip = smad.snip, behind = smad.behind, put = smad.put, bend = smad.bend, arrow = smad.arrow;

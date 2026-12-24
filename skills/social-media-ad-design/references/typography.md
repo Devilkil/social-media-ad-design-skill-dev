@@ -21,7 +21,7 @@ Type is a visual element with a voice. Choose it like casting an actor.
 
 ## 2. Pairing rules
 
-- Start with **one family**, weight and size for contrast; a second for a second voice. More only when the mixture is the idea (fairground, zine, bazaar).
+- Start with **one family**, weight and size for contrast (18 of 23 strong ads had no more); a second for a second voice. More only when the mixture is the idea.
 - Pair by contrast of structure, harmony of proportion: serif display + grotesk text; condensed headline + regular-width body.
 - Two similar grotesks look like a mistake.
 - Mono works as a third "voice" for specs/numbers only.
@@ -44,13 +44,13 @@ At 1080px width (the asset), seen on a ~375pt phone (≈35% scale):
 - **Kerning:** at display sizes check AV, To, Ty, LT, quotes, numerals; nudge with a `margin-left:-0.04em` span.
 - **Leading:** display type 0.85–1.0; headlines 1.0–1.1; body 1.3–1.45. All caps can go tighter (0.85–0.9).
 - **Optical alignment:** hang quotes outside the text edge; nudge round letters (O, C) left 2–4% of cap height; align type to the product's visual edge, not its box.
-- **Rag:** no single-word last lines (widows) in headlines; break lines by meaning, not by fit.
+- **Rag:** break lines by meaning; no single word alone on the last.
 
 ## 5. Expressive techniques: each needs a reason
-- **Oversized:** crop at the edge but keep the word readable (top half and x-height must survive).
+- **Oversized:** cropped or covered, the top half must survive.
 - **Variable fonts:** vary width or weight across a word to show growth or pressure. **Masking:** only when the image inside the letters adds meaning.
 - **Type × product:** behind, in front, on a baseline, replacing a letter, casting a believable shadow.
-Never as defaults: outlines, glows, gradient text, emoji, text on a path.
+Never as defaults: glows, bevels, gradient text, emoji, text on a path. Outlines when they mean something (the drawn half beside the real one).
 
 ## 5b. Type by register
 Premium minimal: one grotesk or a high-contrast serif, wide scale contrast. Loud retail: condensed heavy sans, numerals as large as the headline. Editorial: a text serif with a display cut, small caps, real captions. Vernacular: a regional display face or sign lettering with a clean partner. Meme-native: the platform's own UI type or handwriting, set as it really appears. Festive: one ornamental display face, everything else plain. Technical: a grotesk with tabular numerals, or a mono for data. Avoid defaulting to Inter, Poppins or Montserrat: they read as no decision unless the brand uses them.

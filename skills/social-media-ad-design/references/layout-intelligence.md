@@ -12,44 +12,61 @@ Composition is argument. Choose the layout that makes the idea land; never the o
 - **One first read.** At 375px wide in a feed you get one. A big element (3:1 or more), a rhythm, a colour or a crowd that obeys one rule can give it.
 - **Optical vs. mathematical centre.** Optical centre sits ~3–5% above geometric; heavy elements need more space beneath.
 - **Edges are active.** Cropping at the frame edge creates tension and implies a world beyond. Margins of 0 (full-bleed) or generous (≥6% of width) — the middle (2–3%) looks accidental.
-- **Thirds and power points** are a starting point, not a law. Golden section (0.382/0.618) feels calmer than thirds.
-- **Reading path.** Western readers enter top-left, but a strong focal point overrides that. Design the path: focal → message → brand. End on the brand or the message, not on legal copy.
+- **Reading path:** focal point, message, brand; never end on legal copy.
 - **Tension.** Unbalanced, oversized, close, interrupted, or so exact that it hums. Calm that nobody made is invisible.
 
-## 3. Archetypes
+## 3. The idea whole, then contact and one light
+Eight of our ads were called "too bad" by the person who ordered them. Rebuilt with walls, haze, bevelled letters, reflections and a thinner idea, they lost 7 of 8 blind comparisons to the first versions. Rebuilt again, with the idea and the big letters back and only honest shadows added, they won 7 of 8 (17 of 24 votes). So, in this order:
 
-Each: *when to use it. How. Risk.*
+1. **Nothing may cost the idea.** Every word of the sentence, all 24 chocolates, the letters at full size. Count what the line promises: a judge found 17 rows under "eighteen hours".
+2. **Weave, don't stack.** The leg goes through the O, the word is crushed by the burger, the headline is printed on the sail, the shoe carries the name. Two of these beat ten effects.
+3. **Contact.** What stands has a narrow dark line at its foot, softer further out. What flies throws its shadow on letters and wall behind, all shadows to one side. It also parts white cloth from cream letters; tinted like the ground, not grey.
+4. **The ground is lit, not filled:** a little brighter towards the light, about 13 of 100 steps in 24 strong ads. Whoever notices a gradient has found a fault.
+5. **No effect instead of light.** Bevel, mirror image, glow round a face, rain laid over a dry coat: the first thing judges name. A generated cut-out with a halo is repaired or left out.
 
-1. **Swiss editorial** — when clarity and authority matter (tech, finance, architecture). Strict column grid, flush-left ragged-right grotesk, rules, numbers as structure, asymmetric weight. **Risk:** cold; inject one human/photographic element.
-2. **Asymmetric balance** — for almost anything that needs energy without chaos. Heavy mass on one side, counterweighted by small dense type or a colour accent on the other. **Risk:** lopsided if the counterweight is too weak.
-3. **Experimental typography** — for culture, music, fashion, youth. Type distorted, stacked, rotated, overlapping, with one strict anchor (logo or grid line) to keep it legible as an ad. **Risk:** illegible; keep message ≤5 words.
-4. **Oversized typography** — when the message is the hero. One word or number at 40–90% of frame height, cropped at edges; product small or interacting with letters. **Risk:** becomes a poster without brand — lock the brand colour or typeface in.
-5. **Typography-led ad (copy as image)** — when there's a sharp line (The Economist-style wit, utility promises). Headline is the whole visual; type size, colour and space carry tone. **Risk:** needs genuinely great copy.
-6. **Modular grid** — for range, variety, systems (e-commerce, menus, collections). 2×2, 3×3 or irregular modules; one module breaks scale or content. **Risk:** catalogue blandness — the broken module is mandatory.
-7. **Broken grid** — for editorial energy. Establish a grid, then let one element violate it purposefully (overlap a gutter, bleed off, overlap type). **Risk:** looks messy if the grid was never established.
-8. **Cinematic** — for emotion, launches, automotive, entertainment. Wide framing (letterbox inside square/vertical frame or 2.39:1 crop), a narrative moment, small type like a title card. **Risk:** small product; make the moment unmistakably about the brand.
-9. **Product-centric hero** — when the product is beautiful and new. Product large, an exact angle, centred only for ceremony; a bare or a rich set, but a decided one; type aligned to a product edge. **Risk:** packshot boredom — needs an angle, crop or light idea.
-10. **Extreme close-up** — for material, craft, texture, food, beauty. Macro fills frame; identity revealed by a detail; type tiny and precise. **Risk:** unreadable product — the detail must be signature.
-11. **Split screen** — for before/after, contrast, duality, A vs B. Hard divide (vertical, horizontal or diagonal), matched framing across halves so the difference reads. **Risk:** cliché; make the split itself carry the idea (the seam is the message).
-12. **Layered composition** — for depth and richness. Foreground/midground/background with overlap; type sandwiched between layers (behind product, in front of background). **Risk:** mud — keep tonal separation.
-13. **Full-bleed photography** — when the image is strong enough to carry it. Image to every edge, type placed in the natural negative space of the photo, not in a box. **Risk:** weak photo; never fix it with overlays.
-14. **Negative-space driven** — for luxury, confidence, quiet. 60–85% empty; small product/type placed at a deliberate tension point. **Risk:** empty ≠ boring only if the placement is precise and the space is a colour/texture with character.
-15. **Diagonal** — for speed, sport, motion, disruption. Main axis 15–35°; type can follow or oppose. **Risk:** dated if decorative — the diagonal must come from the subject (a road, a body, a pour).
-16. **Optical balance / weightless** — for minimal tech, wellness. Tiny element offset from centre balanced by colour field. **Risk:** feels like nothing — needs exquisite detail.
-17. **Forced perspective** — for exaggeration, humour, product scale. Product near lens, environment far; scale relationship becomes the joke or claim. **Risk:** execution must be photographically convincing.
-18. **Magazine cover / editorial** — for fashion, lifestyle, personalities. Masthead-scale wordmark, cover lines as hierarchy, subject overlapping masthead. **Risk:** parody if overdone; borrow the hierarchy not the costume.
-19. **Contemporary brutalism** — for streetwear, culture, anti-luxury, tech edge. System fonts or raw grotesks, hard borders, default-feeling colours, visible structure, deliberate "un-design". **Risk:** lazy if not precise; brutal ≠ careless.
-20. **Minimal luxury** — for fashion, jewellery, premium hospitality. Serif or refined grotesk at small size, wide tracking on caps, huge margins, tonal palette. **Risk:** generic luxury; add one unexpected element.
-21. **Graphic collage** — for youth, music, festivals, culture. Cut-outs, torn edges, mixed scales, flat colour; a strict typographic anchor. **Risk:** chaos — give the pieces one rule (scale, hue, cut).
-22. **Mixed media** — to merge photo with drawing or 3D for a metaphor. One world intrudes into the other with purpose (a drawn line completing a photographed object). **Risk:** gimmick if the intrusion has no meaning.
-23. **Spatial typography** — for architecture, automotive, events. Type placed *in* the scene — on surfaces, in perspective, casting shadows, occluded by objects. **Risk:** render realism; needs correct perspective and light.
-24. **Product × type interaction** — for launches, food, beauty. Product sits on, leans against, cuts through, replaces a letter, or is masked by type. **Risk:** kitsch; the interaction should say something about the product.
-25. **Unexpected framing** — to make the familiar new. Frame through something (keyhole, mirror, car window, reflection), unusual crop, subject at the extreme edge, or upside down. **Risk:** confusion — the brand must resolve it.
-26. **Sequential storytelling** — for carousels and Story sequences. Panel continuity (image runs across slides), each slide a beat; cover slide must work alone. **Risk:** slide 1 fails → nobody swipes.
-27. **Borderless / panoramic** — for carousels and big scenes. One wide composition split into 1080px panels with deliberate seams. **Risk:** seams through faces or type.
-28. **High-density editorial** — for information-rich brands, menus, events, finance. Many small type elements on a rigorous grid, with one oversized anchor. **Risk:** unreadable on phone — the anchor carries the ad, the density is texture.
+Two hue families, the accent 2 to 5%, one grain over everything. Plain colour stays right for pure type and drawing. `scripts/scene.py` draws walls and shadows; `put()`, `behind()`, `bend()` join them (`editable-output.md` §1).
 
-## 4. Grids for social formats
+## 4. Every element by decision
+Nothing sits where it sat last time. For each, one sentence of reason:
+
+- **Logo, by its role.** On the thing itself (bottle, shoe, sail), following its slope and weave; split where the picture is split; the last word of the reading path; a seal on the frame. About 16% wide, sharing an edge with something.
+- **Request, in this ad's own form:** the last row of the timetable, inside the price sticker, a tag tied through the eyelet, large words with a drawn arrow. A true button (2 of 24 strong ads) when the click is the offer. A footer bar with logo, line and button is a web page. Props that hang in the air look glued on.
+- **Type** follows what it lies on. The word with the point is never cropped; if somebody stands before it, its tops stay free.
+- **Small text** in two or three places, never strewn round the picture, never squeezed beside a headline.
+- **Space** in one large piece. Outer margin 5 to 11%.
+
+For several ads, `campaign_check.py exports/*.layout.json --varied` names what repeats.
+
+## 5. Archetypes
+When, how, and what goes wrong.
+
+| Layout | For | Mind |
+|---|---|---|
+| Swiss grid: flush left, rules, numbers | clarity, authority | cold without one human piece |
+| Asymmetric: heavy mass against small dense type | energy with order | counterweight too weak |
+| Oversized word or number | the message is the hero | a poster without a brand |
+| Copy as image | a truly sharp line | needs great copy |
+| Modular grid, one module breaks it | range, menus | catalogue |
+| Broken grid | editorial energy | no grid was there to break |
+| Cinematic: a moment, title-card type | emotion, launches | the brand gets lost |
+| Product hero: exact angle, decided set | a beautiful new product | packshot boredom |
+| Extreme close-up | material, food, beauty | unrecognisable |
+| Split: the seam is the message | contrast, before and after | cliché |
+| Layers: type between ground and subject | depth | mud |
+| Full-bleed photograph | a strong picture | overlays to save a weak one |
+| Negative space, 60 to 85% | luxury, quiet | empty without precision |
+| Diagonal from the subject itself | speed, pour, slope | decoration |
+| Forced perspective | scale as joke or claim | must convince as a photo |
+| Magazine cover | fashion, people | parody |
+| Brutalist | streetwear, culture | careless |
+| Collage under one rule | youth, music | chaos |
+| Photo meets drawing | plan and reality | a gimmick without meaning |
+| Type in the scene, product through type | cars, events, food, launches | wrong light, kitsch |
+| Frame in a frame: mirror, window, keyhole | the familiar made new | confusion |
+| Sequence, panorama | carousels | slide 1 must work alone; no face on a seam |
+| Dense editorial with one large anchor | menus, events, finance | unreadable without the anchor |
+
+## 6. Grids for social formats
 
 All dimensions in px at 1080 width.
 - **Margins:** 64 (6%) standard; 88–108 luxury/editorial; 0 for full-bleed.
@@ -57,18 +74,18 @@ All dimensions in px at 1080 width.
 - **Baseline:** 8px baseline grid; set leading to multiples of 8.
 - **1080×1080:** square tolerates central weight least — push off-centre.
 - **1080×1350 (4:5):** the feed workhorse — 25% more height than square. Use the extra height for a vertical reading path.
-- **1080×1920 (9:16):** design inside the safe zone (see §6). Vertical stacks, tall product, type in the upper-middle third.
+- **1080×1920 (9:16):** design inside the safe zone (see §8). Vertical stacks, tall product, type in the upper-middle third.
 - **1920×1080 (16:9):** cinematic; works for YouTube, LinkedIn, X, display. Lateral reading path.
 - **Other platforms** (any size works: put it in the file name, `…-1000x1500.html`): Pinterest 1000×1500, taller gets cut off in the feed; LinkedIn 1200×1200 or 1200×628, and 4:5 only on phones (both read on the platforms' own pages, 22 December 2026). X 1200×1200 or 1200×628 (its older help page; the current one couldn't be read, so check it).
 - **A phone shows every ad about 390 points wide, whatever its pixels.** 24px type on a 1080-wide ad is 43px on a 1920-wide one. The validator scales its limits with the width; do the same with margins and type.
 
-## 5. Recomposing across formats (never stretch)
+## 7. Recomposing across formats (never stretch)
 1. Name the **non-negotiable relationship** (the product cutting the headline) and keep it in every format.
 2. Re-anchor elements to the new ratio; don't scale the whole thing.
 3. **9:16:** crop the image tighter rather than shrinking it; move type into the safe zone and make it larger. **1:1:** tighten, drop a line. **16:9:** rebuild sideways, subject one side, type the other.
 4. Export every format and look at them side by side.
 
-## 6. Safe zones by placement (keep text and logos inside)
+## 8. Safe zones by placement (keep text and logos inside)
 
 Checked 2026-12-15. Platforms change these, so recheck for a high-stakes delivery.
 - **Instagram Stories and Reels ads (1080×1920):** Meta asks for the top 14% (≈270px), **bottom 35% (≈670px)** and 6% each side (≈65px) clear of text, logos and key elements. Safe: x 65–1015, y 270–1248, not the old 20% (Meta Ads Guide).
@@ -79,7 +96,7 @@ Checked 2026-12-15. Platforms change these, so recheck for a high-stakes deliver
 - **Reel cover:** the grid shows the centre 3:4 (y 240–1680) at a third of the size: title and subject inside it, all type 40px or more. Crop and look before delivering.
 - `design_validation.py --placement` encodes these values.
 
-## 7. Layout decision procedure
+## 9. Layout decision procedure
 1. Say the idea in one sentence. What must be seen first?
 2. Wireframe 3 archetypes as grey blocks at 1080×1350, at least one new for this brand, and view them at 30%.
 3. Keep the one that reads in under a second and still surprises. Write the reason in one line.

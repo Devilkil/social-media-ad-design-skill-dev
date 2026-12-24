@@ -134,7 +134,7 @@ python3 scripts/check.py photo my-job market.png --cut 120,300,600,900=tomato --
 python3 scripts/check.py photo my-job --make "A clay bottle on a pale stone shelf, soft light from the left" --name bottle
 ```
 
-Every prompt is written on one form, a clause per decision: concept, subject, composition, camera, light, colours, materials, background, what a reference taught, restrictions, format.
+Every prompt is written on one form, a table of decisions (`'what one sees' AS field`): style, concept, subject, composition, environment, action, light, camera, texture, colours, quality, format and what must not appear.
 
 ```bash
 python3 scripts/picture_prompt.py new my-job/prompts/dogs.sql
