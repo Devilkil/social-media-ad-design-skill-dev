@@ -2,9 +2,33 @@
 
 Versions follow [Semantic Versioning](https://semver.org). A major version changes how you install or call the skill, a minor version adds something, and a patch fixes something.
 
+## [1.11.0] - Unreleased
+
+BLIND
+
+### Added
+- **Icons and hand marks:** 221 line icons (Lucide and Feather, free licences) and 20 marks drawn by hand, such as circle, underline, arrow, tick and price tag, in `scripts/icons.json`. **`icons.py`** finds the ones that say a fact ("12 hours, 4.8 kg, free delivery"), reads them out of a brief, and prints SVG. A feeling gets no icon.
+- **Kit `icon()`, `mark()`, `facts()` and `callout()`:** live vector icons in Photoshop, marks that go round, under or through a price, two to five facts in a row or a column, and a thin line from a part of the product to its label. `shape()` draws lines and dashes.
+- **`check.py sketch`** (`sketch.py`) puts several headlines, each in another typeface, on the real photograph, in its calm places, with name, price and button in one block. Choose there, before anything is built.
+- **366 ads with graphic elements:** icons, tables, routes, labels, numbers, badges. 41 strong property ads instead of 3. **`pin_search.py --with icons`** finds them, `--refs` makes a board of chosen ads.
+- **[graphic-elements.md](https://github.com/Devilkil/social-media-ad-design-skill/blob/main/skills/social-media-ad-design/knowledge-base/graphic-elements.md):** which element suits which fact, and how often strong ads use it well. Icons are the element most often used badly.
+- **The page after the idea check** names three strong ads of the trade to look at, the facts in your brief an icon could carry, and leaves out how to generate a picture when you brought photographs.
+- **Two notes in the design check:** text in more than three places, and icons that are too many or too small.
+
+### Changed
+- **Clear first, then clever.** An idea needs a fact only this brand can state; something odd in the picture is welcome, no longer required. The headline is the plainest of six.
+- **Calmer layouts:** one headline and one block with name, price and a plain button; colours from the photograph, one accent.
+- **Every "strong" mark was judged again** for its finish alone: 269 of 1,346 fell. The figures in placement-and-pictures.md are new.
+
+### Fixed
+- **Trades:** a retirement home got insurance rules, "food" showed pet food first, "motorcycle", "smartphone" and "tax accountant" weren't known to the library search.
+- **`find_fonts.py --family`** failed without letters to look for.
+- **Kit `image()`** puts a picture with a clear border exactly where it is told with `whole: true`.
+- **Photoshop looked frozen** while it was busy: after 30 seconds the check says what it is waiting for.
+
 ## [1.10.0] - Unreleased
 
-The library has 6,114 studied ads instead of 2,907, and says of each one where things stand and what kind of picture it is. **Not judged yet:** nobody has compared ads made with it against ads made without it. No new dependencies, and the guides didn't get longer.
+The library has 6,114 studied ads instead of 2,907, and says of each one where things stand and what kind of picture it is. **Judged on 24 December 2026, and it lost:** on six new briefs the ads made without the skill won four, with 14 of 18 votes. No new dependencies, and the guides didn't get longer.
 
 ### Added
 - **3,207 ads**, each with trade, idea and search words; 1,129 are marked strong, with why they work. 1,692 come from boards of the first study that only had a run note, 1,515 from newer searches.

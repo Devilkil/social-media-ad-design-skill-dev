@@ -25,9 +25,10 @@ Quiet, loud, symmetrical, crowded: none of these is a fault or a merit. The ques
 ## 3. Habits to question
 Habits of the machine. Each can be right: then say what it does for this idea. Without that, change it:
 - **Template layout:** centred product, headline above, logo below, because nobody decided; everything the same size
-- **Web-page look:** rounded cards, pill buttons, icon rows, chat bubbles, glass or frosted panels
+- **Web-page look:** rounded cards, chat bubbles, glass panels; more than five icons, two icon rows, tiles behind icons, line and filled icons mixed
 - **Effects as ideas, or as light:** purple-blue or orange-pink gradients, glows, bevels, mirror images, rain or dust laid over, flares, bokeh, blobs, sparkles, floating spheres (`layout-intelligence.md` §3)
-- **Stuck-on selling:** badges, starbursts, stickers, ribbons, "premium quality" lines, red swooshes or price bursts on premium goods, sticker mascots
+- **Stuck-on selling:** starbursts, ribbons, "premium quality" lines, price bursts on premium goods. A badge, tag or stamp is right where the real thing would hang, with a real fact on it
+- **Riddles:** a line one has to work out; a button disguised as a prop; an accent that is nowhere in the picture
 - **Stock thinking:** handshakes, laptops on desks, wireframe globes, floating product with random splash, fruit or leaves, festival clutter, a licensed character as the idea
 - AI tells (`art-direction.md` §9); more than ~25 words where nobody will stop to read
 - An existing campaign's idea or composition (never right)

@@ -16,6 +16,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 from functools import lru_cache
 from pathlib import Path
 
@@ -25,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import SIZE_IN_NAME, cli, export_stem, parse_format, read_json, sizes_for, slide_of, write_whole  # noqa: E402
 from visual_analysis import read_letters  # noqa: E402
 
-ROLES = {"headline", "body", "sub", "cta", "logo", "product", "legal", "price", "offer", "eyebrow", "caption"}
+ROLES = {"headline", "body", "sub", "cta", "logo", "product", "legal", "price", "offer", "eyebrow", "caption", "icon"}
 TAG = re.compile(r"\[(bleed|overlap|faint|art|outline|glow)\]", re.I)
 WEIGHTS = [("extralight", 200), ("ultralight", 200), ("semilight", 300), ("extrabold", 800), ("ultrabold", 800), ("semibold", 600), ("demibold", 600),
            ("demi", 600), ("hairline", 100), ("thin", 100), ("light", 300), ("medium", 500), ("heavy", 800), ("black", 900), ("bold", 700)]
@@ -55,12 +56,18 @@ def in_photoshop(js: str, seconds: int = 900, wait: int = 240) -> str:
     if os.environ.get("SMAD_PHOTOSHOP") == "off" or sys.platform not in ("win32", "darwin"):
         raise ValueError(f"Photoshop can't be reached from here: run this on the computer it is open on, {by_hand}")
     cmd = ["powershell", "-NoProfile", "-NonInteractive", "-Command", WINDOWS] if sys.platform == "win32" else ["osascript", "-e", MAC, js]
+    # an hourglass nobody sees looks like a hang: after half a minute say what is going on
+    late = threading.Timer(30, lambda: print("still waiting for Photoshop: it is drawing, busy with another chat's work, or a dialog is open in its window", file=sys.stderr, flush=True))
+    late.daemon = True
+    late.start()
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=seconds, env={**os.environ, "SMAD_JS": js, "SMAD_WAIT": str(wait)})
     except subprocess.TimeoutExpired:
         raise ValueError(f"Photoshop hasn't answered for {seconds} seconds: look at its window, a dialog may be open") from None
     except OSError:
         raise ValueError(f"Photoshop can't be reached from here, {by_hand}") from None
+    finally:
+        late.cancel()
     said = (r.stdout or r.stderr).strip()
     if r.returncode == 3 or "(3)" in r.stderr:
         raise ValueError(f"Photoshop isn't open: open it and run this again, {by_hand}")

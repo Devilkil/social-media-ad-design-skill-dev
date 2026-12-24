@@ -175,6 +175,28 @@ def together(issues: list[dict]) -> list[dict]:
     return out
 
 
+def text_places(texts: list[dict], W: float) -> list[list[dict]]:
+    """The spots where something stands to be read: lines close together, or a row of facts, are one. Logo, legal line and lettering in a drawing don't count."""
+    groups = [[t] for t in texts if not t.get("art") and not t.get("inside") and t.get("role") not in ("legal", "logo") and t.get("text", "").strip()]
+
+    def near(a, b):
+        p, q = a["box"], b["box"]
+        dx = max(p["x"], q["x"]) - min(p["x"] + p["w"], q["x"] + q["w"])
+        dy = max(p["y"], q["y"]) - min(p["y"] + p["h"], q["y"] + q["h"])
+        if abs(p["y"] - q["y"]) < .012 * W and abs(a["font_size"] - b["font_size"]) < .05 * a["font_size"]:
+            return True  # one row of facts, however far apart
+        return dx < .14 * W and -dy > .5 * min(p["h"], q["h"]) or dx < .04 * W and dy < max(.055 * W, .6 * max(a["font_size"], b["font_size"]))
+    i = 0
+    while i < len(groups):
+        j = next((j for j in range(i + 1, len(groups)) if any(near(a, b) for a in groups[i] for b in groups[j])), None)
+        if j is None:
+            i += 1
+        else:
+            groups[i] += groups.pop(j)
+            i = 0
+    return groups
+
+
 def lines_size(e: dict, lay: dict) -> float:
     """The type size a line height is judged by: a big line over a small one in the same text needs room for the middle of the two."""
     same = {t["font_size"] for t in lay["elements"] if t["kind"] == "text" and t.get("font_size") and t.get("line_height") and t["box"] == e["box"]}
@@ -260,6 +282,9 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
         inner = [e for e in texts if e.get("inside")]  # words inside a smart object, CSS content or a form button: read, but their letters can't be measured
         texts, inner = [e for e in texts if not e.get("inside")], [e for e in inner if not e.get("art")]
         art = [e for e in texts if e.get("art") and not e.get("role")]
+        for e in texts:
+            if e.get("art") and e.get("role") in IMPORTANT_ROLES:
+                add("INFO", "art", f"\"{e['text'][:24]}\" is marked as lettering in a drawing and as {e['role']}: the {e['role']} is always checked. If it is only part of the picture, give the layer another name")
         if art:
             texts = [e for e in texts if e not in art]
             add("INFO", "art", f"{len(art)} lettering items marked data-art (part of the picture) were not checked as copy; check by eye that they read as drawing, not as small print")
@@ -268,6 +293,15 @@ def validate(png: Path, fmt: str | None, placement: str, layout_path: Path | Non
         stats["words"] = words
         if words > 25:
             add("WARN", "copy load", f"{words} words outside legal — single ads read best under ~25")
+        spots = text_places(texts, lay["canvas"]["w"])
+        if len(spots) > 3:  # 20 of 205 finished ads. On 24 December 2026 blind judges named scattered text more often than any other fault
+            add("WARN", "text places", f"text stands in {len(spots)} places ({', '.join(chr(34) + g[0]['text'][:18].strip() + chr(34) for g in spots[:6])}): the eye has to hunt. "
+                "One headline and one block with name, price and button; what belongs to them moves in, the rest goes")
+        icons = [e for e in roles if e["role"] == "icon"]
+        if len(icons) > 5:
+            add("WARN", "icons", f"{len(icons)} icons: nobody reads more than five facts. Keep the two to four that decide")
+        if icons and min(max(e["box"]["w"], e["box"]["h"]) for e in icons) < 38 * lay["canvas"]["w"] / 1080:
+            add("WARN", "icons", f"an icon is {min(max(e['box']['w'], e['box']['h']) for e in icons):.0f}px: on a phone it is a speck. 44px or more, or leave it out")
         for script, fams in families(texts).items():
             if len(fams) > 2:
                 add("WARN", "typography", f"{len(fams)} font families for {script} text ({', '.join(sorted(fams))}) — keep to 2")

@@ -23,7 +23,7 @@ If the service itself is disputed or licensed, find out before designing and tel
 
 | Category | The ad must | The ad may not |
 |---|---|---|
-| **Property** (real estate, apartments, villas, plots) | show the project's RERA registration number and the authority's website; some states add a QR code or a type size | run before the project is registered |
+| **Property** (real estate, senior living, apartments, villas, plots) | show the project's RERA registration number and the authority's website; some states add a QR code or a type size | run before the project is registered |
 | **Coaching** (exam coaching, tuition, education) | with a successful student: show rank, course and whether it was paid, and have written consent given after the result | guarantee a selection, rank, mark or job; invent urgency |
 | **Medicines and remedies** (ayurveda, herbal, pharmacy, health, hospitals) | | promise to cure, prevent or diagnose a listed disease, among them diabetes, deafness, cataract, blindness, obesity, blood pressure and impotence |
 | **Food** (snacks, spices, sweets, milk, ghee, honey, flour, bakery, tea, coffee, soft drinks, ice cream, restaurants) | meet set conditions for "natural", "fresh", "pure", "original", "traditional", "authentic" | say "home-made" or "recommended by doctors", or run down another maker's food |

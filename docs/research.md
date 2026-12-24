@@ -8,18 +8,19 @@
 | Pinterest searches (second study) | 7,450 pins from 110 searches | 1,249 |
 | Pinterest, third study: ads of the first study that only had a run note | 2,403 ads | 1,692 |
 | Pinterest, third study: newer searches | 2,382 ads | 1,515 |
+| Pinterest, fourth study: icons, tables, routes, labels and other graphic elements | 913 pins | 366 |
 | Behance | 50 case studies | 49 |
 | Instagram | about 26 brand and studio accounts | lessons only, in [creative-thinking.md](../skills/social-media-ad-design/references/creative-thinking.md) |
 
 Most pins were seen at small size on boards of about 24. The 1,249 notes from the second study were then checked against larger pictures. One AI reviewer chose, coded and noted all of them, so treat the notes as one opinion.
 
-The third study (24 December 2026) added 3,207 ads, which makes 6,114. Its notes were written from boards of 35 pictures and not checked against larger ones, so the search says "not checked again" beside them. 1,129 of them are marked strong: an idea one can retell, and made well.
+The third study (24 December 2026) added 3,207 ads, the fourth (the same day) 366, which makes 6,480. Their notes were written from boards of 35 pictures and not checked against larger ones, so the search says "not checked again" beside them. 1,077 of them are marked strong: an idea one can retell, and made well. At first it was 1,346. When three other judges compared twelve of those with ads of ours, five came last in finish, so every mark was judged again on boards of 40, for the finish alone, and 269 fell: composites that show their seams, template looks, crowded flyers, placeholder text.
 
 More about the first study's weak points: [study-limits.md](../skills/social-media-ad-design/knowledge-base/study-limits.md).
 
 ## Placement and picture of every ad
 
-In the third study every ad, the 2,907 older ones included, was looked at for its layout. Three have lost their picture; the other 6,111 say:
+In the third study every ad, the 2,907 older ones included, was looked at for its layout. Three have lost their picture; the other 6,477, the fourth study included, say:
 
 - where the subject stands (one ninth of the page), how big it is, whether the edge cuts it, whether it is a crowd;
 - where the headline stands, how big it is, and what it lies on: plain ground, the picture, a thing in the scene, behind the subject, a panel;
@@ -44,7 +45,7 @@ Brightness, how much of the picture is calm, up to four colours and the height o
 
 So search by place and by kind of picture, and read shot and light as a hint; the search prints them as "roughly". Text recognition also looked for the headlines. Where it disagreed with the notes, the ad was looked at again: 758 ads, of which 59 were corrected.
 
-What the numbers say about layout: [placement-and-pictures.md](../skills/social-media-ad-design/knowledge-base/placement-and-pictures.md). They show what is usual and what goes with ads this reviewer marked strong. Nobody measured sales or attention, and it hasn't been tested whether the bigger library leads to better ads.
+What the numbers say about layout: [placement-and-pictures.md](../skills/social-media-ad-design/knowledge-base/placement-and-pictures.md). What graphic elements are good for: [graphic-elements.md](../skills/social-media-ad-design/knowledge-base/graphic-elements.md). Both show what is usual and what goes with ads this reviewer marked strong. Nobody measured sales or attention, and in the one test there was (version 1.10.0, six briefs), ads made with the bigger library lost to ads made without the skill: [results](../benchmark/results.md).
 
 ## Examples of studied ads
 

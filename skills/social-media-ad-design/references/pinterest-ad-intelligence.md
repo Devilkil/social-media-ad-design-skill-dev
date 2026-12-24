@@ -68,18 +68,9 @@ More from the December 2026 searches **[seen repeatedly, not counted]**: white l
 
 ## 3. Composition and colour
 
-**Shortlist vs competent work without an idea (q2)**, median per image **[measured]**:
+**Shortlist (1,609) against competent work without an idea (3,829)**, medians **[measured]**: calm area **59%** against 45%, commonest colour **30%** against 20%, colours needed for 80% of the image **10** against 17; saturation, contrast and shape are the same.
 
-| | Shortlist (1,609) | q2 (3,829) |
-|---|---|---|
-| Calm, near-flat area | **59%** | 45% |
-| Share of the single most common colour | **30%** | 20% |
-| Colours needed to cover 80% of the image | **10** | 17 |
-| Saturation | 35% | 35% |
-| Light–dark contrast | 52 | 54 |
-| Shape | 4:5 | 4:5 |
-
-In this shortlist the stronger work is **calmer and holds fewer colours**. I graded it and favour restraint, and Pinterest boards do too: it describes one kind of good, not the only one. When a draft is far busier, ask which rule orders the crowd; when none does, take things out. Food, festival and cinema run busier.
+I graded it and favour restraint, and Pinterest boards do too: calmer describes one kind of good, not the only one. When a draft is far busier, ask which rule orders the crowd; when none does, take things out. Food, festival and cinema run busier.
 
 Type and colour by visual language: `styles.md`.
 

@@ -5,6 +5,7 @@
   py pin_search.py --codes FOOD,CONC --engine E4 --board out.jpg --lib <library folder>
   py pin_search.py --like "a mother checks the time while the kettle boils"   search by meaning, not keywords
   py pin_search.py "running shoe" --headline top-left --logo bottom --bright dark    by where things stand and how the picture looks
+  py pin_search.py --trade property --with icons   ads with a graphic element: icons, labels, numbers, a badge, a route ...
   py pin_search.py --trade food --where            where subject, headline and logo stand in all ads of a trade
   py pin_search.py --engines                       list engines with match counts
   py pin_search.py build --lib <library>           rebuild knowledge-base/pinterest-shortlist.jsonl after new research
@@ -13,7 +14,8 @@ Searches two files in knowledge-base/ (links and notes only, no images): pintere
 and research-shortlist.jsonl, hand-written notes from later research (Pinterest searches, Behance case studies).
 Every ad was looked at for its layout: "place" holds subject, headline and logo as letters of a 3 x 3 grid (a b c / d e f / g h i),
 "look" the kind of picture, shot, light and ground. "bright", "calm", "colours" and "letters" (height of the headline's letters,
-1 = the whole picture) are measured. Looking twice at 60 ads gave the same or the next grid field in 95% for the subject and always
+1 = the whole picture) are measured.
+"with" names the graphic elements, noted for the 366 ads of the last study only. Looking twice at 60 ads gave the same or the next grid field in 95% for the subject and always
 for the headline, but the same light or shot only in 6 of 10: read those two as a hint. docs/research.md has the figures.
 --board draws the images from the web, or from the local library (--lib).
 Engines were hand-assigned (one primary engine per pin) from the viewing notes, for the idea-led pins only.
@@ -113,12 +115,32 @@ KIND = {"f": "photo", "m": "composite photo", "g": "CGI", "i": "drawing", "u": "
 SHOT = {"w": "wide", "m": "medium shot", "c": "close", "x": "macro", "t": "from above", "k": "cut-out or pack"}
 LIGHT = {"h": "hard light", "s": "soft light", "d": "dark light", "b": "light from behind", "n": "coloured light", "e": "even light"}
 GROUND = {"p": "plain ground", "g": "gradient ground", "r": "real place", "x": "textured ground", "s": "built set", "w": "white ground"}
+WITH = {"icons": "icons with labels", "lines": "thin lines to a part", "labels": "label plates", "numbers": "large numbers or a row of facts", "badge": "badge, tag or sticker", "marks": "hand-drawn marks",
+        "route": "one line or route through the page", "table": "a table or comparison", "screen": "parts of a screen", "frame": "a frame or window", "pattern": "a pattern", "drawing": "a drawing or diagram"}
 TRADES = "food drink alcohol beauty fashion sport auto tech telecom finance health home retail travel media charity public education b2b pets energy property agency games transport toys office other".split()
+# what people call a trade -> its name in the library
+ALSO = {t: k for k, names in {
+    "auto": "car cars motorcycle motorbike bike scooter ev automotive vehicle tyre detailing garage", "property": "housing house flat apartment building builder villa real-estate realestate estate rental senior retirement architecture interior coworking office",
+    "beauty": "skincare cosmetic makeup perfume hair salon balm soap barber toothpaste", "food": "restaurant bakery snack seafood grocery chocolate icecream spice sauce pickle biscuit namkeen bread pizza burger", "drink": "coffee tea chai juice soda water cafe", "tech": "phone gadget software app electronics computer headphone laptop camera cyber saas audio",
+    "alcohol": "beer wine whisky bar", "fashion": "clothing shoe jewellery watch eyewear bag sari saree ring luggage", "sport": "gym fitness club football running swimming yoga", "health": "hospital clinic pharmacy medicine dentist doctor wellness sleep pain cold blood hearing",
+    "home": "furniture appliance cookware kitchen cleaning paint mattress sofa detergent laundry tile adhesive waterproofing plant garden gardening pest", "travel": "hotel airline flight resort tourism holiday", "media": "news book film music podcast streaming ott radio concert festival event", "charity": "ngo donation right accessibility disability", "public": "government city museum culture library election",
+    "education": "school university course coaching", "b2b": "industry industrial cement steel", "pets": "pet dog cat vet", "energy": "solar electricity fuel", "agency": "studio design marketing photographer photography", "transport": "courier logistics delivery parcel taxi metro train bus transit commuting",
+    "finance": "bank insurance loan fintech tax accountant accounting pension", "telecom": "broadband wifi mobile", "toys": "toy baby nappy", "games": "game gaming console", "retail": "shop store supermarket ecommerce commerce"}.items() for t in names.split()}
 FILL = set("the a an and or of to for in on with by ad ads advert campaign post poster design creative idea brand launch social media style new".split())
 
 
 # words of a search phrase that say how it was searched, not what it was about
 HOW = set("clever witty idea copy copywriting print creative minimal award awarded india indian experimental 2026 direction art photography outdoor billboard new".split())
+
+
+def trade_of(said):
+    """A trade of the library, by its own name or by what people call it: motorcycle is auto, housing is property."""
+    s = said.strip().lower()
+    for w in [s, *words_of(s)]:
+        if t := next((t for t in (w, f"{w}s") if t in TRADES), None) or ALSO.get(w) or ALSO.get(w[:-1] if w.endswith("s") else w): return t
+    for w in words_of(s):  # smartphone, motorhome
+        if t := next((k for name, k in ALSO.items() if len(name) > 4 and w.endswith(name)), None): return t
+    raise argparse.ArgumentTypeError(f"no trade \"{said}\" in the library. It has: {', '.join(TRADES)}")
 
 
 def topic_of(ref):
@@ -224,6 +246,7 @@ def laid_out(r):
            "no headline" if h == "-" else f"headline {WHERE[h[0]]}, {SIZE[h[2]]}, {RELATION[h[1]]}{big}",
            {"-": "no logo", "t": "logo only on the product", "n": "the headline is the logo"}.get(m) or f"logo {WHERE[m]}",
            ", ".join(x for x in (KIND[k[0]], GROUND.get(k[3])) if x) + (f" (roughly: {rough})" if (rough := ", ".join(x for x in (SHOT.get(k[1]), LIGHT.get(k[2])) if x)) else "")]
+    if r.get("with"): out.append("with " + ", ".join(WITH[w] for w in r["with"]))
     if "bright" in r: out.append(f"{'dark' if r['bright'] < .3 else 'light' if r['bright'] > .7 else 'mid-tone'}, {r['calm']:.0%} calm, {' '.join(r['colours'])}")
     return " | ".join(out)
 
@@ -255,6 +278,20 @@ def varied(rows):
     return [r for _, r in sorted(out, key=lambda x: x[0])]
 
 
+def examples(category, facts=False, n=3):
+    """Strong ads to look at before the layout, each with its headline somewhere else: about the category first, then of its trade, then any;
+    one of them with icons, numbers or a table when the brief has facts."""
+    rows = [r for r in (read(KB) + read(EXTRA) if KB.exists() and EXTRA.exists() else []) if r.get("strong") and r.get("place") and r["place"].split()[1] != "-"]
+    try: trade = trade_of(category)
+    except argparse.ArgumentTypeError: trade = None
+    said = set(words_of(category)) - FILL; random.Random(f"{category}{date.today()}").shuffle(rows)
+    rows.sort(key=lambda r: (not said & set(words_of(f"{r['note']} {r.get('also', '')}")), r.get("trade") != trade))
+    out, told = [], [r for r in rows if set(r.get("with", ())) & {"icons", "numbers", "table"}] if facts else []
+    for r in told[:1] + rows:
+        if len(out) < n and all(x["note"] != r["note"] and x["place"].split()[1][0] != r["place"].split()[1][0] for x in out): out.append(r)
+    return out
+
+
 def alike(rows, text, limit):
     """Ads that mean something near this sentence, not three times the same one: a near copy of a better match is skipped."""
     from semantic import Finder, cosine, vector
@@ -279,7 +316,7 @@ def build(lib):
         seen.add(r["hash"])
         rows.append({"ref": f"{r['board']}#{r['order']}", "url": r["pin_url"], "codes": [t for t in r["tags"] if t.isupper() or t == "3D"],
                      "engine": eng.get(f"{r['board']}#{r['order']}"), "note": re.sub(r"\s*(â€”|â€¦)\s*", " ", r.get("note", "")), "title": r.get("title", "")[:90], "origin": r["origin"], "local": r["local"], "image": r.get("image", "")})
-    keep = ("also", "trade", "place", "look", "bright", "calm", "colours", "letters")  # written or measured once, not in the index
+    keep = ("also", "trade", "place", "look", "bright", "calm", "colours", "letters", "with")  # written or measured once, not in the index
     old = {r["ref"]: {k: r[k] for k in keep if k in r} for r in (read(KB) if KB.exists() else [])}
     rows = [{**r, **old.get(r["ref"], {})} for r in rows]
     KB.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in rows), encoding="utf-8")
@@ -309,11 +346,13 @@ def main():
     a.add_argument("query", nargs="?", default=""); a.add_argument("--codes", default=""); a.add_argument("--engine", choices=ENGINES)
     a.add_argument("--limit", type=positive, default=12); a.add_argument("--per-board", type=positive, default=3)
     a.add_argument("--lib"); a.add_argument("--board"); a.add_argument("--engines", action="store_true")
-    a.add_argument("--trade", choices=TRADES, metavar="TRADE", help=", ".join(TRADES))
+    a.add_argument("--trade", type=trade_of, metavar="TRADE", help=", ".join(TRADES))
     for x in ("subject", "headline", "logo"):
         a.add_argument(f"--{x}", type=spots, metavar="PLACE", help="top, middle, bottom, left, centre, right, two of them (top-left) or none" + ("; also product, headline" if x == "logo" else ""))
     a.add_argument("--look", choices=LOOKS, help="kind of picture; photo includes composites and CGI"); a.add_argument("--bright", choices=("dark", "light"))
-    a.add_argument("--strong", action="store_true", help="only the ads marked strong (third study; the first 2,907 carry no such mark)"); a.add_argument("--where", action="store_true", help="count where things stand instead of listing ads")
+    a.add_argument("--with", dest="element", choices=WITH, help="a graphic element: " + "; ".join(f"{k}: {v}" for k, v in WITH.items()))
+    a.add_argument("--strong", action="store_true", help="only the ads marked strong, in idea and in finish (from the third study on; the first 2,907 carry no such mark)"); a.add_argument("--where", action="store_true", help="count where things stand instead of listing ads")
+    a.add_argument("--refs", help="these ads only, by name, separated by commas (for --board)")
     a.add_argument("--like", help="a sentence describing an idea or situation; ranks by meaning (related words count)")
     a = a.parse_args()
     if a.query == "build":
@@ -324,13 +363,15 @@ def main():
     if a.engines:
         for k, n in ENGINES.items(): print(f"{k:4} {n:40} {sum(r.get('engine') == k for r in rows):4}")
         return
-    by_layout = a.trade or a.subject or a.headline or a.logo or a.look or a.bright or a.strong or a.where
+    by_layout = a.trade or a.subject or a.headline or a.logo or a.look or a.bright or a.strong or a.element or a.where or a.refs
     if not (a.query.strip() or (a.like or "").strip() or a.codes.strip() or a.engine or by_layout):
         raise ValueError("say what to look for: words, --like \"the situation in one sentence\", --trade, --headline, --codes or --engine")
     want = {c.strip().upper() for c in a.codes.split(",") if c.strip()}
     rows = [r for r in rows if want <= set(r["codes"]) and (not a.engine or r.get("engine") == a.engine)]
     if a.trade: rows = [r for r in rows if r.get("trade") == a.trade]
     if a.strong: rows = [r for r in rows if r.get("strong")]
+    if a.refs: rows = [r for r in rows if r["ref"] in a.refs.split(",")]
+    if a.element: rows = [r for r in rows if a.element in r.get("with", ())]
     if a.look: rows = [r for r in rows if r.get("look", " ")[0] in LOOKS[a.look]]
     if a.bright: rows = [r for r in rows if "bright" in r and (r["bright"] < .3 if a.bright == "dark" else r["bright"] > .7)]
     for i, x in enumerate((a.subject, a.headline, a.logo)):

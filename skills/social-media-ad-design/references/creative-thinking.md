@@ -1,6 +1,6 @@
 # Creative Thinking
 
-How an experienced art director gets from a brief to an idea only this brand could run. Load in steps 3 to 5. From 50 Behance case studies, 7,450 pins from 110 searches and about 26 Instagram accounts, December 2026; one reviewer's judgement. Links: `knowledge-base/research-shortlist.jsonl` via `pin_search.py`.
+How an experienced art director gets from a brief to an idea only this brand could run. Load in steps 3 to 5. From 50 Behance case studies, 7,450 pins and about 26 Instagram accounts, December 2026; one reviewer's judgement.
 
 ## 1. Look and idea are different things
 
@@ -8,11 +8,11 @@ Write two lines for every reference and every concept:
 - **Idea:** what the viewer understands that they didn't a second ago. No style words allowed.
 - **Look:** medium, light, colour, type.
 
-If the idea line is empty, you have a look. Looks date quickly and everyone owns them. Per 72 pins, five **style-word** searches ("risograph photomontage"…) gave 0 to 4 pins with an idea; 25 **subject + problem** searches ("healthcare print ad clever idea"…) gave 3 to 19. Search for the problem first and the style last. Leave out "award" (trophies) and "funny" (memes); "witty copy" and "clever idea" work.
+If the idea line is empty, you have a look. Looks date quickly and everyone owns them. Search for the problem first ("healthcare print ad clever idea") and the style last: per 72 pins, style words gave 0 to 4 with an idea, subject and problem 3 to 19.
 
 ## 2. Where strong ideas come from
 
-Work through all five and write two facts for each before thinking of pictures. Most weak work skips this and starts from a picture.
+Write two facts for each before thinking of pictures.
 
 | Source | Ask | Example |
 |---|---|---|
@@ -55,12 +55,12 @@ Observed across the strong work:
 - **Colour:** one field, one ink, one exception. The exception belongs to the product. Complementary pairs work hardest when they come from real objects (green stones on brick red), not from a gradient.
 - **Scale:** either the subject breaks the frame or it is tiny in a large field. Medium size is where generic work lives.
 - **Type:** small type earns attention when the picture is strong. Large type earns it when there is no picture. Both large is the usual mistake.
-- **Story:** show the moment just before or just after. A phone off the hook, an empty plate, a chair still tipping.
-- **Straight face:** absurd ideas are shot, lit and captioned seriously. Comic fonts and winks kill them.
+- **Story:** show the moment just before or just after. A phone off the hook, a licked plate, a chair still tipping.
+- **Straight face:** absurd ideas are shot, lit and captioned seriously.
 - **Series:** fix one rule and change one variable. Twelve concert posters, one shape each, read as one voice.
 
 ## 5. Saturation map
-Grep the client's category in `knowledge-base/saturation-map.md` (78 rows, festivals included: what everyone does, where the open space is) before step 5, and write which open space you're taking. Category missing? Two web searches and the nearest row are enough for this job. A row of its own is work for afterwards.
+Grep the client's category in `knowledge-base/saturation-map.md` (80 rows, festivals included: what everyone does, where the open space is) before step 5, and write which open space you're taking. Category missing? Two web searches and the nearest row are enough for this job. A row of its own is work for afterwards.
 
 **A pattern worth knowing [seen across categories]:** the strongest copy-led work lets *the line suffer the problem*. A dental insurer's letters wear away like enamel; a ride app's headline lost the letters its name is made of; a campaign against misspelled names autocorrects one; a deaf charity's words are covered, mirrored and mumbled. It is E2, E22 or E27 with one rule: the damage must be exactly the customer's problem, and the sentence must still be readable.
 
@@ -72,30 +72,27 @@ Grep the client's category in `knowledge-base/saturation-map.md` (78 rows, festi
 
 ## 6. Choosing references
 
-1. Collect wide, then keep at most **12–15**: 5 for idea, 4 for craft, 3 from another industry, 1–3 that show what to avoid.
-2. Each kept reference needs a job: "teaches light for wet metal". No job, drop it.
-3. Never take idea **and** look from the same source. Two decisions from one reference is the start of a copy.
-4. Prefer finished campaigns with a real client, and read the case study's text: the reasons are there (its results are the agency's claims). Often the text is only credits; the reasoning is in the board slides, so scroll the whole page.
-5. If every reference shares one look, the search was too narrow. Change the problem words, not the adjectives.
+1. Collect wide, keep at most **12–15**: 5 for idea, 4 for craft, 3 from another industry, 1–3 to avoid. Each needs a job ("teaches light for wet metal").
+2. Never take idea **and** look from the same source.
+3. Prefer finished campaigns with a real client, and read the case study's text (its results are the agency's claims).
+4. If every reference shares one look, change the problem words, not the adjectives.
 
 ## 7. Instagram as a system
 
 A post has two lives: alone in the feed, and as a tile among others. What the stronger accounts share:
-- **A cover device.** One constant the thumb recognises: one object on one flat colour, one logo crop, a series sticker, one caption shape. Everything else changes.
-- **The device can be very small, or the brand's own signs.** MTA (New York subway) re-letters a station mosaic "Slime Square-42 St" for Halloween and uses line bullets as tiles. Another studio is known only by its green caption style.
-- **Choose the cover, don't let the video choose it.** Two of four studio grids checked had covers reading "motivate" or "ur studio will be close": a caption caught mid-sentence, or a post wider than the grid. Each cover needs a line that makes sense alone.
-- **Uneven finish on purpose.** Plain phone footage and plain-text observations carry the week; a few carefully made frames carry the brand.
-- **Named, repeating formats** that people can wait for, instead of one-off "content pillars".
-- **The product is often absent.** Fashion feeds show objects, animals and buildings held together by one film grade.
-- **A speaking voice.** Copy sounds like a person who works there: scarcity, mistakes, customer messages, founder notes.
-- **Indian feeds** (Zomato, Swiggy, Amul, The Whole Truth, Royal Enfield): spoken Hinglish used for the observation, not for decoration; shared food and family behaviour; topical posts only where the brand has something to say. Write the line in the language people say it in, then check it with a native reader.
+- **A cover device.** One constant the thumb recognises: one object on one flat colour, one logo crop, a series sticker, the brand's own signs. Everything else changes. MTA (New York subway) re-letters a station mosaic "Slime Square-42 St" for Halloween.
+- **Choose the cover, don't let the video choose it.** Two of four studio grids had covers reading "motivate" or "ur studio will be close". Each needs a line that makes sense alone.
+- **Uneven finish on purpose.** Plain phone footage and observations carry the week; a few crafted frames carry the brand.
+- **Named, repeating formats** people can wait for. The product is often absent.
+- **A speaking voice:** scarcity, mistakes, customer messages, founder notes.
+- **Indian feeds** (Zomato, Swiggy, Amul, The Whole Truth, Royal Enfield): spoken Hinglish for the observation, not for decoration; topical posts only where the brand has something to say. Check the line with a native reader.
 
-For any organic brief deliver: the cover device, two named formats, one lo-fi example, one crafted example, and a nine-tile preview. Headlines must survive the 3:4 grid crop (`layout-intelligence.md` §8; the validator warns).
+For any organic brief deliver: the cover device, two named formats, one lo-fi example, one crafted example, and a nine-tile preview. Headlines must survive the 3:4 grid crop (`layout-intelligence.md` §8).
 
 ## 8. Decision sheet
 
 ```
-The fact only this brand can state:
+The fact only this brand can state, in the customer's words:
 Source (product / place / moment / behaviour / language):
 Person, and the minute they are in:
 Tension in one plain sentence:

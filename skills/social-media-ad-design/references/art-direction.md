@@ -9,16 +9,7 @@ The form in `scripts/picture_prompt.py new` serves a shoot as well as a generato
 
 ## 2. Camera
 
-| Choice | Effect | Use |
-|---|---|---|
-| Low angle | power, monumentality | automotive, sportswear, architecture, hero products |
-| Overhead, 90° | order, graphic | food, accessories, kits, grids |
-| Eye level | honesty, documentary | people, lifestyle, testimonials |
-| Dutch tilt | instability, energy | only with a reason |
-| 14–24mm wide | distortion, immersion | action, interiors, forced perspective close to the lens |
-| 35mm | natural storytelling | lifestyle, street, editorial |
-| 85–135mm tele | compression, flattering, isolating | portraits, beauty, cars on roads, fashion |
-| 100mm macro | texture, intimacy | cosmetics, food, watches |
+**Low:** power (cars, sport, architecture). **Overhead:** order (food, kits, grids). **Eye level:** honesty (people). **Tilted:** only with a reason. **14–24 mm:** immersion, forced perspective close to the lens. **35 mm:** a story in a place. **85–135 mm:** flattering, isolating (portraits, beauty, cars). **100 mm macro:** matter one can touch.
 
 ## 3. Light with a mood
 - **Gobo (blinds, leaves):** time of day; worn on beige walls. **Coloured gels:** two that mix into a third on the subject; more for a stage, a club, a festival. **Golden or blue hour:** travel and cars, when the sun's place in the frame is decided. **Lamps in the frame:** they must light what stands beside them.
@@ -59,7 +50,7 @@ What happens in it, whom to cast, ground, light, camera, prompt and corrections:
 
 When product fidelity matters, generate the *environment* with a matching camera/light description, then composite the brand's real packshot (background removed): match perspective, add a contact shadow (`filter: drop-shadow` is not enough — draw a blurred ellipse under the base plus a soft cast shadow in the light's direction), match colour temperature with a subtle overlay, add grain to both layers equally.
 
-**Words inside the picture** belong to a surface: a wall, a bench, the back of a truck, a page. The best one is the place the idea leaves empty: an ad for a second car that is never at home put its line on the bare asphalt beside a snowed-in one. Leave that surface empty in the picture and set the words live on it. In the Photoshop kit `onto` follows a road or wall seen at an angle, `worn` breaks painted letters where the surface is scratched, `blend: "multiply"` lets a wall's light and stains through dark ink, `turned()` follows a card that hangs askew. For print on a bright page or label, put the picture on top with `multiply` (`mix-blend-mode` in HTML) and the print underneath: it takes the scene's light, and white ink is bare paper.
+**Words inside the picture** belong to a surface: a wall, a bench, the back of a truck. The best one is the place the idea leaves empty: an ad for a second car that is never at home put its line on the bare asphalt beside a snowed-in one. Leave that surface empty in the picture and set the words live on it: `onto`, `worn`, `blend: "multiply"`, `turned()` in the Photoshop kit. In HTML put the picture on top with `mix-blend-mode: multiply` and the print underneath: white ink is bare paper.
 
 **No photo and no generator?** Say so, then let what the viewer must believe decide: a licensed photograph, type alone, a plan or diagram, rendered material (`form-that-behaves.md`), scanned or cut-paper texture. Flat vector objects standing in for a photograph are the weakest choice. An openly made world, 3D or model: `still-life-3d.md`.
 

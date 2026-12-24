@@ -27,6 +27,7 @@ var smad = (function () {
   var doc, tree, here;  // here: the layers and groups drawn so far at this level; groups are made at the end
   var held = {};  // the words inside smart objects the kit made, by the id of their contents
   var strange = [];  // letters a face doesn't have, which Photoshop silently drew in another one
+  var home = typeof $ === "undefined" ? "" : String($.fileName).replace(/[^\/\\]*$/, ""), drawings = null;  // icons.json lies beside this file
   var wears = false, now = "", lamps = {};  // whether any paint was worn; the layer being drawn, for error messages; the light pictures already placed
 
   function hex(c) {
@@ -44,6 +45,14 @@ var smad = (function () {
   function box(l) {
     var b = l.boundsNoEffects || l.bounds, x = b[0].as("px"), y = b[1].as("px"), r = b[2].as("px"), t = b[3].as("px");
     return {x: x, y: y, w: r - x, h: t - y, right: r, bottom: t, layer: l};
+  }
+  /* the whole file of a placed picture, its clear border included: where its four corners lie now */
+  function sheet(l) {
+    var r = new ActionReference(), q, i, a = [], n = [], p = []; r.putIdentifier(C("Lyr "), l.id);
+    q = executeActionGet(r).getObjectValue(S("smartObjectMore")).getList(S("transform"));
+    for (i = 0; i < 8; i += 2) { a.push(q.getDouble(i)); n.push(q.getDouble(i + 1)); }
+    a.sort(function (s, t) { return s - t; }); n.sort(function (s, t) { return s - t; });
+    return {x: a[0], y: n[0], w: a[3] - a[0], h: n[3] - n[0], right: a[3], bottom: n[3], layer: l};
   }
   function target(d, cls) { var r = new ActionReference(); r.putEnumerated(C(cls), C("Ordn"), C("Trgt")); d.putReference(C("null"), r); return d; }
   function pick(ids) {
@@ -123,14 +132,14 @@ var smad = (function () {
 
   function subpaths(name, d, o) {
     var tok = String(d).match(/[a-zA-Z]|-?(?:\d*\.\d+|\d+\.?)(?:e-?\d+)?/g) || [], i = 0, x = 0, y = 0, sx = 0, sy = 0, subs = [], pts = null, cmd = "";
-    var k = (o && o.scale) || 1, ax = o && o.at ? o.at[0] : 0, ay = o && o.at ? o.at[1] : 0;
+    var k = (o && o.scale) || 1, kx = k instanceof Array ? k[0] : k, ky = k instanceof Array ? k[1] : k, ax = o && o.at ? o.at[0] : 0, ay = o && o.at ? o.at[1] : 0;
     function n() { var v = parseFloat(tok[i++]); if (isNaN(v)) throw new Error("\"" + name + "\": a number is missing after " + cmd); return v; }
-    function P(a, b) { return [a * k + ax, b * k + ay]; }
+    function P(a, b) { return [a * kx + ax, b * ky + ay]; }
     function point(a, b) { pts.push({a: P(a, b), i: null, o: null}); }
     while (i < tok.length) {
       if (/[a-zA-Z]/.test(tok[i])) cmd = tok[i++];
       var c = cmd.toUpperCase(), rel = cmd !== c, bx = rel ? x : 0, by = rel ? y : 0;
-      if (c === "Z") { x = sx; y = sy; pts = null; continue; }
+      if (c === "Z") { x = sx; y = sy; if (pts) pts.shut = true; pts = null; continue; }
       if (c === "M") { x = bx + n(); y = by + n(); sx = x; sy = y; pts = []; subs.push(pts); point(x, y); cmd = rel ? "l" : "L"; continue; }
       if (!pts) { pts = []; subs.push(pts); point(x, y); }
       var last = pts[pts.length - 1];
@@ -147,7 +156,7 @@ var smad = (function () {
     }
     for (var s = 0; s < subs.length; s++) {
       var q = subs[s], a = q[0], z = q[q.length - 1];
-      if (q.length > 2 && Math.abs(a.a[0] - z.a[0]) + Math.abs(a.a[1] - z.a[1]) < .02) { a.i = z.i; q.pop(); }  // closed on its first point
+      if (q.length > 2 && Math.abs(a.a[0] - z.a[0]) + Math.abs(a.a[1] - z.a[1]) < .02) { a.i = z.i; q.pop(); q.shut = true; }  // closed on its first point
     }
     if (!subs.length) throw new Error("\"" + name + "\" has no outline");
     return subs;
@@ -171,35 +180,53 @@ var smad = (function () {
     f.putEnumerated(C("Type"), C("GrdT"), C(o && o.radial ? "Rdl " : "Lnr ")); f.putObject(C("Grad"), C("Grdn"), g);
     return {type: S("gradientLayer"), look: f};
   }
-  /* One layer from one outline or a list of them. Inside one string, a second outline cuts a hole. o also takes at [x, y] and scale. */
+  /* One layer from one outline or a list of them. Inside one string, a second outline cuts a hole. o also takes at [x, y], scale (or [across, down]),
+     and pen: draw the outline as a line that many px wide with round ends, empty inside; open where it has no Z. dash [4, 3]: strokes and gaps, in widths of the pen. */
   function shape(name, data, colour, o) {
-    var list = new ActionList(), parts = data instanceof Array ? data : [data]; now = name;
+    var list = new ActionList(), parts = data instanceof Array ? data : [data], pen = o && o.pen, all = new ActionList(), s; now = name;
     function P(v) { var a = new ActionDescriptor(); a.putUnitDouble(C("Hrzn"), PX, v[0]); a.putUnitDouble(C("Vrtc"), PX, v[1]); return a; }
     for (var i = 0; i < parts.length; i++) {
-      var subs = subpaths(name, parts[i], o);
-      for (var s = 0; s < subs.length; s++) {
+      var subs = subpaths(name, parts[i], o), lone = parts.length + subs.length < 3;
+      for (s = 0; pen && !lone && s < subs.length; s++) if (!subs[s].shut) subs[s] = back(subs[s]);
+      for (s = 0; s < subs.length; s++) {
         var c = new ActionDescriptor(), holder = new ActionList(), sub = new ActionDescriptor(), pts = new ActionList();
-        c.putEnumerated(S("shapeOperation"), S("shapeOperation"), S(s ? "xor" : "add")); sub.putBoolean(C("Clsp"), true);
+        c.putEnumerated(S("shapeOperation"), S("shapeOperation"), S(s ? "xor" : "add")); sub.putBoolean(C("Clsp"), !pen || !lone || !!subs[s].shut);
         for (var j = 0; j < subs[s].length; j++) {
           var p = new ActionDescriptor(), q = subs[s][j];
           p.putObject(C("Anch"), C("Pnt "), P(q.a));
           if (q.i || q.o) { p.putObject(C("Bwd "), C("Pnt "), P(q.i || q.a)); p.putObject(C("Fwd "), C("Pnt "), P(q.o || q.a)); p.putBoolean(C("Smoo"), false); }
           pts.putObject(C("Pthp"), p);
         }
-        sub.putList(C("Pts "), pts); holder.putObject(C("Sbpl"), sub); c.putList(C("SbpL"), holder); list.putObject(C("PaCm"), c);
+        sub.putList(C("Pts "), pts); (pen ? all : holder).putObject(C("Sbpl"), sub); c.putList(C("SbpL"), pen ? all : holder); if (!pen || (i === parts.length - 1 && s === subs.length - 1)) list.putObject(C("PaCm"), c);
       }
-    }
+    }  // lines all lie in one part: as parts of their own Photoshop would join them, and draw only the outer edge
     var ref = new ActionReference(), d = new ActionDescriptor(), l = new ActionDescriptor(), f = fill(colour, o), pc = new ActionDescriptor(), st = new ActionDescriptor();
     ref.putClass(S("contentLayer")); d.putReference(C("null"), ref);
     l.putString(C("Nm  "), name); l.putObject(C("Type"), f.type, f.look);
     pc.putList(S("pathComponents"), list); l.putObject(C("Shp "), S("pathClass"), pc);
-    st.putInteger(S("strokeStyleVersion"), 2); st.putBoolean(S("strokeEnabled"), false); st.putBoolean(S("fillEnabled"), true);
+    st.putInteger(S("strokeStyleVersion"), 2); st.putBoolean(S("strokeEnabled"), !!pen); st.putBoolean(S("fillEnabled"), !pen);
+    if (pen) line(st, pen, colour, o.dash);
     l.putObject(S("strokeStyle"), S("strokeStyle"), st);  // or the user's last stroke setting comes along
     d.putObject(C("Usng"), S("contentLayer"), l); executeAction(C("Mk  "), d, NO);
     return settle(doc.activeLayer, name, o);
   }
+  function line(st, pen, colour, dash) {
+    var c = new ActionDescriptor(), gaps = new ActionList(), i;
+    st.putUnitDouble(S("strokeStyleLineWidth"), PX, pen); st.putUnitDouble(S("strokeStyleLineDashOffset"), S("pointsUnit"), 0); st.putDouble(S("strokeStyleMiterLimit"), 100);
+    st.putEnumerated(S("strokeStyleLineCapType"), S("strokeStyleLineCapType"), S("strokeStyleRoundCap")); st.putEnumerated(S("strokeStyleLineJoinType"), S("strokeStyleLineJoinType"), S("strokeStyleRoundJoin"));
+    st.putEnumerated(S("strokeStyleLineAlignment"), S("strokeStyleLineAlignment"), S("strokeStyleAlignCenter")); st.putBoolean(S("strokeStyleScaleLock"), false); st.putBoolean(S("strokeStyleStrokeAdjust"), false);
+    for (i = 0; dash && i < dash.length; i++) gaps.putUnitDouble(S("noneUnit"), dash[i]);
+    st.putList(S("strokeStyleLineDashSet"), gaps); st.putEnumerated(S("strokeStyleBlendMode"), C("BlnM"), C("Nrml")); st.putUnitDouble(S("strokeStyleOpacity"), PC, 100);
+    c.putObject(C("Clr "), C("RGBC"), rgbc(colour)); st.putObject(S("strokeStyleContent"), S("solidColorLayer"), c); st.putDouble(S("strokeStyleResolution"), 72);
+  }
   function rect(name, x, y, w, h, colour, o) { return shape(name, R(x, y, w, h, o && o.r), colour, o); }
   function oval(name, x, y, w, h, colour, o) { return shape(name, O(x, y, w, h), colour, o); }
+
+  function back(p) {  // an open line to its end and back: beside other lines Photoshop would close it with a straight one
+    for (var q = p.slice(0), n = p.length, i = n - 2; i > 0; i--) q.push({a: p[i].a, i: p[i].o, o: p[i].i});
+    q[0] = {a: p[0].a, i: p[0].o, o: p[0].o}; if (n > 1) q[n - 1] = {a: p[n - 1].a, i: p[n - 1].i, o: p[n - 1].i};
+    return q;
+  }
 
   // ---- type
   function fontOf(name) {
@@ -356,6 +383,79 @@ var smad = (function () {
     set.putReference(C("null"), ref); set.putObject(C("T   "), C("Lefx"), e); executeAction(C("setd"), set, NO);
   }
 
+  // ---- icons, hand marks, facts
+  function drawing(kind, key) {
+    if (!drawings) { var f = new File(home + "icons.json"); f.encoding = "UTF-8"; if (!f.open("r")) throw new Error("icons.json is missing beside photoshop_kit.jsx"); drawings = eval("(" + f.read() + ")"); f.close(); }
+    if (!drawings[kind][key]) throw new Error("no " + (kind === "icons" ? "icon" : "mark") + " called \"" + key + "\". icons.py, beside this kit, names what there is: py icons.py \"12 hours, free delivery\"");
+    return drawings[kind][key];
+  }
+  function withs(o, more) { var q = {}, k; for (k in o) q[k] = o[k]; for (k in more) q[k] = more[k]; return q; }
+  /* A line icon, size px high, by its name in icons.json. o.color; o.pen: the width of its line, as thin as the stems of the type beside it (default a fourteenth of its size). */
+  function icon(name, key, x, y, size, o) {
+    var d = drawing("icons", key).d, k = size / 20;  // drawn on a field of 24 with 2 free on each side
+    return box(shape(name, d, (o && o.color) || "#000000", withs(o, {at: [x - 2 * k, y - 2 * k], scale: k, pen: (o && o.pen) || size / 14})));
+  }
+  /* A mark by hand (circle, underline, strike, arrow, tick ...) or a paper shape (tag, ticket, seal, torn, bubble), filled with o.color.
+     mark("mark | round the price", "circle", 80, 700, 300) keeps its proportions; give h too and it is stretched.
+     mark("mark | price", "circle", price) goes round, under or through what text() returned. */
+  function mark(name, key, x, y, w, h, o) {
+    var m = drawing("marks", key), z = m.size, b = x;
+    if (typeof h === "object") { o = h; h = null; }
+    if (typeof x === "object") {
+      o = y;
+      if (/^underline/.test(key)) { w = b.w * 1.04; h = Math.min(w * z[1] / z[0], b.h * .3); x = b.x - b.w * .02; y = b.bottom + b.h * .1; }
+      else if (key === "strike") { w = b.w * 1.12; h = b.h * .34; x = b.x - b.w * .06; y = b.y + b.h * .33; }
+      else { w = b.w + b.h * 1.1; h = b.h * 2.1; x = b.x - b.h * .55; y = b.y - b.h * .52; }
+    }
+    if (!h) h = w * z[1] / z[0];
+    return box(shape(name, m.d, (o && o.color) || "#000000", withs(o, {at: [x, y], scale: [w / z[0], h / z[1]]})));
+  }
+  /* Two to five facts of the brief in one row, or with o.down in one column: [["battery-full", "12 h", "of music"], ["", "4.8 kg", "with the bag"]].
+     Each an icon (or ""), the fact, and what it is about. o: font (the fact), light (the words under it), size, small, color, accent (icons), icon (their size),
+     pen, rule (colour of hairlines between them). Too wide: all of them get smaller together. Returns {x, y, w, h, right, bottom}. */
+  function facts(name, list, x, y, w, o) {
+    var n = list.length, size = o.size || 48, small = o.small || Math.max(26, Math.round(size * .56)), ic = o.icon || Math.round(size * (o.down ? 1.3 : 1.1)), gap = o.gap || size * (o.down ? .55 : .8), any = false, i, was = here.length, wide = 0, bottom = y, right = x, tall = 0;
+    if (n > 5) throw new Error(name + ": " + n + " facts. Nobody reads more than five; keep the ones that decide");
+    for (i = 0; i < n; i++) any = any || !!list[i][0];
+    var cw = o.down ? w : w / n, room = o.down ? w - (any ? ic + gap : 0) : cw - (n > 1 ? gap : 0);
+    var g = group(name, function () {
+      for (i = 0; i < n; i++) {
+        var f = list[i], tx = o.down ? x + (any ? ic + gap : 0) : x + i * cw, ty = o.down ? bottom : y + (any ? ic + size * .5 : 0), high = size * .72 + (f[2] ? size * .3 + small * .72 : 0), a, b;
+        if (o.down) { high = Math.max(high, any ? ic : 0); ty += (high - size * .72 - (f[2] ? size * .3 + small * .72 : 0)) / 2; }
+        if (f[0]) icon("icon | " + f[0], f[0], o.down ? x : tx, o.down ? bottom + (high - ic) / 2 : y, ic, {color: o.accent || o.color, pen: o.pen});
+        a = text("body | " + f[1], f[1], tx, ty, {font: o.font, size: size, color: o.color, tracking: o.tracking || 0});
+        b = f[2] ? text("body | " + f[1] + ", " + f[2], f[2], tx, ty + size * 1.02, {font: o.light || o.font, size: small, color: o.color, leading: o.leading}) : a;
+        wide = Math.max(wide, a.w, b.w); right = Math.max(right, a.right, b.right); tall = Math.max(tall, b.bottom);
+        if (o.down) {
+          bottom = Math.max(bottom + high, b.bottom);
+          if (i < n - 1) { if (o.rule) rect("rule", x, Math.round(bottom + gap * .6), w, 2, o.rule); bottom += gap * 1.2; }
+        }
+      }
+      if (!o.down) { bottom = tall; for (i = 1; o.rule && i < n; i++) rect("rule", Math.round(x + i * cw - gap * .5), y, 2, bottom - y, o.rule); }
+    });
+    if (wide > room + 1) {
+      var ids = idsOf(here.slice(was)); here.length = was; pick(ids); executeAction(C("Dlt "), target(new ActionDescriptor(), "Lyr "), NO); top();
+      var k = room / wide * .99;
+      if (size * k < 24) throw new Error(name + ": the words are too long for " + n + " facts in " + w + " px. Shorten them, drop one, or stand them in a column (down: true)");
+      return facts(name, list, x, y, w, withs(o, {size: size * k, small: Math.max(24, small * k), icon: ic * k, gap: gap * k}));
+    }
+    return {x: x, y: y, w: right - x, h: bottom - y, right: right, bottom: bottom, kids: g.kids, name: name};
+  }
+  /* A thin line from the exact spot of a thing to a short label: callout("callout | sole", [610, 840], [820, 700], ["Cork", "grows back in 9 years"], {font: FACE, color: INK}).
+     The words stand beside the line's end, on the side it points to. o: font, light, size, color, pen, dot (its radius; 0: none). */
+  function callout(name, from, to, words, o) {
+    var pen = o.pen || 2.5, dot = o.dot == null ? pen * 2.4 : o.dot, size = o.size || 32, two = words instanceof Array, small = o.small || Math.max(26, size * .75), dx = to[0] - from[0], dy = to[1] - from[1], end;
+    var upright = Math.abs(dx) < Math.abs(dy) * .25, align = upright ? "center" : (dx < 0 ? "right" : "left"), high = size * .72 + (two ? size * .3 + small * .72 : 0);
+    var x = to[0] + (upright ? 0 : (dx < 0 ? -size * .4 : size * .4)), y = upright ? (dy < 0 ? to[1] - high - size * .4 : to[1] + size * .4) : to[1] - high / 2;
+    group(name, function () {
+      shape("line", "M" + from.join(" ") + "L" + to.join(" "), o.color, {pen: pen});
+      if (dot) oval("dot", from[0] - dot, from[1] - dot, dot * 2, dot * 2, o.color);
+      end = text("body | " + (two ? words[0] : words), two ? words[0] : words, x, y, {font: o.font, size: size, color: o.color, align: align});
+      if (two) end = text("body | " + words[1], words[1], x, y + size * 1.02, {font: o.light || o.font, size: small, color: o.color, align: align, leading: o.leading});
+    });
+    return end;
+  }
+
   // ---- pictures, groups, copies
   /* A picture as an embedded smart object, w px wide with its top left at x, y. Give h too and it is cropped to fill the box.
      o.show [x, y, w, h]: only this part of the ad shows it, the rest is masked: for strips, or a crop that isn't the middle.
@@ -364,8 +464,8 @@ var smad = (function () {
     var f = new File(file), d = new ActionDescriptor(), l, b, k; now = name;
     if (!f.exists) throw new Error("image not found: " + f.fsName);
     d.putPath(C("null"), f); d.putEnumerated(C("FTcs"), C("QCSt"), C("Qcsa")); executeAction(C("Plc "), d, NO);
-    l = doc.activeLayer; b = box(l); k = h ? Math.max(w / b.w, h / b.h) : w / b.w;
-    l.resize(k * 100, k * 100, AnchorPosition.TOPLEFT); b = box(l);
+    l = doc.activeLayer; b = o && o.whole ? sheet(l) : box(l); k = h ? Math.max(w / b.w, h / b.h) : w / b.w;
+    l.resize(k * 100, k * 100, AnchorPosition.TOPLEFT); b = o && o.whole ? sheet(l) : box(l);
     shift(l, h ? x - (b.w - w) / 2 - b.x : x - b.x, h ? y - (b.h - h) / 2 - b.y : y - b.y);
     var s = (o && o.show) || (h && [x, y, w, h]);
     if (s) {
@@ -919,7 +1019,7 @@ var smad = (function () {
     });
   }
 
-  return {ad: ad, again: again, photo: photo, cut: cut, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, turned: turned, drop: drop, grain: grain, grade: grade, flecks: flecks, snip: snip, behind: behind, put: put, lit: lit, bend: bend, arrow: arrow, tested: {tones: tones, marked: marked, lay: lay, lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled, fitted: fitted}};
+  return {ad: ad, again: again, photo: photo, cut: cut, R: R, O: O, shape: shape, rect: rect, oval: oval, text: text, stack: stack, image: image, group: group, smart: smart, copy: copy, turned: turned, drop: drop, grain: grain, grade: grade, flecks: flecks, snip: snip, behind: behind, put: put, lit: lit, bend: bend, arrow: arrow, icon: icon, mark: mark, facts: facts, callout: callout, tested: {subpaths: subpaths, back: back, tones: tones, marked: marked, lay: lay, lacking: lacking, mixed: mixed, lineOf: lineOf, scaled: scaled, fitted: fitted}};
 })();
 var ad = smad.ad, R = smad.R, O = smad.O, shape = smad.shape, rect = smad.rect, oval = smad.oval, text = smad.text, stack = smad.stack,
-    image = smad.image, group = smad.group, smart = smad.smart, copy = smad.copy, turned = smad.turned, drop = smad.drop, grain = smad.grain, grade = smad.grade, flecks = smad.flecks, snip = smad.snip, behind = smad.behind, put = smad.put, lit = smad.lit, bend = smad.bend, arrow = smad.arrow;
+    image = smad.image, group = smad.group, smart = smad.smart, copy = smad.copy, turned = smad.turned, drop = smad.drop, grain = smad.grain, grade = smad.grade, flecks = smad.flecks, snip = smad.snip, behind = smad.behind, put = smad.put, lit = smad.lit, bend = smad.bend, arrow = smad.arrow, icon = smad.icon, mark = smad.mark, facts = smad.facts, callout = smad.callout;

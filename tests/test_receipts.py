@@ -204,7 +204,7 @@ class NextPage(unittest.TestCase):
         self.assertNotIn("BUILD in", run("check.py", "concepts", job, idea, "--category", "coffee").stdout)
         self.assertIn("BUILD in", run("check.py", "budget", T / "rv-page2", "--depth", "fast", "--revision").stdout)
 
-    def test_an_idea_without_anything_odd_in_the_picture_is_sent_back(self):
+    def test_an_idea_with_neither_a_fact_nor_anything_odd_is_sent_back(self):
         """A fresh agent's idea was a daughter calling while her father reads on: a good line over a stock photo."""
         import concept_check
         job, f = T / "rv-odd", T / "rv-odd" / "concepts" / "concepts.md"
@@ -213,12 +213,13 @@ class NextPage(unittest.TestCase):
                      "- A lift with a ladder in it.\n  Odd: the ladder goes through the roof\n  Line: Ninth floor\n  Approach: conceptual\n"
                      "  Said differently: elevator shaft steps rungs, climbing out through the ceiling, going higher than allowed, escape, effort, tall building floors, ambition\n\nChosen: the first\n", encoding="utf-8")
         said = run("check.py", "concepts", job, "--category", "coffee").stdout
-        self.assertIn("1: nothing in the picture is odd", said)
+        self.assertIn("1: neither a fact only this brand can state", said)
         self.assertNotIn("BUILD in", said)
         f.write_text(f.read_text(encoding="utf-8").replace("Line: Any", "**Odd:** it is bolted down, waist high. Said differently: umbrella holder rack, gas station forecourt, sand heat drought, waiting for rain that never comes, being ready too early, patience, hope, weather. Line: Any"), encoding="utf-8")
         said = run("check.py", "concepts", job, "--category", "coffee").stdout
-        self.assertNotIn("nothing in the picture", said)
+        self.assertNotIn("neither a fact", said)
         self.assertIn("BUILD in", said)
+        self.assertTrue(concept_check.has_reason("A tin of tea. **Fact:** picked at 2,100 m") and not concept_check.has_reason("A tin of tea. Odd: none, type only"))
         self.assertTrue(concept_check.parse_file(f)[1].startswith("A lift with a ladder in it. Odd: the ladder goes through the roof Line: Ninth floor Approach: conceptual Said"))
         self.assertNotRegex(concept_check.picture_of(concept_check.parse_file(f)[1]), "Odd|Ninth|elevator")
 

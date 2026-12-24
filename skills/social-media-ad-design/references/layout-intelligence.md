@@ -27,12 +27,13 @@ Eight ads rebuilt with walls, haze, bevels, reflections and a thinner idea lost 
 Two hue families, the accent 2 to 5%, one grain over everything. Plain colour stays right for pure type and drawing. `scripts/scene.py` draws walls, shadows; `put()`, `lit()`, `behind()`, `bend()` join them (`editable-output.md` §1).
 
 ## 4. Every element by decision
-Nothing sits where it sat last time. In 1,129 strong ads the line was smaller than in 2,078 others, the logo lower, the ground more often a real place (`knowledge-base/placement-and-pictures.md`). For each, one sentence of reason:
+Nothing sits where it sat last time. In 1,077 strong ads the line was smaller than in 2,496 others, the logo lower, the ground more often a real place (`knowledge-base/placement-and-pictures.md`). For each, one sentence of reason:
 
 - **Logo, by its role.** On the thing itself (bottle, shoe, sail), following its slope and weave; split where the picture is split; the last word of the reading path; a seal on the frame. About 16% wide, sharing an edge with something.
-- **Request, in this ad's own form:** the last row of the timetable, inside the price sticker, a tag tied through the eyelet, large words with a drawn arrow. A true button (2 of 24 strong ads) when the click is the offer. A footer bar with logo, line and button is a web page. Props that hang in the air look glued on.
+- **Request:** a plain button in the block with name and price, saying what happens ("Book a test ride"). As the last row of a timetable, or on a price tag, only where that thing is really there: buttons drawn as batteries and labels weren't recognised by blind judges.
 - **Type** follows what it lies on. The word with the point is never cropped; if somebody stands before it, its tops stay free.
-- **Small text** in two or three places, never strewn round the picture, never squeezed beside a headline.
+- **Text in two places,** three at most, on one edge: headline, and one block. Ads with text in four to seven places lost to calmer ones.
+- **Icons, numbers, marks, tables** only for facts that decide, two to four (`knowledge-base/graphic-elements.md`).
 - **Space** in one large piece. Outer margin 5 to 11%.
 
 For several ads, `campaign_check.py exports/*.layout.json --varied` names what repeats.
@@ -88,7 +89,7 @@ All dimensions in px at 1080 width.
 ## 8. Safe zones by placement (keep text and logos inside)
 
 Checked 2026-12-15. Platforms change these, so recheck for a high-stakes delivery.
-- **Instagram Stories and Reels ads (1080×1920):** Meta asks for the top 14% (≈270px), **bottom 35% (≈670px)** and 6% each side (≈65px) clear of text, logos and key elements. Safe: x 65–1015, y 270–1248, not the old 20% (Meta Ads Guide).
+- **Instagram Stories and Reels ads (1080×1920):** Meta asks for the top 14% (≈270px), **bottom 35% (≈670px)** and 6% each side (≈65px) empty: no text, logo or key element. Safe: x 65–1015, y 270–1248, not the old 20% (Meta Ads Guide).
 - **TikTok in-feed (1080×1920):** keep text inside x 120–960, y 240–1260, and 180px clear on the right beside the buttons. A third party's measurement of TikTok's templates; overlay the official template for paid work.
 - **Compose for it:** in 9:16 the picture can fill the frame, but the message lives in the middle half. Put the type high and let the image run down under the interface.
 - **Export size:** Meta recommends 1440px wide (1440×1800 feed, 1440×2560 Stories and Reels). Design at 1080 and export with `render.py --scale 1.3334`.
@@ -98,5 +99,5 @@ Checked 2026-12-15. Platforms change these, so recheck for a high-stakes deliver
 
 ## 9. Layout decision procedure
 1. Say the idea in one sentence. What must be seen first?
-2. Wireframe 3 archetypes as grey blocks at 1080×1350, at least one new for this brand, and view them at 30%.
-3. Keep the one that reads in under a second and still surprises. Write the reason in one line.
+2. `check.py sketch` puts the lines on the photograph in several faces and places; without a picture, three archetypes as grey blocks.
+3. Keep the one that reads in under a second. Write the reason in one line.

@@ -39,7 +39,7 @@ py <SKILL>/scripts/kb.py add --url URL --brand "…" --agency "…" --industry a
 py <SKILL>/scripts/kb.py search "typography-led luxury negative space" --industry fashion --limit 15
 py <SKILL>/scripts/kb.py stats
 ```
-`add` rejects near-duplicates and stores links and analysis, not artwork. `pin_search.py --help` lists the filters for 6,114 studied ads. To study new Pinterest boards: `pinterest_board_capture.js`, `capture_server.py`, `pinterest_library.py`, then `pin_search.py build --lib <library>`.
+`add` rejects near-duplicates and stores links and analysis, not artwork. `pin_search.py --help` lists the filters for 6,480 studied ads. To study new Pinterest boards: `pinterest_board_capture.js`, `capture_server.py`, `pinterest_library.py`, then `pin_search.py build --lib <library>`.
 
 Keep durable principles in `knowledge-base/layout-patterns.md`, `creative-techniques.md`, `campaign-insights.md` (timeless vs trend is marked there).
 

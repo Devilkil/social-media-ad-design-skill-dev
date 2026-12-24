@@ -778,7 +778,7 @@ class Gate(unittest.TestCase):
         self.assertTrue(list((job / "exports").glob("*-200.png")))
         self.assertEqual(self.gate(job)[0], 0, self.gate(job)[1])
         self.assertIn("reused", run("check.py", "design", job, f).stdout)  # unchanged: no second render
-        run("job_cost.py", "log", job, "--step", "more", "--tools", 20)
+        run("job_cost.py", "log", job, "--step", "more", "--tools", 30)
         code, out = self.gate(job)  # spent is spent: a failure here only taught agents to log less
         self.assertEqual(code, 0)
         self.assertIn("note: over budget: tools", out)

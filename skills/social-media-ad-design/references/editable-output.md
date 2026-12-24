@@ -29,12 +29,12 @@ ad($.fileName, function () {                       // makes <direction>-1080x135
 
 | Call | What it draws |
 |---|---|
-| `R(x,y,w,h,r)`, `O(x,y,w,h)` | outlines: rectangle (one radius or four), oval. Or any SVG path data with M L H V C Q Z |
+| `R(x,y,w,h,r)`, `O(x,y,w,h)` | outlines: rectangle (one radius or four), oval. Or any SVG path data with M L H V C Q Z. `o.pen: 4` draws them as a line, `o.dash` dotted |
 | `shape(name, outline or [outlines], fill, o)`, `rect(name,x,y,w,h,fill,o)`, `oval(…)` | one vector layer; a second outline inside one string cuts a hole; also `o.at`, `o.scale` |
 | fill | `"#0e7c45"`, or a gradient `["#00000000", "#000000cc 60%"]` with `o.angle` (0 to the right, 90 upwards) or `o.radial` |
 | `text(name, words, x, y, o)` | live text. `o`: `font`, `size` or `fit` (letters exactly this wide), `color`, `align`, `tracking`, `leading`, `caps`, `box: [w,h]`, `arc`, `base: true` (`y` is the line the letters stand on), `tall: 140` (letters drawn out to 140% of their height), `onto: [[x, y], …]` (words painted on a road, wall or van seen at an angle: where their four corners go, clockwise from the top left; `x, y` are ignored). Words can be parts: `["Sold by ", ["11", {color: "#ff0"}]]`. Returns `{x, y, w, h, right, bottom, base, size}` |
 | `stack(name, lines, x, y, width, gap, o)` | lines that all fill one width, like a painted sign |
-| `image(name, file, x, y, w, h, o)` | an embedded smart object; `w` is the width of what shows (a clear border around a cut-out doesn't count); with `h` it is cropped to fill the box. `show: [x, y, w, h]` shows only that window of it; `halftone: [5, 45]` prints it as dots, 5 px apart at 45 degrees (`[5, 45, 200, 1.35]` keeps everything lighter than 200 free of dots and opens the middle tones); `ink: "#1c2c55"` prints it in one colour. All of it stays editable |
+| `image(name, file, x, y, w, h, o)` | an embedded smart object; `w` is the width of what shows (a clear border around a cut-out doesn't count; `whole: true` counts it, for a layer as large as the ad); with `h` it is cropped to fill the box. `show: [x, y, w, h]` shows only that window of it; `halftone: [5, 45]` prints it as dots, 5 px apart at 45 degrees (`[5, 45, 200, 1.35]` keeps everything lighter than 200 free of dots and opens the middle tones); `ink: "#1c2c55"` prints it in one colour. All of it stays editable |
 | `snip(name, file, x, y, w, {paper, edge, rotate, lift})` | a cut-out with the paper rim scissors leave, and its shadow |
 | `grade(dark, light, {sat, curve, clip, name})` | the picture's black and white become the page's, on editable adjustment layers over everything drawn so far (`clip`: only the layer below); `curve: [[60, 52], [190, 196]]` bends the tones, points near 0 or 255 burn them out |
 | `put(name, file, o)` | a layer made by `scene.py`, where it noted it; shadows take `blend: "multiply"` |
@@ -42,6 +42,10 @@ ad($.fileName, function () {                       // makes <direction>-1080x135
 | `behind(picture, letters, [x, y, w, h])` | in that box the letters come in front: a leg through an O. End the box where the two don't meet |
 | `bend(layer, points)` | a smart object bent like a sheet: a pressed word, a label round a bottle. `bend(layer)` returns the 16 points, 4 rows of 4, to move |
 | `arrow(x, y, length, thickness, h)` | an arrow for `shape()`, ending where it should; typed arrows run out of their button |
+| `icon(name, "clock", x, y, 64, o)` | one of 221 line icons, live vector; `o.color`, `o.pen` (line width). `scripts/icons.py "12 hours, free returns"` finds names |
+| `facts(name, [["clock", "9 min", "to dry"], …], x, y, w, o)` | up to five facts as a row, or `down: true` as a column; `font` for the fact, `light` for its label, `size`, `color`, `accent`, `rule` (hairline colour) |
+| `callout(name, [x, y], [x, y], [fact, label], o)` | a thin line from the exact part to its words |
+| `mark(name, "circle", what text() returned, o)` | hand marks: circle, underline, strike, arrow, tick, cross, bracket; `mark(name, "tag", x, y, w, h, o)`: tag, ticket, seal, torn, bubble |
 | `flecks(4)` | white specks on 4% of the surface where ink or toner didn't take; `{clip: true}` for the layer below |
 | `turned(x, y, degrees, fn)` | print on a card, sign or page that stands at an angle: draw it straight with its top left corner at `x, y`, and all of it turns about that corner. Add `blend: "multiply"` and dark ink takes the paper's light |
 | `group(name, fn)`, `smart(group)`, `copy(layer, name, x, y, k)`, `drop(layer)`, `grain(4)` | structure, one object to repeat, a copy k times the size, remove, fine film grain |

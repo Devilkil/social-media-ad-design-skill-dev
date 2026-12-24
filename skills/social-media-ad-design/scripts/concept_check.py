@@ -72,16 +72,22 @@ def rows_for(category, sat):
     if same:
         return same + trend
 
+    asked = f" {' '.join(words_of(category))} "  # "retirement housing" is one trade of its own, not a bit of finance and a bit of property
+    whole = [r for r in sat if r not in trend and any(" " in n.strip() and f" {' '.join(words_of(n))} " in asked for n in re.split(r"[,()]", r[0]))]
+    if whole:
+        return whole + trend
+
     def words(t):
         joined = " ".join(re.sub("-", "", w) for w in re.findall(r"\w+(?:-\w+)+", t))  # co-working is coworking; bike-taxi is also a taxi
         return [w for w in words_of(f"{t} {joined}") if len(w) > 1 and w not in VAGUE]
     rows = [(r, set(words(plain(r[0]))), set(words(r[0]))) for r in sat if r not in trend]
+    alone = [{" ".join(words_of(n)) for n in re.split(r"[,()]", r[0])} for r, _, _ in rows]  # "food" is Restaurants, food, not Pet food; a bank is no power bank
     trades = [set(words(names)) for names, _, _ in SUBJECTS]
     seen_near = [set(words(near.replace("_", " "))) for _, near, _ in SUBJECTS]
 
     def fits(word):
         """How well each row fits one word, by the strongest kind of match any row has."""
-        for hit in ({i: 3.0 if word in name else 2.9 for i, (_, name, also) in enumerate(rows) if word in also},
+        for hit in ({i: 4.5 if word in alone[i] else 3.0 if word in name else 2.9 for i, (_, name, also) in enumerate(rows) if word in also},
                     {i: 2.5 for i, (_, _, also) in enumerate(rows) if any(same_root(word, w) for w in also)}):
             if hit:
                 return hit
@@ -140,8 +146,8 @@ def first_thoughts(p: Path):
     return first, "\n".join(rest)
 
 
-# "- what we see. Odd: what is wrong in it. Line: the words. Why: what it means"
-PART = r"(?:odd|line|headline|why|means|we see|approach|said differently|in other words)"
+# "- what we see. Fact: what only this brand can state. Odd: what is out of place. Line: the words. Why: what it means"
+PART = r"(?:fact|odd|line|headline|why|means|we see|approach|said differently|in other words)"
 # The ten ways to make a post, in the order of references/design-approaches.md, with what else people call them
 APPROACHES = {"typography-led": r"typo|\btype\b|lettering", "editorial": r"editorial|magazine", "conceptual": r"concept", "minimal": r"minimal", "storytelling": r"story",
               "experimental": r"experiment", "mixed media": r"mixed|collage", "visual treatment": r"treatment", "product photograph": r"product|still.?life", "design system": r"system|series"}
@@ -162,8 +168,9 @@ def built(p: Path, concepts: list[str]) -> list[str]:
     return [w for w in dict.fromkeys(named) if w and w != "?"]
 
 
-def has_odd(concept: str) -> bool:
-    return bool(re.search(r"\bodd\W{0,3}:\W{0,3}\w", concept, re.I))
+def has_reason(concept: str) -> bool:
+    """A picture earns its place with a fact only this brand can state, or with something out of place. Up to 1.10 only the second counted, and ads became riddles."""
+    return bool(re.search(r"\b(?:fact|odd)\W{0,3}:\W{0,3}(?!none\b)\w", concept, re.I))
 
 
 RETOLD = re.compile(rf"\b(?:said differently|in other words)\W{{0,3}}:\W{{0,3}}(.*?)(?=\b{PART}\W{{0,3}}:|\(E\d|$)", re.I | re.S)
@@ -185,7 +192,7 @@ def picture_of(concept: str) -> str:
 
 # "- What it means: ..." describes the idea above it; "- **The roster**: a cup in line ..." is an idea of its own
 ABOUT = re.compile(r"^\W*(?:what|why|how|idea(?! ?\d)|insight|meaning|means|headline|copy|line|cta|visual|picture|image|lane|layout|type|typography|colou?r|medium|viewpoint|mechanism|engine"
-                   r"|odd|approach|said|scroll|brand|product|format|risk|verdict|nearest|concept check|audience|source)\w*\b[^:?.]{0,50}[:?]", re.I)
+                   r"|fact|odd|approach|said|scroll|brand|product|format|risk|verdict|nearest|concept check|audience|source)\w*\b[^:?.]{0,50}[:?]", re.I)
 
 
 def points(t: str) -> list[str]:
@@ -363,6 +370,8 @@ def rules_for(text: str, offer: bool = False):
     trade = set().union(*(names(plain(r[0])) for r in known))
     said = set(words_of(text or "")) - VAGUE
     named = [r for r in rows if any(w == x or same_root(w, x) for w in said for x in words_of(r[0]))]
+    if "pet food" in trade:  # the food rules are for people's food
+        named = [r for r in named if not r[0].startswith("Food")]
     return [r for r in rows if r in named or names(r[0]) & trade or (offer and r[0].startswith("Any offer"))]
 
 

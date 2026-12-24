@@ -103,6 +103,8 @@ Left without the skill, right with it, and how many judges preferred each. The j
 - **Flags generic work.** It catches some stock copy and template styling. It misses many new stock lines.
 - **Fits the brand's style.** Eighteen visual languages, from Swiss, editorial and quiet Japanese to neo-brutalist, modern Indian and loud retail. None of them is the default.
 - **Protects your product.** Give it your own product photo: it compares the ad with it and stops when the pack was stretched, recoloured, covered or redrawn.
+- **Turns hard facts into graphics.** 221 line icons, hand-drawn circles, arrows and price tags, thin lines from a part to its label, rows of facts: as live vectors in Photoshop or SVG, chosen by what a fact says. No fact, no icon.
+- **Tries the headline first.** Several lines, each in another typeface, on your real photograph before anything is built.
 - **Designs properly.** Guides for layout, type (including Hindi and other Indian scripts), light, colour and art direction.
 - **Finds usable fonts.** It lists the installed typefaces that have every letter your ad needs, such as ₹ or Hindi.
 - **Uses photographs in which something happens.** Yours first. Otherwise it decides what happens because of your product, writes the prompts for a picture generator you connect, criticises what comes back, takes the generator's logo out in Photoshop and makes the other formats. Words can stand on a road or a wall in the picture, in its perspective, and stay live text.
@@ -115,7 +117,7 @@ Left without the skill, right with it, and how many judges preferred each. The j
 - **Has a gate before delivery.** It refuses if a required check is missing, failed or older than the design. It trusts the agent to count its tool calls honestly.
 - **Gets a second opinion on bigger jobs.** Separate reviewer agents, chosen by what the ad depends on (type, photograph, copy, strategy, culture), judge the whole, the phone size and the details beside twelve strong, halfway and weak examples. They never see the maker's reasons.
 - **Looks for copies and drift.** At Advanced depth it compares designs with their references and checks that campaign pieces share type, logo and colour.
-- **Searches studied work.** 6,114 ads from Pinterest and Behance, stored as links and notes, with where the subject, headline and logo stand and what kind of picture it is.
+- **Searches studied work.** 6,480 ads from Pinterest and Behance, stored as links and notes, with where the subject, headline and logo stand and what kind of picture it is.
 - **Remembers each client.** What is fixed, what may change, feedback and approved work carry over to the next job. One client's taste never becomes a rule for everybody without proof.
 - **Reads real results.** Give it clicks and views: it says whether a difference is more than chance, and whether an ad is wearing out.
 - **Spends what the job needs.** Fast, Professional and Advanced depth.
@@ -148,7 +150,7 @@ A quick post skips most of the research. A critique or a resize runs only the st
 | [Usage](docs/usage.md) | Modes, prompts, a full workflow, what you get |
 | [Examples](docs/examples.md) | Practice pieces with idea, medium and type |
 | [Scripts](docs/scripts.md) | What each script does, and which use the network |
-| [Research](docs/research.md) | Where the 6,114 references came from, and their limits |
+| [Research](docs/research.md) | Where the 6,480 references came from, and their limits |
 | [Benchmark](benchmark/results.md) | Test results against work made without the skill, [how to run the test](benchmark/protocol.md), and [what the skill can and can't see](docs/visual-audit-2026-12-23.md) |
 | [Changelog](CHANGELOG.md) | What changed in each version |
 
@@ -159,6 +161,7 @@ The design guides are useful on their own, even without an AI agent:
 | Find a stronger idea | [creative-thinking.md](skills/social-media-ad-design/references/creative-thinking.md), [creative-techniques.md](skills/social-media-ad-design/references/creative-techniques.md) |
 | Avoid overused ideas in your category | [saturation-map.md](skills/social-media-ad-design/knowledge-base/saturation-map.md), [industry-playbooks.md](skills/social-media-ad-design/references/industry-playbooks.md) |
 | Plan the layout | [layout-intelligence.md](skills/social-media-ad-design/references/layout-intelligence.md), [layout-patterns.md](skills/social-media-ad-design/knowledge-base/layout-patterns.md) |
+| Use icons, labels, tables and hand marks well | [graphic-elements.md](skills/social-media-ad-design/knowledge-base/graphic-elements.md) |
 | Choose and set type | [typography.md](skills/social-media-ad-design/references/typography.md) |
 | Direct photos | [photo-direction.md](skills/social-media-ad-design/references/photo-direction.md) |
 | Colour, grading and real products in a scene | [art-direction.md](skills/social-media-ad-design/references/art-direction.md) |
@@ -185,4 +188,4 @@ Found an overused idea, a better reference or a bug? See [CONTRIBUTING.md](CONTR
 
 ## Licence
 
-[MIT](LICENSE) for the code, guides and notes. The ads it links to belong to their owners and aren't covered. Not affiliated with Anthropic, OpenAI, Meta, Pinterest, Behance, Figma or Adobe.
+[MIT](LICENSE) for the code, guides and notes. The line icons come from [Lucide](https://lucide.dev) (ISC, some from Feather, MIT): [their licence](skills/social-media-ad-design/scripts/icons-LICENSE.txt). The ads it links to belong to their owners and aren't covered. Not affiliated with Anthropic, OpenAI, Meta, Pinterest, Behance, Figma or Adobe.

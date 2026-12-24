@@ -3,6 +3,7 @@
 
   py check.py start    <job> --depth fast --category coffee --like "a night nurse on her third cup" [--brand "Ata Mama"]
   py check.py concepts <job>                          # reads <job>/concepts/concepts.md, or --file; --category if start wasn't used
+  py check.py sketch   <job> "A line" "Another" --picture a.png --small "Name|price|button"   # headlines on the photo, in several faces and places
   py check.py pick     <job> a.png b.png               # new pictures side by side before one is chosen; or --from <folder> --new 2 waits for them
   py check.py photo    <job> <picture> --fill corner   # clean or grow a photograph in Photoshop; --make "what it shows" for a new one
   py check.py design   <job> [files]                  # every .html and .psd in <job>/designs, each at the size in its name, or --format 1080x1920
@@ -45,7 +46,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import SIZE_IN_NAME, USER_DIR, cli, expand, read_jsonl, read_words, write_whole  # noqa: E402
 
-DEPTH_BUDGET = {"fast": {"tools": 20}, "professional": {"tools": 35}, "advanced": {"tools": 80}}
+DEPTH_BUDGET = {"fast": {"tools": 30}, "professional": {"tools": 45}, "advanced": {"tools": 80}}
 
 
 REVIEWERS = {"cd": "creative director", "ad": "art director", "type": "typographer", "photo": "photographer", "copy": "copy chief", "strategy": "strategist",
@@ -103,7 +104,7 @@ def cmd_concepts(a):
     said = [concept_check.retold_of(c) for c in cs]
     res, n, cats = concept_check.check([concept_check.picture_of(c) for c in cs], category, first=first, said=said)
     ways = [concept_check.approach_of(c) for c in cs] if file else []
-    plain = [str(i) for i, (c, w) in enumerate(zip(cs, ways), 1) if not concept_check.has_odd(c) and w not in concept_check.NO_PICTURE]
+    plain = [str(i) for i, (c, w) in enumerate(zip(cs, ways), 1) if not concept_check.has_reason(c) and w not in concept_check.NO_PICTURE]
     nameless, alike = [str(i) for i, w in enumerate(ways, 1) if w in (None, "?")], len(ways) > 1 and len(set(ways)) == 1
     untold = [str(i) for i, s in enumerate(said, 1) if len(s.split()) < 8] if file else []
     ready = not plain and not nameless and not alike and not untold and not {"WORN", "UNCHECKED"} & {r["verdict"] for r in res}
@@ -129,8 +130,8 @@ def cmd_concepts(a):
         print(f"{', '.join(untold)}: no \"Said differently:\" line, so an ad that has this idea in other words stays unseen. Add 20 to 40 plain English words: each main thing by "
               "two or three other names, what is done with it, what it means in two ways, the trade. Then run this again.")
     if plain:
-        print(f"{', '.join(plain)}: nothing in the picture is odd. A normal scene with a good line is a stock photo, and it gets scrolled past. Add \"Odd: ...\", the one thing in it "
-              "that is wrong, missing or out of place, how many and how big (\"Odd: none, type only\" for an ad without a picture), then run this again for the page on picture and build.")
+        print(f"{', '.join(plain)}: neither a fact only this brand can state nor anything out of place in the picture: a stock photo with a line on it. Add \"Fact: ...\" (a number, "
+              "a place, a time, a way of making, true and in the brief) or \"Odd: ...\", then run this again for the page on picture and build.")
     if nameless:
         print(f"{', '.join(nameless)}: no approach named. A picture with a line on it is one of ten ways to make a post: add \"Approach: ...\", the one the idea asks for "
               f"({', '.join(concept_check.APPROACHES)}; when to use which: references/design-approaches.md), then run this again.")
@@ -145,11 +146,14 @@ def cmd_concepts(a):
     elif began and not first:
         print("note: no \"First thought:\" lines, so nobody checked that these aren't the ideas every AI has first.")
     if ready and not shown:
-        print("\n" + picture_and_build(ways))
+        print("\n" + picture_and_build(ways, job))
 
 
-def picture_and_build(ways=()) -> str:
-    """What a job needs once its idea stands, printed then and once: fresh agents opened no page of references/, or seven."""
+def picture_and_build(ways=(), job: Path | None = None) -> str:
+    """What a job needs once its idea stands, printed then and once: fresh agents opened no page of references/, or seven.
+    How to generate a picture is left out when the job has photographs."""
+    import icons
+    import pin_search
     skill = Path(__file__).resolve().parent.parent
     t = (skill / "templates" / "picture-and-build.md").read_text(encoding="utf-8").strip()
     about = dict(re.findall(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", (skill / "references" / "design-approaches.md").read_text(encoding="utf-8"), flags=re.M | re.S))
@@ -157,7 +161,16 @@ def picture_and_build(ways=()) -> str:
     t = t.replace("<APPROACHES>", "\n".join(said) if said else "Keep the approach the ad has (all ten: references/design-approaches.md).")
     t = t.replace("<FINISH>", about["Before you call it finished"].strip())
     ps = photoshop_here() == "open"
+    has = job and any(f.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".tif"} for d in (job / "assets", job / "assets" / "client") if d.is_dir() for f in d.iterdir())
+    t = re.sub(r"\[generate\]\n(.*?)\[end\]\n", lambda m: "" if has else m[1], t, flags=re.S)
     t = re.sub(r"\[photoshop\]\n(.*?)\[html\]\n(.*?)\[end\]\n", lambda m: m[1 if ps else 2], t, flags=re.S)
+    facts = icons.of_brief(brief_of(job)) if job else []
+    trade = receipts(job).get("start", {}).get("category") if job else None
+    near = pin_search.examples(trade, len(facts) > 1) if trade else []
+    where = lambda r: "; ".join(x for x in pin_search.laid_out(r).split(" | ")[:2]) + (f"; with {', '.join(pin_search.WITH[w] for w in r['with'])}" if r.get("with") else "")  # noqa: E731
+    t = t.replace("<EXAMPLES>\n", ("LOOK FIRST at three strong ads, for where things stand and how they are finished, never for the idea:\n" + "".join(
+        f"- {r['note']} ({where(r)}){': ' + r['why'] if r.get('why') else ''}\n" for r in near) + "pin_search.py, beside check.py: --refs \"" + ",".join(r["ref"] for r in near) + f"\" --board {job.as_posix()}/research/layouts.jpg\n\n") if near else "")
+    t = t.replace("<ICONS>", f"In this brief: {'; '.join(f'{p} ({k[0]})' for p, k in facts)}. " if len(facts) > 1 else "")
     return (t if ps else re.sub(r"^\*\*Kit:\*\*.*\n?", "", t, flags=re.M)).replace("<SKILL>", skill.as_posix())
 
 
@@ -446,6 +459,11 @@ def cmd_pick(a):
         raise ValueError("name the pictures, or --from <the folder the generator saves in>: then it waits for them")
     save(job, "pick", {"seen": max(f.stat().st_mtime for f in files)})
     print(f"Look at {pick_picture.sheet(files[-4:], Path(a.job) / 'assets' / 'pick.jpg').as_posix()}\n{pick_picture.QUESTIONS}\nNext: check.py photo {a.job} <the one> --fill corner --name scene")
+
+
+def cmd_sketch(a):
+    import sketch
+    sketch.main(a.rest, Path(a.job))
 
 
 def undrawn(job: Path) -> list[Path]:
@@ -895,6 +913,7 @@ def main():
     f.add_argument("--cut", action="append", help="x,y,width,height=name or all=name: that object on a clear ground, as assets/name.png (repeatable)")
     f.add_argument("--plain", action="store_true", help="fill the spots without AI: instant and free, for small marks on an even surface")
     k = s.add_parser("pick"); k.add_argument("job"); k.add_argument("pictures", nargs="*"); k.add_argument("--from", dest="folder", help="wait for the next pictures in this folder"); k.add_argument("--new", type=int, default=2, help="how many to wait for")
+    h = s.add_parser("sketch", add_help=False); h.add_argument("job"); h.add_argument("rest", nargs=argparse.REMAINDER)
     o = s.add_parser("product"); o.add_argument("job"); o.add_argument("--ok", required=True, help="what you compared by eye and why it is right"); o.add_argument("--design", help="only this file")
     r = s.add_parser("read"); r.add_argument("job"); r.add_argument("said"); r.add_argument("--understood", choices=["yes", "no"], required=True)
     r.add_argument("--by", choices=["subagent", "person", "self"], required=True)

@@ -33,10 +33,7 @@ For each industry: what everyone does (strike it), what works, where to borrow. 
 
 ## Cross-pollination procedure
 
-1. Name the client's core communication problem in abstract terms (e.g. "make invisible performance visible", "make premium feel accessible", "make a utility feel desirable").
-2. List 3 other industries that face the same abstract problem.
-3. Research their best work on that problem (`reference_discovery.py` + browser).
-4. Extract the principle, not the look; apply it with the client's brand codes.
+Name the client's problem in abstract terms ("make invisible performance visible"), list three other industries that face it, look at their best work on it, and take the principle, not the look.
 
 Common problem → donor industries:
 - invisible performance → automotive (aero), sportswear (fabric tech), finance (returns)

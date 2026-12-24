@@ -7,7 +7,7 @@ without saying so. Ask before choosing, not after building.
 Examples:
   py find_fonts.py "₹349"                       # families with these letters, the ones with most weights first
   py find_fonts.py "₹349 कल" --weight 800       # only families that have a weight of 800 or more
-  py find_fonts.py "₹" --family archivo         # every style of one family, with its PostScript name
+  py find_fonts.py --family archivo             # every style of one family, with its PostScript name
 """
 from __future__ import annotations
 
@@ -102,10 +102,10 @@ def faces(path: Path, letters: str) -> list[dict]:
                     spot = dict(zip(tags, (v / 65536 for v in struct.unpack_from(f">{axes}i", fvar, o + 4))))
                     own = names.get(struct.unpack_from(">H", fvar, o + 4 + 4 * axes)[0]) if size >= 4 * axes + 6 else None
                     out.append({"family": family, "style": style, "weight": round(spot.get(b"wght", weight)),
-                                "postscript": own or f"{(names.get(25) or family).replace(' ', '')}-{style.replace(' ', '')}"})
+                                "postscript": own or f"{(names.get(25) or family).replace(' ', '')}-{style.replace(' ', '')}", "file": path, "axes": {t.decode("latin-1"): v for t, v in spot.items()}})
             else:
                 out.append({"family": family, "style": names.get(17) or names.get(2) or "Regular", "weight": weight,
-                            "postscript": names.get(6) or path.stem})
+                            "postscript": names.get(6) or path.stem, "file": path, "axes": {}})
     return out
 
 
@@ -128,11 +128,13 @@ TRIAL = re.compile(r"(?<![a-z])(trial|demo|test|personal use|unlicensed)(?![a-z]
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("letters", help="the ad's words, or just the unusual ones: \"₹349\"")
+    ap.add_argument("letters", nargs="?", default="", help="the ad's words, or just the unusual ones: \"₹349\"")
     ap.add_argument("--family", help="list every style of families with this in their name")
     ap.add_argument("--weight", type=positive, default=1, help="only families with a style at least this heavy (700 bold, 900 black)")
     ap.add_argument("--limit", type=positive, default=12, help="how many families to list with their weights; the others by name only")
     a = ap.parse_args()
+    if not a.letters and not a.family:
+        ap.error("say which letters the ad needs (\"₹349\"), or name a --family")
     families, read = find(a.letters)
     if a.family:
         hits = {k: v for k, v in families.items() if a.family.lower() in k.lower()}
@@ -140,7 +142,7 @@ def main():
             for s in sorted(hits[k], key=lambda s: (s["weight"], s["style"])):
                 print(f"{s['postscript']:<44} {k} {s['style']} ({s['weight']})")
         if not hits:
-            sys.exit(f"no installed style of \"{a.family}\" has all of: {a.letters}")
+            sys.exit(f"no installed style of \"{a.family}\" has all of: {a.letters}" if a.letters else f"no family called \"{a.family}\" is installed")
         return
     good, trial = {}, 0
     for k, v in families.items():  # Mont is a trial version that says so only in its styles: "Heavy DEMO"

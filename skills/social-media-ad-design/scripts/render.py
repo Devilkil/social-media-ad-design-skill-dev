@@ -187,11 +187,11 @@ async (canvasSel) => {
   }
   // a child can own text before its parent does (<div><i>3</i>Line 3</div>): link parents once all are marked
   for (const [el, k] of textEls) { const p = el.parentElement && el.parentElement.closest('[data-smad-t]'); out.elements[k].parent = p ? +p.dataset.smadT : null; }
-  for (const el of root.querySelectorAll('[data-role]')) {
+  for (const el of root.querySelectorAll('[data-role], svg[data-icon]')) {
     if (!vis(el)) continue;
     const r = el.getBoundingClientRect();
     if (elsewhere(r)) continue;
-    out.elements.push({kind: 'role', role: el.dataset.role, box: box(r), bleed: !!el.closest('[data-bleed]')});
+    out.elements.push({kind: 'role', role: el.dataset.role || 'icon', box: box(r), bleed: !!el.closest('[data-bleed]')});
   }
   out.images = [...root.querySelectorAll('img')].filter(i => vis(i) && i.naturalWidth && !elsewhere(i.getBoundingClientRect())).slice(0, 12).map(i => ({src: (i.getAttribute('src') || '').slice(-60), box: box(i.getBoundingClientRect())}));
   // How far each side of a picture is stretched beyond its own pixels: a small file blown up looks soft, two different

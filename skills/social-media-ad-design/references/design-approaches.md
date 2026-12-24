@@ -15,19 +15,7 @@ Load before layout. The page printed after the idea check already holds the sect
 | Reach people who don't care yet | conceptual, mixed media |
 | Run every week, cover many items | design system |
 
-**What strong work shares.** Medians of 120 admired posts and seven of our own that looked generated (December 2026):
-
-| | Calm, without detail | Covered by its three commonest colours |
-|---|---|---|
-| Still life | 70% | 60% |
-| Editorial | 42% | 55% |
-| Type | 46% | 57% |
-| Japanese and Korean graphics | 45% | 73% |
-| Luxury and fashion | 30% | 37% |
-| Mixed media | 31% | 57% |
-| **Ours that looked generated** | **17%** | **28%** |
-
-Read the table as a warning, not as a target: ours were busy without a rule. A full page works when one rule orders it (`photo-direction.md` §1). Type is usually huge and tight or small and quiet. The idea sits in the object or in the treatment, not in the caption.
+**What strong work shares.** In 120 admired posts 42 to 70% of the surface is calm (30% in fashion and collage) and the three commonest colours cover 55 to 73%; seven of ours that looked generated had 17% and 28% (December 2026). They were busy without a rule: a full page works when one rule orders it (`photo-direction.md` §1). Type is huge and tight, or small and quiet. The idea sits in the object or in the treatment, not in the caption.
 
 *Kit* lines are for `photoshop_kit.jsx`; capitals are your decisions. In HTML build the same structure. *Seen* is an example, not a template: never reuse it.
 
