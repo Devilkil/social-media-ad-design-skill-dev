@@ -32,7 +32,8 @@ Nothing sits where it sat last time. In 1,077 strong ads the line was smaller th
 - **Logo, by its role.** On the thing itself (bottle, shoe, sail), following its slope and weave; split where the picture is split; the last word of the reading path; a seal on the frame. About 16% wide, sharing an edge with something.
 - **Request:** a plain button in the block with name and price, saying what happens ("Book a test ride"). As the last row of a timetable, or on a price tag, only where that thing is really there: buttons drawn as batteries and labels weren't recognised by blind judges.
 - **Type** follows what it lies on. The word with the point is never cropped; if somebody stands before it, its tops stay free.
-- **Text in two places,** three at most, on one edge: headline, and one block. Ads with text in four to seven places lost to calmer ones.
+- **Text in two places:** headline, and one block. Ads with text in four to seven places lost to calmer ones.
+- **One tie** between line and picture, standing on what it is about: a day above each head, the price in pen on the sheet, half the line under water. In 6 pairs of 24 December 2026, mostly with the same photograph, the ad whose picture was explained that way won 5.
 - **Icons, numbers, marks, tables** only for facts that decide, two to four (`knowledge-base/graphic-elements.md`).
 - **Space** in one large piece. Outer margin 5 to 11%.
 
@@ -73,25 +74,22 @@ All dimensions in px at 1080 width.
 - **Margins:** 64 (6%) standard; 88–108 luxury/editorial; 0 for full-bleed.
 - **Columns:** 6 or 12 columns, 24px gutters for structured layouts; 4 columns for type-led.
 - **Baseline:** 8px baseline grid; set leading to multiples of 8.
-- **1080×1080:** square tolerates central weight least — push off-centre.
-- **1080×1350 (4:5):** the feed workhorse — 25% more height than square. Use the extra height for a vertical reading path.
-- **1080×1920 (9:16):** design inside the safe zone (see §8). Vertical stacks, tall product, type in the upper-middle third.
-- **1920×1080 (16:9):** cinematic; works for YouTube, LinkedIn, X, display. Lateral reading path.
+- **1080×1350 (4:5):** the feed workhorse — 25% more height than square.
+- **1080×1920 (9:16):** design inside the safe zone (see §8).
+- **1920×1080 (16:9):** YouTube, LinkedIn, X, display. Reads sideways.
 - **Other platforms** (any size works: put it in the file name, `…-1000x1500.html`): Pinterest 1000×1500, taller gets cut off in the feed; LinkedIn 1200×1200 or 1200×628, and 4:5 only on phones (both read on the platforms' own pages, 22 December 2026). X 1200×1200 or 1200×628 (its older help page; the current one couldn't be read, so check it).
-- **A phone shows every ad about 390 points wide, whatever its pixels.** 24px type on a 1080-wide ad is 43px on a 1920-wide one. The validator scales its limits with the width; do the same with margins and type.
+- **A phone shows every ad about 390 points wide, whatever its pixels.** 24px type on a 1080-wide ad is 43px on a 1920-wide one. Scale margins and type with the width.
 
 ## 7. Recomposing across formats (never stretch)
 1. Name the **non-negotiable relationship** (the product cutting the headline) and keep it in every format.
 2. Re-anchor elements to the new ratio; don't scale the whole thing.
 3. **9:16:** crop the image tighter rather than shrinking it; move type into the safe zone and make it larger. **1:1:** tighten, drop a line. **16:9:** rebuild sideways, subject one side, type the other.
-4. Export every format and look at them side by side.
 
 ## 8. Safe zones by placement (keep text and logos inside)
 
 Checked 2026-12-15. Platforms change these, so recheck for a high-stakes delivery.
 - **Instagram Stories and Reels ads (1080×1920):** Meta asks for the top 14% (≈270px), **bottom 35% (≈670px)** and 6% each side (≈65px) empty: no text, logo or key element. Safe: x 65–1015, y 270–1248, not the old 20% (Meta Ads Guide).
 - **TikTok in-feed (1080×1920):** keep text inside x 120–960, y 240–1260, and 180px clear on the right beside the buttons. A third party's measurement of TikTok's templates; overlay the official template for paid work.
-- **Compose for it:** in 9:16 the picture can fill the frame, but the message lives in the middle half. Put the type high and let the image run down under the interface.
 - **Export size:** Meta recommends 1440px wide (1440×1800 feed, 1440×2560 Stories and Reels). Design at 1080 and export with `render.py --scale 1.3334`.
 - **Feed 4:5 / 1:1:** no platform UI over the image, but Instagram's profile grid shows only the centre 3:4 (measured on live profiles, December 2026). A 4:5 post loses 34px each side (safe x 34–1046); a **1:1 post loses 135px each side** (safe x 135–945). Keep text ≥64px from edges.
 - **Reel cover:** the grid shows the centre 3:4 (y 240–1680) at a third of the size: title and subject inside it, all type 40px or more. Crop and look before delivering.

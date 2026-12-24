@@ -228,6 +228,46 @@ def rules(lines: list[str], brief: str) -> list[dict]:
     return list(out.values())
 
 
+# "Must be on it: our name, the 40 hours, a button." An ad without its button passed every check on 24 December 2026.
+DEMANDS = re.compile(r"^[\W_]*(?:(?:it |the ad )?(?:must|has to|have to|should)(?: all)?(?: be)? ?(?:on|in|include|show|contain|say|appear(?: on)?)?(?: (?:it|the (?:ad|post|picture)))?|must[- ]haves?|mandatory(?: elements?| content)?|required(?: elements?| on it)?)[\W_]*:[ \t*_]*(.*(?:\n[ \t]*[-*\u2022] .+)*)", re.I | re.M)
+_WORDS = {w: n for n, w in enumerate("two three four five six seven eight nine ten eleven twelve".split(), 2)} | dict(zip("fifteen twenty thirty forty fifty sixty seventy eighty ninety".split(), (15, 20, 30, 40, 50, 60, 70, 80, 90)))
+_COUNTED = re.compile(rf"\b({'|'.join(_WORDS)})[- ](?=(?:minutes?|hours?|days?|weeks?|months?|years?|met(?:er|re)s?|km|kilomet|kilos?|grams?|lit(?:er|re)s?|seats?|people|percent|euros?|dollars?|rupees|rooms?|times?|o.clock)\b)", re.I)
+
+
+_MONEY = re.compile(rf"(?:{_CUR}) ?\d|\d ?(?:{_CUR})|\d ?(?:euros?|dollars?|rupees|pounds)\b", re.I)
+
+
+def _figures(t: str) -> set[str]:
+    t = plain(t)
+    out = {re.sub(r"[.,](?=\d{3}\b)", "", x).replace(",", ".").rstrip(".") for x in re.findall(r"\d(?:[\d.,]*\d)?", t)}
+    return out | {str(_WORDS[m.lower()]) for m in _COUNTED.findall(t)}
+
+
+def demanded(brief: str) -> list[str]:
+    """What the brief says must be on the ad, one entry each. Something in brackets behind an entry takes it out: "a button (goes in the caption)"."""
+    m = DEMANDS.search(brief or "")
+    return [x.strip(" .-*\u2022\t") for x in re.split(r"[,;\n](?![^(]*\))|\.\s", m[1]) if len(x.strip(" .-*\u2022\t")) > 2] if m else []
+
+
+def missing(lines: list[str], button: bool, brief: str) -> list[str]:
+    """The demanded buttons and figures that aren't there. Words can be said differently, so they are left to the eye."""
+    copy = " ".join(lines)
+    have, out = _figures(copy) | {str(v) for w, v in _WORDS.items() if re.search(rf"\b{w}\b", copy, re.I)}, []
+    for x in demanded(brief):
+        if re.search(r"\(.+\)", x) or re.search(r"\bor\b", x):
+            continue
+        need = _figures(x)
+        if re.search(r"\bbutton\b|\bcta\b|\bcall[- ]to[- ]action\b", x, re.I):
+            if not button:
+                out.append(x)
+        elif re.search(r"\bprices?\b|\bcosts?\b", x, re.I) and not need:
+            if _MONEY.search(plain(brief)) and not _MONEY.search(plain(copy)):
+                out.append(x)
+        elif need and not all(n in have or n.isdigit() and str(int(n) + 12) in have for n in need):
+            out.append(x)
+    return out
+
+
 _DAYS = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split()
 _MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
 _M = r"(?P<m>jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\b\.?"

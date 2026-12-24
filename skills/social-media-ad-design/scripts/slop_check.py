@@ -267,7 +267,12 @@ def check(path=None, text=None):
             f += image_findings(p)
             lay = p.with_name(p.stem + ".layout.json")
             if lay.exists():  # render.py writes the text and fonts next to the PNG
-                lf, txt = layout_findings(read_layout(lay))
+                told = read_layout(lay)
+                mid = (told.get("canvas", {}).get("w") or 1080) / 2
+                off = [abs(e["box"]["x"] + e["box"]["w"] / 2 - mid) > .08 * mid for e in told.get("elements", []) if e.get("kind") == "text" and e.get("box") and not e.get("inside") and not e.get("art")]
+                if off and sum(off) > .5 * len(off):  # the photograph may be symmetrical, the layout isn't
+                    f = [x for x in f if not x["found"].startswith("mirror-symmetric")]
+                lf, txt = layout_findings(told)
                 f += lf + copy_findings(txt)
             raw = None
         else:

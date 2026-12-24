@@ -7,6 +7,7 @@ without saying so. Ask before choosing, not after building.
 Examples:
   py find_fonts.py "₹349"                       # families with these letters, the ones with most weights first
   py find_fonts.py "₹349 कल" --weight 800       # only families that have a weight of 800 or more
+  py find_fonts.py "$95 Check-up" --hand        # handwriting, for what somebody would have written there
   py find_fonts.py --family archivo             # every style of one family, with its PostScript name
 """
 from __future__ import annotations
@@ -126,11 +127,17 @@ def find(letters: str) -> tuple[dict[str, list[dict]], int]:
 TRIAL = re.compile(r"(?<![a-z])(trial|demo|test|personal use|unlicensed)(?![a-z])", re.I)  # not licensed for an ad, and often without half the signs
 
 
+HAND = re.compile(r"\bhand(?:writ|\b)|script|brush|marker|\bpen\b|pencil|chalk|signature|scrawl|scribble|crayon|segoe print|ink free|caveat|kalam|shadows into|indie flower|reenie|rock salt|homemade apple|gochi|covered by your"
+                  r"|patrick hand|architects daughter|just me again|nothing you could|sue ellen|dekko|mansalva|gaegu|handlee|marck|bad script|la belle aurore", re.I)
+WEDDING = re.compile(r"edwardian|kunstler|palace|french script|vladimir|matura|script mt|brush script|snell|apple chancery|zapfino|great vibes|allura|parisienne|pinyon", re.I)  # invitations, not notes
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("letters", nargs="?", default="", help="the ad's words, or just the unusual ones: \"₹349\"")
     ap.add_argument("--family", help="list every style of families with this in their name")
     ap.add_argument("--weight", type=positive, default=1, help="only families with a style at least this heavy (700 bold, 900 black)")
+    ap.add_argument("--hand", action="store_true", help="only faces that look like a pen, a marker or a brush in somebody's hand")
     ap.add_argument("--limit", type=positive, default=12, help="how many families to list with their weights; the others by name only")
     a = ap.parse_args()
     if not a.letters and not a.family:
@@ -145,6 +152,8 @@ def main():
             sys.exit(f"no installed style of \"{a.family}\" has all of: {a.letters}" if a.letters else f"no family called \"{a.family}\" is installed")
         return
     good, trial = {}, 0
+    if a.hand:
+        families = {k: v for k, v in families.items() if HAND.search(k) and not WEDDING.search(k)}
     for k, v in families.items():  # Mont is a trial version that says so only in its styles: "Heavy DEMO"
         real = [s for s in v if not TRIAL.search(f"{k} {s['style']}")]
         trial += not real

@@ -5,7 +5,8 @@
   py check.py sketch <job> "First line" "Second line" "Third line" --picture a.png --picture b.png      # ideas side by side, a picture each
   options: --faces "Anton-Regular,GeneralSans-Bold" (otherwise six kinds that are installed)  --size 1080x1920  --ground "#0e3b2c" (no picture)
 
-It finds the calm places of the picture, sets the line there as large as it fits, in light or dark taken from the picture, puts name, price and
+It finds the calm places of the picture, sets the line there as large as it fits, and in every other sketch
+larger, over quiet texture too, in light or dark taken from the picture. It puts name, price and
 button into one block, and shows all of it on one sheet at the size of a phone. Under it, for each: the text() call to start from. "/" in a line
 is a break you want. A sketch: spacing, grading and depth come in the build.
 """
@@ -123,7 +124,7 @@ def survey(im: Image.Image) -> dict:
         if (m.mean() > .004 or hsv[m, 1].max(initial=0) > .7 and m.mean() > .0015) and len(accents) < 3:
             best = px[m][np.argsort(-hsv[m, 1] * hsv[m, 2])[:max(1, m.sum() // 4)]].mean(0)
             accents.append(("#%02x%02x%02x" % tuple(int(v) for v in best), round(float(m.mean()), 3)))
-    return {"rough": rough > 4, "light": light, "pale": tint(px[order[-n:]].mean(0), .95), "deep": tint(px[order[:n]].mean(0), .1), "accents": accents}
+    return {"rough": rough > 4, "level": np.clip(rough, 0, 20) / 20, "light": light, "pale": tint(px[order[-n:]].mean(0), .95), "deep": tint(px[order[:n]].mean(0), .1), "accents": accents}
 
 
 def total(a: np.ndarray) -> np.ndarray:
@@ -137,9 +138,11 @@ def cover(s: dict, spots: list[dict], W: int) -> np.ndarray:
     return t
 
 
-def places(s: dict, shapes: list[tuple[str, float, float]], W: int, H: int, top: float, foot: float, other=(), keep: float = 0) -> list[dict]:
-    """The best spot for one line, or the best away from others: shapes are (rows, width, height) of the words at 100 px. Large, on calm patches of one brightness. keep: height left free for name and price."""
+def places(s: dict, shapes: list[tuple[str, float, float]], W: int, H: int, top: float, foot: float, other=(), keep: float = 0, big: bool = False) -> list[dict]:
+    """The best spot for one line, or the best away from others: shapes are (rows, width, height) of the words at 100 px. Large, on calm patches of one brightness. keep: height left free for name and price.
+    big: a third of the width at least, also over quiet texture such as a ceiling, water or a wall, never over faces and detail."""
     u = W / (540 / CELL)
+    V = total(s["level"])
     R, L, L2 = total(s["rough"]), total(s["light"]), total(s["light"] ** 2)
     rows, cols = s["rough"].shape
     m = max(1, math.ceil(.06 * W / u))
@@ -148,14 +151,14 @@ def places(s: dict, shapes: list[tuple[str, float, float]], W: int, H: int, top:
     found = []
     for text, w100, h100 in shapes:
         size = min((cols - 2 * m) * u / w100 * 100, .30 * W)
-        while size >= .055 * W:
+        while size >= (.09 if big else .055) * W:
             w, h = math.ceil(w100 * size / 100 / u), math.ceil(h100 * size / 100 / u)
             if h <= y1 - y0 - keep / u and w <= cols - 2 * m:
                 box = lambda A: A[y0 + h:y1 + 1, m + w:cols - m + 1] - A[y0:y1 + 1 - h, m + w:cols - m + 1] - A[y0 + h:y1 + 1, m:cols - m + 1 - w] + A[y0:y1 + 1 - h, m:cols - m + 1 - w]  # noqa: E731,B023
                 busy, mean = box(R) / (w * h), box(L) / (w * h)
                 uneven = np.sqrt(np.maximum(box(L2) / (w * h) - mean ** 2, 0)) / 255
                 middle = np.abs(mean - 128) / 128  # neither black nor white letters stand well on mid grey
-                score = math.log(size) - 8 * busy - 2.2 * uneven - .5 * (1 - middle)
+                score = math.log(size) - 8 * busy - 2.2 * uneven - .5 * (1 - middle) if not big else 2.4 * math.log(size) - 9 * box(V) / (w * h) - 1.5 * uneven - .5 * (1 - middle)
                 if T is not None:
                     score = score - 50 * (box(T) > 0)
                 y, x = np.unravel_index(int(np.argmax(score)), score.shape)
@@ -199,7 +202,8 @@ def draw(job: Path, lines: list[str], pictures: list[Path], faces: str | None, s
                 if INDIC.search(ln):
                     lead = 1.25
                 shapes = [(t, w, 100 * (.74 + lead * t.count("\n") + .16)) for t, w in zip(forms, measured[i])]
-                spots = places(S[k], shapes, W, H, top, foot, keep=.17 * W if small else 0)
+                big = i % 2 == 1  # every other face large: beside the calmest place, what the line can do when it leads
+                spots = big and places(S[k], shapes, W, H, top, foot, keep=.17 * W if small else 0, big=True) or places(S[k], shapes, W, H, top, foot, keep=.17 * W if small else 0)
                 for _ in range(0 if many or i else 2):  # the first face also in the next best places
                     spots += places(S[k], shapes, W, H, top, foot, spots, .17 * W if small else 0)
                 for j, sp in enumerate(spots):

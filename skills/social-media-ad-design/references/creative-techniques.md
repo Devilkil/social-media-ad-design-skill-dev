@@ -1,9 +1,5 @@
 # Creative Techniques & Concept Development
 
-The concept drives the design. This file is how to get to ideas worth designing.
-
----
-
 ## 1. Insight mining
 
 An insight is a **human truth with a tension** that the brand can resolve. Format: *"[Audience] [believes/does/feels X], but [tension]."*
@@ -12,9 +8,7 @@ An insight is a **human truth with a tension** that the brand can resolve. Forma
 
 Where to dig:
 - **Reviews and comments** (Amazon, Reddit, App Store, brand's own comments): words people use, complaints, rituals.
-- **Category rituals**: what people do around the product that nobody talks about.
-- **Contradictions**: what people say vs. what they do.
-- **Culture**: a moment, a phrase, a shared annoyance in the audience's world right now.
+- **Rituals** nobody talks about, **contradictions** between what people say and do, a shared annoyance of this month.
 - **Product truth**: an overlooked physical fact about the product (a sound, a shape, a number, a material) that can carry a story.
 
 ## 2. Idea engines
@@ -39,7 +33,7 @@ There is one numbered list: **E1–E24 in `pinterest-ad-intelligence.md` §1 and
 | What humble or imperfect fact could the brand admit? | E28 |
 | What if the dullest thing here were treated as the most important? | E29 |
 
-Generate fast: run the insight through at least 8 engines, 2–3 raw ideas each, before judging. Then cross with an unrelated industry's visual language (see industry-playbooks).
+Run the insight through at least 8 engines before judging, then cross it with another industry's visual language (industry-playbooks).
 
 ## 3. Directions that really differ
 At Advanced depth the 6 to 10 directions spread over the ten approaches in `design-approaches.md` and at least four languages in `styles.md`, a full or loud one among them; one is built to convert.

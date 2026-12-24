@@ -2,9 +2,28 @@
 
 Versions follow [Semantic Versioning](https://semver.org). A major version changes how you install or call the skill, a minor version adds something, and a patch fixes something.
 
+## [1.12.0] - Unreleased
+
+TRIAL
+
+### Added
+- **The tie.** Cover the headline: if a stranger would ask why the picture is there, one added thing must answer, made from a fact of the brief and standing on what it is about: the hours left above each head, the price in pen on the sheet they hold, half the line above the water and half below. The start page, the idea form, the layout page and the design check ask for it. In the comparison of 1.11.0 the ad that had it won five of six briefs.
+- **`check.py design` and the gate read "Must be on it: ..." in the brief** and stop when a button, a number or a price from that list is missing. An ad without the button its brief asked for had passed every check. Something in brackets behind an item takes it out.
+- **`find_fonts.py --hand`** lists installed handwriting that looks like a pen or a marker, not like a wedding card.
+- **Saturation rows** for tyres and cinema.
+
+### Changed
+- **`check.py sketch` sets every other headline large,** also over quiet texture such as a ceiling or water. Before, all of them stood small in the same calm corner.
+- **Layout:** the photograph fills the page; a bar, a fade to black or a colour panel under it is the layout every ad has. The price is the second thing people read.
+- **Several jobs in a row:** the page after the idea check prints only what is different for the second and third (12.6 KB, then 6.8 and 5.6).
+
+### Fixed
+- **False alarms:** "copy load" when the brief itself demands five things; "mirror-symmetric" when only the photograph is; a dark photograph taken for a product on black.
+- **A price one pixel larger than the small print** no longer passes as prominent.
+
 ## [1.11.0] - Unreleased
 
-BLIND
+Icons and other graphic elements, headline sketches on the real photograph, calmer layouts. **Judged on 24 December 2026 against no skill, and it lost, more narrowly than 1.10.0:** one brief of six, 7 of 18 votes, most of them close. Its ads scored higher in craft and clarity, lower in idea.
 
 ### Added
 - **Icons and hand marks:** 221 line icons (Lucide and Feather, free licences) and 20 marks drawn by hand, such as circle, underline, arrow, tick and price tag, in `scripts/icons.json`. **`icons.py`** finds the ones that say a fact ("12 hours, 4.8 kg, free delivery"), reads them out of a brief, and prints SVG. A feeling gets no icon.

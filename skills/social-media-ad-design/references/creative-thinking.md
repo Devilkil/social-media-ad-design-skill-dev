@@ -60,7 +60,7 @@ Observed across the strong work:
 - **Series:** fix one rule and change one variable. Twelve concert posters, one shape each, read as one voice.
 
 ## 5. Saturation map
-Grep the client's category in `knowledge-base/saturation-map.md` (80 rows, festivals included: what everyone does, where the open space is) before step 5, and write which open space you're taking. Category missing? Two web searches and the nearest row are enough for this job. A row of its own is work for afterwards.
+Grep the client's category in `knowledge-base/saturation-map.md` (82 rows, festivals included: what everyone does, where the open space is) before step 5, and write which open space you're taking. Category missing? Two web searches and the nearest row are enough for this job. A row of its own is work for afterwards.
 
 **A pattern worth knowing [seen across categories]:** the strongest copy-led work lets *the line suffer the problem*. A dental insurer's letters wear away like enamel; a ride app's headline lost the letters its name is made of; a campaign against misspelled names autocorrects one; a deaf charity's words are covered, mirrored and mumbled. It is E2, E22 or E27 with one rule: the damage must be exactly the customer's problem, and the sentence must still be readable.
 

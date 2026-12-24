@@ -147,7 +147,7 @@ def first_thoughts(p: Path):
 
 
 # "- what we see. Fact: what only this brand can state. Odd: what is out of place. Line: the words. Why: what it means"
-PART = r"(?:fact|odd|line|headline|why|means|we see|approach|said differently|in other words)"
+PART = r"(?:fact|odd|line|headline|tie|why|means|we see|approach|said differently|in other words)"
 # The ten ways to make a post, in the order of references/design-approaches.md, with what else people call them
 APPROACHES = {"typography-led": r"typo|\btype\b|lettering", "editorial": r"editorial|magazine", "conceptual": r"concept", "minimal": r"minimal", "storytelling": r"story",
               "experimental": r"experiment", "mixed media": r"mixed|collage", "visual treatment": r"treatment", "product photograph": r"product|still.?life", "design system": r"system|series"}
@@ -387,7 +387,7 @@ def sheet(category: str, like: str, offer: bool = False) -> str:
         out.append(no_row(category, []))
     ads = near_ads(category, like or category)
     if ads:
-        out.append("Ads that already exist in this trade. Learn the mechanism, don't repeat the ad:")
+        out.append("Ads that already exist in this trade. Learn the mechanism (E1 to E29 are its kinds, references/pinterest-ad-intelligence.md §1), don't repeat the ad:")
         out += [f"- {r['note'][:150]} [{r['engine']}]" if r.get("engine") else f"- {r['note'][:150]}. Why it works: {r['why']}. Laid out: {'; '.join(laid_out(r).split(' | ')[:3])}" for r in ads]
     rules = rules_for(category, offer)
     if not rules_for(category):

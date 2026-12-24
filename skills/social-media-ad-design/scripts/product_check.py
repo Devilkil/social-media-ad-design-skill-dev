@@ -49,7 +49,8 @@ def ground_of(im: Image.Image):
     a = np.asarray(im.convert("RGB"), float)
     rim = np.concatenate([a[:4].reshape(-1, 3), a[-4:].reshape(-1, 3), a[:, :4].reshape(-1, 3), a[:, -4:].reshape(-1, 3)])
     ground = np.median(rim, 0)
-    return None if np.mean(np.abs(rim - ground).max(1) > 24) > .25 else ground
+    near = 24 if ground.max() > 45 else 10  # a dark cinema passed as a product on black
+    return None if np.mean(np.abs(rim - ground).max(1) > near) > .25 else ground
 
 
 def is_scene(f: Path) -> bool:

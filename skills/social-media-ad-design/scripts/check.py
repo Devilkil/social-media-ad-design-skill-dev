@@ -146,7 +146,27 @@ def cmd_concepts(a):
     elif began and not first:
         print("note: no \"First thought:\" lines, so nobody checked that these aren't the ideas every AI has first.")
     if ready and not shown:
-        print("\n" + picture_and_build(ways, job))
+        print("\n" + once(ways, job))
+
+
+def once(ways, job: Path) -> str:
+    """The page in full for the first job, and for others made in the same hours only what is different: three jobs in a row printed 36 KB."""
+    page, own = picture_and_build(ways, job), job / "concepts" / "layout-and-build.md"
+    own.parent.mkdir(parents=True, exist_ok=True)
+    own.write_text(page, encoding="utf-8")
+    seen = USER_DIR / "page.json"
+    try:
+        last = json.loads(seen.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        last = {}
+    if last.get("job") != job.resolve().as_posix() and time.time() - last.get("time", 0) < 3 * 3600 and Path(last.get("page", "")).is_file():
+        before = set(Path(last["page"]).read_text(encoding="utf-8").splitlines())
+        new = [x for x in page.splitlines() if x.strip() and (x not in before or x.startswith("LOOK FIRST"))]
+        return (f"Next: approach, picture, layout, build, by the same page as for {Path(last['job']).name}. Only this is different here:\n" + "\n".join(new)
+                + f"\nThat page isn't in front of you? Read {own.as_posix()} now.")
+    USER_DIR.mkdir(parents=True, exist_ok=True)
+    seen.write_text(json.dumps({"job": job.resolve().as_posix(), "time": time.time(), "page": own.resolve().as_posix()}), encoding="utf-8")
+    return page
 
 
 def picture_and_build(ways=(), job: Path | None = None) -> str:
@@ -257,6 +277,19 @@ def claims(png: Path, brief: str) -> dict:
     return compare(ad_lines(png), brief)
 
 
+def not_there(job: Path, files: dict, brief: str) -> dict:
+    """{design: what the brief demands and the ad doesn't show}, all slides of a carousel together."""
+    from claims import missing
+    said, button = {}, set()
+    for r in files.values():
+        lay = (job / r["png"]).with_suffix(".layout.json")
+        if lay.is_file():
+            said.setdefault(r["src"], []).extend(ad_lines(job / r["png"]))
+            if any(e.get("role") == "cta" for e in json.loads(lay.read_text(encoding="utf-8"))["elements"]):
+                button.add(r["src"])
+    return {src: gone for src, lines in said.items() if (gone := missing(lines, src in button, brief))}
+
+
 def ad_rules(job: Path, files: dict, brief: str) -> list[str]:
     """Copy that gets an ad rejected or fined, and lines its category needs: once per design, all slides together."""
     from claims import rules
@@ -288,8 +321,8 @@ def buried_offers(job: Path, files: dict, brief: str) -> list[str]:
         lines = [e for e in json.loads(lay.read_text(encoding="utf-8"))["elements"] if e["kind"] == "text" and not e.get("inside") and e.get("role") not in ("legal", "product")] if lay.is_file() else []
         deal = max((e for e in lines if OFFER.search(e["text"])), key=lambda e: e["font_size"], default=None)
         rest = [e["font_size"] for e in lines if not OFFER.search(e["text"])]
-        if deal and len(set(rest)) > 1 and deal["font_size"] <= min(rest):
-            out.append(f"\"{deal['text'][:50]}\" is what this ad sells and it is the smallest line on it ({deal['font_size']:.0f}px). Make it the second thing people read ({Path(r['src']).name})")
+        if deal and len(set(rest)) > 1 and deal["font_size"] <= 1.25 * min(rest):
+            out.append(f"\"{deal['text'][:50]}\" is what this ad sells and it is no larger than the smallest line on it ({deal['font_size']:.0f}px). Make it the second thing people read ({Path(r['src']).name})")
     return out
 
 
@@ -546,6 +579,8 @@ def cmd_design(a):
                 results[key] = {"src": src, "png": rel(png, job), "deps": deps, "hash": digest(f, deps), "png_hash": file_hash(png), "by": checker()}
             browser.close()
     bad, looks = 0, [job / r["png"] for k, r in results.items() if "#" not in k]
+    from claims import demanded
+    full = len(demanded(brief)) > 4  # five things the client insists on don't fit into 25 words
     for key, r in results.items():
         png = job / r["png"]
         if "state" not in r:
@@ -562,6 +597,9 @@ def cmd_design(a):
             r.update(errors=v["errors"], warnings=v["warnings"], slop=max(s["score"], sh["score"]),
                      issues=[f"{i['level']} {i['check']}: {i['msg']}" for i in sorted(v["issues"], key=lambda i: order.get(i["level"], 2))][:8],
                      logo=not any(i["check"] == "logo" for i in v["issues"]), slop_notes=list(dict.fromkeys(f"{x['found']}: {x['why']}" for x in sorted(s["findings"] + sh["findings"], key=lambda x: -x["weight"])))[:4])
+            if full and (v["stats"].get("words") or 99) <= 42 and (n := [i for i in r["issues"] if i.startswith("WARN copy load")]):
+                r["issues"].remove(n[0])
+                r["warnings"] -= 1
             r["state"] = "FAIL" if r["errors"] or r["slop"] >= 6 else "PASS"
         r["claims"], r["product"] = claims(png, brief), same_product(job, png, r.get("product"))
     for src in {r["src"] for k, r in results.items() if "#" in k}:  # slides of one carousel carry the logo once, and are looked at together
@@ -578,11 +616,12 @@ def cmd_design(a):
         f = (job / slides[0]["png"]).with_name(re.sub(r"-1-\d+x\d+$", "", Path(slides[0]["png"]).stem) + "-strip.png")
         strip.save(f)
         looks.append(f)
+    gone = not_there(job, results, brief)
     for key, r in results.items():
         png, c = job / r["png"], r["claims"]
         reused = r.pop("reused", False)
         wrong = unproven(job, key, r)
-        fail = r["state"] == "FAIL" or bool(c["unbacked"]) or any(x["verdict"] == "DIFFERENT" for x in wrong)
+        fail = r["state"] == "FAIL" or bool(c["unbacked"]) or r["src"] in gone or any(x["verdict"] == "DIFFERENT" for x in wrong)
         bad += fail
         print(f"{'FAIL' if fail else 'PASS'} {key}  {r['errors']}E {r['warnings']}W slop {r['slop']}  thumb {png.stem}-200.png"
               + ("  (unchanged, reused)" if reused else ""))
@@ -590,6 +629,9 @@ def cmd_design(a):
             print("   " + (re.sub(r"\bdata-(bleed|overlap|faint|art)\b", r"[\1] in the layer's name", i.replace('no element marked data-role="logo"', 'no layer called "logo | ..."')) if psd(Path(r["src"])) else i))
         for n in r["slop_notes"]:
             print(f"   slop: {n}")
+        if r["src"] in gone:
+            print(f"   MISSING, and the brief says it must be on it: {'; '.join(gone[r['src']])}. A button is a layer \"cta | ...\" or data-role=\"cta\". Left out on purpose? "
+                  "Say why in brackets behind it in research/brief.md, and tell the user")
         if c["unbacked"]:
             print(f"   CLAIM not in the brief: {', '.join(c['unbacked'])}. Remove it, or add it to research/brief.md under "
                   "\"To confirm with the client\" and tell the user")
@@ -620,7 +662,7 @@ def cmd_design(a):
         print(f"Look at {board(looks, job / 'look.png').as_posix()} (all {len(looks)} at once), then at the -close.png of each: its letters, edges and joins at full size.")
     else:
         print(f"Look at {(sheets[0] if sheets[0].is_file() else looks[0]).as_posix()}: the whole, as small as on a phone, and its letters, edges and joins at full size. No other crop is needed.")
-    print("Then run the two-second test on the -200 thumbnails.")
+    print("Cover the headline: does the picture say why it is there? If not, the tie is missing. Then run the two-second test on the -200 thumbnails.")
     sys.exit(1 if bad else 0)
 
 
@@ -798,6 +840,7 @@ def cmd_gate(a):
         problems.append("designs not checked (check.py design)")
     reads = r.get("read", {}).get("designs", {})
     unread, stale, own, brief = [], [], [], brief_of(job)
+    problems += [f"{src} lacks what the brief says must be on it: {'; '.join(what)}" for src, what in not_there(job, now, brief).items()]
     for k, d in now.items():
         png = job / d["png"]
         if d["hash"] != digest(job / d["src"], d["deps"]) or not png.is_file() or file_hash(png) != d["png_hash"]:

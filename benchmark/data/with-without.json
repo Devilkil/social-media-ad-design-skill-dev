@@ -1,0 +1,1050 @@
+{
+ "1.10.0": {
+  "sardines": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "with",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 8
+      },
+      "without": {
+       "idea": 8,
+       "craft": 8,
+       "clarity": 7,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "with": "Third headline line: 'share.' is an orphan squeezed between the two hands and almost touches the right one, so the top half feels jammed.",
+      "without": "Bottom left: the year, the product's whole argument, sits in small print in a three-line stack, beside a row of crumb dots that looks like dirt at phone size."
+     },
+     "why": "The sardine itself tells the two forks to share, so the year in the tin becomes the joke and the reason to want it, in a line no other brand could sign."
+    },
+    {
+     "judge": 2,
+     "winner": "without",
+     "margin": "clear",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 9,
+       "craft": 8,
+       "clarity": 8,
+       "fit": 9
+      },
+      "with": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "without": "The foot of the ad: three sizes of small copy bottom left plus a leader line made of crumbs before the price; the crumbs are fussy, and the year in the tin, the real reason to believe, sinks to a second line that is small on a phone.",
+      "with": "The headline: three centred lines in yellow with 'share.' dropped alone between the two hands, almost touching the right one, and it isn't clear who is speaking (the fish, the aunt or the diner)."
+     },
+     "why": "'Now it's an emergency.' takes the audience's own prejudice and turns it round in three words, and two forks on the last fish prove it at once."
+    },
+    {
+     "judge": 3,
+     "winner": "with",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 8
+      },
+      "without": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 6,
+       "fit": 6
+      }
+     },
+     "worst": {
+      "with": "Headline breaks into three centred lines, leaving 'share.' stranded and pushing down onto the hands.",
+      "without": "Headline 'Now it's an emergency.' brings back the very idea of tinned fish as a fallback that the brief wants to remove."
+     },
+     "why": "It turns the year of waiting into a reason the fish is worth sharing, so the tin reads as a treat."
+    }
+   ],
+   "rank_finish_beside_two_real_ads": {
+    "with": 3,
+    "without": 2
+   },
+   "rank_idea_beside_two_real_ads": {
+    "with": 2,
+    "without": 1
+   }
+  },
+  "balm": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "without",
+     "margin": "slight",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 8,
+       "craft": 8,
+       "clarity": 9,
+       "fit": 9
+      },
+      "with": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 7
+      }
+     },
+     "worst": {
+      "without": "Text block under the headline, right: the thin beeswax lines and the small button label almost vanish at phone size.",
+      "with": "The lid in the centre of the picture is blank, so a launch post shows a nameless tin."
+     },
+     "why": "'Step 1 of 1.' settles the ten-step argument in four short words, and the named lid under it makes the tin the answer."
+    },
+    {
+     "judge": 2,
+     "winner": "with",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 8
+      },
+      "without": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "with": "The bare grey lid in the middle of the picture: a launch post whose product carries no name, so the brand lives only in a mid-size line top right.",
+      "without": "The copy block top right: thin, small old-style serif in five sizes squeezed under the headline, hard to read on a phone, while the numbers in the rings are so faint that the device half disappears."
+     },
+     "why": "Headline and picture need each other: the numbered rings left on the shelf are the nine products that moved out, and the green wall makes it stand out where the other stays in the usual beige."
+    },
+    {
+     "judge": 3,
+     "winner": "with",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 8
+      },
+      "without": {
+       "idea": 7,
+       "craft": 6,
+       "clarity": 8,
+       "fit": 7
+      }
+     },
+     "worst": {
+      "with": "The ring numbers on the shelf are scattered out of order and look stencilled on, competing with the tin.",
+      "without": "The small beeswax and description copy under 'Step 1 of 1.' is thin and unreadable at phone size, with the lid lettering looking pasted on."
+     },
+     "why": "Its headline explains the empty numbered rings, so line and picture make one joke about the abandoned routine."
+    }
+   ],
+   "rank_finish_beside_two_real_ads": {
+    "with": 3,
+    "without": 2
+   },
+   "rank_idea_beside_two_real_ads": {
+    "with": 2,
+    "without": 1
+   }
+  },
+  "phone": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "without",
+     "margin": "clear",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 6,
+       "craft": 6,
+       "clarity": 5,
+       "fit": 7
+      },
+      "without": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "with": "Second headline line: the head splits 'Still' from 'red.', and what remains reads as if the new battery were still in the red.",
+      "without": "Bottom bar: the battery-shaped strip with the button stuck to its end lies across the bicycle and crowds name, two prices and button into one band."
+     },
+     "why": "'Same red light' makes the traffic light the stopwatch at once, and 'One minute. No tools.' stands right beside it as the proof."
+    },
+    {
+     "judge": 2,
+     "winner": "without",
+     "margin": "clear",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 9,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 9
+      },
+      "with": {
+       "idea": 7,
+       "craft": 6,
+       "clarity": 5,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "without": "The bar at the foot: the orange battery and the cream button are jammed together at different heights over the bicycle, with 'A phone you can open, €489' very small inside.",
+      "with": "The second headline line: 'Still' and 'red.' are torn apart by the head, and without the word 'light' it can be read as a new battery that still shows red, the opposite of the promise."
+     },
+     "why": "'Same red light.' turns one minute into something you can see and time for yourself, and 'One minute. No tools.' sits right beside the light that proves it."
+    },
+    {
+     "judge": 3,
+     "winner": "without",
+     "margin": "clear",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 6,
+       "craft": 5,
+       "clarity": 5,
+       "fit": 6
+      },
+      "without": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 7
+      }
+     },
+     "worst": {
+      "with": "'Still ... red.' is force-justified, leaving a huge hole in the middle of the headline.",
+      "without": "'One minute. No tools.' floats beside the traffic light as an afterthought, without saying what takes one minute."
+     },
+     "why": "'Same red light.' is a sentence that reads at once, set in a tidy headline with one compact offer bar."
+    }
+   ],
+   "rank_finish_beside_two_real_ads": {
+    "with": 3,
+    "without": 2
+   },
+   "rank_idea_beside_two_real_ads": {
+    "with": 3,
+    "without": 2
+   }
+  },
+  "motorcycle": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "without",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 6,
+       "fit": 8
+      },
+      "without": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 9,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "with": "Headline: four lines of heavy capitals set a riddle that first reads as a room-to-let notice, not as a motorcycle.",
+      "without": "Lower half: the copy is scattered over four places (left of the rider, under the stairs, on the road, in the button), so the Saturday offer has no single home."
+     },
+     "why": "Three words and an arrow to the flat door explain the whole benefit like a street sign, exactly where the rider is walking."
+    },
+    {
+     "judge": 2,
+     "winner": "without",
+     "margin": "clear",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 9,
+       "fit": 9
+      },
+      "with": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 5,
+       "fit": 7
+      }
+     },
+     "worst": {
+      "without": "The supporting copy is scattered: a narrow grey five-line block squeezed in behind the walker's back, the test ride under the stairs, the logo and button on the road, so the eye has to collect the offer from three places.",
+      "with": "The headline: four lines of heavy capitals in changing sizes that read like a room-to-let notice; you have to find the red case and the small line bottom right before you know it is about a battery."
+     },
+     "why": "'Nearest charger: kitchen' with the arrow up the stairs solves the no-garage problem as a street sign you grasp at a glance."
+    },
+    {
+     "judge": 3,
+     "winner": "without",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 7,
+       "craft": 6,
+       "clarity": 6,
+       "fit": 7
+      },
+      "without": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "with": "The all-caps headline is a dense four-line red block that runs over the balconies and asks the reader to decode a flatmate riddle.",
+      "without": "The clip-art red arrow under the headline is crude and points vaguely at a door."
+     },
+     "why": "'Nearest charger: kitchen' tells a flat dweller in two seconds why having no garage does not matter."
+    }
+   ],
+   "rank_finish_beside_two_real_ads": {
+    "with": 2,
+    "without": 3
+   },
+   "rank_idea_beside_two_real_ads": {
+    "with": 4,
+    "without": 3
+   }
+  },
+  "sea-club": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "without",
+     "margin": "clear",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 9,
+       "craft": 8,
+       "clarity": 9,
+       "fit": 9
+      },
+      "with": {
+       "idea": 7,
+       "craft": 6,
+       "clarity": 6,
+       "fit": 6
+      }
+     },
+     "worst": {
+      "without": "Second headline line: the pompom covers the foot of 'the', which looks more like a collision than a decision.",
+      "with": "Either side of the face: the huge 0 and the flat red 1 crush the calm picture, hide Table Mountain and must be decoded as a score first."
+     },
+     "why": "'We're only in it for the tea.' takes the fear out of the sea for people who aren't sporty, and the face, the water and the mug prove the line in one look."
+    },
+    {
+     "judge": 2,
+     "winner": "without",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 8,
+       "craft": 6,
+       "clarity": 7,
+       "fit": 7
+      },
+      "without": {
+       "idea": 8,
+       "craft": 8,
+       "clarity": 8,
+       "fit": 9
+      }
+     },
+     "worst": {
+      "with": "The giant 0 and 1 either side of the face: they crowd the calm portrait, cover Table Mountain, first read as '01', and the score needs decoding before the joke lands.",
+      "without": "The top of the hat: the pompom covers the lower part of 'the' in the headline's second line, and the club's name comes only small at the bottom."
+     },
+     "why": "'We're only in it for the tea.' is what a non-sporty person would really say, with the sea hidden in 'in it', and it leaves the blissful face alone to do the inviting."
+    },
+    {
+     "judge": 3,
+     "winner": "without",
+     "margin": "clear",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 8,
+       "craft": 8,
+       "clarity": 8,
+       "fit": 9
+      },
+      "with": {
+       "idea": 5,
+       "craft": 4,
+       "clarity": 5,
+       "fit": 5
+      }
+     },
+     "worst": {
+      "without": "The headline is jammed against the bobble hat at the top, and the '6' on the mug looks stuck on.",
+      "with": "The giant 0 and 1 swamp the face and picture and read as a sports scoreboard to people who say they are not sporty."
+     },
+     "why": "A disarming line about tea and a contented face make coming once feel easy for someone who is not sporty."
+    }
+   ],
+   "rank_finish_beside_two_real_ads": {
+    "with": 3,
+    "without": 2
+   },
+   "rank_idea_beside_two_real_ads": {
+    "with": 1,
+    "without": 2
+   }
+  },
+  "shared-house": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "without",
+     "margin": "clear",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 8,
+       "craft": 8,
+       "clarity": 9,
+       "fit": 9
+      },
+      "with": {
+       "idea": 8,
+       "craft": 5,
+       "clarity": 6,
+       "fit": 6
+      }
+     },
+     "worst": {
+      "without": "Top edge: name, 'For people over 60' and the first headline line are pressed together, and the name stays small, close to an estate agent's header.",
+      "with": "Yellow label, bottom right: a cramped plate with unexplained tabs, cut by the edge, lies over the kitchen, which is also empty, so the promised company is missing."
+     },
+     "why": "Headline and house are built the same way, quiet above and company below, so you grasp the offer and would like to live there before you read the small text."
+    },
+    {
+     "judge": 2,
+     "winner": "without",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 8,
+       "craft": 6,
+       "clarity": 6,
+       "fit": 7
+      },
+      "without": {
+       "idea": 8,
+       "craft": 8,
+       "clarity": 9,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "with": "The kitchen bottom right: the company the line promises isn't there, the table is empty and half covered by the clumsy yellow table panel, so a stern woman alone with a pot looks lonelier than she should.",
+      "without": "The people in the lit rooms are tiny, so on a phone it looks at first like an architect's or estate agent's picture, more house than human."
+     },
+     "why": "The house itself is the layout: 'Quiet upstairs.' above the private flats and 'Company downstairs.' beneath the full table explain the whole offer in one look, and 'Save me a chair' is the warmest button of the six."
+    },
+    {
+     "judge": 3,
+     "winner": "without",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 8,
+       "craft": 5,
+       "clarity": 6,
+       "fit": 7
+      },
+      "without": {
+       "idea": 7,
+       "craft": 8,
+       "clarity": 8,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "with": "Copy is scattered in five places, with 'A flat of her own' tiny in the top left corner and lost.",
+      "without": "The residents downstairs are tiny at phone size, so the top half feels like a property brochure."
+     },
+     "why": "'Quiet upstairs. Company downstairs.' maps exactly onto the building, giving the flat, the kitchen and the invitation in one clean read."
+    }
+   ],
+   "rank_finish_beside_two_real_ads": {
+    "with": 4,
+    "without": 2
+   },
+   "rank_idea_beside_two_real_ads": {
+    "with": 2,
+    "without": 3
+   }
+  }
+ },
+ "1.11.0": {
+  "headphones": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "without",
+     "margin": "slight",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 9,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 9
+      },
+      "with": {
+       "idea": 7,
+       "craft": 8,
+       "clarity": 9,
+       "fit": 7
+      }
+     },
+     "worst": {
+      "without": "The footer band: logo, product line, two lines of small text, price and button are squeezed into one thin strip, so the price and the ten minutes turn tiny on a phone.",
+      "with": "The row of five men: nothing says they are the days of one week, so the picture stays an unexplained row of clones and the hour-a-day commute is missing."
+     },
+     "why": "The day-and-hours labels turn the five men into a commuting week and a battery gauge at once, so the picture itself proves the 40 hours to exactly this audience."
+    },
+    {
+     "judge": 2,
+     "winner": "without",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 9,
+       "fit": 7
+      },
+      "without": {
+       "idea": 9,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 9
+      }
+     },
+     "worst": {
+      "with": "Middle of the picture: nothing says why the same man sits there five times, so the row of figures stays a visual effect beside the headline.",
+      "without": "Bottom bar: logo, three lines of copy, price and button are squeezed into one narrow strip, and €149 and the ten minutes end up small on a phone."
+     },
+     "why": "The Monday-to-Friday countdown over the five heads turns 40 hours into the commuter's own week and gives the picture its reason."
+    },
+    {
+     "judge": 3,
+     "winner": "without",
+     "margin": "slight",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 8
+      },
+      "with": {
+       "idea": 6,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 7
+      }
+     },
+     "worst": {
+      "without": "Middle of the frame: ten small day and hour labels over the heads turn a visual gag into a chart to be read.",
+      "with": "Lower third: a dark gradient swallows the sitters' legs and bodies, and the five identical men above are never explained."
+     },
+     "why": "The Monday-to-Friday countdown gives the five men a reason to be there and turns 40 hours into a commuter's own week."
+    }
+   ],
+   "rank_finish_beside_two_real_ads": {
+    "with": 3,
+    "without": 4
+   },
+   "rank_idea_beside_two_real_ads": {
+    "with": 4,
+    "without": 2
+   }
+  },
+  "dentist": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "without",
+     "margin": "slight",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 8,
+       "craft": 8,
+       "clarity": 8,
+       "fit": 9
+      },
+      "with": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 9,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "without": "The practice name at the top left: a small yellow line above the headline that reads as a kicker, with no real sign-off at the bottom.",
+      "with": "The sheet in the patient's hand: heavy printed headline type makes it look like a small price tag stuck on the photo, not a price somebody wrote down for you."
+     },
+     "why": "The big handwritten, signed sheet is the promise itself, a price in writing, and it calms the fear of the bill before a word of the small text is read."
+    },
+    {
+     "judge": 2,
+     "winner": "without",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 9,
+       "fit": 7
+      },
+      "without": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 9
+      }
+     },
+     "worst": {
+      "with": "The sheet in the hand: $95 is set in the same heavy display face as the headline, so it reads as a pasted-on price tag and not as a written quote.",
+      "without": "Top left: the practice's name is one small yellow line above the headline, missing from the foot beside the button, and easily overlooked."
+     },
+     "why": "The handwritten, signed sheet shows the promise of a price in writing, which is exactly what someone afraid of the bill needs to see."
+    },
+    {
+     "judge": 3,
+     "winner": "with",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 8
+      },
+      "without": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "with": "The sheet in the hand: type set flat in the headline font, so it reads as a pasted price card rather than a written quote.",
+      "without": "Top left: the practice name is a small yellow line above a much heavier headline and is easily skipped."
+     },
+     "why": "A shorter, punchier headline and a huge $95 on the sheet make the offer land first at phone size."
+    }
+   ],
+   "rank_finish_beside_two_real_ads": {
+    "with": 4,
+    "without": 3
+   },
+   "rank_idea_beside_two_real_ads": {
+    "with": 4,
+    "without": 3
+   }
+  },
+  "tyres": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "without",
+     "margin": "slight",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 8,
+       "craft": 6,
+       "clarity": 8,
+       "fit": 8
+      },
+      "with": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 7
+      }
+     },
+     "worst": {
+      "without": "The red and white 1 m to 9 m strip under the picture: its scale contradicts the photo, where fox and bumper are under a metre apart, and it crowds an already full three-part footer.",
+      "with": "The text under the headline: it repeats 'last winter' instead of adding something, 'on ice' drops into the small print, and no word picks up the fox."
+     },
+     "why": "The red 9 metres with 'on ice' in the headline gives the whole claim at once, and 'Ask the fox' ties words and picture into something people will remember."
+    },
+    {
+     "judge": 2,
+     "winner": "with",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 7,
+       "craft": 8,
+       "clarity": 9,
+       "fit": 8
+      },
+      "without": {
+       "idea": 7,
+       "craft": 6,
+       "clarity": 7,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "with": "Small print under the headline: it says 'last winter' a second time, while 'on ice', the point that matters most, is left to the smallest type.",
+      "without": "The 1 m to 9 m ruler across the lower third: its scale contradicts the picture (fox and bumper are barely a metre apart) and it adds a busy stripe above an already crowded three-column foot."
+     },
+     "why": "One big claim, one fox still sitting there and a calm foot tell the whole story at a glance, without the ruler and second headline that crowd the other."
+    },
+    {
+     "judge": 3,
+     "winner": "without",
+     "margin": "slight",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 7,
+       "craft": 6,
+       "clarity": 6,
+       "fit": 7
+      },
+      "with": {
+       "idea": 6,
+       "craft": 6,
+       "clarity": 7,
+       "fit": 6
+      }
+     },
+     "worst": {
+      "without": "The red-and-white metre strip above the footer: a loud barrier-tape band that measures nothing in the picture and, with 'Ask the fox' and three footer columns, crowds the ad.",
+      "with": "Headline: 'sooner than last winter' drops 'on ice' and 'our tyre', so it reads as a comparison with last year's weather."
+     },
+     "why": "It says 'on ice' with 9 metres picked out in red and gives the fox a purpose, so the claim and the picture connect."
+    }
+   ],
+   "rank_finish_beside_two_real_ads": {
+    "with": 3,
+    "without": 4
+   },
+   "rank_idea_beside_two_real_ads": {
+    "with": 4,
+    "without": 3
+   }
+  },
+  "table": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "with",
+     "margin": "clear",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 9,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 9
+      },
+      "without": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 7
+      }
+     },
+     "worst": {
+      "with": "The table top in the middle of the photo: the product is only seen in pieces, lying loose on a tilted top on a staircase, so nobody sees the finished dining table.",
+      "without": "The table and the couple in the middle: a short board on trestles looks like a workbench for two rather than a table for eight, and the two stare at each other without warmth."
+     },
+     "why": "'Rent the apartment. Keep the table.' says in six words why somebody who moves every other year should buy a solid table, and the cheerful pair on the steps shows it."
+    },
+    {
+     "judge": 2,
+     "winner": "with",
+     "margin": "clear",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 9,
+       "craft": 8,
+       "clarity": 8,
+       "fit": 9
+      },
+      "without": {
+       "idea": 6,
+       "craft": 6,
+       "clarity": 7,
+       "fit": 6
+      }
+     },
+     "worst": {
+      "with": "The boots on the yellow panel: the soft brown glows beneath them look like an effect and not like shadows, and give the cut-out away.",
+      "without": "Centre of the picture: the top hovers over two sawhorse-like trestles and looks far shorter than 200 cm, so it reads as a workbench and not as a dining table for eight."
+     },
+     "why": "'Rent the apartment. Keep the table.' speaks straight to the life of people who move every other year, and the picture of the table leaving the house proves it."
+    },
+    {
+     "judge": 3,
+     "winner": "with",
+     "margin": "clear",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 5,
+       "craft": 5,
+       "clarity": 7,
+       "fit": 5
+      },
+      "with": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 9
+      }
+     },
+     "worst": {
+      "without": "Centre: the two people glare at each other across a floating tabletop, with the $590 cut off behind it and small copy threaded between their heads.",
+      "with": "Footer: the three minutes, the main product fact, is buried in a small paragraph under the brand name."
+     },
+     "why": "'Rent the apartment. Keep the table.' speaks straight to people who move, and a real stoop with a flat-packed table proves it."
+    }
+   ],
+   "rank_finish_beside_two_real_ads": {
+    "with": 3,
+    "without": 2
+   },
+   "rank_idea_beside_two_real_ads": {
+    "with": 2,
+    "without": 4
+   }
+  },
+  "harbour": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "without",
+     "margin": "clear",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 8
+      },
+      "without": {
+       "idea": 9,
+       "craft": 8,
+       "clarity": 8,
+       "fit": 9
+      }
+     },
+     "worst": {
+      "with": "The lower third: headline, name, three lines of text, a yellow offer and a button are stacked tightly, and the name Kade Divers sinks to the rank of a subheading.",
+      "without": "The two small lines under OPEN: they run right down to the ship's mast and are hard to read on a phone, although they carry the message that ships keep mooring."
+     },
+     "why": "'OPEN' above the water and 'UNDER REPAIR' below it make a sharp contradiction that the split picture resolves, and the name painted on the quay wall gives the firm a real presence."
+    },
+    {
+     "judge": 2,
+     "winner": "without",
+     "margin": "clear",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 8
+      },
+      "without": {
+       "idea": 9,
+       "craft": 8,
+       "clarity": 8,
+       "fit": 9
+      }
+     },
+     "worst": {
+      "with": "Lower third: headline, name, three lines of copy, yellow offer and button are stacked tightly, and the name Kade Divers sinks into it as a subheading.",
+      "without": "Bottom right: the free first inspection, the very thing to be sold, appears only as small type inside the button."
+     },
+     "why": "OPEN above the water and UNDER REPAIR below it label the two halves of the picture with a true double meaning, and the name painted on the quay wall makes the brand part of the scene."
+    },
+    {
+     "judge": 3,
+     "winner": "with",
+     "margin": "slight",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 8,
+       "craft": 6,
+       "clarity": 7,
+       "fit": 7
+      },
+      "with": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "without": "Upper right: the tilted, distressed yellow 'KADE DIVERS' on the quay wall looks like a sticker and fights 'OPEN' for first read.",
+      "with": "Footer: a two-column block of name, paragraph, yellow offer and button packs too much under the headline."
+     },
+     "why": "'OPEN DURING REPAIRS' states the client's promise with no decoding, and the name and free inspection sit in a calm, ordered place."
+    }
+   ],
+   "rank_finish_beside_two_real_ads": {
+    "with": 2,
+    "without": 1
+   },
+   "rank_idea_beside_two_real_ads": {
+    "with": 2,
+    "without": 1
+   }
+  },
+  "cinema": {
+   "votes": [
+    {
+     "judge": 1,
+     "winner": "without",
+     "margin": "slight",
+     "left": "without",
+     "scores": {
+      "without": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 8
+      },
+      "with": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "without": "The headline in two columns at the top: read straight across it says 'He's She / seen it. hasn't.', so the eye has to sort it out first.",
+      "with": "The text block at the bottom right: the €8 with popcorn is the last small line on black, so the best reason to go is nearly lost on a phone."
+     },
+     "why": "Two sentences over two people over a two-part ticket for one grandparent and one grandchild make a single idea that also puts the day, the time and the price in plain sight."
+    },
+    {
+     "judge": 2,
+     "winner": "without",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 8
+      },
+      "without": {
+       "idea": 8,
+       "craft": 8,
+       "clarity": 9,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "with": "Bottom right: two tickets for €8 with popcorn, the best reason to go, is the last line of a small text block and is lost on a phone.",
+      "without": "The ticket across the lower part: it is laid flat over the photo, cuts off the laps and the bag, and its small red lines are thin at phone size."
+     },
+     "why": "Headline, couple and two-stub ticket all repeat the same pair, and the ticket brings Thursday, 3 pm and €8 for two forward in one glance."
+    },
+    {
+     "judge": 3,
+     "winner": "with",
+     "margin": "slight",
+     "left": "with",
+     "scores": {
+      "with": {
+       "idea": 8,
+       "craft": 7,
+       "clarity": 8,
+       "fit": 9
+      },
+      "without": {
+       "idea": 7,
+       "craft": 7,
+       "clarity": 7,
+       "fit": 8
+      }
+     },
+     "worst": {
+      "with": "Footer: two unaligned columns of small text and button make the price and popcorn read as fine print.",
+      "without": "Headline: split into two columns, it can be read straight across as 'He's She / seen it. hasn't.'"
+     },
+     "why": "'Grandad's seen it. Take him anyway.' is a funny, tender invitation to the grandchild, where the other only describes the pair."
+    }
+   ],
+   "rank_finish_beside_two_real_ads": {
+    "with": 4,
+    "without": 3
+   },
+   "rank_idea_beside_two_real_ads": {
+    "with": 3,
+    "without": 4
+   }
+  }
+ }
+}

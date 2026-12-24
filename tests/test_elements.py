@@ -70,6 +70,91 @@ class Calm(unittest.TestCase):
         self.assertEqual(self.places(*[(t, "body", 48, (x, 990, 90, 40)) for t, x in (("12 h", 100), ("30 m", 540), ("4 kg", 960))]), 1)
 
 
+class Demanded(unittest.TestCase):
+    """An ad without the button its brief asked for passed every check."""
+    BRIEF = ("# Losse, a phone\nThe battery lasts 40 hours, ten minutes give five more. 1,249 euros.\n"
+             "Must be on it: our name, the 40 hours, the ten minutes, the size or the 9 colours, the price, a button.\n\n## To confirm\n- the 7 days\n")
+
+    def test_what_is_missing_is_named_and_other_words_are_accepted(self):
+        from claims import demanded, missing
+        self.assertEqual(len(demanded(self.BRIEF)), 6)
+        self.assertEqual(missing(["Runs forty hours", "10 min for 5 more", "€1,249"], True, self.BRIEF), [])
+        self.assertEqual(missing(["It lasts"], False, self.BRIEF), ["the 40 hours", "the ten minutes", "the price", "a button"])
+        self.assertEqual(missing(["It lasts"], False, "Mandatory:\n- logo\n- a button (goes in the caption)\n- from 3 pm"), ["from 3 pm"])
+        self.assertEqual(missing(["15:00"], False, "Must have: 3 pm"), [])
+        self.assertEqual(missing(["It lasts"], False, "Tone: calm. It must feel honest."), [])
+
+
+    def test_the_check_and_the_gate_stop_an_ad_without_its_button(self):
+        from tests.test_photoshop import HEAD, LOGO, psd
+        job, f = psd("elements-missing", "tin-1080x1350", (1080, 1350), [HEAD, LOGO])
+        (job / "research").mkdir(exist_ok=True)
+        (job / "research" / "brief.md").write_text("Crumb bakery. Sold out by noon.\nMust be on it: our name, a button.\n", encoding="utf-8")
+        r = run("check.py", "design", job, f)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("MISSING, and the brief says it must be on it: a button", r.stdout)
+        self.assertIn("lacks what the brief says must be on it: a button", run("check.py", "gate", job, "--tools", 9).stdout)
+        (job / "research" / "brief.md").write_text("Crumb bakery. Sold out by noon.\nMust be on it: our name, a button (it runs as a story sticker).\n", encoding="utf-8")
+        r = run("check.py", "design", job, f)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
+class Pages(unittest.TestCase):
+    def test_a_second_job_gets_only_what_is_different(self):
+        """Three jobs in a row printed 36 KB, most of it the same page three times."""
+        import check as C
+        home, C.USER_DIR = C.USER_DIR, T / "elements-home"
+        try:
+            shutil.rmtree(C.USER_DIR, ignore_errors=True)
+            first = C.once(["storytelling"], T / "elements-one")
+            again = C.once(["storytelling"], T / "elements-one")
+            other = C.once(["editorial"], T / "elements-two")
+        finally:
+            C.USER_DIR = home
+        self.assertEqual(first, again)
+        self.assertLess(len(other), len(first) / 3)
+        self.assertIn("EDITORIAL", other)
+        self.assertIn("elements-two/concepts/layout-and-build.md", other)
+        self.assertIn("THE TIE", (T / "elements-two" / "concepts" / "layout-and-build.md").read_text(encoding="utf-8"))
+
+    def test_the_tie_is_a_field_of_its_own(self):
+        import concept_check as K
+        idea = "Five men on a bench. Line: They last. Said differently: a passenger dozes on the way to work. Tie: the days written over their heads. Why: E1."
+        self.assertIn("days written", K.picture_of(idea))
+        self.assertNotIn("Tie", K.picture_of(idea))
+        self.assertNotIn("days", K.retold_of(idea))
+
+
+class Small(unittest.TestCase):
+    def test_a_dark_room_is_a_scene_and_a_bottle_on_black_is_not(self):
+        from product_check import is_scene
+        room, pack = Image.new("RGB", (600, 750), (16, 10, 7)), Image.new("RGB", (600, 750), (12, 12, 12))
+        for x in range(0, 600, 40):  # rows of seats, darker than 24 of 255 apart
+            ImageDraw.Draw(room).rectangle([x, 0, x + 18, 750], fill=(34, 14, 10))
+        ImageDraw.Draw(pack).rectangle([220, 150, 380, 640], fill=(190, 120, 40))
+        for im, name, scene in ((room, "elements-room.png", True), (pack, "elements-pack.png", False)):
+            im.save(T / name)
+            self.assertEqual(is_scene(T / name), scene, name)
+
+    def test_handwriting_is_a_pen_and_no_wedding_card(self):
+        import find_fonts as F
+        for name, fits in {"Segoe Print": True, "Ink Free": True, "Caveat Brush": True, "Bradley Hand ITC": True, "Edwardian Script ITC": False, "Handel Gothic": False, "Open Sans": False}.items():
+            self.assertEqual(bool(F.HAND.search(name) and not F.WEDDING.search(name)), fits, name)
+
+    def test_a_symmetrical_photograph_under_ranged_letters_is_no_fault(self):
+        import slop_check as S
+        im = Image.new("RGB", (1080, 1350), (120, 130, 140))
+        d = ImageDraw.Draw(im)
+        for i in range(9):
+            d.ellipse([540 - 60 * i, 300 + 90 * i, 540 + 60 * i, 380 + 90 * i], outline=(20 * i, 60, 90), width=9)
+        im.save(T / "elements-sym.png")
+        for x, noted in ((290, True), (64, False)):
+            (T / "elements-sym.layout.json").write_text(json.dumps({"canvas": {"w": 1080, "h": 1350}, "elements": [
+                {"kind": "text", "text": "Rent the flat", "font_family": "Anton", "font_size": 90, "box": {"x": x, "y": 80, "w": 500, "h": 90}}]}), encoding="utf-8")
+            found = [f["found"] for f in S.check(T / "elements-sym.png")["findings"]]
+            self.assertEqual(any(f.startswith("mirror-symmetric") for f in found), noted, found)
+
+
 class Sketch(unittest.TestCase):
     def test_lines_are_tried_on_the_picture_and_leave_the_subject_alone(self):
         job = T / "sketchjob"

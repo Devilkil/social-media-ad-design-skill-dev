@@ -335,3 +335,57 @@ A designer's prompt written as a table, `SELECT '...' AS subject, ...`, against 
 What is asked for matters, not the notation. The table replaces the old form because it also asks for the instant and for three depths; it hasn't shown better pictures.
 
 **Limits.** Eight ads by one maker, and AI judges with a taste of their own: 7 : 1 would come by chance about once in fourteen tries. The judge of version 4 and the first judge of version 5 had this project's notes in view, which favour depth and light; the other two were told to ignore them. The first judge of version 5 saw the football and night cream ads before their last correction, and the shoe's lettering and the football ad's shadow colour were changed after the last vote. All brands, prices and places are invented; the French, Spanish, Norwegian and Korean lines need a native reader.
+
+## Run 10, 24 Dec 2026: version 1.10.0 lost to no skill
+Six new briefs with invented brands: sardines, face balm, a phone, an electric motorcycle, a sea swimming club, a shared house for people over 60. Both sides had the same two photographs per brief and built in Photoshop, without a picture generator or the web. Four fresh makers on the same model made three ads each, two makers with the skill and two without. Three judges saw the pairs without knowing which was which; a fourth ranked each pair among two real ads from the library. Every vote: [with-without.json](data/with-without.json).
+
+| Brief | Votes with : without |
+|---|---|
+| Sardines | **2 : 1** |
+| Face balm | **2 : 1** |
+| Phone | 0 : 3 |
+| Electric motorcycle | 0 : 3 |
+| Sea club | 0 : 3 |
+| Shared house | 0 : 3 |
+
+**Without the skill won four briefs of six, and 14 of 18 votes.** Mean scores, with : without: idea 7.2 : 7.8, craft 6.2 : 7.4, clear within two seconds 6.3 : 8.1, fit 7.1 : 8.2. Beside two real ads, the mean place in finish was 3.0 with, 2.2 without.
+
+What the judges named again and again in the ads made with the skill:
+- lines that have to be decoded, because the guide asked for something odd in every idea;
+- text in four to seven places;
+- props drawn as buttons, and accents that weren't in the photograph;
+- added things that look unfinished: a label without light, numbers lying on a table like stickers.
+
+Five of the twelve "strong" real ads came last in finish, so that mark was given too easily. It was checked again for 1.11.0.
+
+**So the good result of Run 6 doesn't hold for 1.10.0.** Which version between them lost it isn't known: 1.6 to 1.9 weren't in this test.
+
+**Cost, three ads each:** with the skill 293,000 and 295,000 tokens, 47 and 48 minutes; without 254,000 and 277,000 tokens, 43 and 46 minutes. **Limits:** six briefs, and 4 : 2 happens often by chance; two makers per side, so the ads aren't independent; AI judges; the makers did the skill's two-second test themselves.
+
+## Run 11, 24 Dec 2026: version 1.11.0 lost again, more narrowly
+The same rules as in Run 10 with six other briefs: headphones, a dentist, winter tyres, a dining table, harbour divers, a cinema. Four fresh makers, three ads each; three blind judges, one of them another model; a fourth with two real ads beside each pair. The tested files are commit `32d4d58`. Every vote: [with-without.json](data/with-without.json).
+
+| Brief | Votes with : without |
+|---|---|
+| Headphones | 0 : 3 |
+| Dentist | 1 : 2 |
+| Winter tyres | 1 : 2 |
+| Dining table | **3 : 0** |
+| Harbour divers | 1 : 2 |
+| Cinema | 1 : 2 |
+
+**Without the skill won five briefs of six, and 11 of 18 votes.** 13 of the 18 were called slight. Mean scores, with : without: idea 7.3 : 7.7, craft 7.1 : 6.8, clear within two seconds 8.0 : 7.5, fit 7.8 : 7.9. Beside two real ads, the mean place in finish was 3.2 with, 2.8 without, 2.0 for the real ads.
+
+| | 1.10.0 | 1.11.0 |
+|---|---|---|
+| Votes for the skill | 4 of 18 | 7 of 18 |
+| Idea, difference to no skill | -0.6 | -0.4 |
+| Craft | -1.2 | +0.3 |
+| Clear within two seconds | -1.8 | +0.5 |
+| Fit | -1.1 | -0.1 |
+
+The briefs differ between the two runs, so the table is a hint, not a proof.
+
+What decided it: on five briefs both sides had chosen the same photograph. The ads without the skill added one thing that explained it, such as the days and the hours left over five heads, or a price in pen on a signed sheet. Ours set a clear line beside a picture nobody explained. The one clear win, the table, had a line that spoke to people who move, and a picture that proved it. Both sides shared a fault: price and facts in small print at the foot.
+
+**Cost, three ads each:** with the skill 269,000 and 279,000 tokens, 39 minutes each; without 234,000 and 250,000 tokens, 34 and 42 minutes. **Limits:** as in Run 10.
